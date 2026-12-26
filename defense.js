@@ -38,6 +38,29 @@ const TOWERS=[
  {id:'sniper',name:'저격',cost:110,col:'#ffe474',dmg:74,range:4.3,rate:1.85,desc:'초장거리 레일건',svg:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffe474" stroke-width="2"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.8" fill="#fff"/></svg>'}
 ];
 const TARGET_MODES=['선두','강적','근접'];
+const KIND_NAMES={drone:'드론',speed:'고속',tank:'탱크',split:'분열',mini:'미니',shield:'방어막',boss:'보스'};
+const EVOS=[
+ [
+  {name:'개틀링 펄스',desc:'연사 2배 · 초고속 탄막',col:'#5effe8'},
+  {name:'체인 플라즈마',desc:'적 2체 추가 연쇄 전격',col:'#b88aff'}
+ ],
+ [
+  {name:'절대영도',desc:'강력 둔화 · 0.6초 빙결 정지',col:'#82f6ff'},
+  {name:'빙하 폭풍',desc:'광역 1.55× · 피해 1.8×',col:'#5ce8ff'}
+ ],
+ [
+  {name:'네이팜 포격',desc:'3.5초 화염 지대 지속 피해',col:'#ff7a38'},
+  {name:'핵융합 포탄',desc:'초광역 1.45× · 피해 1.75×',col:'#ffe066'}
+ ],
+ [
+  {name:'프리즘 분광',desc:'2체 동시 조준 레이저',col:'#66ffe8'},
+  {name:'과열 멸절광',desc:'최대 4배 과열 증폭 광선',col:'#ff549c'}
+ ],
+ [
+  {name:'관통 레일건',desc:'직선 경로 적 전원 관통',col:'#7ef6ff'},
+  {name:'크리티컬 캐논',desc:'35% 치명타 2.6× · 기절',col:'#ffe866'}
+ ]
+];
 
 function sfx(f1,f2,len=.08,type='triangle',vol=.045){
  if(!ac||d.mute||!hub.sound())return;
@@ -85,25 +108,39 @@ function newRun(mapIdx){
  const map=buildMapData(mapIdx);
  return {
   map,wave:0,endless:false,won:false,speed:1,gold:135,lives:20,score:0,kills:0,
-  towers:[],enemies:[],shots:[],fx:[],texts:[],
+  towers:[],enemies:[],shots:[],pools:[],fx:[],texts:[],
+  skills:{emp:0,empMax:26,strike:0,strikeMax:34},
   queue:[],spawnCd:0,waveActive:false,nextCd:2.5,waveTotal:0,waveKilled:0,
   selTile:null,selTower:null,armed:-1,pulse:0,coreHit:0,shake:0,banner:'',bannerWarn:false,bannerT:0,lastHud:0
  };
 }
 
 function tileCenter(cx,cy){return [(cx+.5)*ts,(cy+.5)*ts]}
+function towerName(t){return t.lv>=4&&t.branch?EVOS[t.type][t.branch==='A'?0:1].name:TOWERS[t.type].name}
 function towerStats(t){
- const b=TOWERS[t.type],lv=t.lv;
- return {
-  dmg:b.dmg*[1,1.72,2.85][lv-1],
-  range:(b.range+[0,.32,.68][lv-1])*ts,
-  rate:b.rate?b.rate*[1,.88,.75][lv-1]:0,
-  aoe:b.aoe?b.aoe*ts*(1+(lv-1)*.2):0,
-  slow:b.slow?b.slow+(lv-1)*.08:0
- };
+ const b=TOWERS[t.type],lv=Math.min(4,t.lv);
+ let dmg=b.dmg*[1,1.72,2.85,4.2][lv-1];
+ let range=(b.range+[0,.32,.68,.95][lv-1])*ts;
+ let rate=b.rate?b.rate*[1,.88,.75,.66][lv-1]:0;
+ let aoe=b.aoe?b.aoe*ts*(1+(Math.min(3,lv)-1)*.2):0;
+ let slow=b.slow?b.slow+(Math.min(3,lv)-1)*.08:0;
+ if(lv===4){
+  if(t.type===0&&t.branch==='A')rate*=.48;
+  if(t.type===1&&t.branch==='A')slow=.68;
+  if(t.type===1&&t.branch==='B'){dmg*=1.8}
+  if(t.type===2&&t.branch==='B'){aoe*=1.45;dmg*=1.75}
+  if(t.type===4&&t.branch==='A'){range*=1.18;dmg*=1.1}
+ }
+ return {dmg,range,rate,aoe,slow};
 }
-function upCost(t){return Math.round(TOWERS[t.type].cost*(t.lv===1?.85:1.45))}
+function upCost(t){return Math.round(TOWERS[t.type].cost*(t.lv===1?.85:t.lv===2?1.45:2.15))}
 function sellVal(t){return Math.round(t.spent*.75)}
+function waveSummary(w){
+ const counts={};
+ for(const q of makeWaveQueue(w))counts[q.kind]=(counts[q.kind]||0)+q.count;
+ const parts=Object.entries(counts).sort((a,b)=>(b[0]==='boss')-(a[0]==='boss')).map(([k,n])=>(k==='boss'?'⚠':'')+(KIND_NAMES[k]||k)+'×'+n);
+ return parts.slice(0,4).join(' · ');
+}
 
 function makeWaveQueue(w){
  const list=[];
@@ -152,7 +189,7 @@ function spawnEnemy(kind,hpScale,laneIdx=-1,startDist=0){
   hp:b.hp*hpScale,maxHp:b.hp*hpScale,
   sh:b.sh?b.sh*hpScale:0,maxSh:b.sh?b.sh*hpScale:0,
   spd:b.spd,gold:b.gold,col:b.col,r:b.r,dmg:b.dmg,boss:!!b.boss,
-  slow:0,hit:0,hpScale,burn:0
+  slow:0,stun:0,hit:0,hpScale,burn:0
  });
 }
 function posAt(lane,dist){
@@ -164,6 +201,40 @@ function posAt(lane,dist){
 function addText(x,y,txt,col='#ffe07e'){
  if(run.texts.length>36)run.texts.shift();
  run.texts.push({x,y,txt,col,life:.72,max:.72});
+}
+function castSkill(id){
+ if(state!=='play'||!run||!run.skills)return;
+ ensureAudio();
+ if(id==='emp'&&run.skills.emp<=0){
+  run.skills.emp=run.skills.empMax;
+  run.shake=Math.max(run.shake,.36);
+  const dmg=25*(1+run.wave*.12);
+  for(const e of run.enemies){
+   if(e.hp<=0)continue;
+   if(e.sh>0)e.sh=Math.max(0,e.sh*.55);
+   e.slow=Math.max(e.slow,3.5);e.stun=Math.max(e.stun||0,1.4);
+   damageEnemy(e,dmg);
+  }
+  run.fx.push({t:'ring',x:W/2,y:H/2,r:18,maxR:Math.hypot(W,H)*.65,col:'#6cf6ff',life:.52,max:.52});
+  addText(W/2,H*.38,'⚡ EMP 충격파! 전체 정지','#7ef6ff');
+  sfx(620,160,.36,'sawtooth',.08);hub.buzz?.(38);renderHud();
+ }else if(id==='strike'&&run.skills.strike<=0){
+  run.skills.strike=run.skills.strikeMax;
+  run.shake=Math.max(run.shake,.46);
+  const targets=run.enemies.filter(e=>e.hp>0).sort((a,b)=>(b.boss?1:0)-(a.boss?1:0)||(run.map.lanes[a.lane].length-a.dist)-(run.map.lanes[b.lane].length-b.dist)).slice(0,5);
+  const dmg=145*(1+run.wave*.18);
+  for(let i=0;i<5;i++){
+   const t=targets[i];
+   const lane=run.map.lanes[i%run.map.lanes.length];
+   const fallback=posAt(lane,Math.min(lane.length-1,2+i*2));
+   const tx=t?t.x:fallback[0],ty=t?t.y:fallback[1];
+   run.fx.push({t:'pillar',x:tx,y:ty,r:ts*.9,col:'#ffbe6b',life:.52,max:.52});
+   addSparks(tx,ty,'#ffe07e',12,175);
+   for(const e of run.enemies)if(e.hp>0&&Math.hypot(e.x-tx,e.y-ty)<ts*1.15)damageEnemy(e,dmg);
+  }
+  addText(W/2,H*.38,'☄ 궤도 성광 포격!','#ffe07e');
+  sfx(220,760,.34,'sawtooth',.085);hub.buzz?.([25,30,30]);renderHud();
+ }
 }
 function startNextWave(early=false){
  if(run.waveActive)return;
@@ -204,11 +275,11 @@ function damageEnemy(e,dmg){
  }
 }
 
-function pickTarget(t,st){
+function pickTarget(t,st,skip=null){
  let best=null,bv=-1e9;
  const [tx,ty]=tileCenter(t.cx,t.cy);
  for(const e of run.enemies){
-  if(e.hp<=0)continue;
+  if(e.hp<=0||e===skip)continue;
   const dist=Math.hypot(e.x-tx,e.y-ty);
   if(dist>st.range)continue;
   const rem=run.map.lanes[e.lane].length-1-e.dist;
@@ -223,6 +294,10 @@ function step(dt){
  if(state!=='play'||!run)return;
  const sDt=dt*run.speed;
  run.pulse+=dt*2.4;
+ if(run.skills){
+  if(run.skills.emp>0)run.skills.emp=Math.max(0,run.skills.emp-sDt);
+  if(run.skills.strike>0)run.skills.strike=Math.max(0,run.skills.strike-sDt);
+ }
  if(run.coreHit>0)run.coreHit=Math.max(0,run.coreHit-dt);
  if(run.shake>0)run.shake=Math.max(0,run.shake-dt);
  if(run.bannerT>0)run.bannerT=Math.max(0,run.bannerT-dt);
@@ -244,6 +319,7 @@ function step(dt){
    if(run.wave>d.bestWave[run.map.idx])d.bestWave[run.map.idx]=run.wave;
    if(run.score>d.bestScore)d.bestScore=run.score;
    save();
+   typeof festival!=='undefined'&&festival.progress?.(23,run.wave);
    addText(W/2,H*.45,'웨이브 '+run.wave+' 클리어! +'+bonus+'G','#82ffbe');
    sfx(520,880,.26,'triangle',.06);
    if(run.wave===20&&!run.won){
@@ -259,13 +335,24 @@ function step(dt){
   }
  }
 
+ // Napalm burning pools (Mortar Evo A)
+ for(let i=run.pools.length-1;i>=0;i--){
+  const pl=run.pools[i];pl.life-=sDt;pl.tick-=sDt;
+  if(pl.life<=0){run.pools.splice(i,1);continue}
+  if(pl.tick<=0){
+   pl.tick=.3;
+   for(const e of run.enemies)if(e.hp>0&&Math.hypot(e.x-pl.x,e.y-pl.y)<pl.r)damageEnemy(e,pl.dmg);
+  }
+ }
+
  // Enemies
  for(let i=run.enemies.length-1;i>=0;i--){
   const e=run.enemies[i];
   if(e.hp<=0){run.enemies.splice(i,1);continue}
   if(e.hit>0)e.hit-=sDt;
   if(e.slow>0)e.slow=Math.max(0,e.slow-sDt);
-  const spd=e.spd*(e.slow>0?.48:1);
+  if(e.stun>0){e.stun=Math.max(0,e.stun-sDt);continue}
+  const spd=e.spd*(e.slow>0?(e.slowAmt||.48):1);
   e.dist+=spd*sDt;
   const lane=run.map.lanes[e.lane];
   if(e.dist>=lane.length-1){
@@ -287,13 +374,19 @@ function step(dt){
   const st=towerStats(t),[tx,ty]=tileCenter(t.cx,t.cy);
   const tgt=pickTarget(t,st);
   if(t.type===3){
-   // Laser beam ramps up damage over time on locked target
+   // Laser beam ramps up damage over time on locked target (Evo B: max 4x, Evo A: dual prism beams)
    if(tgt){
+    const maxHeat=t.lv===4&&t.branch==='B'?4.0:2.2;
     t.ang=Math.atan2(tgt.y-ty,tgt.x-tx);
-    t.heat=t.lock===tgt?Math.min(2.2,(t.heat||1)+sDt*.55):1;
+    t.heat=t.lock===tgt?Math.min(maxHeat,(t.heat||1)+sDt*(t.lv===4&&t.branch==='B'?.95:.55)):1;
     t.lock=tgt;t.beam=tgt;
     damageEnemy(tgt,st.dmg*t.heat*sDt);
-   }else{t.beam=null;t.lock=null;t.heat=1}
+    if(t.lv===4&&t.branch==='A'){
+     const tgt2=pickTarget(t,st,tgt);
+     t.beam2=tgt2;
+     if(tgt2)damageEnemy(tgt2,st.dmg*t.heat*.72*sDt);
+    }else t.beam2=null;
+   }else{t.beam=null;t.beam2=null;t.lock=null;t.heat=1}
    continue;
   }
   t.cd-=sDt;
@@ -302,20 +395,44 @@ function step(dt){
    if(t.cd<=0){
     t.cd=st.rate;t.recoil=1;
     const b=TOWERS[t.type];
+    const col=t.lv===4&&t.branch?EVOS[t.type][t.branch==='A'?0:1].col:b.col;
     if(t.type===4){
-     // Instant sniper railgun
-     damageEnemy(tgt,st.dmg);
-     run.fx.push({t:'rail',x1:tx,y1:ty,x2:tgt.x,y2:tgt.y,col:b.col,life:.22,max:.22});
+     if(t.lv===4&&t.branch==='A'){
+      // Piercing Railgun hits every enemy along ray
+      const ang=Math.atan2(tgt.y-ty,tgt.x-tx),len=st.range*1.12;
+      const ex=tx+Math.cos(ang)*len,ey=ty+Math.sin(ang)*len;
+      for(const e of run.enemies){
+       if(e.hp<=0)continue;
+       const rx=e.x-tx,ry=e.y-ty,along=rx*Math.cos(ang)+ry*Math.sin(ang),perp=Math.abs(-rx*Math.sin(ang)+ry*Math.cos(ang));
+       if(along>=0&&along<=len&&perp<=ts*.48)damageEnemy(e,st.dmg);
+      }
+      run.fx.push({t:'rail',x1:tx,y1:ty,x2:ex,y2:ey,col,life:.26,max:.26});
+     }else if(t.lv===4&&t.branch==='B'&&rnd()<.35){
+      // Critical Cannon: 2.6x crit + brief stun
+      tgt.stun=Math.max(tgt.stun||0,.45);
+      damageEnemy(tgt,st.dmg*2.6);
+      addText(tgt.x,tgt.y-18,'⚡CRIT!','#ffe866');
+      run.fx.push({t:'rail',x1:tx,y1:ty,x2:tgt.x,y2:tgt.y,col:'#ffe866',life:.24,max:.24});
+     }else{
+      damageEnemy(tgt,st.dmg);
+      run.fx.push({t:'rail',x1:tx,y1:ty,x2:tgt.x,y2:tgt.y,col,life:.22,max:.22});
+     }
      sfx(820,240,.13,'sawtooth',.045);
     }else if(t.type===1){
      // Frost nova pulse hitting target & nearby
+     const fr=ts*(t.lv===4&&t.branch==='B'?1.55:1.15);
+     const slowAmt=t.lv===4&&t.branch==='A'?.32:.48;
      for(const e of run.enemies){
-      if(Math.hypot(e.x-tgt.x,e.y-tgt.y)<ts*1.15){e.slow=2.3;damageEnemy(e,st.dmg)}
+      if(Math.hypot(e.x-tgt.x,e.y-tgt.y)<fr){
+       e.slow=2.6;e.slowAmt=Math.min(e.slowAmt||.48,slowAmt);
+       if(t.lv===4&&t.branch==='A'&&!e.boss)e.stun=Math.max(e.stun||0,.6);
+       damageEnemy(e,st.dmg);
+      }
      }
-     run.fx.push({t:'ring',x:tgt.x,y:tgt.y,r:4,maxR:ts*1.15,col:'#8ef6ff',life:.3,max:.3});
+     run.fx.push({t:'ring',x:tgt.x,y:tgt.y,r:4,maxR:fr,col,life:.32,max:.32});
      sfx(620,980,.09,'sine',.035);
     }else{
-     run.shots.push({x:tx,y:ty,tgt,tx:tgt.x,ty:tgt.y,spd:t.type===2?255:430,dmg:st.dmg,aoe:st.aoe,col:b.col,type:t.type});
+     run.shots.push({x:tx,y:ty,tgt,tx:tgt.x,ty:tgt.y,spd:t.type===2?255:t.lv===4&&t.branch==='A'?540:430,dmg:st.dmg,aoe:st.aoe,col,type:t.type,evo:t.lv===4?t.branch:''});
      sfx(t.type===2?210:680,t.type===2?95:420,.06,'triangle',.025);
     }
    }
@@ -331,9 +448,29 @@ function step(dt){
    if(s.aoe>0){
     for(const e of run.enemies)if(e.hp>0&&Math.hypot(e.x-s.tx,e.y-s.ty)<s.aoe)damageEnemy(e,s.dmg);
     run.fx.push({t:'ring',x:s.tx,y:s.ty,r:6,maxR:s.aoe,col:s.col,life:.28,max:.28});
+    if(s.type===2&&s.evo==='A'&&run.pools.length<6){
+     run.pools.push({x:s.tx,y:s.ty,r:s.aoe*.9,life:3.5,max:3.5,tick:.2,dmg:s.dmg*.24});
+    }
     sfx(150,70,.12,'sawtooth',.04);
    }else if(s.tgt&&s.tgt.hp>0){
     damageEnemy(s.tgt,s.dmg);
+    if(s.type===0&&s.evo==='B'){
+     // Chain Plasma jumps to 2 nearby enemies
+     let last=s.tgt,hitSet=new Set([s.tgt]);
+     for(let j=0;j<2;j++){
+      let nextE=null,bd=ts*2.2;
+      for(const e of run.enemies){
+       if(e.hp<=0||hitSet.has(e))continue;
+       const d0=Math.hypot(e.x-last.x,e.y-last.y);
+       if(d0<bd){bd=d0;nextE=e}
+      }
+      if(!nextE)break;
+      hitSet.add(nextE);
+      damageEnemy(nextE,s.dmg*.65);
+      run.fx.push({t:'chain',x1:last.x,y1:last.y,x2:nextE.x,y2:nextE.y,col:'#c694ff',life:.18,max:.18});
+      last=nextE;
+     }
+    }
    }
    run.shots.splice(i,1);
   }else{
@@ -442,20 +579,30 @@ function draw(){
   g.beginPath();g.arc(px,py,st.range,0,TAU);g.fill();g.stroke();
  }
 
+ // Napalm burning pools (Mortar Evo A)
+ for(const pl of run.pools){
+  const a=Math.min(1,pl.life/1.0);
+  g.save();g.globalCompositeOperation='lighter';
+  const pg=g.createRadialGradient(pl.x,pl.y,3,pl.x,pl.y,pl.r);
+  pg.addColorStop(0,'rgba(255,224,108,'+(a*.65)+')');pg.addColorStop(.55,'rgba(255,96,32,'+(a*.42)+')');pg.addColorStop(1,'rgba(255,40,10,0)');
+  g.fillStyle=pg;g.beginPath();g.arc(pl.x,pl.y,pl.r,0,TAU);g.fill();g.restore();
+ }
+
  // Illustrated Rotating Turrets with upgrade halo, recoil & pop bounce
  for(const t of run.towers){
   const [px,py]=tileCenter(t.cx,t.cy),b=TOWERS[t.type],img=IMG.towers[t.type];
+  const eCol=t.lv===4&&t.branch?EVOS[t.type][t.branch==='A'?0:1].col:b.col;
   if(t.recoil>0)t.recoil=Math.max(0,t.recoil-.08);
   const popSc=t.pop>0?1+Math.sin(t.pop*Math.PI)*.26:1;
   g.save();g.translate(px,py);g.scale(popSc,popSc);
   // Tech pedestal shadow + upgrade ring
   g.fillStyle='rgba(0,0,0,.52)';g.beginPath();g.arc(0,3,ts*.42,0,TAU);g.fill();
-  g.fillStyle='#0a172c';g.strokeStyle=t.lv===3?'#ffe278':t.lv===2?'#92f8ff':b.col+'99';g.lineWidth=t.lv===3?2.8:1.8;
+  g.fillStyle='#0a172c';g.strokeStyle=t.lv===4?eCol:t.lv===3?'#ffe278':t.lv===2?'#92f8ff':b.col+'99';g.lineWidth=t.lv>=3?2.8:1.8;
   g.beginPath();g.arc(0,0,ts*.40,0,TAU);g.fill();g.stroke();
   if(t.lv>=2){
-   g.save();g.rotate(clock*(t.lv===3?1.2:.7));g.setLineDash([5,5]);
-   g.strokeStyle=t.lv===3?'#ffd85c88':'#75f5ff66';g.lineWidth=1.5;
-   g.beginPath();g.arc(0,0,ts*.46,0,TAU);g.stroke();g.restore();
+   g.save();g.rotate(clock*(t.lv===4?2.0:t.lv===3?1.2:.7));g.setLineDash([5,5]);
+   g.strokeStyle=t.lv===4?eCol:t.lv===3?'#ffd85c88':'#75f5ff66';g.lineWidth=t.lv===4?2.2:1.5;
+   g.beginPath();g.arc(0,0,ts*(t.lv===4?.49:.46),0,TAU);g.stroke();g.restore();
   }
   g.rotate(t.ang||0);
   const kick=(t.recoil||0)*3.8;
@@ -463,36 +610,40 @@ function draw(){
    const sz=ts*(t.type===3||t.type===4?1.62:1.42);
    g.drawImage(img,-sz/2-kick,-sz/2,sz,sz);
   }else{
-   g.fillStyle=b.col;g.beginPath();g.arc(0,0,ts*.3,0,TAU);g.fill();
+   g.fillStyle=eCol;g.beginPath();g.arc(0,0,ts*.3,0,TAU);g.fill();
   }
   // Muzzle flash on recent fire
   if((t.recoil||0)>.5){
    g.globalCompositeOperation='lighter';
    const fx=ts*.44,fr=ts*.22*t.recoil;
    const fg=g.createRadialGradient(fx,0,1,fx,0,fr);
-   fg.addColorStop(0,'#fff');fg.addColorStop(.5,b.col);fg.addColorStop(1,'rgba(0,0,0,0)');
+   fg.addColorStop(0,'#fff');fg.addColorStop(.5,eCol);fg.addColorStop(1,'rgba(0,0,0,0)');
    g.fillStyle=fg;g.beginPath();g.arc(fx,0,fr,0,TAU);g.fill();
   }
   g.restore();
   // Level pips
   for(let k=0;k<t.lv;k++){
-   g.fillStyle='#ffe282';g.strokeStyle='#151226';g.lineWidth=1;
-   g.beginPath();g.arc(px+(k-(t.lv-1)/2)*6.8,py+ts*.38,2.4,0,TAU);g.fill();g.stroke();
+   g.fillStyle=t.lv===4?'#fff08a':'#ffe282';g.strokeStyle='#151226';g.lineWidth=1;
+   g.beginPath();g.arc(px+(k-(t.lv-1)/2)*6.2,py+ts*.38,t.lv===4?2.7:2.4,0,TAU);g.fill();g.stroke();
   }
  }
 
- // Active laser beams (additive glow)
+ // Active laser beams (additive glow; dual beam for Evo A Prism!)
  for(const t of run.towers){
   if(t.type===3&&t.beam&&t.beam.hp>0){
    const [px,py]=tileCenter(t.cx,t.cy);
-   g.save();g.globalCompositeOperation='lighter';g.lineCap='round';
-   g.strokeStyle='rgba(255,66,214,.48)';g.lineWidth=9+(t.heat-1)*5;
-   g.beginPath();g.moveTo(px,py);g.lineTo(t.beam.x,t.beam.y);g.stroke();
-   g.strokeStyle='#fff';g.lineWidth=2.4;
-   g.beginPath();g.moveTo(px,py);g.lineTo(t.beam.x,t.beam.y);g.stroke();
-   const ig=g.createRadialGradient(t.beam.x,t.beam.y,1,t.beam.x,t.beam.y,13);
-   ig.addColorStop(0,'#fff');ig.addColorStop(.5,'#ff66e0');ig.addColorStop(1,'rgba(255,60,200,0)');
-   g.fillStyle=ig;g.beginPath();g.arc(t.beam.x,t.beam.y,13,0,TAU);g.fill();g.restore();
+   const beams=t.beam2&&t.beam2.hp>0?[t.beam,t.beam2]:[t.beam];
+   const bCol=t.lv===4&&t.branch==='A'?'rgba(90,255,232,.56)':t.lv===4&&t.branch==='B'?'rgba(255,66,138,.62)':'rgba(255,66,214,.48)';
+   for(const bm of beams){
+    g.save();g.globalCompositeOperation='lighter';g.lineCap='round';
+    g.strokeStyle=bCol;g.lineWidth=9+(t.heat-1)*4.5;
+    g.beginPath();g.moveTo(px,py);g.lineTo(bm.x,bm.y);g.stroke();
+    g.strokeStyle='#fff';g.lineWidth=2.4;
+    g.beginPath();g.moveTo(px,py);g.lineTo(bm.x,bm.y);g.stroke();
+    const ig=g.createRadialGradient(bm.x,bm.y,1,bm.x,bm.y,13);
+    ig.addColorStop(0,'#fff');ig.addColorStop(.5,bCol);ig.addColorStop(1,'rgba(255,60,200,0)');
+    g.fillStyle=ig;g.beginPath();g.arc(bm.x,bm.y,13,0,TAU);g.fill();g.restore();
+   }
   }
  }
 
@@ -513,7 +664,7 @@ function draw(){
    const sz=r*(e.kind==='mini'?2.2:e.boss?2.75:2.9);
    g.drawImage(img,-sz/2,-sz/2,sz,sz);
    if(e.hit>0){g.globalCompositeOperation='lighter';g.globalAlpha=.75;g.drawImage(img,-sz/2,-sz/2,sz,sz)}
-   else if(e.slow>0){g.globalCompositeOperation='lighter';g.globalAlpha=.35;g.drawImage(img,-sz/2,-sz/2,sz,sz)}
+   else if(e.stun>0||e.slow>0){g.globalCompositeOperation='lighter';g.globalAlpha=.42;g.drawImage(img,-sz/2,-sz/2,sz,sz)}
   }else{
    g.fillStyle=e.hit>0?'#fff':e.col;g.beginPath();g.arc(0,0,r,0,TAU);g.fill();
   }
@@ -525,12 +676,12 @@ function draw(){
   // Crisp HP bar
   const bw=Math.max(18,r*1.95),pct=cl(e.hp/e.maxHp,0,1);
   g.fillStyle='#060e20e6';g.fillRect(-bw/2,-r-10,bw,4.5);
-  g.fillStyle=e.boss?'#ff5c8a':e.slow>0?'#6ce8ff':'#62f5a8';
+  g.fillStyle=e.boss?'#ff5c8a':e.stun>0?'#92f8ff':e.slow>0?'#6ce8ff':'#62f5a8';
   g.fillRect(-bw/2+1,-r-9,(bw-2)*pct,2.5);
   g.restore();
  }
 
- // Glowing Projectiles & FX (including sparks!)
+ // Glowing Projectiles & FX (including sparks, chain lightning & orbital pillars!)
  g.save();g.globalCompositeOperation='lighter';
  for(const s of run.shots){
   const sr=s.type===2?7.5:5;
@@ -545,9 +696,16 @@ function draw(){
    g.strokeStyle=f.col;g.globalAlpha=a*.9;g.lineWidth=3*a+1;
    g.beginPath();g.arc(f.x,f.y,rr,0,TAU);g.stroke();
    g.fillStyle=f.col;g.globalAlpha=a*.22;g.beginPath();g.arc(f.x,f.y,rr*.7,0,TAU);g.fill();
-  }else if(f.t==='rail'){
-   g.globalAlpha=a;g.strokeStyle=f.col;g.lineWidth=7*a;g.beginPath();g.moveTo(f.x1,f.y1);g.lineTo(f.x2,f.y2);g.stroke();
-   g.strokeStyle='#fff';g.lineWidth=2.4*a;g.stroke();
+  }else if(f.t==='rail'||f.t==='chain'){
+   g.globalAlpha=a;g.strokeStyle=f.col;g.lineWidth=(f.t==='chain'?5:7)*a;g.beginPath();g.moveTo(f.x1,f.y1);
+   if(f.t==='chain')g.lineTo((f.x1+f.x2)/2+(Math.random()-.5)*14,(f.y1+f.y2)/2+(Math.random()-.5)*14);
+   g.lineTo(f.x2,f.y2);g.stroke();
+   g.strokeStyle='#fff';g.lineWidth=2.2*a;g.stroke();
+  }else if(f.t==='pillar'){
+   const pg=g.createLinearGradient(f.x-f.r*.5,0,f.x+f.r*.5,0);
+   pg.addColorStop(0,'rgba(255,180,70,0)');pg.addColorStop(.5,'rgba(255,248,200,'+a+')');pg.addColorStop(1,'rgba(255,180,70,0)');
+   g.globalAlpha=a;g.fillStyle=pg;g.fillRect(f.x-f.r*.5,0,f.r,f.y+8);
+   g.fillStyle='rgba(255,220,120,'+(a*.6)+')';g.beginPath();g.arc(f.x,f.y,f.r*(1.15-a*.25),0,TAU);g.fill();
   }else if(f.t==='spark'){
    g.globalAlpha=a;g.fillStyle=f.col;
    g.beginPath();g.arc(f.x,f.y,f.r*a,0,TAU);g.fill();
@@ -607,8 +765,21 @@ function renderHud(){
  hudEl.querySelector('.df-pill.w').textContent='W'+run.wave+(run.endless?'∞':'/20');
  hudEl.querySelector('.df-pill.hp').textContent='♥ '+run.lives;
  hudEl.querySelector('.df-pill.g').textContent='◆ '+run.gold;
- hudEl.querySelector('[data-act="spd"]').textContent=run.speed+'×';
- hudEl.querySelector('[data-act="spd"]').classList.toggle('on',run.speed===2);
+ const sb=hudEl.querySelector('[data-act="spd"]');
+ sb.textContent=run.speed+'×';
+ sb.classList.toggle('on',run.speed===2);
+ sb.classList.toggle('fast3',run.speed===3);
+ const eb=hudEl.querySelector('[data-act="emp"]'),kb=hudEl.querySelector('[data-act="strike"]');
+ if(eb&&run.skills){
+  eb.disabled=run.skills.emp>0;
+  eb.textContent=run.skills.emp>0?Math.ceil(run.skills.emp)+'s':'⚡';
+  eb.classList.toggle('rdy',run.skills.emp<=0);
+ }
+ if(kb&&run.skills){
+  kb.disabled=run.skills.strike>0;
+  kb.textContent=run.skills.strike>0?Math.ceil(run.skills.strike)+'s':'☄';
+  kb.classList.toggle('rdy',run.skills.strike<=0);
+ }
  const wb=el?.querySelector('.df-waveinfo');
  if(wb){
   const boss=run.enemies.find(e=>e.boss&&e.hp>0);
@@ -620,7 +791,7 @@ function renderHud(){
   }else{
    wb.classList.remove('boss');
    if(run.wave===0){
-    top.innerHTML='<b>작전 준비</b><span>포탑 배치 후 웨이브를 시작하세요</span>';
+    top.innerHTML=`<b>다음 W1</b><span>${waveSummary(1)}</span>`;
     fill.style.width='0%';
    }else if(run.waveActive){
     const rem=run.enemies.length+run.queue.reduce((a,q)=>a+q.count,0);
@@ -628,7 +799,7 @@ function renderHud(){
     top.innerHTML=`<b>WAVE ${run.wave}${run.endless?'∞':'/20'}</b><span>남은 적 ${rem}기 · 격파 ${run.waveKilled}/${run.waveTotal}</span>`;
     fill.style.width=Math.round(pct*100)+'%';
    }else{
-    top.innerHTML=`<b>웨이브 ${run.wave} 클리어</b><span>다음 웨이브 ${Math.max(0,Math.ceil(run.nextCd))}초</span>`;
+    top.innerHTML=`<b>다음 W${run.wave+1} (${Math.max(0,Math.ceil(run.nextCd))}s)</b><span>${waveSummary(run.wave+1)}</span>`;
     fill.style.width='100%';
    }
   }
@@ -640,27 +811,46 @@ function renderDockLight(){
  const wb=dockEl.querySelector('.df-wavebar span'),go=dockEl.querySelector('.df-wavebar button');
  if(wb&&go){
   if(run.waveActive){wb.textContent='적 '+run.enemies.length+'기 진행 중 · 빈 칸 탭 후 포탑 설치';go.hidden=true}
-  else{wb.textContent=run.wave===0?'포탑을 배치한 뒤 시작하세요':'다음 웨이브 '+Math.max(0,Math.ceil(run.nextCd))+'초';go.hidden=false;go.textContent=run.wave===0?'1웨이브 시작':'지금 호출 (+G)'}
+  else{wb.textContent='다음 W'+(run.wave+1)+': '+waveSummary(run.wave+1);go.hidden=false;go.textContent=run.wave===0?'1웨이브 시작':'지금 호출 (+G)'}
  }
  dockEl.querySelectorAll('.df-tw').forEach((b,i)=>{b.disabled=run.gold<TOWERS[i].cost});
- const upBtn=dockEl.querySelector('[data-tact="up"]');
- if(upBtn&&run.selTower&&run.selTower.lv<3)upBtn.disabled=run.gold<upCost(run.selTower);
+ if(run.selTower){
+  const cost=upCost(run.selTower);
+  const upBtn=dockEl.querySelector('[data-tact="up"]');
+  if(upBtn)upBtn.disabled=run.gold<cost;
+  const eA=dockEl.querySelector('[data-tact="evoA"]'),eB=dockEl.querySelector('[data-tact="evoB"]');
+  if(eA)eA.disabled=run.gold<cost;
+  if(eB)eB.disabled=run.gold<cost;
+ }
 }
 
 function renderDock(){
  if(!dockEl||!run)return;
  if(run.selTower){
-  const t=run.selTower,b=TOWERS[t.type],st=towerStats(t),max=t.lv>=3,cost=max?0:upCost(t);
+  const t=run.selTower,b=TOWERS[t.type],st=towerStats(t),cost=upCost(t);
+  if(t.lv===3){
+   const evs=EVOS[t.type];
+   dockEl.innerHTML=`<div class="df-sel evoPick">
+    <div class="df-sel-info"><b>${b.name} Lv.3 진화 선택 (◆${cost})</b><span>두 갈래 특화 진화 중 선택 · 판매 +${sellVal(t)}</span></div>
+    <div class="df-evo-btns">
+     <button class="evo" data-tact="evoA" ${run.gold<cost?'disabled':''}><b>${evs[0].name}</b><small>${evs[0].desc}</small></button>
+     <button class="evo b" data-tact="evoB" ${run.gold<cost?'disabled':''}><b>${evs[1].name}</b><small>${evs[1].desc}</small></button>
+     <button class="sell" data-tact="sell">판매</button>
+    </div>
+   </div>`;
+   return;
+  }
+  const max=t.lv>=4,desc=t.lv===4&&t.branch?EVOS[t.type][t.branch==='A'?0:1].desc:b.desc;
   dockEl.innerHTML=`<div class="df-sel">
-   <div class="df-sel-info"><b>${b.name} Lv.${t.lv}</b><span>피해 ${Math.round(st.dmg)} · ${b.desc}</span></div>
+   <div class="df-sel-info"><b>${towerName(t)} ${max?'★MAX':'Lv.'+t.lv}</b><span>피해 ${Math.round(st.dmg)} · ${desc}</span></div>
    <div class="df-sel-btns">
-    <button class="up" data-tact="up" ${max||run.gold<cost?'disabled':''}>${max?'최대':'강화 '+cost}</button>
+    ${max?'':`<button class="up" data-tact="up" ${run.gold<cost?'disabled':''}>강화 ${cost}</button>`}
     <button data-tact="mode">${TARGET_MODES[t.mode]}</button>
     <button class="sell" data-tact="sell">판매 +${sellVal(t)}</button>
    </div>
   </div>`;
  }else{
-  const hint=run.armed>=0?'['+TOWERS[run.armed].name+'] 빈 칸을 탭해 설치 (다시 눌러 해제)':run.waveActive?'적 진행 중 · 빈 칸 탭 후 포탑 설치':'포탑을 배치한 뒤 시작하세요';
+  const hint=run.armed>=0?'['+TOWERS[run.armed].name+'] 빈 칸을 탭해 설치 (다시 눌러 해제)':run.waveActive?'적 진행 중 · 빈 칸 탭 후 포탑 설치':'다음 W'+(run.wave+1)+': '+waveSummary(run.wave+1);
   dockEl.innerHTML=`<div class="df-wavebar"><span>${hint}</span><button data-tact="wave" ${run.waveActive?'hidden':''}>${run.wave===0?'1웨이브 시작':'지금 호출 (+G)'}</button></div>
    <div class="df-build">${TOWERS.map((tw,i)=>`<button class="df-tw ${run.armed===i?'armed':''}" data-tw="${i}" ${run.gold<tw.cost?'disabled':''}><img src="df-t${i}.webp" alt=""><b>${tw.name}</b><em>${tw.cost}G</em></button>`).join('')}</div>`;
  }
@@ -670,7 +860,7 @@ function placeTower(cx,cy,type){
  const tw=TOWERS[type];if(run.gold<tw.cost)return false;
  if(run.map.pathSet.has(cx+','+cy)||run.towers.some(t=>t.cx===cx&&t.cy===cy))return false;
  run.gold-=tw.cost;
- const t={cx,cy,type,lv:1,spent:tw.cost,cd:.1,ang:0,recoil:0,pop:1,mode:0,beam:null,lock:null,heat:1};
+ const t={cx,cy,type,lv:1,branch:'',spent:tw.cost,cd:.1,ang:0,recoil:0,pop:1,mode:0,beam:null,beam2:null,lock:null,heat:1};
  run.towers.push(t);
  run.fx.push({t:'ring',x:(cx+.5)*ts,y:(cy+.5)*ts,r:4,maxR:ts*.75,col:tw.col,life:.25,max:.25});
  addSparks((cx+.5)*ts,(cy+.5)*ts,tw.col,6,85);
@@ -709,7 +899,7 @@ function renderSheet(){
    <div class="df-stats-grid"><div><b>${Math.max(...d.bestWave)}W</b><small>최고 웨이브</small></div><div><b>${d.bestScore}</b><small>최고 점수</small></div><div><b>${d.clears.filter(Boolean).length}/3</b><small>맵 제패</small></div></div>
    <div class="df-maps">${MAPS.map((m,i)=>`<button class="df-map ${d.map===i?'on':''}" data-map="${i}"><canvas width="90" height="130"></canvas><b>${m.name}</b><span>${d.clears[i]?'★ 제패':'최고 '+d.bestWave[i]+'W'}</span></button>`).join('')}</div>
    <button class="go" data-act="start">작전 시작</button>
-   <div class="df-tip">빈 칸에 포탑 5종을 배치·강화해 20웨이브를 방어하세요</div>
+   <div class="df-tip">포탑 2갈래 특화 진화 · EMP/궤도 포격 · 3배속 지원!</div>
   </div>`;
   sheetEl.querySelectorAll('.df-map canvas').forEach((c,i)=>drawMiniMap(c,i));
  }else if(state==='pause'){
@@ -761,7 +951,7 @@ function open(){
  if(el)return;
  loadData();screen='defense';hiddenPause=false;run=null;state='title';
  el=document.createElement('div');el.id='defense';
- el.innerHTML=`<div class="df-hud"><button data-act="exit" aria-label="일시정지">❚❚</button><div class="df-stats"><span class="df-pill w">W0/20</span><span class="df-pill hp">♥ 20</span><span class="df-pill g">◆ 135</span></div><div class="df-ctrl"><button data-act="spd">1×</button></div></div>
+ el.innerHTML=`<div class="df-hud"><button data-act="exit" aria-label="일시정지">❚❚</button><div class="df-stats"><span class="df-pill w">W0/20</span><span class="df-pill hp">♥ 20</span><span class="df-pill g">◆ 135</span></div><div class="df-ctrl"><button data-act="emp" class="df-sk rdy" aria-label="EMP 충격파">⚡</button><button data-act="strike" class="df-sk strike rdy" aria-label="궤도 포격">☄</button><button data-act="spd">1×</button></div></div>
   <div class="df-stage"><div class="df-waveinfo"><div class="df-wtop"><b>작전 준비</b><span>포탑 배치 후 웨이브를 시작하세요</span></div><div class="df-wbar"><i></i></div></div><canvas></canvas></div>
   <div class="df-dock"></div>
   <div class="df-sheet"></div>`;
@@ -771,7 +961,9 @@ function open(){
  hudEl.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.act==='exit'){if(state==='play'){state='pause';renderSheet()}}
-  else if(b.dataset.act==='spd'&&run){run.speed=run.speed===1?2:1;renderHud()}
+  else if(b.dataset.act==='spd'&&run){run.speed=run.speed===1?2:run.speed===2?3:1;renderHud()}
+  else if(b.dataset.act==='emp')castSkill('emp');
+  else if(b.dataset.act==='strike')castSkill('strike');
  };
  dockEl.onclick=e=>{
   const b=e.target.closest('button');if(!b||!run)return;
@@ -791,6 +983,16 @@ function open(){
     run.fx.push({t:'ring',x:tx,y:ty,r:6,maxR:ts*.95,col:'#ffe278',life:.34,max:.34});
     addSparks(tx,ty,'#ffe278',10,120);
     sfx(520,860,.12,'triangle',.055);renderHud();renderDock();
+   }
+  }else if((act==='evoA'||act==='evoB')&&run.selTower&&run.selTower.lv===3){
+   const cost=upCost(run.selTower);
+   if(run.gold>=cost){
+    const t=run.selTower;run.gold-=cost;t.spent+=cost;t.lv=4;t.branch=act==='evoA'?'A':'B';t.pop=1.2;
+    const ev=EVOS[t.type][t.branch==='A'?0:1],[tx,ty]=tileCenter(t.cx,t.cy);
+    run.fx.push({t:'ring',x:tx,y:ty,r:8,maxR:ts*1.3,col:ev.col,life:.42,max:.42});
+    addSparks(tx,ty,ev.col,18,160);
+    addText(tx,ty-14,'★ '+ev.name,ev.col);
+    sfx(580,1040,.18,'triangle',.07);hub.buzz?.(24);renderHud();renderDock();
    }
   }else if(act==='mode'&&run.selTower){
    run.selTower.mode=(run.selTower.mode+1)%TARGET_MODES.length;renderDock();

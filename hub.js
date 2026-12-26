@@ -2,9 +2,9 @@ const hub=(()=>{
 const read=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}};
 const key='hanpan.hub.6',d={fav:[],recent:[],stats:{},eyes:{},ears:{},dice:Array(6).fill(0),quad:0,...read(key)};
 const write=()=>{try{localStorage.setItem(key,JSON.stringify(d))}catch{}};
-let current,at,offset=0,filter=0,ctx,toastTimer;
-const names='오목|장기|알까기|가위바위보|주사위|해적통|구슬 경주|주차 대결|활쏘기|눈대중 테스트|기록 도전|감각 도전|별빛 망토|별빛 블록'.split('|').concat(five.names,'스트레스 해소','괴수 대소동','물고기 키우기','별빛 서바이버','네온 디펜스','행성 합체');
-const genres=['보드','보드','아케이드','파티','파티','파티','파티','파티','파티','감각','액션','감각','액션','퍼즐','아케이드','액션','퍼즐','액션','액션','액션','힐링','액션','힐링','액션','전략','퍼즐'];
+let current,at,offset=0,filter=0,ctx,toastTimer,reviewTimer=0;
+const names='오목|장기|알까기|가위바위보|주사위|해적통|구슬 경주|주차 대결|활쏘기|눈대중 테스트|기록 도전|감각 도전|별빛 망토|별빛 블록'.split('|').concat(five.names,'스트레스 해소','괴수 대소동','물고기 키우기','별빛 서바이버','네온 디펜스','행성 합체','별빛 2048','블록 블라스트','네온 지뢰찾기','별빛 솔리테어','별빛 버블','별빛 스도쿠');
+const genres=['보드','보드','아케이드','파티','파티','파티','파티','파티','파티','감각','액션','감각','액션','퍼즐','아케이드','액션','퍼즐','액션','액션','액션','힐링','액션','힐링','액션','전략','퍼즐','퍼즐','퍼즐','두뇌','카드','아케이드','두뇌'];
 const genre=i=>genres[i]||'게임';
 const stat=i=>d.stats[i]??={count:0,time:0,w:0,total:0,run:0,peak:0};
 const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -114,6 +114,7 @@ function rankInfo(){
  return {lv,title,xp,nextXp,prevXp,pct:pctVal,totalOpens,totalMin,masterEarned,earnedCount};
 }
 function close(silent=false){
+ clearInterval(reviewTimer);reviewTimer=0;
  const x=document.getElementById('sheet6');
  if(!x)return false;
  x.remove();document.body.classList.remove('sheetOpen');
@@ -138,7 +139,7 @@ function apply(k,fromUser=false){
  let count=0;
  for(const c of cards()){
   const i=id(c);
-  c.hidden=k>0&&![[],d.fav,d.recent,[0,1,13,24,25],[2,10,12,14,15,16,17,18,19,20,21,22,23],[3,4,5,6,7,8],[9,11,20]][k].includes(i);
+  c.hidden=k>0&&![[],d.fav,d.recent,[0,1,13,24,25,26,27,28,29,31],[2,10,12,14,15,16,17,18,19,20,21,22,23,30],[3,4,5,6,7,8],[9,11,20]][k].includes(i);
   c.style.order=k===2?d.recent.indexOf(i)+1:'';
   if(!c.hidden)count++;
   let b=c.querySelector('.fav');b.textContent=d.fav.includes(i)?'★':'☆';b.setAttribute('aria-pressed',d.fav.includes(i))
@@ -167,6 +168,7 @@ function home(){
  }
  const keep=['o','j','f'].map(k=>saved(k)&&!saved(k).end);
  const cap=read('cape1');keep[12]=cap.lastStage||cap.at>1;keep[13]=read('hanpan.stardrop.v1').run;keep[25]=!!read('hanpan.planet1').run;
+ keep[26]=!!read('hanpan.g2048.v1').run;keep[27]=!!read('hanpan.blast1').run;keep[28]=!!read('hanpan.mine1').run;keep[29]=!!read('hanpan.solitaire1').run;keep[31]=!!read('hanpan.sudoku1').run;
  const h1=view.querySelector('h1');
  const orderHint=view.querySelector('.orderHint');
  const lobbyTop=document.createElement('div');
@@ -194,10 +196,15 @@ function home(){
 }
 function resume(i){
  sfx('tap');
- cards().find(c=>id(c)===i).querySelectorAll('button')[i<3?1:0].click();
+ cards().find(c=>id(c)===i)?.querySelectorAll('button')[i<3?1:0]?.click();
  if(i===13)document.querySelector('#sdDialog button.go')?.click();
  if(i===12)(document.querySelector('#panel>.resume:not([hidden])')||document.querySelector('#panel>.go'))?.click();
- if(i===25)document.querySelector('#planet .resume')?.click()
+ if(i===25)document.querySelector('#planet .resume')?.click();
+ if(i===26)document.querySelector('#g2048 .resume')?.click();
+ if(i===27)document.querySelector('#blast .resume')?.click();
+ if(i===28)document.querySelector('#mine .resume')?.click();
+ if(i===29)document.querySelector('#solitaire .resume')?.click();
+ if(i===31)document.querySelector('#sudoku .resume')?.click()
 }
 function settings(){
  const items=[
@@ -224,6 +231,17 @@ function toggle(k){
 }
 const pct=x=>Math.round(x*100)+'%';
 const bar=(val,max,cls='')=>'<div class="barTrack '+cls+'"><div class="barFill" style="width:'+Math.round(cl(val/Math.max(1,max),0,1)*100)+'%"></div></div>';
+function boardStatsHtml(kind){
+ const lvData=d.boardLv?.[kind]||{};
+ const lvs=typeof levels!=='undefined'?levels:['입문','쉬움','보통','어려움','최고수'];
+ const has=Object.values(lvData).some(x=>x&&x.t>0);
+ if(!has)return '<small class="muted">아직 난이도별 대국 기록이 없어요.</small>';
+ return '<div class="lvStats">'+lvs.map((name,i)=>{
+  const s=lvData[i];
+  if(!s||!s.t)return `<span class="lvPill"><b>${name}</b> —</span>`;
+  return `<span class="lvPill"><b>${name}</b> ${s.w}/${s.t} (${pct(s.w/s.t)})</span>`;
+ }).join('')+'</div>';
+}
 function report(){
  const cap=read('cape1'),block=read('hanpan.stardrop.v1');
  const eye=+localStorage.getItem('eye-all')||0;
@@ -235,6 +253,12 @@ function report(){
   ['행성 합체',planet.best().toLocaleString()+'점'],
   ['물고기 키우기',reef.best().toLocaleString()+'점'],
   ['괴수 대소동',festival.monster()+'동'],
+  ['별빛 2048',g2048.maxTile().toLocaleString()+'타일'],
+  ['블록 블라스트',blast.best().toLocaleString()+'점'],
+  ['네온 지뢰찾기',mine.best().toLocaleString()+'승'],
+  ['별빛 솔리테어',solitaire.best().toLocaleString()+'승'],
+  ['별빛 버블',bubble.best().toLocaleString()+'점'],
+  ['별빛 스도쿠',sudoku.best().toLocaleString()+'승'],
   ['별빛 블록',(block.best||0).toLocaleString()+'점'],
   ['별빛 망토',Math.min(30,(cap.at||1)-1)+'단계'],
   ['눈대중 평균',eye+'%'],
@@ -264,6 +288,11 @@ function report(){
    <p class="recInline">${five.records()} · ${challenges.map(([name],i)=>name+' '+recordBest(i)+'m').join(' · ')}</p>
    <h3 class="secTitle">감각별 정답률</h3>
    <div class="earBox">${analysis(['색깔','음 높이','절대음감','멜로디'])}</div>
+   <h3 class="secTitle">오목 · 장기 난이도별 승률</h3>
+   <div class="lvWrap">
+    <div class="lvGroup"><small>오목</small>${boardStatsHtml('o')}</div>
+    <div class="lvGroup"><small>장기</small>${boardStatsHtml('j')}</div>
+   </div>
    <details class="recDetails"><summary>전체 게임별 상세 이용 기록 (${names.length}종)</summary><div class="histList">${names.map((v,i)=>{let s=stat(i);return `<div class="histRow"><span><b>${v}</b><small>${s.count}회 · ${Math.floor(s.time/1000)}초${s.total?' · '+s.w+'승/'+s.total+'판 ('+pct(s.w/s.total)+', 최고 '+s.peak+'연승)':''}</small></span></div>`}).join('')}</div></details>`)
 }
 function analysis(labels){
@@ -277,7 +306,12 @@ function sample(type,i,v){let s=d[type][i]??={sum:0,n:0};s.sum+=v;s.n++;write()}
 function board(){
  if(!g.end||g.duo||g.counted)return;
  g.counted=true;let s=stat('ojf'.indexOf(g.kind));s.total++;
- if(g.end.startsWith(sideName(g.human)+' ')||g.end.includes('· '+sideName(g.human)+' 점수승')){s.w++;s.peak=Math.max(s.peak,++s.run)}else s.run=0;
+ const won=g.end.startsWith(sideName(g.human)+' ')||g.end.includes('· '+sideName(g.human)+' 점수승');
+ if(won){s.w++;s.peak=Math.max(s.peak,++s.run)}else s.run=0;
+ if(g.kind==='o'||g.kind==='j'){
+  d.boardLv??={};const b=d.boardLv[g.kind]??={};const lv=b[g.level]??={w:0,t:0};
+  lv.t++;if(won)lv.w++;
+ }
  write()
 }
 function tools(){
@@ -301,14 +335,45 @@ function tools(){
 }
 function hint(){let m=choose({...g,level:3});if(m){selected=m[1];render('추천 위치를 확인하고 착수하세요.')}}
 function review(){
+ clearInterval(reviewTimer);reviewTimer=0;
  const states=[...g.history,snapshot()],last=states.length-1;
- sheet('대국 복기','<canvas style="width:100%;border-radius:12px"></canvas><output style="display:block;text-align:center;margin:8px 0;color:#ffe29b;font-weight:700"></output><input type="range" min="0" max="'+last+'" value="'+last+'" style="width:100%;accent-color:#e5c378">');
- const el=document.querySelector('#sheet6'),slider=el.querySelector('input'),copy=el.querySelector('canvas');
- slider.oninput=()=>{
- const live=g,sel=selected;
- try{g={...live,...states[slider.value]};selected=-1;draw();const src=document.querySelector('#board');copy.width=src.width;copy.height=src.height;copy.getContext('2d').drawImage(src,0,0)}finally{g=live;selected=sel;draw()}
- el.querySelector('output').textContent=slider.value+' / '+last+'수'
- };slider.oninput()
+ sheet('대국 복기',
+  '<output class="revOut" style="display:block;text-align:center;margin:0 0 8px;color:#ffe29b;font-weight:800"></output>'+
+  '<canvas style="width:100%;border-radius:12px"></canvas>'+
+  '<input type="range" min="0" max="'+last+'" value="'+last+'" style="width:100%;margin-top:9px;accent-color:#e5c378">'+
+  '<div class="revBar"><button type="button" data-rev="first" aria-label="처음">⏮</button><button type="button" data-rev="prev" aria-label="이전 수">◀</button><button type="button" class="revPlay" data-rev="play">▶ 자동</button><button type="button" data-rev="next" aria-label="다음 수">▶</button><button type="button" data-rev="last" aria-label="마지막">⏭</button></div>');
+ const el=document.querySelector('#sheet6'),slider=el.querySelector('input'),copy=el.querySelector('canvas'),out=el.querySelector('.revOut');
+ const playBtn=el.querySelector('[data-rev="play"]'),btnFirst=el.querySelector('[data-rev="first"]'),btnPrev=el.querySelector('[data-rev="prev"]'),btnNext=el.querySelector('[data-rev="next"]'),btnLast=el.querySelector('[data-rev="last"]');
+ const stopAuto=()=>{clearInterval(reviewTimer);reviewTimer=0;if(playBtn)playBtn.textContent='▶ 자동'};
+ const paint=()=>{
+  const idx=Math.max(0,Math.min(last,+slider.value||0));
+  slider.value=idx;
+  const st=states[idx];
+  const live=g,sel=selected;
+  try{g={...live,...st};selected=-1;draw();const src=document.querySelector('#board');copy.width=src.width;copy.height=src.height;copy.getContext('2d').drawImage(src,0,0)}finally{g=live;selected=sel;draw()}
+  const turn=st.end?'종국':(idx===0?'초기 국면':sideName(-(st.side||1))+' 착수 후 · '+sideName(st.side||1)+' 차례');
+  out.textContent=idx+' / '+last+'수 · '+turn;
+  btnFirst.disabled=btnPrev.disabled=idx<=0;
+  btnNext.disabled=btnLast.disabled=idx>=last;
+ };
+ slider.oninput=()=>{stopAuto();paint()};
+ btnFirst.onclick=()=>{stopAuto();slider.value=0;paint()};
+ btnPrev.onclick=()=>{stopAuto();slider.value=Math.max(0,+slider.value-1);paint()};
+ btnNext.onclick=()=>{stopAuto();slider.value=Math.min(last,+slider.value+1);paint()};
+ btnLast.onclick=()=>{stopAuto();slider.value=last;paint()};
+ playBtn.onclick=()=>{
+  if(reviewTimer){stopAuto();return}
+  if(+slider.value>=last){slider.value=0;paint()}
+  playBtn.textContent='⏸ 정지';
+  reviewTimer=setInterval(()=>{
+   if(!el.isConnected){stopAuto();return}
+   const next=+slider.value+1;
+   if(next>last){stopAuto();return}
+   slider.value=next;paint();
+   if(next>=last)stopAuto();
+  },650);
+ };
+ paint()
 }
-return {index:id,sheet,flush,home,settings,toggle,close,report,apply,resume,board,tools,review,hint,analysis,sample,d,write,sound,buzz,clack,siren,sfx,toast,rankInfo,genre,names}
+return {index:id,sheet,flush,home,settings,toggle,close,report,apply,resume,board,tools,review,hint,analysis,sample,d,write,sound,buzz,clack,siren,sfx,toast,rankInfo,genre,names,boardStatsHtml}
 })();

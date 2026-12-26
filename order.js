@@ -10,6 +10,7 @@ const homeOrder=(()=>{
         if(Array.isArray(order)){
             if(!order.includes('괴수 대소동'))order.unshift('괴수 대소동');
             for(const g of ['행성 합체','네온 디펜스','별빛 서바이버'])if(!order.includes(g))order.unshift(g);
+            for(const g of ['별빛 스도쿠','별빛 버블','별빛 솔리테어','네온 지뢰찾기','블록 블라스트','별빛 2048'])if(!order.includes(g))order.unshift(g);
             const rank=card=>{
                 const i=order.indexOf(card.dataset.game);
                 return i<0?Infinity:i;

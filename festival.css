@@ -10,6 +10,12 @@
 .spotCard.df{background:linear-gradient(130deg,#12394e,#0e1b30 65%,#281c45);border-color:#61e8ff55}
 .spotCard.pl{background:linear-gradient(130deg,#3b2b1d,#171a33 65%,#2c1b47);border-color:#ffd07355}
 .spotCard.rf{background:linear-gradient(130deg,#114c61,#0d2538 70%);border-color:#67f5e055}
+.spotCard.g2{background:linear-gradient(130deg,#4a2e16,#19182e 65%,#2d1b3f);border-color:#ffc46b55}
+.spotCard.bl{background:linear-gradient(130deg,#331e59,#131d38 65%,#123650);border-color:#9e88ff55}
+.spotCard.mn{background:linear-gradient(130deg,#10424e,#0e1b2d 65%,#212d4a);border-color:#56e9ff55}
+.spotCard.sl{background:linear-gradient(130deg,#124632,#0e1f2c 65%,#1a293f);border-color:#62f0b255}
+.spotCard.bb{background:linear-gradient(130deg,#451f52,#161b34 65%,#173252);border-color:#f08bff55}
+.spotCard.sk{background:linear-gradient(130deg,#1b355e,#11182c 65%,#21294f);border-color:#7fb6ff55}
 .spotCard.df2{background:linear-gradient(130deg,#263954,#141d2f 70%);border-color:#90b4df44}
 .spotImg{width:62px;height:62px;border-radius:16px;object-fit:cover;border:1.5px solid #ffffff38;box-shadow:0 6px 14px #0008;display:block}
 .spotSprite{width:62px;height:62px;border-radius:16px;background:url(gallery-hd.webp) 0 0 / 500% 500% no-repeat;border:1.5px solid #ffffff38;box-shadow:0 6px 14px #0008}
@@ -77,6 +83,11 @@
 #sheet6 .bkBtns button{flex:1;margin:0;min-height:42px}
 #sheet6 .bkBtns .bkPri{background:linear-gradient(180deg,#ffe596,#d89a38);color:#231504;border-color:#fff2bd;font-weight:800}
 #sheet6 #msg9{font:600 12px system-ui;color:#8ff8dc;margin:8px 0 0}
+#sheet6 .bkCodeBox{margin-top:12px;border-radius:12px;background:#0d1726;border:1px solid #88a4c72e;padding:9px 11px}
+#sheet6 .bkCodeBox summary{font:700 12.5px system-ui;color:#ffe296;cursor:pointer}
+#sheet6 .bkCodeDesc{font:500 11.5px/1.45 system-ui;color:#9fb4cc;margin:8px 0 6px}
+#sheet6 #code9{width:100%;min-height:76px;resize:vertical;border-radius:10px;background:#091220;border:1px solid #88a4c738;color:#dce8f6;padding:8px 10px;font:500 11px/1.4 ui-monospace,monospace;user-select:text;-webkit-user-select:text}
+#sheet6 #codeMsg9{font:600 11.5px system-ui;color:#8ff8dc;margin:4px 0 0}
 /* Deep Ocean Skin Theme */
 body.ocean9:has(.hub){background:repeating-linear-gradient(113deg,#5bfbff06 0 4%,transparent 9% 16%),radial-gradient(ellipse at 17% 0%,#117784,#083353 41%,#051529 90%) fixed!important}
 .ocean9:has(.hub) header,.ocean9 .hub h1{color:#adfff1;text-shadow:0 0 16px #45ecd499}

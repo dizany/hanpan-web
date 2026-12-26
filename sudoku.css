@@ -1,0 +1,57 @@
+body:has(#sudoku){overflow:hidden}
+#sudoku{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(circle at 50% 0,#17326c,#0a132e 58%,#050918);color:#f3f7ff;font:13.5px/1.3 system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#sudoku button{font:inherit;color:#f3f7ff;background:linear-gradient(180deg,#1e345e,#101d3b);border:1px solid #80cbff44;border-radius:12px;padding:6px 10px;cursor:pointer;box-shadow:inset 0 1px #ffffff1c,0 3px 8px #0006;touch-action:manipulation;margin:0}
+#sudoku [hidden]{display:none!important}
+#sudoku button:disabled{opacity:.4}
+#sudoku button.go{width:100%;padding:12px 16px;font-size:16px;font-weight:900;color:#05202e;background:linear-gradient(180deg,#88fcff,#32c4e6);border:1px solid #d4ffff;border-radius:15px;box-shadow:0 6px 20px #28c8eb44,inset 0 2px #fff9}
+#sudoku button.resume{width:100%;padding:11px 16px;margin-bottom:8px;font-size:15px;font-weight:800;color:#b8fff0;background:linear-gradient(180deg,#18585c,#0f323b);border:1px solid #75f4d888;border-radius:14px}
+#sudoku .sk-hud{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 10px 5px}
+#sudoku .sk-mid{display:flex;gap:6px;flex:1;justify-content:center}
+#sudoku .sk-pill{background:#0c1c3cd8;border:1px solid #7ecaff44;border-radius:12px;padding:3px 9px;text-align:center;min-width:62px;font-variant-numeric:tabular-nums}
+#sudoku .sk-pill.bad b{color:#ff84a2}
+#sudoku .sk-pill small{display:block;font-size:9.5px;color:#9fc4e8;line-height:1.1}
+#sudoku .sk-pill b{font-size:14.5px;font-weight:900;color:#8cf4ff;line-height:1.15}
+#sudoku .sk-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:4px 10px max(10px,env(safe-area-inset-bottom));width:100%;max-width:430px;margin:0 auto}
+#sudoku .sk-grid{width:min(100%,410px,52vh);aspect-ratio:1;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);background:#09142c;border:2.5px solid #7ce4ffbb;border-radius:12px;overflow:hidden;box-shadow:0 14px 34px #000a}
+#sudoku .sk-cell{position:relative;display:flex;align-items:center;justify-content:center;border-right:1px solid #5a8ac83a;border-bottom:1px solid #5a8ac83a;font:800 clamp(17px,5.2vw,23px)/1 system-ui;color:#7df6ff;cursor:pointer;transition:background .1s ease}
+#sudoku .sk-cell.bR{border-right:2px solid #82dcff99}
+#sudoku .sk-cell.bB{border-bottom:2px solid #82dcff99}
+#sudoku .sk-cell.nR{border-right:none}
+#sudoku .sk-cell.nB{border-bottom:none}
+#sudoku .sk-cell.given{color:#f5f2e6;font-weight:900}
+#sudoku .sk-cell.peer{background:#1c326099}
+#sudoku .sk-cell.same{background:#24528acc}
+#sudoku .sk-cell.sel{background:#346094!important;box-shadow:inset 0 0 0 2.5px #ffe270}
+#sudoku .sk-cell.err{color:#ff6a92!important;background:#4e182ecc!important}
+#sudoku .sk-cell.flash{animation:skPop .38s ease}
+@keyframes skPop{50%{transform:scale(1.18);background:#ffe07055}}
+#sudoku .sk-notes{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);place-items:center;font:700 clamp(7.5px,2vw,9.5px)/1 system-ui;color:#9fc4eb}
+#sudoku .sk-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(100%,410px)}
+#sudoku .sk-tools button{padding:8px 4px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:3px}
+#sudoku .sk-tools button.on{background:linear-gradient(180deg,#ffe499,#d99a36);color:#231404;border-color:#fff2bd}
+#sudoku .sk-tools em{font-style:normal;font-size:10.5px;padding:1px 5px;border-radius:99px;background:#0a1428;color:#8ef6ff}
+#sudoku .sk-pad{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;width:min(100%,410px)}
+#sudoku .sk-pad button{padding:9px 0 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:10px;background:linear-gradient(180deg,#1d3564,#112040);border-color:#80ccff55}
+#sudoku .sk-pad button b{font:900 18px/1 system-ui;color:#eef7ff}
+#sudoku .sk-pad button small{font:700 9.5px/1 system-ui;color:#86d8ff}
+#sudoku .sk-pad button.done{opacity:.28}
+#sudoku .sk-sheet{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 50% 25%,#163268cc,#050918ef);backdrop-filter:blur(6px);overflow:auto;touch-action:pan-y}
+#sudoku .sk-panel{width:min(100%,390px);max-height:92vh;overflow:auto;background:linear-gradient(165deg,#122954f8,#08142ef8);border:1px solid #7cd4ff55;border-radius:24px;padding:18px 16px;text-align:center;box-shadow:0 20px 60px #000b,inset 0 1px #ffffff20;animation:sheetPop .2s cubic-bezier(.18,.89,.32,1.2) both;touch-action:pan-y}
+#sudoku .sk-panel *{touch-action:pan-y}
+#sudoku .sk-nav{display:flex;justify-content:space-between;margin-bottom:8px}
+#sudoku .sk-crest{width:78px;height:78px;border-radius:20px;display:block;margin:2px auto 8px;border:2px solid #80dcff99;box-shadow:0 8px 24px #32a6ff44;object-fit:cover}
+#sudoku .sk-panel small.eyebrow{display:block;font-size:11px;font-weight:800;letter-spacing:.16em;color:#7ee4ff}
+#sudoku .sk-panel h2{margin:4px 0 6px;font:900 28px/1.15 system-ui;letter-spacing:-.04em;background:linear-gradient(180deg,#eefaff,#66dcff 62%,#ffe082);-webkit-background-clip:text;color:transparent}
+#sudoku .sk-panel h3{margin:2px 0 8px;font:900 22px system-ui;color:#8cf4ff}
+#sudoku .sk-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 12px}
+#sudoku .sk-stats div{background:#0b1a38;border:1px solid #7cd4ff33;border-radius:12px;padding:8px 4px}
+#sudoku .sk-stats b{display:block;font-size:15.5px;color:#8cf4ff}
+#sudoku .sk-stats small{font-size:10.5px;color:#a5c2e2}
+#sudoku .sk-seg{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:0 0 10px}
+#sudoku .sk-seg button{padding:8px 6px;font-size:12.5px;font-weight:800;background:#0c1c3b;color:#c2d6f0}
+#sudoku .sk-seg button.on{background:linear-gradient(180deg,#ffe499,#d99a36);color:#231404;border-color:#fff2bd}
+#sudoku .sk-daily{width:100%;margin:0 0 10px;padding:9px;font-size:13px;font-weight:800;background:linear-gradient(135deg,#2a2158,#142b52);border-color:#c6a4ff77;color:#e8d8ff}
+#sudoku .sk-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 0}
+#sudoku .sk-tip{font-size:11.5px;color:#9ab8d8;margin-top:8px}
+#view.hub .illustrated[data-game="별빛 스도쿠"] h2:before{background:url(sudoku-icon.webp) center/cover no-repeat!important;border-radius:24%}
+@media(prefers-reduced-motion:reduce){#sudoku .sk-panel{animation:none}}

@@ -15,20 +15,25 @@ const festival=(()=>{
  }
  function tasks(){
   const today=date();
-  if(data.day!==today){
-   const seed=+today.replaceAll('-','');
-   data.claimed=data.claimed.filter(k=>!k.startsWith('day'));data.day=today;data.today={};data.missions=[seed%6,6+(seed*7+Math.floor(seed/10))%6,12+seed%4];save()
-  }
   const all=[...['벽돌 포격','무한 질주','타워 쌓기','궤도 탈출','꼬리 키우기','도시 꿀꺽'].map((n,i)=>[n,[50,300,5,3,30,100][i],['점','m','층','개','점','점'][i]]),
-   ...challenges.map(([n])=>[n,30,'m']),...['색깔','음 높이','절대음감','멜로디'].map(n=>[n,2,'단계'])];
+   ...challenges.map(([n])=>[n,30,'m']),...['색깔','음 높이','절대음감','멜로디'].map(n=>[n,2,'단계']),
+   ['별빛 2048',256,'타일'],['블록 블라스트',300,'점'],['네온 지뢰찾기',1,'승'],
+   ['별빛 솔리테어',1,'승'],['별빛 버블',500,'점'],['별빛 스도쿠',1,'승'],
+   ['별빛 서바이버',300,'점'],['네온 디펜스',5,'W'],['행성 합체',500,'점']];
+  const validM=Array.isArray(data.missions)&&data.missions.length&&data.missions.every(i=>Number.isInteger(i)&&all[i]);
+  if(data.day!==today||!validM){
+   const seed=+today.replaceAll('-','');
+   if(data.day!==today){data.claimed=data.claimed.filter(k=>!k.startsWith('day'));data.day=today;data.today={}}
+   data.missions=[16+seed%9,(seed*5)%6,6+(seed*7)%10];save()
+  }
   return data.missions.map(i=>[...all[i],data.today[i]||0,'day'+today+'-'+i])
  }
  function progress(i,n){
   if(data.day!==date())tasks();
   if(!data.missions.includes(i)||n<=(data.today[i]||0))return;
   data.today[i]=n;
-  const goal=tasks().find(a=>a[4].endsWith('-'+i))[1];
-  if(n>=goal&&!data.today['done'+i]){data.today['done'+i]=true;save();hub.toast('오늘의 도전 달성! 보상을 받아가세요','🏆')}
+  const entry=tasks().find(a=>a[4].endsWith('-'+i));
+  if(entry&&n>=entry[1]&&!data.today['done'+i]){data.today['done'+i]=true;save();hub.toast('오늘의 도전 달성! 보상을 받아가세요','🏆')}
  }
  window.addEventListener('pagehide',save);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
@@ -42,11 +47,17 @@ const festival=(()=>{
    ...five.names.map((n,i)=>[n,localStorage['solo61-'+i],['점','m','층','개','점','점'][i],[[300,1500],[1000,10000],[10,50],[10,40],[100,1000],[500,5000]][i]]),
    ...challenges.map(([n],i)=>[n,recordBest(i),'m',[50,250]]),
    ...['색깔','음 높이','절대음감','멜로디'].map((n,i)=>[n,localStorage['sense-'+i],'단계',[5,20]]),
-   // Appended flagship achievements (preserves existing goal0..goal24 IDs)
+   // Appended flagship achievements (preserves existing goal0..goal28 IDs)
    ['별빛 서바이버',survivor.best(),'점',[500,3000]],
    ['네온 디펜스',defense.bestWave(),'W',[5,20]],
    ['행성 합체',planet.best(),'점',[600,2500]],
-   ['물고기 키우기',reef.best(),'점',[300,1500]]
+   ['물고기 키우기',reef.best(),'점',[300,1500]],
+   ['별빛 2048',g2048.maxTile(),'타일',[256,2048]],
+   ['블록 블라스트',blast.best(),'점',[400,1500]],
+   ['네온 지뢰찾기',mine.best(),'승',[1,10]],
+   ['별빛 솔리테어',solitaire.best(),'승',[1,10]],
+   ['별빛 버블',bubble.best(),'점',[800,3000]],
+   ['별빛 스도쿠',sudoku.best(),'승',[1,10]]
   ]
  }
  function goals(){
@@ -79,10 +90,10 @@ const festival=(()=>{
  function bindQuestHandlers(body,art){
   body.querySelectorAll('[data-mission]').forEach(btn=>btn.onclick=()=>{
    hub.sfx('tap');
-   const i=+btn.dataset.mission,idx=i<6?14+i:i<12?10:11;
+   const i=+btn.dataset.mission,idx=i>=16?[26,27,28,29,30,31,23,24,25][i-16]:i<6?14+i:i<12?10:11;
    const card=[...view.querySelectorAll(':scope>.card')].find(c=>hub.index(c)===idx);
    hub.close(true);card?.querySelector('button:not(.fav)')?.click();
-   if(i>=12)sense.start(i-12);else if(i>=6)playRecord(i-6)
+   if(i>=12&&i<16)sense.start(i-12);else if(i>=6&&i<12)playRecord(i-6)
   });
   body.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{
    const id=b.dataset.claim,a=[...tasks(),...goals()].find(x=>x[4]===id);
@@ -188,11 +199,17 @@ const festival=(()=>{
  }
  const TAGS={
   '별빛 서바이버':'자동 사격 · 3분 보스 격파 로그라이트',
-  '네온 디펜스':'포탑 5종 조합 · 20웨이브 전략 방어',
-  '행성 합체':'11단계 천체 진화 · 물리 합체 퍼즐',
+  '네온 디펜스':'포탑 5종 진화 · 20웨이브 전략 방어',
+  '행성 합체':'11단계 천체 진화 · 블랙홀 물리 퍼즐',
   '물고기 키우기':'산호초 생태계 · 도감 수집 힐링',
-  '괴수 대소동':'3D 도시 파괴 · 괴수 6종 대난투',
-  '별빛 블록':'보석 3× HiDPI · 40줄 속도전',
+  '괴수 대소동':'3D 도시 파괴 · 메가 메크 보스전',
+  '별빛 블록':'보석 3× HiDPI · T스핀 & B2B 지원',
+  '별빛 2048':'3가지 모드 · 네온/웜/보석 2048 퍼즐',
+  '블록 블라스트':'8×8 콤보 폭발 · 클래식 & 90초 타임어택',
+  '네온 지뢰찾기':'첫 클릭 안전 · 코드 오픈 네온 지뢰찾기',
+  '별빛 솔리테어':'클론다이크 1/3장 · 오늘의 딜 & 자동 완성',
+  '별빛 버블':'벽 반사 가이드 · 폭탄/무지개 버블 슈터',
+  '별빛 스도쿠':'유일해 생성 · 메모·힌트·오늘의 스도쿠',
   '별빛 망토':'30단계 점프 액션 · 별빛 수집',
   '오목':'금수 규칙 지원 · AI 5단계 대국',
   '장기':'차림 선택 · 복기 및 AI 대국',
@@ -203,6 +220,12 @@ const festival=(()=>{
   if(idx===24)return '<img class="spotImg" src="defense-icon.webp" alt="">';
   if(idx===25)return '<img class="spotImg" src="planet-icon.webp" alt="">';
   if(idx===22)return '<img class="spotImg" src="reef-icon.webp" alt="">';
+  if(idx===26)return '<img class="spotImg" src="g2048-icon.webp" alt="">';
+  if(idx===27)return '<img class="spotImg" src="blast-icon.webp" alt="">';
+  if(idx===28)return '<img class="spotImg" src="mine-icon.webp" alt="">';
+  if(idx===29)return '<img class="spotImg" src="solitaire-icon.webp" alt="">';
+  if(idx===30)return '<img class="spotImg" src="bubble-icon.webp" alt="">';
+  if(idx===31)return '<img class="spotImg" src="sudoku-icon.webp" alt="">';
   const pos=(idx%5)*25+'% '+Math.floor(idx/5)*25+'%';
   return `<div class="spotSprite" style="background-position:${pos}" aria-hidden="true"></div>`;
  }
@@ -214,17 +237,23 @@ const festival=(()=>{
   records.set('별빛 서바이버',survivor.best()+'점');
   records.set('네온 디펜스',defense.bestWave()+'W');
   records.set('행성 합체',planet.best()+'점');
+  records.set('별빛 2048',g2048.maxTile()+'타일');
+  records.set('블록 블라스트',blast.best()+'점');
+  records.set('네온 지뢰찾기',mine.best()+'승');
+  records.set('별빛 솔리테어',solitaire.best()+'승');
+  records.set('별빛 버블',bubble.best()+'점');
+  records.set('별빛 스도쿠',sudoku.best()+'승');
   records.set('괴수 대소동',monster()+'동');records.set('눈대중 테스트',records.get('눈대중 종합'));
   records.set('기록 도전',Math.max(...challenges.map((_,i)=>recordBest(i)))+'m');
   records.set('감각 도전',Math.max(...[0,1,2,3].map(i=>+localStorage['sense-'+i]||0))+'단계');
   for(const card of cards){
    const idx=hub.index(card);
-   card.style.setProperty('--tint9',idx<3?'#5a3b2a':idx<9?'#4b345b':idx<12?'#22534d':idx===21?'#653344':idx===22?'#19566e':idx===23?'#4e3170':idx===24?'#1a4f66':idx===25?'#604224':'#2f4464');
+   card.style.setProperty('--tint9',idx<3?'#5a3b2a':idx<9?'#4b345b':idx<12?'#22534d':idx===21?'#653344':idx===22?'#19566e':idx===23?'#4e3170':idx===24?'#1a4f66':idx===25?'#604224':idx===26?'#5b3a1e':idx===27?'#3d2864':idx===28?'#184f5c':idx===29?'#154a36':idx===30?'#52275c':idx===31?'#223e68':'#2f4464');
    const n=card.dataset.game,v=records.get(n),title=card.querySelector('h2');
    if(title&&!title.querySelector('.cat9')){
     title.insertAdjacentHTML('beforeend',`<span class="cardMeta"><small class="cat9">${hub.genre(idx)}</small>${v&&parseFloat(v)>0?`<small class="best9">★ ${v}</small>`:''}</span>`);
    }
-   if(['꼬리 키우기','도시 꿀꺽','눈대중 테스트','별빛 서바이버','네온 디펜스','행성 합체'].includes(n)&&!localStorage['seen9'+n]){
+   if(['꼬리 키우기','도시 꿀꺽','눈대중 테스트','별빛 서바이버','네온 디펜스','행성 합체','별빛 2048','블록 블라스트','네온 지뢰찾기','별빛 솔리테어','별빛 버블','별빛 스도쿠'].includes(n)&&!localStorage['seen9'+n]){
     card.classList.add('new9');card.addEventListener('click',e=>{if(e.target.closest('button:not(.fav)'))localStorage['seen9'+n]='1'})
    }
   }
@@ -233,7 +262,7 @@ const festival=(()=>{
   if(spot){
    const recent=hub.d.recent[0];
    const seed=+date().replaceAll('-','');
-   const pickIdx=(recent!=null&&cards.some(c=>hub.index(c)===recent))?recent:[23,24,25][seed%3];
+   const pickIdx=(recent!=null&&cards.some(c=>hub.index(c)===recent))?recent:[26,27,28,29,30,31,23,24,25][seed%9];
    const targetCard=cards.find(c=>hub.index(c)===pickIdx)||cards[0];
    if(targetCard){
     const name=targetCard.dataset.game;
@@ -241,7 +270,7 @@ const festival=(()=>{
     const recVal=records.get(name);
     const hasRec=recVal&&parseFloat(recVal)>0;
     const desc=TAGS[name]||(hasRec?'최고 기록 '+recVal+' · 다시 도전해 보세요':'지금 가볍게 한 판 즐겨보세요');
-    const theme=pickIdx===23?'sv':pickIdx===24?'df':pickIdx===25?'pl':pickIdx===22?'rf':'df2';
+    const theme={22:'rf',23:'sv',24:'df',25:'pl',26:'g2',27:'bl',28:'mn',29:'sl',30:'bb',31:'sk'}[pickIdx]||'df2';
     spot.innerHTML=`<div class="spotCard ${theme}">
      ${spotIcon(pickIdx,name)}
      <div class="spotInfo">
@@ -258,7 +287,9 @@ const festival=(()=>{
      hub.sfx('tap');
      if(isRecent){
       if(pickIdx<3&&saved('ojf'[pickIdx])&&!saved('ojf'[pickIdx]).end)return hub.resume(pickIdx);
-      if(pickIdx===13&&read('hanpan.stardrop.v1').run||pickIdx===12&&read('cape1').lastStage||pickIdx===25&&read('hanpan.planet1').run)return hub.resume(pickIdx);
+      if(pickIdx===13&&read('hanpan.stardrop.v1').run||pickIdx===12&&read('cape1').lastStage||pickIdx===25&&read('hanpan.planet1').run||
+         pickIdx===26&&read('hanpan.g2048.v1').run||pickIdx===27&&read('hanpan.blast1').run||pickIdx===28&&read('hanpan.mine1').run||
+         pickIdx===29&&read('hanpan.solitaire1').run||pickIdx===31&&read('hanpan.sudoku1').run)return hub.resume(pickIdx);
      }
      targetCard.querySelector('button:not(.fav)')?.click();
     };
@@ -284,6 +315,23 @@ const festival=(()=>{
  const snapshot=()=>Object.fromEntries(Object.keys(localStorage).filter(k=>allowed.test(k)).map(k=>[k,localStorage[k]]));
  const encode=bytes=>{let s='';for(const x of bytes)s+=String.fromCharCode(x);return btoa(s)};
  const decode=s=>Uint8Array.from(atob(s),ch=>ch.charCodeAt(0));
+ const objKeys=[key,'hanpan.hub.6','cape1','hanpan.stardrop.v1','hanpan.city64','hanpan.reef1','hanpan.survivor1','hanpan.defense1','hanpan.planet1','hanpan.g2048.v1','hanpan.blast1','hanpan.mine1','hanpan.solitaire1','hanpan.bubble1','hanpan.sudoku1'];
+ function validateBackup(incoming){
+  if(!incoming||typeof incoming!=='object'||Array.isArray(incoming)||!incoming[key]||!incoming['hanpan.hub.6']||Object.entries(incoming).some(([k,v])=>!allowed.test(k)||typeof v!=='string'))throw Error();
+  for(const k of objKeys){
+   if(incoming[k]){const parsed=JSON.parse(incoming[k]);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw Error()}
+  }
+ }
+ function applyBackup(incoming){
+  const previous=snapshot();
+  function replace(all){
+   for(const k of Object.keys(snapshot()))localStorage.removeItem(k);
+   for(const [k,v] of Object.entries(all))localStorage.setItem(k,v)
+  }
+  try{replace(incoming)}catch{replace(previous);throw Error()}
+  window.addEventListener('pagehide',()=>replace(incoming),{once:true});
+  location.reload()
+ }
  async function derive(password,salt){
   const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:220000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
@@ -294,8 +342,14 @@ const festival=(()=>{
    '<input id="pass9" type="password" autocomplete="new-password" placeholder="백업 비밀번호 6자 이상">'+
    '<div class="bkBtns"><button id="save9" class="bkPri">내보내기</button><button id="load9">복원하기</button></div>'+
    '<input hidden id="import9" type="file" accept=".json,application/json">'+
-   '<p id="msg9" role="status">직접 만든 백업 파일만 선택해 주세요.</p>');
+   '<p id="msg9" role="status">직접 만든 백업 파일만 선택해 주세요.</p>'+
+   '<details class="bkCodeBox"><summary>간편 텍스트 코드 백업/복원 (Base64)</summary>'+
+   '<p class="bkCodeDesc">비밀번호 없이 기기 간 복사·붙여넣기로 빠르게 옮길 때 사용하세요. 직접 만든 코드만 붙여 넣으세요.</p>'+
+   '<textarea id="code9" rows="4" spellcheck="false" placeholder="코드 생성을 누르거나 백업 코드를 붙여 넣으세요"></textarea>'+
+   '<div class="bkBtns"><button id="mkCode9" type="button">코드 생성·복사</button><button id="useCode9" type="button">코드로 복원</button></div>'+
+   '<p id="codeMsg9" role="status"></p></details>');
   const el=id=>document.getElementById(id),msg=el('msg9'),file=el('import9'),pw=el('pass9');
+  const codeEl=el('code9'),codeMsg=el('codeMsg9');
   const valid=()=>{if(pw.value.length>=6)return true;msg.textContent='비밀번호를 6자 이상 입력해 주세요.';return false};
   el('save9').onclick=async()=>{
    if(!valid())return;
@@ -321,20 +375,32 @@ const festival=(()=>{
     const f=JSON.parse(await selected.text());if(f.version!==1)throw Error();
     const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(f.iv)},await derive(pw.value,decode(f.salt)),decode(f.data));
     const incoming=JSON.parse(new TextDecoder().decode(raw));
-    if(!incoming||typeof incoming!=='object'||!incoming[key]||!incoming['hanpan.hub.6']||Object.entries(incoming).some(([k,v])=>!allowed.test(k)||typeof v!=='string'))throw Error();
-    for(const k of [key,'hanpan.hub.6','cape1','hanpan.stardrop.v1','hanpan.city64','hanpan.reef1','hanpan.survivor1','hanpan.defense1','hanpan.planet1']){
-     if(incoming[k]){const parsed=JSON.parse(incoming[k]);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw Error()}
-    }
+    validateBackup(incoming);
     if(!msg.isConnected||!confirm('현재 한판 기록과 설정을 백업 파일의 '+Object.keys(incoming).length+'개 항목으로 교체할까요? 기존 기록은 먼저 내보내 주세요.'))return;
-    const previous=snapshot();
-    function replace(all){
-     for(const k of Object.keys(snapshot()))localStorage.removeItem(k);
-     for(const [k,v] of Object.entries(all))localStorage.setItem(k,v)
-    }
-    try{replace(incoming)}catch{replace(previous);throw Error()}
-    window.addEventListener('pagehide',()=>replace(incoming),{once:true});
-    location.reload()
+    applyBackup(incoming)
    }catch{msg.textContent='복원 실패 · 비밀번호, 파일 또는 저장 공간을 확인해 주세요.'}
+  };
+  el('mkCode9').onclick=async()=>{
+   try{
+    hub.flush();hub.write();save();
+    const b64=encode(new TextEncoder().encode(JSON.stringify(snapshot())));
+    codeEl.value=b64;codeEl.focus();codeEl.select();
+    let copied=false;
+    if(navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(b64);copied=true}catch{}}
+    if(!copied){try{copied=document.execCommand('copy')}catch{}}
+    hub.sfx('coin');
+    codeMsg.textContent=copied?'백업 코드를 복사했어요 ('+b64.length.toLocaleString()+'자).':'아래 텍스트를 길게 눌러 복사하세요.';
+   }catch{codeMsg.textContent='코드를 만들 수 없어요.'}
+  };
+  el('useCode9').onclick=()=>{
+   try{
+    const txt=(codeEl.value||'').replace(/\s+/g,'');
+    if(!txt||txt.length>12000000)throw Error();
+    const incoming=JSON.parse(new TextDecoder().decode(decode(txt)));
+    validateBackup(incoming);
+    if(!codeMsg.isConnected||!confirm('현재 한판 기록과 설정을 텍스트 코드의 '+Object.keys(incoming).length+'개 항목으로 교체할까요?'))return;
+    applyBackup(incoming)
+   }catch{codeMsg.textContent='복원 실패 · 올바른 백업 코드인지 확인해 주세요.'}
   }
  }
  return {mount,progress,worn,monster,achieved}

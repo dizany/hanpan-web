@@ -625,6 +625,7 @@ function finishRun(next){
  }else{
   run.lastGain=commitRecords();
  }
+ typeof festival!=='undefined'&&festival.progress?.(22,run.score);
  stick=null;keys={};state=next;renderSheet();
 }
 

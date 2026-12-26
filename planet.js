@@ -51,8 +51,8 @@ function pickSpawnTier(){
 
 function newRun(){
  return {
-  bodies:[],nextId:1,score:0,cur:0,next:1,aimX:JW/2,dropCd:0,
-  shakes:3,swaps:3,combo:0,comboTimer:0,danger:0,shakeTime:0,
+  bodies:[],nextId:1,score:0,cur:0,next:1,next2:0,aimX:JW/2,dropCd:0,
+  shakes:3,swaps:3,combo:0,comboTimer:0,danger:0,shakeTime:0,slowMo:0,blackHole:null,
   parts:[],rings:[],texts:[],maxTier:0,suns:0
  };
 }
@@ -61,7 +61,7 @@ function persistRun(){
  if(!run||state==='over'){d.run=null;save();return}
  d.run={
   bodies:run.bodies.map(b=>({t:b.t,x:+b.x.toFixed(1),y:+b.y.toFixed(1),vx:+b.vx.toFixed(1),vy:+b.vy.toFixed(1),ang:+b.ang.toFixed(2),age:+Math.min(5,b.age).toFixed(2)})),
-  score:run.score,cur:run.cur,next:run.next,aimX:run.aimX,
+  score:run.score,cur:run.cur,next:run.next,next2:run.next2,aimX:run.aimX,
   shakes:run.shakes,swaps:run.swaps,maxTier:run.maxTier,suns:run.suns
  };
  save();
@@ -69,7 +69,7 @@ function persistRun(){
 function restoreRun(savedRun){
  const r=newRun();
  if(!savedRun||!Array.isArray(savedRun.bodies))return r;
- r.score=savedRun.score||0;r.cur=cl(savedRun.cur|0,0,4);r.next=cl(savedRun.next|0,0,4);
+ r.score=savedRun.score||0;r.cur=cl(savedRun.cur|0,0,4);r.next=cl(savedRun.next|0,0,4);r.next2=savedRun.next2!=null?cl(savedRun.next2|0,0,4):pickSpawnTier();
  r.aimX=cl(savedRun.aimX||JW/2,30,JW-30);
  r.shakes=savedRun.shakes??3;r.swaps=savedRun.swaps??3;
  r.maxTier=savedRun.maxTier||0;r.suns=savedRun.suns||0;
@@ -136,6 +136,12 @@ function renderNextPreview(){
  nextG.clearRect(0,0,nextCv.width,nextCv.height);
  const t=run.next,p=TIERS[t],sc=Math.min(1.05,(t===7||t===8?10:12)/p.r)*2;
  drawPlanet(nextG,nextCv.width/2,nextCv.height/2,t,0,sc,0,false);
+ const n2=el?.querySelector('.pl-next2');
+ if(n2){
+  const g2=n2.getContext('2d'),t2=run.next2??0,p2=TIERS[t2],sc2=Math.min(.95,(t2===7||t2===8?9:11)/p2.r)*1.45;
+  g2.clearRect(0,0,n2.width,n2.height);
+  drawPlanet(g2,n2.width/2,n2.height/2,t2,0,sc2,0,false);
+ }
 }
 
 function drop(){
@@ -145,7 +151,7 @@ function drop(){
  const x=cl(run.aimX,WALL+p.r,JW-WALL-p.r);
  run.bodies.push({id:run.nextId++,t:run.cur,x,y:DROP_Y,vx:(rnd()-.5)*4,vy:25,ang:0,va:0,age:0,scale:.88,happy:0});
  run.dropCd=.42;
- run.cur=run.next;run.next=pickSpawnTier();
+ run.cur=run.next;run.next=run.next2;run.next2=pickSpawnTier();
  sfx(360,220,.08,'triangle',.045);hub.buzz(8);
  renderNextPreview();
 }
@@ -204,18 +210,20 @@ function stepPhysics(dt){
   run.bodies=run.bodies.filter(b=>!mergedIds.has(b.id));
   for(const sp of spawns){
    if(sp.t===10){
-    // Supernova Sun+Sun!
-    run.score+=2000;run.suns++;
-    addBurst(sp.x,sp.y,'#fff382',110,28);
-    addText(sp.x,sp.y,'초신성 +2000!','#fff8a6',22);
-    run.shakeTime=.45;sfx(240,980,.45,'sawtooth',.09);hub.buzz(55);
+    // Black Hole Singularity → Supernova Sun+Sun Event!
+    run.score+=2500;run.suns++;run.slowMo=.30;
+    run.blackHole={x:sp.x,y:sp.y,life:1.85,max:1.85,r:155};
+    addBurst(sp.x,sp.y,'#d88cff',115,30);
+    addText(sp.x,sp.y-18,'블랙홀 생성! +2500','#f0c4ff',22);
+    run.shakeTime=.48;sfx(180,680,.55,'sawtooth',.095);hub.buzz(55);
    }else{
     const nt=sp.t+1,p=TIERS[nt];
-    run.combo=run.comboTimer>0?run.combo+1:1;run.comboTimer=1.2;
+    run.combo=run.comboTimer>0?run.combo+1:1;run.comboTimer=1.25;
     const bonus=p.pts*(run.combo>1?run.combo:1);
     run.score+=bonus;
     if(nt>run.maxTier)run.maxTier=nt;
     if(nt>d.maxTier)d.maxTier=nt;
+    if(run.combo>=3||nt>=8){run.slowMo=Math.max(run.slowMo,.16);sfx(440+nt*45,880+nt*55,.22,'sine',.055)}
     if(nt===10){run.suns++;d.suns=(d.suns||0)+1;addText(sp.x,sp.y-24,'태양 탄생!','#fff494',20)}
     const nb={id:run.nextId++,t:nt,x:cl(sp.x,WALL+p.r,JW-WALL-p.r),y:Math.min(JH-WALL-p.r,sp.y),vx:sp.vx,vy:sp.vy,ang:0,va:(rnd()-.5)*1.2,age:.2,scale:1.28,happy:1.1};
     run.bodies.push(nb);
@@ -229,6 +237,7 @@ function stepPhysics(dt){
    }
   }
   if(run.score>d.best)d.best=run.score;
+  typeof festival!=='undefined'&&festival.progress?.(24,run.score);
   save();renderHud();
  }
 }
@@ -236,9 +245,36 @@ function stepPhysics(dt){
 function step(dt){
  clock+=dt;
  if(state!=='play'||!run)return;
- if(run.dropCd>0)run.dropCd=Math.max(0,run.dropCd-dt);
- if(run.comboTimer>0)run.comboTimer=Math.max(0,run.comboTimer-dt);
- if(run.shakeTime>0)run.shakeTime=Math.max(0,run.shakeTime-dt);
+ const rawDt=dt;
+ if(run.slowMo>0){run.slowMo=Math.max(0,run.slowMo-rawDt);dt*=.34}
+ if(run.dropCd>0)run.dropCd=Math.max(0,run.dropCd-rawDt);
+ if(run.comboTimer>0)run.comboTimer=Math.max(0,run.comboTimer-rawDt);
+ if(run.shakeTime>0)run.shakeTime=Math.max(0,run.shakeTime-rawDt);
+ // Active Black Hole Vortex pulls nearby planets & absorbs tiny debris!
+ if(run.blackHole){
+  const bh=run.blackHole;bh.life-=rawDt;
+  for(let i=run.bodies.length-1;i>=0;i--){
+   const b=run.bodies[i],dx=bh.x-b.x,dy=bh.y-b.y,dd=Math.hypot(dx,dy)||1;
+   if(dd<bh.r){
+    const pull=(1-dd/bh.r)*460;
+    b.vx+=dx/dd*pull*dt;b.vy+=dy/dd*pull*dt;
+   }
+   if(b.t<=1&&dd<28){
+    run.score+=80;addBurst(b.x,b.y,'#d88cff',18,120);addText(b.x,b.y,'+80','#f0b8ff',13);
+    run.bodies.splice(i,1);
+   }
+  }
+  if(bh.life<=0){
+   addBurst(bh.x,bh.y,'#fff382',130,36);
+   addText(bh.x,bh.y,'초신성 폭발!','#fff8a6',24);
+   for(const b of run.bodies){
+    const dx=b.x-bh.x,dy=b.y-bh.y,dd=Math.hypot(dx,dy)||1;
+    if(dd<190){b.vx+=dx/dd*220;b.vy+=dy/dd*180-120}
+   }
+   run.shakeTime=.52;sfx(240,980,.45,'sawtooth',.09);hub.buzz(55);
+   run.blackHole=null;renderHud();
+  }
+ }
  for(const b of run.bodies){
   b.age+=dt;
   b.scale+=(1-b.scale)*Math.min(1,dt*10);
@@ -335,6 +371,17 @@ function draw(){
 
  // Planets inside jar
  const blink=(clock%4.2)<.12;
+ if(run.blackHole){
+  const bh=run.blackHole,a=Math.min(1,bh.life/.45);
+  g.save();g.translate(bh.x,bh.y);g.globalAlpha=a;
+  const vg=g.createRadialGradient(0,0,8,0,0,bh.r);
+  vg.addColorStop(0,'rgba(8,0,22,.96)');vg.addColorStop(.32,'rgba(148,54,242,.6)');vg.addColorStop(.75,'rgba(255,180,90,.18)');vg.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=vg;g.beginPath();g.arc(0,0,bh.r,0,TAU);g.fill();
+  g.rotate(clock*5.5);g.strokeStyle='#ffe28acc';g.lineWidth=3.2;
+  for(let k=0;k<3;k++){g.rotate(TAU/3);g.beginPath();g.arc(0,0,34+k*18,0,Math.PI*1.15);g.stroke()}
+  g.fillStyle='#06010f';g.strokeStyle='#e8a8ff';g.lineWidth=2.5;g.beginPath();g.arc(0,0,22,0,TAU);g.fill();g.stroke();
+  g.restore();
+ }
  for(const b of run.bodies){
   drawPlanet(g,b.x,b.y,b.t,b.ang,b.scale,b.happy,blink&&(b.id%3===0));
  }
@@ -476,7 +523,7 @@ function open(){
  loadData();initStars();screen='planet';hiddenPause=false;dragging=false;run=d.run?restoreRun(d.run):newRun();state='title';
  el=document.createElement('div');el.id='planet';
  const evo=TIERS.map((p,i)=>'<img src="pl-'+i+'.webp" alt="'+p.name+'" title="'+p.name+'" style="width:'+(13+i*1.3)+'px;height:'+(13+i*1.3)+'px">').join('');
- el.innerHTML=`<div class="pl-hud"><button data-act="pause" aria-label="일시정지">❚❚</button><div class="pl-hud-mid"><div class="pl-score"><small>점수 · 최고 0</small><b>0</b></div><div class="pl-next"><small>다음</small><canvas width="68" height="68"></canvas></div></div><button data-act="leave">목록</button></div>
+ el.innerHTML=`<div class="pl-hud"><button data-act="pause" aria-label="일시정지">❚❚</button><div class="pl-hud-mid"><div class="pl-score"><small>점수 · 최고 0</small><b>0</b></div><div class="pl-next"><small>다음 · +1</small><div class="pl-next-row"><canvas width="64" height="64"></canvas><canvas class="pl-next2" width="42" height="42"></canvas></div></div></div><button data-act="leave">목록</button></div>
   <div class="pl-stage"><canvas></canvas></div>
   <div class="pl-foot"><div class="pl-skills"><button data-sk="shake">흔들기 <em>3</em></button><button data-sk="swap">교체 <em>3</em></button></div><div class="pl-evo">${evo}</div></div>
   <div class="pl-sheet"></div>`;

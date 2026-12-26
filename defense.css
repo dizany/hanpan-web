@@ -76,4 +76,16 @@ body:has(#defense){overflow:hidden}
 #defense .df-wbar i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#44d8ff,#82ffde);transition:width .18s linear}
 #defense .df-waveinfo.boss .df-wbar i{background:linear-gradient(90deg,#ff4070,#ffae54);box-shadow:0 0 8px #ff407077}
 @media(max-height:460px){#defense .df-waveinfo{display:none}}
+#defense button.fast3{background:linear-gradient(180deg,#ffe078,#e08b22);color:#2b1502;border-color:#fff2b2;font-weight:900;box-shadow:0 0 12px #ffbe4466}
+#defense .df-ctrl .df-sk{padding:5px 7px;min-width:30px;font-size:12px;font-weight:900;border-radius:10px}
+#defense .df-ctrl .df-sk.rdy{background:linear-gradient(180deg,#1a5e78,#0f3548);border-color:#78f6ff99;color:#a8ffff;box-shadow:0 0 10px #4ee8ff44}
+#defense .df-ctrl .df-sk.strike.rdy{background:linear-gradient(180deg,#7a3c16,#421e0a);border-color:#ffc46b99;color:#ffe6a2;box-shadow:0 0 10px #ffaa4444}
+#defense .df-sel.evoPick{flex-direction:column;align-items:stretch;gap:5px}
+#defense .df-evo-btns{display:flex;gap:5px}
+#defense .df-evo-btns button.evo{flex:1;padding:6px 5px;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:11px;background:linear-gradient(180deg,#1c4a6e,#0e2742);border-color:#78f4ff88}
+#defense .df-evo-btns button.evo.b{background:linear-gradient(180deg,#5c2a68,#2d123a);border-color:#e29cff88}
+#defense .df-evo-btns button.evo b{font-size:11.5px;color:#fff;white-space:nowrap}
+#defense .df-evo-btns button.evo small{font-size:9.5px;color:#c8e8ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#defense .df-evo-btns button.sell{flex:0 0 auto;padding:6px 8px;font-size:11px;font-weight:800;background:#341b2c;border-color:#ff6b9855;color:#ffb4c8}
+
 

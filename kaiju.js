@@ -696,7 +696,7 @@ function startKaiju(view,exit,classic){
   const fragments=[],guards=[],shots=[];
   let x=0,z=world===6?-34:45,y=0,vy=0,yaw=0,facing=0,pitch=.5,scale=1,level=1,hp=100,prevHp=100,score=0,destroyed=0,
    time=0,walk=0,shake=0,hitstop=0,hitFlash=0,skyCss='',punch=0,spin=0,blast=0,blastSize=0,charging=null,
-   nextGuard=2,boss=false,cleanup=false,noticeUntil=0,heldCar=null,step=0;
+   nextGuard=2,boss=false,bossStage=0,cleanup=false,noticeUntil=0,heldCar=null,step=0;
   const stick=$('.stick'),knob=$('.stick i'),buttons=[...root.querySelectorAll('[data-k]')].sort((a,b)=>a.dataset.k-b.dataset.k),cd=Array(8).fill(0),cdDur=Array(8).fill(1);
   setBtnLabel(buttons[2],['꼬리','회전','회전','꼬리','촉수','회전'][skin]);
   setBtnLabel(buttons[3],skills[skin]);setBtnLabel(buttons[0],'잡기');
@@ -1248,12 +1248,15 @@ function startKaiju(view,exit,classic){
    if(kind===1)box(obj,hull,0,1.87,1.7,.37,.45,3);
    const rotor=air?box(obj,0x233552,0,2.74,0,7,.12,.33):null;
    if(big){
-    obj.scale.setScalar(3);
+    const bs=Math.max(1,bossStage);
+    obj.scale.setScalar(3+(bs-1)*.45);
     for(const side of [-1,1]){
      const wing=box(obj,hull,side*1.5,2.1,0,.4,1+world*.18,.8);
      wing.rotation.z=side*(world%3)*.38;
-     box(obj,aqua,side*1.45,2.2,.5,.24,.28,.36)
+     box(obj,aqua,side*1.45,2.2,.5,.24,.28,.36);
+     if(bs>=2)box(obj,0xff5288,side*1.1,2.65,.3,.42,.42,1.6);
     }
+    box(obj,bs>=2?0xff5288:aqua,0,1.6,1.52,.78,.58,.24);
     for(const s of [-1,1])box(obj,hull,s*1.28,1,0,.65,2.2,1)
    }
    if(kind===4){
@@ -1265,9 +1268,9 @@ function startKaiju(view,exit,classic){
     box(obj,0x9aabbe,0,1.24,0,8,.22,1.32);box(obj,0xf25027,0,1.8,-1.5,.23,2,1)
    }
    if(!kind)box(obj,aqua,.55,2.45,0,.65,.26,.4);
-   const max=[2,5,4,30+kills*12,7][kind];
-   guards.push({obj,kind,rotor,x:px,z:pz,hp:max,max,fire:time+2,phase:0,heading:a})
-   notice(['경찰 출동','전차 진입','공격 헬기 접근','방어 로봇 출현','전투기 접근'][kind])
+   const max=[2,5,4,30+bossStage*22+kills*12,7][kind];
+   guards.push({obj,kind,rotor,x:px,z:pz,hp:max,max,fire:time+2,phase:0,heading:a,mk:big?Math.max(1,bossStage):0})
+   notice([ '경찰 출동','전차 진입','공격 헬기 접근',bossStage>=3?'기가 메카 Mk.III 출현!':bossStage===2?'강화 메카 Mk.II 출현!':'방어 로봇 출현','전투기 접근'][kind])
   }
   function strike(radius,power,line=false,all=false,cause="impact"){
    if(expiry[1]>time)power*=2;
@@ -1507,12 +1510,24 @@ function startKaiju(view,exit,classic){
     v.obj.visible=!v.dead&&(overview>0||hypot(v.x-x,v.z-z)<76);
     v.obj.position.x=v.x;v.obj.position.z=v.z
    }
-   if(!cleanup&&!versus&&!race&&!rush&&score>=nextGuard&&guards.length<6){spawn(destroyed<4?0:destroyed<12?1:destroyed<22?2:4);nextGuard=score+9}
-   if(!cleanup&&!rush&&!versus&&!race&&!boss&&destroyed>=25){spawn(3);boss=true}
+   const threatLv=1+[10,22,38,55].filter(n=>destroyed>=n).length;
+   if(!cleanup&&!versus&&!race&&!rush&&score>=nextGuard&&guards.length<5+threatLv){
+    spawn(destroyed<4?0:destroyed<12?1:destroyed<22?2:4);
+    if(threatLv>=4&&guards.length<5+threatLv)spawn(threatLv>=5?2:1);
+    nextGuard=score+Math.max(5,10-threatLv);
+   }
+   if(!cleanup&&!rush&&!versus&&!race){
+    const nextBossAt=[25,55,85][bossStage];
+    if(nextBossAt&&destroyed>=nextBossAt&&!guards.some(g=>g.kind===3)){bossStage++;boss=true;spawn(3)}
+   }
    for(let j=guards.length-1;j>=0;j--){
     const g=guards[j],air=g.kind===2||g.kind===4;
     if(g.hp<=0){
-     if(g.kind===3){kills++;hp=Math.min(100,hp+22)}
+     if(g.kind===3){
+      kills++;hp=Math.min(100,hp+25);rage=Math.min(100,rage+35);hitstop=Math.max(hitstop,.08);
+      wave(18);debris(g.x,3,g.z,24);sound(85,.7,.28,'collapse');shake=Math.max(shake,.45);
+      notice('거대 메카 격파! +25 HP · 분노 충전',2.2);
+     }
      score+=2;debris(g.x,2,g.z,11);scene.remove(g.obj);guards.splice(j,1);continue
     }
     const d=hypot(x-g.x,z-g.z)||1;
@@ -1533,9 +1548,13 @@ function startKaiju(view,exit,classic){
     g.obj.position.set(g.x,air?(g.kind===4?13+3*cos(g.heading*2):8)+sin(time*2):0,g.z);g.obj.lookAt(x,g.obj.position.y,z);
     if(g.rotor)g.rotor.rotation.y=time*24;
     if(time>=g.fire&&d<30*scale){
-     g.fire=time+(g.kind===3?2.45-kills*.19:4);
+     g.fire=time+(g.kind===3?Math.max(1.65,2.45-kills*.19):4);
      if(g.kind===3||g.kind===4){
-      const pattern=(g.phase++ + world)%3;
+      const pattern=(g.phase++ + world)%(g.kind===3&&g.mk>=2?4:3);
+      if(g.kind===3&&pattern===3){
+       for(const ang of [0,PI/2])for(let k=-2;k<=2;k++)telegraph(x+cos(ang)*k*6,z+sin(ang)*k*6,3.4,11,1.08+.08*Math.abs(k),g);
+       continue
+      }
       if(g.kind===3&&world>0&&pattern===2){
        const angle=world*Math.PI/5+time*.3;
        for(let j=-2;j<=2;j++)telegraph(x+j*6*cos(angle),z+j*6*sin(angle),3.4,9,1.15+.16*Math.abs(j),g);
@@ -1706,7 +1725,9 @@ function startKaiju(view,exit,classic){
    const pct=Math.min(100,Math.floor(destroyed*100/Math.max(1,towers.length)));
    const progress=cleanup?'남은 '+ (towers.length-destroyed)+'동':race?'나 '+(destroyed-theirs)+' : '+theirs+' AI':rush?'보스 '+kills+'/3':timed?destroyed+'동':pct+'% · '+destroyed+'/'+towers.length;
    const buffs=expiry.map((end,i)=>end>time?`<span class="kbuff">${perks[i]} ${Math.ceil(end-time)}s</span>`:'').filter(Boolean).join('');
-   const hudHtml=`<div class="khRow"><b>${progress}${clock}</b><span class="kLv">Lv.${level}</span></div>`+
+   const threatLv=1+[10,22,38,55].filter(n=>destroyed>=n).length;
+   const threatTag=(!cleanup&&!versus&&!race&&!rush)?` · 경계${threatLv}`:'';
+   const hudHtml=`<div class="khRow"><b>${progress}${clock}</b><span class="kLv">Lv.${level}${threatTag}</span></div>`+
     `<div class="kBar hp"><i style="width:${hard?Math.ceil(hp):100}%"></i><span>${hard?'HP '+Math.ceil(hp):'무적'}</span></div>`+
     `<div class="kBar pct"><i style="width:${pct}%"></i></div>`+
     (buffs?`<div class="kBuffs">${buffs}</div>`:'');
@@ -1715,7 +1736,8 @@ function startKaiju(view,exit,classic){
    const target=versus?enemy:bossUnit;
    enemyEl.hidden=!target;
    if(target){
-    enemyEl.textContent=(versus?'붉은 괴수':'방어 로봇')+'　'+Math.ceil(target.hp);
+    const bName=versus?'붉은 괴수':(target.mk>=3?'기가 메카 Mk.III':target.mk===2?'강화 메카 Mk.II':'방어 로봇');
+    enemyEl.textContent=bName+'　'+Math.ceil(target.hp);
     enemyEl.style.setProperty('--life',clamp(target.hp/(target.max||130)*100,0,100)+'%')
    }
    const ultimateButton=buttons[7];

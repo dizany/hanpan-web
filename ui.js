@@ -79,7 +79,7 @@ function home(){
     sense.stop();
     cancelThinking();stopShot();cancelPartyAnimations();screen='home';
     document.body.classList.remove('flick-active','board-active','omok-active');view.className='';
-    view.innerHTML='<h1>오늘의 한 판</h1>'+survivor.card()+defense.card()+planet.card()+relax.monsterCard()+reef.card()+Object.keys(titles).map(k=>{
+    view.innerHTML='<h1>오늘의 한 판</h1>'+survivor.card()+defense.card()+planet.card()+g2048.card()+blast.card()+mine.card()+solitaire.card()+bubble.card()+sudoku.card()+relax.monsterCard()+reef.card()+Object.keys(titles).map(k=>{
         const old=saved(k);
         return '<section class="card"><div class="art '+k+'" aria-hidden="true"><i>'+(k==='j'?'<span>楚</span>':'')+'</i><b>'+(k==='j'?'<span>漢</span>':'')+'</b></div><h2>'+titles[k]+'</h2><p>'+(k==='o'?'흑백의 돌로 다섯 점을 이으세요.':k==='j'?'차림을 정하고 상대 궁을 공략하세요.':'돌을 튕겨 상대 돌을 판 밖으로 밀어내세요.')+'</p><div class="row">'+button('새 대국',"settings('"+k+"')",true)+(old?button(old.end?'마지막 판 보기':'이어 두기',"resume('"+k+"')"):'')+'</div></section>';
     }).join('')+partyCardsHTML()+'<section class="card captain"><img src="barrel.svg" alt=""><h2>해적통</h2><p>잠든 해달 선장을 깨우면 패배!</p><div class="row">'+button('2~4인 대결','pirateSetup()',true)+'</div></section>'+arcadeCards()+eye.card()+recordCard()+sense.card()+cape.card()+stardrop.card()+five.cards()+relax.card();
@@ -114,9 +114,10 @@ function settings(k){
     screen='setup';const old=saved(k)||{},r=old.rule||{};
     document.body.classList.remove('flick-active','board-active','omok-active');view.className='';
     formation={cho:old.a||0,han:old.b||0};
+    const lvBox=(k==='o'||k==='j')?`<div class="lvBox"><small>난이도별 AI 승률</small>${hub.boardStatsHtml(k)}</div>`:'';
     view.innerHTML='<h1>'+titles[k]+' 대국 설정</h1>'+field('mode','대국 상대',['컴퓨터','한 기기 2인'],old.duo?1:0)+field('lv','컴퓨터 난이도',levels,old.level??2)+field('seat','내 편',k==='j'?['초 · 선수','한 · 후수','무작위']:['흑 · 선수','백 · 후수','무작위'],old.seat||0)+(k==='o'?
     field('three','양쪽 3·3',['허용','금지'],r.three===false?0:1)+field('four','양쪽 4·4',['허용','금지'],r.four?1:0)+field('long','양쪽 장목',['승리','계속 진행','금지'],['승리','계속 진행','금지'].indexOf(r.long)):
-    k==='j'?'<div id="formation">'+formationHTML()+'</div>':k==='f'?field('flickLayout','시작 위치',['기본 배치','직접 놓기'],old.flickLayout||0)+field('flickCount','한쪽 알 수',['3알','4알','5알','6알','7알','8알'],Math.max(0,Math.min(5,(old.flickCount||5)-3))):'')+'<p><small>'+(k==='j'?'馬나 象을 누르면 그쪽의 두 말이 자리를 바꿉니다.':k==='o'?'흑이 먼저 둡니다. 자리를 고른 뒤 착수를 누르세요.':'내 돌을 누르고 뒤로 당겼다가 놓으세요.')+'</small></p><div class="row">'+button('대국 시작',"start('"+k+"')",true)+button('목록','home()')+'</div>';
+    k==='j'?'<div id="formation">'+formationHTML()+'</div>':k==='f'?field('flickLayout','시작 위치',['기본 배치','직접 놓기'],old.flickLayout||0)+field('flickCount','한쪽 알 수',['3알','4알','5알','6알','7알','8알'],Math.max(0,Math.min(5,(old.flickCount||5)-3))):'')+lvBox+'<p><small>'+(k==='j'?'馬나 象을 누르면 그쪽의 두 말이 자리를 바꿉니다.':k==='o'?'흑이 먼저 둡니다. 자리를 고른 뒤 착수를 누르세요.':'내 돌을 누르고 뒤로 당겼다가 놓으세요.')+'</small></p><div class="row">'+button('대국 시작',"start('"+k+"')",true)+button('목록','home()')+'</div>';
     const mode=document.querySelector('#mode'),lv=document.querySelector('#lv');
     mode.onchange=()=>{lv.disabled=mode.selectedIndex===1;document.querySelector('#seat').disabled=lv.disabled;};mode.onchange();
 }
@@ -165,7 +166,7 @@ function enter(){
 function backModule(){
     if(stardrop.active())return stardrop;
     if(cape.active())return cape;
-    return ({survivor,defense,planet,reef,relax,five})[screen];
+    return ({survivor,defense,planet,g2048,blast,mine,solitaire,bubble,sudoku,reef,relax,five})[screen];
 }
 function playingNow(){
     if(document.getElementById('sheet6'))return false;

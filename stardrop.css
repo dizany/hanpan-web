@@ -71,4 +71,6 @@
 #starDrop #sdDialog{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #sdDialog section{animation:sheetPop .2s cubic-bezier(.18,.89,.32,1.2) both}
 @media(prefers-reduced-motion:reduce){#sdDialog section{animation:none}}
+#starDrop #sdNote.tspin{color:#f2b8ff;text-shadow:0 0 14px #c858ff,0 0 4px #fff}
+
 
