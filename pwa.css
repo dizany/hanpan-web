@@ -22,3 +22,10 @@
   body #reef strong {font-size:clamp(30px,9.5vh,10.5vw)}
   body #reef .dash {width:clamp(68px,18vw,94px); height:clamp(68px,18vw,94px)}
 }
+#hanpanExitHint {
+  position:fixed; z-index:2147483646; left:50%; transform:translateX(-50%);
+  bottom:calc(28px + env(safe-area-inset-bottom, 0px)); pointer-events:none;
+  background:#101c30f5; color:#fff5d6; border:1px solid #efce8888;
+  font:700 14px/1.45 system-ui; white-space:nowrap; letter-spacing:0;
+  border-radius:24px; padding:12px 20px; box-shadow:0 5px 20px #0006;
+}

@@ -34,14 +34,48 @@
     await p.prompt();
   };
 
-  // Browser back navigates the game's own menus. A second back from home exits.
+  // Keep one same-document entry. At home leave the base entry exposed for
+  // two seconds so the next OS back gesture can exit even in standalone mode.
+  const hint = document.createElement('div');
+  hint.id = 'hanpanExitHint';
+  hint.setAttribute('role','status');
+  hint.hidden = true;
+  document.body.append(hint);
+  let exitTimer;
+  function clearHint() {
+    clearTimeout(exitTimer);
+    hint.hidden = true;
+    hint.textContent = '';
+  }
   function guard() {
+    clearHint();
     if (!history.state?.hanpan) history.pushState({hanpan:true},'');
   }
+  function restoreGuard() {
+    if (hint.hidden) return;
+    clearHint();
+    history.forward();
+  }
   guard();
-  addEventListener('popstate', () => {
-    if (backHome()) guard();
-    else history.back();
+  addEventListener('popstate', event => {
+    clearHint();
+    if (event.state?.hanpan) return;
+    if (backHome()) {
+      history.forward();
+      return;
+    }
+    hint.hidden = false;
+    hint.textContent = '한 번 더 뒤로 가면 종료됩니다';
+    exitTimer = setTimeout(restoreGuard,2000);
+  });
+  // A fresh interaction cancels the pending exit before a menu or game opens.
+  for (const type of ['pointerdown','keydown','click']) {
+    addEventListener(type, () => { if (!hint.hidden) guard(); }, true);
+  }
+  addEventListener('pagehide',clearHint);
+  addEventListener('pageshow',event => { if (event.persisted) guard(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) restoreGuard();
   });
 
   if (!('serviceWorker' in navigator)) {
