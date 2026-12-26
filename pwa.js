@@ -3,14 +3,24 @@
   bar.id = 'hanpanWeb';
   const status = document.createElement('span');
   status.setAttribute('role','status');
+  const checkBtn = document.createElement('button');
+  checkBtn.className = 'webCheck';
+  checkBtn.type = 'button';
+  checkBtn.textContent = '업데이트 확인';
   const install = document.createElement('button');
   install.textContent = '홈 화면에 추가';
-  bar.append(status,install);
+  bar.append(status,checkBtn,install);
   const standalone = matchMedia('(display-mode: standalone)');
   install.hidden = standalone.matches || !!navigator.standalone;
+  let onLobbyReturn = null;
+  let hasAttached = false;
   function attach() {
     const lobby = document.querySelector('.hub .lobbyTop');
-    if (lobby && !bar.isConnected) lobby.after(bar);
+    if (lobby && !bar.isConnected) {
+      lobby.after(bar);
+      if (hasAttached) onLobbyReturn?.();
+      hasAttached = true;
+    }
   }
   attach();
   new MutationObserver(attach).observe(view,{childList:true});
@@ -77,13 +87,21 @@
 
   if (!('serviceWorker' in navigator)) {
     status.textContent = '온라인 전용';
+    checkBtn.hidden = true;
     return;
   }
   const sw = navigator.serviceWorker;
   let controlled = !!sw.controller;
   let reloadPending = false;
+  let forceApply = false;
+  let checking = false;
+  let justChecked = false;
+  let justTimer = 0;
+  let lastCheckAt = 0;
+  let dlProgress = null;
   let lastInput = 0;
   const pointers = new Set();
+  const watched = new WeakSet();
   addEventListener('pointerdown', e => pointers.add(e.pointerId), true);
   for (const type of ['pointerup','pointercancel','keydown','scroll','input']) {
     addEventListener(type, e => {
@@ -92,6 +110,9 @@
     }, {capture:true,passive:true});
   }
   addEventListener('blur', () => pointers.clear());
+  function toastMsg(text, icon) {
+    try { if (typeof hub !== 'undefined') hub.toast?.(text, icon); } catch {}
+  }
   function idleLobby() {
     return screen === 'home' && bar.isConnected && !document.hidden &&
       !pointers.size && hint.hidden && performance.now()-lastInput > 1500 &&
@@ -100,34 +121,49 @@
   }
   sw.addEventListener('controllerchange', () => {
     // The first claim just makes the current page available offline.
-    // Later changes may originate from a different open tab.
-    if (controlled && sw.controller) reloadPending = true;
+    // Later changes may originate from a different open tab or a manual apply.
+    if (controlled && sw.controller) {
+      if (forceApply && screen === 'home') {
+        forceApply = false;
+        reloadPending = false;
+        location.reload();
+        return;
+      }
+      reloadPending = true;
+    }
     controlled = !!sw.controller;
   });
   status.textContent = '오프라인 저장 중…';
   sw.register('./sw.js',{updateViaCache:'none'}).then(reg => {
     let requested;
     function refresh() {
-      status.textContent = reloadPending || (reg.waiting && reg.active) ? '새 버전 준비 완료' :
-        reg.active ? '오프라인 준비 완료' : reg.installing ? '오프라인 저장 중…' : '온라인 전용';
+      const ready = reloadPending || !!(reg.waiting && reg.active);
+      const updating = !ready && !!(reg.installing && reg.active);
+      const firstSave = !ready && !reg.active && !!reg.installing;
+      if (ready) {
+        status.textContent = '새 버전 준비 완료';
+      } else if (updating) {
+        status.textContent = dlProgress?.total
+          ? '새 버전 받는 중 (' + dlProgress.done + '/' + dlProgress.total + ')'
+          : '새 버전 받는 중…';
+      } else if (checking) {
+        status.textContent = '새 버전 확인 중…';
+      } else if (justChecked) {
+        status.textContent = '최신 버전이에요';
+      } else if (reg.active) {
+        status.textContent = '오프라인 준비 완료';
+      } else if (firstSave) {
+        status.textContent = dlProgress?.total
+          ? '오프라인 저장 중 (' + dlProgress.done + '/' + dlProgress.total + ')'
+          : '오프라인 저장 중…';
+      } else {
+        status.textContent = '온라인 전용';
+      }
+      checkBtn.textContent = ready ? '지금 적용' : checking ? '확인 중…' : updating ? '받는 중…' : '업데이트 확인';
+      checkBtn.disabled = checking || updating || firstSave;
+      checkBtn.classList.toggle('ready', ready);
     }
-    function watch() {
-      reg.installing?.addEventListener('statechange',refresh);
-      refresh();
-    }
-    watch();
-    reg.addEventListener('updatefound',watch);
-    sw.ready.then(refresh);
-    function check() {
-      if (!document.hidden && navigator.onLine && !reg.installing && !reg.waiting)
-        reg.update().catch(()=>{});
-    }
-    setInterval(check, 5*60*1000);
-    document.addEventListener('visibilitychange',check);
-    addEventListener('online',check);
-    addEventListener('pageshow', e => { if (e.persisted) check(); });
-    // Check again after activation in case a game started in the meantime.
-    setInterval(() => {
+    function tryApply() {
       if ((!reloadPending && !reg.waiting) || !idleLobby()) return;
       if (reloadPending) {
         reloadPending = false;
@@ -136,8 +172,85 @@
         requested = reg.waiting;
         requested.postMessage('apply');
       }
-    }, 750);
-  }).catch(() => {status.textContent='온라인 전용 · 저장 실패';});
+    }
+    function watch() {
+      const inst = reg.installing;
+      if (inst && !watched.has(inst)) {
+        watched.add(inst);
+        inst.addEventListener('statechange', () => {
+          if (reg.waiting) dlProgress = null;
+          refresh();
+          tryApply();
+        });
+      }
+      refresh();
+    }
+    sw.addEventListener('message', e => {
+      if (e.data?.type === 'sw-progress') {
+        dlProgress = e.data;
+        refresh();
+      }
+    });
+    watch();
+    reg.addEventListener('updatefound', () => {
+      dlProgress = null;
+      justChecked = false;
+      clearTimeout(justTimer);
+      watch();
+    });
+    sw.ready.then(refresh);
+    async function check(manual = false) {
+      if (manual) {
+        if (reloadPending) { location.reload(); return; }
+        if (reg.waiting && reg.active) {
+          forceApply = true;
+          requested = reg.waiting;
+          requested.postMessage('apply');
+          return;
+        }
+        if (!navigator.onLine) {
+          status.textContent = '오프라인 상태예요';
+          toastMsg('인터넷 연결 후 확인할 수 있어요', '○');
+          clearTimeout(justTimer);
+          justTimer = setTimeout(refresh, 2500);
+          return;
+        }
+        if (checking || reg.installing) return;
+      } else {
+        if (document.hidden || !navigator.onLine || checking || reg.installing || reg.waiting || reloadPending) return;
+        if (performance.now() - lastCheckAt < 15000) return;
+      }
+      lastCheckAt = performance.now();
+      checking = true;
+      justChecked = false;
+      clearTimeout(justTimer);
+      refresh();
+      try {
+        await reg.update();
+      } catch {}
+      checking = false;
+      if (manual && !reg.installing && !reg.waiting && !reloadPending) {
+        justChecked = true;
+        refresh();
+        toastMsg('이미 최신 버전이에요', '✓');
+        justTimer = setTimeout(() => { justChecked = false; refresh(); }, 3500);
+      } else {
+        refresh();
+      }
+    }
+    checkBtn.onclick = () => check(true);
+    onLobbyReturn = () => check(false);
+    setInterval(() => check(false), 2*60*1000);
+    document.addEventListener('visibilitychange', () => check(false));
+    addEventListener('focus', () => check(false));
+    addEventListener('online', () => check(false));
+    addEventListener('pageshow', e => { if (e.persisted) check(false); });
+    // Check again after activation in case a game started in the meantime.
+    setInterval(tryApply, 750);
+  }).catch(() => {
+    status.textContent = '온라인 전용 · 저장 실패';
+    checkBtn.hidden = true;
+  });
 })();
 
 // Called synchronously from the game card's click to retain user activation.
