@@ -1,0 +1,99 @@
+/* Lobby spotlight, search, genre/best chips, quest & shop polish */
+.hub .lobbyBtns #quest9{background:linear-gradient(135deg,#1d4d4b,#14313d);border-color:#69f2d255;color:#c9fff0}
+.hub .lobbyBtns #quest9.hasDot{border-color:#ffe082aa;box-shadow:0 0 12px #ffd56833,inset 0 1px #ffffff18}
+.hub .lobbyBtns .dot9{position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:#ff6b7c;box-shadow:0 0 8px #ff6b7c}
+.hub .lobbyBtns #coins9{background:linear-gradient(135deg,#332a17,#201b12);border-color:#f0cb7555;color:#ffe7a6;font-variant-numeric:tabular-nums}
+.cDot{display:inline-block;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff6c8,#ffb83a 58%,#a9610b);box-shadow:0 0 6px #ffcf6488;flex:none}
+/* Featured Spotlight Banner */
+.spotCard{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:11px;padding:12px 12px 11px;border-radius:20px;border:1px solid #88a4c740;position:relative;overflow:hidden;box-shadow:0 12px 26px #0006,inset 0 1px #ffffff24}
+.spotCard.sv{background:linear-gradient(130deg,#2f2152,#161b34 65%,#142f42);border-color:#b48dff55}
+.spotCard.df{background:linear-gradient(130deg,#12394e,#0e1b30 65%,#281c45);border-color:#61e8ff55}
+.spotCard.pl{background:linear-gradient(130deg,#3b2b1d,#171a33 65%,#2c1b47);border-color:#ffd07355}
+.spotCard.rf{background:linear-gradient(130deg,#114c61,#0d2538 70%);border-color:#67f5e055}
+.spotCard.df2{background:linear-gradient(130deg,#263954,#141d2f 70%);border-color:#90b4df44}
+.spotImg{width:62px;height:62px;border-radius:16px;object-fit:cover;border:1.5px solid #ffffff38;box-shadow:0 6px 14px #0008;display:block}
+.spotSprite{width:62px;height:62px;border-radius:16px;background:url(gallery-hd.webp) 0 0 / 500% 500% no-repeat;border:1.5px solid #ffffff38;box-shadow:0 6px 14px #0008}
+.spotInfo{min-width:0;display:flex;flex-direction:column;gap:2px}
+.spotEyebrow{font:800 10.5px system-ui;color:#8ff8dc;letter-spacing:.04em}
+.spotInfo strong{font:900 18px/1.15 system-ui;color:#fff6dc;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spotInfo small{font:500 11.5px/1.3 system-ui;color:#c7d4e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spotActions{grid-column:1/-1;display:flex;gap:7px;margin-top:2px}
+.spotActions button{margin:0;min-height:36px;border-radius:12px;font:800 13px system-ui}
+.spotCta{flex:1;background:linear-gradient(180deg,#ffe69b,#e2a43c)!important;color:#241505!important;border:1px solid #fff2bf!important;box-shadow:0 4px 12px #e5ab4244,inset 0 1px #fff9!important}
+.spotRand{flex:none;padding:0 14px;background:#101c2ecc!important;border:1px solid #88a4c74a!important;color:#dbe7f8!important;box-shadow:none!important}
+/* Slim Search Bar */
+.hub .lookup9{position:relative;display:flex;align-items:center;margin:0 0 7px}
+.hub .findIco{position:absolute;left:12px;width:15px;height:15px;color:#8fa5c0;pointer-events:none}
+#find9,#sheet6 #pass9{background:#0e1829e0;border:1px solid #88a4c738;color:#f7f2e4;min-width:0;width:100%;height:36px;border-radius:12px;padding:0 12px 0 36px;font:600 13px system-ui;outline:none}
+#sheet6 #pass9{padding:0 12px;height:42px;margin:8px 0}
+#find9:focus,#sheet6 #pass9:focus{border-color:#82f2d488;box-shadow:0 0 0 3px #67e8cb1c}
+#find9::placeholder,#pass9::placeholder{color:#8fa4bd}
+/* Tile Card Metadata */
+.cardMeta{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:4px;font-weight:600}
+.cat9{font:700 9.5px/1 system-ui;color:#b2c4da;padding:2.5px 6px;border-radius:999px;background:#0a132288;border:1px solid #ffffff16;letter-spacing:.01em}
+.best9{display:inline-flex;align-items:center;font:800 9.5px/1 system-ui;color:#ffe292;padding:2.5px 6px;border-radius:999px;background:#3a2c12b8;border:1px solid #f0cb754d;font-variant-numeric:tabular-nums}
+.hub .card.new9:after{content:"NEW";position:absolute;top:7px;left:7px;background:linear-gradient(135deg,#21c99a,#0e7e67);color:#f2fffb;font:900 9px system-ui;padding:3px 6px;border-radius:999px;z-index:3;pointer-events:none;box-shadow:0 2px 6px #0006}
+#view.hub .card.new9:after{display:block!important;inset:7px auto auto 7px;width:auto;height:auto;transform:none;opacity:1;border:1px solid #a6ffe866}
+#view.hub.tiles .illustrated h2:before{border-radius:24%;box-shadow:0 1px 0 #fff3 inset,0 6px 14px #04091488}
+#view.hub.tiles .illustrated{background:radial-gradient(ellipse at 50% 0,var(--tint9,#394453),#141c2c 84%)!important}
+/* Quest Modal */
+#sheet6 .questSum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:4px}
+#sheet6 .questSum div{background:#0b1525;border:1px solid #88a4c72e;border-radius:12px;padding:8px 4px;text-align:center}
+#sheet6 .questSum b{display:block;font:900 17px system-ui;color:#ffe296;font-variant-numeric:tabular-nums}
+#sheet6 .questSum small{font:600 10.5px system-ui;color:#9eb3ca}
+.medal9{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 10px;margin-bottom:6px;border-radius:13px;background:#0e192a;border:1px solid #88a4c722;font-size:13px}
+.medal9.ready{border-color:#72f5d666;background:linear-gradient(120deg,#123533,#0e1b2c)}
+.medal9.done{opacity:.68}
+.medal9 .mBody{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.medal9 b{font:700 12.5px system-ui;color:#eef3fa}
+.medal9 .mBtn{flex:none;min-height:32px;padding:4px 10px;margin:0;border-radius:10px;font:800 11.5px system-ui;background:#19283e;border:1px solid #88a4c735;color:#a9bdd4;box-shadow:none;white-space:nowrap}
+.medal9 .mBtn.claim{background:linear-gradient(180deg,#ffe596,#d89a38);border-color:#fff2bd;color:#231504;box-shadow:0 3px 10px #e8ad4544}
+.medal9 .mBtn:disabled{opacity:1;color:#8fa6bf;background:#132030}
+.medal9.done .mBtn:disabled{color:#7de6c9;background:#122e2b;border-color:#5bdab833}
+#sheet6 .play9{display:block;text-align:left;width:100%;border:none;box-shadow:none;background:none;color:#ffe296;padding:0;margin:0;font:700 12.5px system-ui;min-height:0}
+/* Shop Modal */
+#sheet6 article:has(#boutique){background:linear-gradient(160deg,#17353d,#0f1a29 65%)}
+#boutique{clear:both}
+.shopLine,.shopTabs,#swatch9 button{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.shopLine strong{font:800 18px system-ui;color:#afffe8}
+.coinPill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#2a2211;border:1px solid #f0cb7555;color:#ffe5a2;font:800 12.5px system-ui;font-variant-numeric:tabular-nums}
+#notice9{font:600 12px system-ui;color:#ffd995}
+.scene9{display:block;width:100%;aspect-ratio:2;border-radius:14px;margin:9px 0;border:1px solid #9adcd144;box-shadow:0 8px 20px #0006}
+#sheet6 .shopTabs button,#sheet6 #swatch9 button{background:#122835;border:1px solid #41656f;color:#d5e5ed;box-shadow:none;text-shadow:none;font:700 12.5px system-ui;margin:0}
+#sheet6 .shopTabs button{flex:1;padding:6px;min-height:34px;border-radius:10px}
+#sheet6 #boutique button[aria-pressed=true]{background:#154648;border-color:#64e8c4;color:#9fffe3}
+#sheet6 .info9{font:500 13px/1.45 system-ui;margin:9px 0;color:#dce6ef;word-break:keep-all}
+#sheet6 .buyBtn{min-height:38px;padding:6px 14px;margin:0;border-radius:11px;font:800 13px system-ui;white-space:nowrap}
+#sheet6 .buyBtn.gold,#sheet6 .buyBtn.confirm{background:linear-gradient(180deg,#ffe596,#d89a38);color:#231504;border-color:#fff2bd;box-shadow:0 4px 12px #e5ab4244}
+#sheet6 #swatch9 button{width:100%;margin-top:6px;border-radius:13px;padding:6px 9px;text-align:left}
+#swatch9 img{width:24%;border-radius:7px;aspect-ratio:2;object-fit:cover;border:1px solid #ffffff22}
+#swatch9 span{flex:1;font-weight:700}
+#swatch9 small{display:block;color:#a8c1cd;font:500 11px system-ui}
+#swatch9 em{font:800 11.5px system-ui;font-style:normal;color:#ffda8b;white-space:nowrap}
+#swatch9{margin-top:11px;border-top:1px solid #ffffff1c;padding-top:5px}
+/* Backup Modal */
+#sheet6 .bkDesc{font:500 13px/1.55 system-ui;color:#cbd7e7;margin:0 0 8px}
+#sheet6 .bkBtns{display:flex;gap:8px;margin:8px 0}
+#sheet6 .bkBtns button{flex:1;margin:0;min-height:42px}
+#sheet6 .bkBtns .bkPri{background:linear-gradient(180deg,#ffe596,#d89a38);color:#231504;border-color:#fff2bd;font-weight:800}
+#sheet6 #msg9{font:600 12px system-ui;color:#8ff8dc;margin:8px 0 0}
+/* Deep Ocean Skin Theme */
+body.ocean9:has(.hub){background:repeating-linear-gradient(113deg,#5bfbff06 0 4%,transparent 9% 16%),radial-gradient(ellipse at 17% 0%,#117784,#083353 41%,#051529 90%) fixed!important}
+.ocean9:has(.hub) header,.ocean9 .hub h1{color:#adfff1;text-shadow:0 0 16px #45ecd499}
+.ocean9 .hub .rankChip{background:#092c3e;border-color:#58eadb66;color:#d6fffb}
+.ocean9 .hub .spotCard{background:linear-gradient(135deg,#0f4f63,#062436 72%)!important;border-color:#5cf0e066!important;box-shadow:0 12px 26px #01101d88,inset 0 1px #8afff244!important}
+.ocean9 .hub .lobbyBtns button{box-shadow:0 0 9px #63ffff2e,inset 0 1px 3px #a1ffec44!important;border-color:#4ab9c4!important;background:#0b394e!important;color:#d8fffc!important}
+body.ocean9 #view.hub .card.illustrated{background:radial-gradient(ellipse at 50% 0%,#246579,#062132 86%)!important;border:1px solid #50ccce!important;box-shadow:inset 0 2px 6px #61efed36,0 6px 16px #01101e66}
+.ocean9 #view.hub .filters button{background:#092c3e!important;border-color:#4ab9c4!important;color:#c9fff8!important}
+.ocean9 #view.hub .filters button[aria-pressed=true]{background:#81ffee!important;color:#072638!important;border-color:#d6fffb!important}
+.ocean9 #hanpanToast{background:#083345ee;border-color:#69f4e288;color:#e0fffb}
+.bubbles9{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.bubbles9 i{position:absolute;bottom:-30px;aspect-ratio:1;border:1px solid #9ff6ff66;box-shadow:inset 1px 2px 3px #93efff55;border-radius:50%;animation:rise9 linear infinite}
+@keyframes rise9{50%{transform:translate(18px,-54vh)}100%{transform:translate(-9px,-110vh)}}
+@keyframes ponder9{to{color:#ffce74;opacity:.65}}
+.ponder9{animation:ponder9 .75s ease-in-out infinite alternate}
+.taken9{text-align:center;font:600 14px system-ui;color:#ffdfa2}
+@media(prefers-reduced-motion:reduce){.ponder9,.bubbles9{animation:none;display:none}}
+#sheet6,.hub,.rps-center{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#sheet6 input,.hub input{-webkit-user-select:text;user-select:text}
+.rps-center small+small{display:block;margin:6px 0;color:#fdce86}

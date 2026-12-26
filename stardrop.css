@@ -1,0 +1,74 @@
+#starDrop{position:fixed;inset:0;z-index:10000;background:radial-gradient(ellipse at 60% 0,#303469,#10142b 62%,#090f20);color:#f4f3ff;display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:none;font:bold 15px system-ui;letter-spacing:0}
+#starDrop *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+#starDrop button{font:700 16px system-ui;min-width:0;min-height:0;padding:8px 10px;background:linear-gradient(#404976,#2d3358);border:1px solid #9cafe655;border-radius:13px;color:#fff;box-shadow:inset 0 2px #ffffff17,0 4px #080e20;touch-action:none;margin:0;white-space:nowrap}
+#starDrop button:active,#starDrop button.pressed{transform:translateY(3px);box-shadow:inset 0 3px #0002;filter:brightness(1.3)}
+#starDrop .console{width:min(94vw,47vh,410px);display:flex;flex-direction:column;gap:1.35vh}
+#starDrop.covered .console{visibility:hidden}
+#starDrop .head{display:flex;align-items:center;justify-content:space-between}
+#starDrop .head button{padding:0;width:58px;height:clamp(32px,5vh,46px);font-size:14px}
+#starDrop .head strong{font-size:19px;color:#ffdc83;letter-spacing:2px}
+#starDrop .field{display:grid;grid-template-columns:65% 31%;gap:4%}
+#starDrop canvas{display:block;width:100%;height:auto}
+#sdWell{outline:2px solid #91a3e6;box-shadow:0 0 0 5px #181932,0 6px 25px #0006}
+#starDrop .rail{display:flex;flex-direction:column;justify-content:space-evenly;background:#0d132abf;border:1px solid #8899c155;border-radius:14px;min-width:0}
+#starDrop .rail div,#starDrop .summary div{color:#adb5df;font-size:clamp(10px,1.7vh,14px);text-align:center}
+#starDrop .rail b,#starDrop .summary b{display:block;margin-top:3px;color:#fff2c1;font:bold clamp(14px,2.4vh,21px) monospace;letter-spacing:-.5px}
+#starDrop #sdNext{width:76%;margin:4px auto 0}
+#starDrop #sdLevel,#starDrop #sdLines{color:#7af4eb}
+#starDrop .rail i{display:block;width:75%;height:5px;background:#303552;margin:6px auto 0}
+#sdMeter{background:#71edce;display:block;height:100%}
+#sdNote{text-align:center;color:#ffdb83;font-size:clamp(12px,2vh,16px);height:2.6vh}
+#starDrop .pad{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ grid-template-areas:"left right drop turn" "down down drop turn";
+ grid-template-rows:min(9vh,79px) min(8vh,68px);gap:1.4vh clamp(9px,3vw,14px)
+}
+#starDrop .pad button{padding:0;font-size:clamp(19px,4vh,32px)}
+#starDrop .pad [data-k=left]{grid-area:left}
+#starDrop .pad [data-k=right]{grid-area:right}
+#starDrop .pad [data-k=down]{grid-area:down;font-size:clamp(14px,2.3vh,18px)}
+#starDrop .pad [data-k=cw]{grid-area:turn;background:linear-gradient(#457796,#255276)}
+#starDrop .pad [data-k=drop]{grid-area:drop}
+#starDrop .pad :is([data-k=cw],[data-k=drop]){
+ white-space:pre-line;font-size:clamp(12px,min(4vw,2.2vh),17px);line-height:1.4
+}
+#starDrop .pad :is([data-k=cw],[data-k=drop])::first-line{font-size:clamp(20px,4.5vh,36px)}
+#starDrop button[data-k=drop],#starDrop button.go{background:linear-gradient(#ffe6a3,#ffae51);color:#30223f;border-color:#fff3ba}
+#starDrop #sdDialog{position:absolute;inset:0;background:#090e21bb;display:flex;overflow:auto;padding:16px;touch-action:pan-y}
+#starDrop #sdDialog[hidden]{display:none}
+#sdDialog section{margin:auto;width:min(100%,390px);border-radius:20px;overflow:hidden;flex-shrink:0;border:1px solid #8294cb80;background:linear-gradient(140deg,#252b51,#171a33);box-shadow:0 18px 50px #060a1ac7}
+#starDrop #sdDialog *{touch-action:pan-y}
+#sdDialog .sky{position:relative}
+#starDrop .sky h2{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0;color:#fff5cc;font:900 clamp(24px,7vw,31px) system-ui;text-shadow:0 3px #391d42,1px 0 9px #181438}
+#starDrop .sky small{font:bold 12px monospace;letter-spacing:4px;margin-top:4px}
+#sdDialog .inside{padding:18px;display:grid;gap:13px}
+#sdDialog .inside>button{height:49px}
+#sdDialog .summary,#sdDialog .pick,#sdDialog .pair{display:flex;justify-content:space-evenly;align-items:center;gap:9px}
+#sdDialog .summary{background:#10152e;padding:13px 0;border-radius:13px}
+#sdDialog .pick{justify-content:space-between;color:#92f6e3}
+#sdDialog .pick button{width:46px}
+#sdDialog .pair button{flex:1;font-size:14px}
+#sdDialog summary{text-align:center;color:#c8d4fc;padding:4px}
+#starDrop #sdDialog p{font:14px/1.6 system-ui;color:#efeeff;margin:9px 0}
+#starDrop #sdDialog .exit{background:none;box-shadow:none;font-size:14px;color:#bac6eb;height:39px}
+#starDrop #sdDialog .pair button{padding:10px 2px;font-size:clamp(12px,3.5vw,15px)}
+#starDrop #sdDialog small{color:#ffedaf}
+#starDrop #sdWell{border-radius:2px}
+#starDrop button{touch-action:none;-webkit-tap-highlight-color:transparent}
+#starDrop #sdHold{width:88%;margin:0 auto;padding:5px 0;min-height:clamp(38px,6vh,54px);color:#9df2e3;border:1px solid #57968e;font-size:clamp(11px,1.8vh,15px);background:#163648;box-shadow:0 3px #080e20}
+#starDrop #sdHold:disabled{background:#242a46;border-color:#3b446c;color:#aeb2ce}
+#starDrop #sdStored{width:58%;margin:2px auto}
+#starDrop #sdStored[hidden]{display:none}
+#starDrop #sdNext{width:68%}
+#starDrop .rail b{font-size:clamp(13px,2.2vh,19px);margin-top:1px}
+#starDrop.danger #sdWell{outline-color:#ff7489;box-shadow:0 0 18px #ed496c77}
+#starDrop.danger #sdNote{color:#ff95a4}
+#starDrop #sdNote.bonus,#starDrop .streak{color:#85ffde;text-align:center;text-shadow:0 0 11px #28c9af}
+#starDrop.leftRotate .pad{grid-template-areas:"turn drop left right" "turn drop down down"}
+#starDrop #sdDialog .rotationPrefs button{background:linear-gradient(#22586a,#183854);color:#aaf9ee;border-color:#6deddb77}
+#sdDialog .inside{gap:10px}
+@media(max-height:760px){#sdDialog .inside{gap:8px;padding:13px}#sdDialog .inside>button{height:43px}#sdDialog .summary{padding:9px 0}}
+#starDrop #sdDialog{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#sdDialog section{animation:sheetPop .2s cubic-bezier(.18,.89,.32,1.2) both}
+@media(prefers-reduced-motion:reduce){#sdDialog section{animation:none}}
+

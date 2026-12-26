@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 80">
+<defs>
+<linearGradient id="oak"><stop stop-color="#7d361b"/><stop offset=".34" stop-color="#f5aa4b"/><stop offset="1" stop-color="#833818"/></linearGradient>
+<linearGradient id="iron"><stop stop-color="#637590"/><stop offset=".36" stop-color="#edfafa"/><stop offset="1" stop-color="#556379"/></linearGradient>
+<g id="s" stroke="#321828" stroke-width="2" stroke-linejoin="round"><path d="M0 -4H16V4H0Z" fill="#ef4946"/><path fill="#d8efff" d="M16 -5H38L45 0L38 5H16Z"/><path stroke="#ffda65" stroke-width="6" d="M16 -11V11"/></g>
+</defs>
+<use href="#s" transform="translate(5 19) rotate(28)"/>
+<g stroke="#49261a" stroke-width="2">
+<path fill="url(#oak)" d="M21 14Q10 40 21 69Q45 81 69 69Q80 40 69 14Z"/>
+<path fill="none" d="M33 18Q28 42 33 73M45 19V74M57 18Q62 42 57 73"/>
+<path fill="url(#iron)" d="M18 23Q45 33 72 23L74 33Q45 43 16 33ZM16 52Q45 62 74 52L72 62Q45 72 18 62Z"/>
+<ellipse cx="45" cy="14" rx="24" ry="8" fill="#472322" stroke="#ffcb73" stroke-width="4"/>
+</g>
+<use href="#s" transform="translate(86 30) rotate(155) scale(.87)"/>
+<use href="#s" transform="translate(3 61) rotate(-22) scale(.88)"/>
+</svg>

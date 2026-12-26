@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<defs><g id="b"><rect width="17" height="17" rx="3" fill="currentColor"/><path d="M2 15V2H15L12 5H5V12Z" fill="white" opacity=".48"/><path d="M2 15H15V2L12 5V12H5Z" opacity=".26"/></g></defs>
+<g color="#51e3ea"><use href="#b" x="9"/><use href="#b" x="27"/><use href="#b" x="45"/><use href="#b" x="27" y="18"/></g>
+<g color="#ffae3f"><use href="#b" y="37"/><use href="#b" y="55"/><use href="#b" x="18" y="55"/><use href="#b" x="36" y="55"/></g>
+<g color="#c38aff"><use href="#b" x="54" y="55"/><use href="#b" x="54" y="37"/></g>
+</svg>

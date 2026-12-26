@@ -1,0 +1,27 @@
+.arcade .badge{position:absolute;right:6%;top:24%;width:88px;height:88px;filter:drop-shadow(0 8px 8px #0009)}
+.a0 .badge{border-radius:50%;background:radial-gradient(circle at 32% 24%,white,#5cdcf7 13%,#0b799d 45%,#071932 77%,#72cced);width:76px;height:76px}
+.a0 .badge:before,.a0 .badge:after{content:'';position:absolute;border-radius:50%;width:44px;height:44px;left:-27px;top:44px;background:radial-gradient(circle at 30% 23%,white,#ff8956 15%,#bb3534 54%,#351524)}
+.a0 .badge:after{left:29px;top:52px;background:radial-gradient(circle at 30% 23%,white,#ffe574 15%,#bd7e25 54%,#422514)}
+.a1 .badge{transform:rotate(22deg);right:10%;width:52px;height:94px;border-radius:14px;background:linear-gradient(#ff8067,#dc332a 22%,#152838 23%,#76bfd8 36%,#ed4736 37% 67%,#172637 68% 79%,#c73121 80%);border:5px solid #ce4939;box-shadow:-8px 0 #16191e,8px 0 #16191e}
+.a2 .badge{border-radius:50%;background:radial-gradient(circle,#ffcf42 19%,#e04c37 20% 39%,#438ccb 40% 59%,#182637 60% 74%,white 75%);border:7px solid #efe5ce;transform:rotateY(-19deg)}
+.mini .pick,#miniActions,#miniScores{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.mini .pick button{padding:7px 10px}.mini label{justify-content:flex-start;padding:7px}.mini i{width:19px;height:19px;border-radius:50%;box-shadow:inset 3px 3px 5px #fff7}.mini input{background:transparent;border:0;color:#ffe3ae;font-size:16px;width:80%}.mini input::placeholder{color:#d6c19e}
+.mini canvas{touch-action:none;width:min(100%,56vh);margin:auto;border:2px solid #b18d56;border-radius:18px;background:radial-gradient(ellipse at top,#265b65,#09232c);box-shadow:inset 0 0 26px #000a}
+#miniInfo{text-align:center;color:#ffe1a2;font-weight:bold;padding:8px;overflow-wrap:anywhere}#miniScores span{font-size:13px;background:#0f151b;border-radius:8px;padding:6px 9px;overflow-wrap:anywhere}.mini .sea-head button{padding:6px 10px;min-height:36px}.mini .sea-head h2{margin:10px 0}
+
+#recordMenu button{display:flex;width:100%;align-items:center;gap:14px;padding:14px;margin:10px 0;text-align:left;background:linear-gradient(115deg,var(--shade),#19161c);color:#fff4da;border:1px solid #ad915c88}
+#recordMenu span{flex:1;font-size:19px}
+#recordMenu small{display:block;color:#e6dcca;font-size:12px;margin-top:4px}
+#recordMenu b{color:#ffda8a;font-size:14px}
+#recordMenu i{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;background:#0a0e1d99;border:1px solid color-mix(in srgb,var(--light) 45%,transparent);color:var(--light);font-style:normal}
+#recordMenu i svg{width:26px;height:26px;display:block}
+#recordPlay{position:fixed;inset:0;background:radial-gradient(ellipse at top,#1a1f44,#0a0c1b 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;touch-action:none}
+#recordPlay nav{width:min(94vw,520px);display:flex;align-items:center;justify-content:space-between;padding:6px 0;color:#eef2ff}
+#recordPlay nav button,#recordMenu .recordTitle button{background:linear-gradient(180deg,#252b4f,#151933);border:1px solid #8fa2ff55;color:#eef2ff;box-shadow:inset 0 1px #ffffff1a,0 3px 10px #0007;min-height:38px;padding:6px 14px;font-size:13px;border-radius:12px;text-shadow:none}
+#recordPlay canvas{touch-action:none;width:min(100vw,520px,calc((100vh - 74px)*.666667));height:auto;border-radius:16px;box-shadow:0 0 0 1px #8fa2ff33,0 14px 36px #000a}
+.card.collection .badge{width:clamp(48px,17vw,78px);height:auto;top:50%;transform:translateY(-50%);color:#ffd987}
+.card.collection h2{max-width:78%;word-break:keep-all}
+#recordMenu{max-width:520px;margin:auto}
+#recordMenu .recordTitle{display:flex;justify-content:space-between;align-items:center}
+#recordMenu .recordTitle button{width:auto;margin:0}
+#recordMenu button span{min-width:0;word-break:keep-all}

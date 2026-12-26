@@ -1,0 +1,26 @@
+body:has(#reef){overflow:hidden}
+#reef{position:fixed;inset:0;z-index:9999;background:#03355b;color:white;font:700 clamp(12px,3.6vh,18px) system-ui;text-align:center;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden;letter-spacing:0}
+#reef>canvas,#reef>div{position:absolute;inset:0;width:100%;height:100%}
+#reef button{font:inherit;background:linear-gradient(#12628d,#06345d);color:#f4ffff;border:1px solid #77eaff99;box-shadow:inset 0 2px #ffffff22,0 3px #00153577;border-radius:14px;padding:8px 14px;margin:3px;min-height:38px;touch-action:manipulation;text-shadow:0 1px #013}
+#reef button.on,#reef .go{background:linear-gradient(#fff995,#ffb335);color:#482306;border:2px solid #fff7ab;box-shadow:0 4px #be621b,0 7px 20px #14264988;text-shadow:none}
+#reef .go{font-size:1.38em;padding:7px 36px;border-radius:40px}
+#reef header,#reef footer{display:flex;align-items:center;justify-content:space-between;position:absolute;left:2%;width:96%;top:2%;background:none;border-bottom:0;box-shadow:none;color:white;font:inherit;padding:0;margin:0;text-shadow:0 2px 4px #002344}
+#reef footer{top:auto;bottom:3%}
+#reef strong{position:absolute;top:16%;left:0;width:100%;font:1000 clamp(30px,9.5vw,10.5vh) system-ui;color:#fffbcd;text-shadow:0 3px #ffa129,0 6px #035777,0 9px 11px #003247}
+#reef .modes{position:absolute;bottom:21%;width:100%}
+#reef section{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,710px);max-height:95%;overflow:auto;background:#032240ef;padding:14px;border-radius:24px;border:1px solid #74ebff99;box-shadow:0 0 0 100vmax #00132e70;touch-action:pan-y}
+#reef h2,#reef p{margin:6px;color:#ccffff;font:inherit;line-height:1.5}
+#reef h2{font-size:1.5em;color:#ffe69a}
+#reef label{display:block;margin:8px 0;background:none;border:0;border-bottom:0;padding:6px 0;color:#ccffff}
+#reef input{vertical-align:middle;accent-color:#54ffdb}
+#reef .book{display:flex;overflow:auto;touch-action:pan-x;gap:8px;padding:6px}
+#reef article{flex:0 0 150px;padding:9px 3px;background:#106088;border-radius:14px;font-size:13px;line-height:1.6}
+#reef article canvas{display:block;width:140px;height:80px;margin:auto}
+#reef .pause{position:absolute;right:1%;top:1%}
+#reef .dash{position:absolute;right:3.5%;bottom:4.5%;border-radius:50%;height:clamp(68px,min(18vh,20vw),94px);width:clamp(68px,min(18vh,20vw),94px);padding:0;touch-action:none;border:none;font-size:clamp(13px,3vh,17px)}
+#reef header:before{display:none}
+#reef button{white-space:nowrap}
+@media(max-width:680px){#reef button{padding:6px 8px;margin:2px}#reef .go{padding:8px 20px}}
+@media(max-width:520px){#reef header{flex-wrap:wrap;row-gap:4px;font-size:12px}#reef header>span:nth-child(2){order:3;flex:1 0 100%;text-align:center}#reef footer{flex-wrap:wrap;justify-content:center;gap:4px;bottom:2.5%}#reef footer button{font-size:13px;padding:6px 11px;margin:0}#reef footer .go{order:-1;flex:1 0 60%;max-width:240px;margin:0 20% 4px;font-size:1.18em;padding:8px 22px}#reef .modes{bottom:23%}}
+#view.hub .illustrated[data-game="물고기 키우기"] h2:before{background:url(reef-icon.webp) center/cover no-repeat;border-radius:24%}
+#reef .fishTrait{color:#aaffef;font-size:12px;min-height:23px} #reef .book article button{font-size:13px;padding:9px 12px;margin:2px auto} #reef .book{touch-action:pan-x pan-y;align-items:start}
