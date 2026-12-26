@@ -108,6 +108,7 @@ function playRecord(mode){
         g.addColorStop(0,biomeTops[idx]);g.addColorStop(.62,color);g.addColorStop(1,'#14152b');
         return g;
     });
+    const ghostHz=8;
     let trace=[],previous=[],ghostTime=0,stored=0;
     const traceKey='ghost6-'+mode;
     function capture(dt){
@@ -124,7 +125,7 @@ function playRecord(mode){
                 recAudio.split();
             }
         }
-        if(trace.length<6000&&trace.length<=ghostTime*8)trace.push([Math.round(x),Math.round(y),score()]);
+        if(trace.length<6000&&trace.length<=ghostTime*ghostHz)trace.push([Math.round(x),Math.round(y),score()]);
         if(score()>stored){
             stored=score();
             try{localStorage.setItem('distance-'+mode,stored);
@@ -572,9 +573,11 @@ function playRecord(mode){
             }
         }
         drawBestLine();
-        // Linearly interpolated translucent cat ghost
-        if(!hub.d.noGhost&&previous.length>1&&phase==='running'){
-            const fg=ghostTime*8,i0=Math.min(previous.length-1,Math.floor(fg)),i1=Math.min(previous.length-1,i0+1),f=fg-i0;
+        // stored follows live records. Compare with the best at the start of this run.
+        const fg=ghostTime*ghostHz;
+        if(!hub.d.noGhost&&phase==='running'&&priorBest>0&&score()<=priorBest&&
+           previous.length>1&&fg<=previous.length-1){
+            const i0=Math.floor(fg),i1=Math.min(previous.length-1,i0+1),f=fg-i0;
             const g0=previous[i0],g1=previous[i1];
             drawKitten(g0[0]+(g1[0]-g0[0])*f,g0[1]+(g1[1]-g0[1])*f,.44,'BEST '+g0[2]);
         }
