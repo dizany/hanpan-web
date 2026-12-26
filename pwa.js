@@ -5,10 +5,7 @@
   status.setAttribute('role','status');
   const install = document.createElement('button');
   install.textContent = '홈 화면에 추가';
-  const update = document.createElement('button');
-  update.textContent = '새 버전 적용';
-  update.hidden = true;
-  bar.append(status,install,update);
+  bar.append(status,install);
   const standalone = matchMedia('(display-mode: standalone)');
   install.hidden = standalone.matches || !!navigator.standalone;
   function attach() {
@@ -83,17 +80,36 @@
     return;
   }
   const sw = navigator.serviceWorker;
-  let applying = false;
+  let controlled = !!sw.controller;
+  let reloadPending = false;
+  let lastInput = 0;
+  const pointers = new Set();
+  addEventListener('pointerdown', e => pointers.add(e.pointerId), true);
+  for (const type of ['pointerup','pointercancel','keydown','scroll','input']) {
+    addEventListener(type, e => {
+      pointers.delete(e.pointerId);
+      lastInput = performance.now();
+    }, {capture:true,passive:true});
+  }
+  addEventListener('blur', () => pointers.clear());
+  function idleLobby() {
+    return screen === 'home' && bar.isConnected && !document.hidden &&
+      !pointers.size && hint.hidden && performance.now()-lastInput > 1500 &&
+      !document.querySelector('[role="dialog"],dialog[open],input:focus,textarea:focus,select:focus,[contenteditable]:focus') &&
+      !document.getElementById('find9')?.value;
+  }
   sw.addEventListener('controllerchange', () => {
-    if (applying && screen === 'home') location.reload();
-    else if (applying) update.hidden = false;
+    // The first claim just makes the current page available offline.
+    // Later changes may originate from a different open tab.
+    if (controlled && sw.controller) reloadPending = true;
+    controlled = !!sw.controller;
   });
   status.textContent = '오프라인 저장 중…';
   sw.register('./sw.js',{updateViaCache:'none'}).then(reg => {
+    let requested;
     function refresh() {
-      update.hidden = !reg.waiting || !reg.active;
-      status.textContent = !update.hidden ? '새 버전 준비 완료' :
-        reg.active ? '오프라인 준비 완료' : reg.installing ? '오프라인 저장 중…' : '온라인 전용 · 새로고침으로 재시도';
+      status.textContent = reloadPending || (reg.waiting && reg.active) ? '새 버전 준비 완료' :
+        reg.active ? '오프라인 준비 완료' : reg.installing ? '오프라인 저장 중…' : '온라인 전용';
     }
     function watch() {
       reg.installing?.addEventListener('statechange',refresh);
@@ -102,15 +118,25 @@
     watch();
     reg.addEventListener('updatefound',watch);
     sw.ready.then(refresh);
-    update.onclick = () => {
-      if (screen !== 'home') return;
-      applying = true;
-      if (reg.waiting) reg.waiting.postMessage('apply');
-      else location.reload();
-    };
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && navigator.onLine) reg.update().catch(()=>{});
-    });
+    function check() {
+      if (!document.hidden && navigator.onLine && !reg.installing && !reg.waiting)
+        reg.update().catch(()=>{});
+    }
+    setInterval(check, 5*60*1000);
+    document.addEventListener('visibilitychange',check);
+    addEventListener('online',check);
+    addEventListener('pageshow', e => { if (e.persisted) check(); });
+    // Check again after activation in case a game started in the meantime.
+    setInterval(() => {
+      if ((!reloadPending && !reg.waiting) || !idleLobby()) return;
+      if (reloadPending) {
+        reloadPending = false;
+        location.reload();
+      } else if (reg.active && requested !== reg.waiting) {
+        requested = reg.waiting;
+        requested.postMessage('apply');
+      }
+    }, 750);
   }).catch(() => {status.textContent='온라인 전용 · 저장 실패';});
 })();
 

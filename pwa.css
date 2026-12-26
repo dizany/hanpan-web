@@ -7,7 +7,6 @@
   min-height:36px; padding:6px 12px; border-radius:14px; font:inherit;
   color:#ffe5ae; border:1px solid #eed39566; background:#19153599;
 }
-#hanpanWeb button:last-child {background:#ffe094; color:#271c13}
 #hanpanWeb button[hidden] {display:none}
 /* Logical landscape for browsers that refuse orientation.lock(). */
 @media (orientation:portrait) {
