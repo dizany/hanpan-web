@@ -79,3 +79,43 @@
     });
   }).catch(() => {status.textContent='온라인 전용 · 저장 실패';});
 })();
+
+// Called synchronously from the game card's click to retain user activation.
+window.reefDisplay = (() => {
+  let current;
+  const orientation = window.screen.orientation;
+  async function enter(element,resize) {
+    const session = current = {};
+    if (window.ResizeObserver) session.observer = new ResizeObserver(() => {
+      if (current === session) resize();
+    });
+    session.observer?.observe(element);
+    if (!navigator.maxTouchPoints) return;
+    const root = document.documentElement;
+    if (!document.fullscreenElement && root.requestFullscreen) {
+      try {
+        await root.requestFullscreen();
+        if (current !== session) {
+          if (!current && document.fullscreenElement === root) await document.exitFullscreen();
+          return;
+        }
+        session.fullscreen = true;
+      } catch { /* The portrait CSS fallback remains usable. */ }
+    }
+    if (!orientation?.lock) return;
+    try {
+      await orientation.lock('landscape');
+      session.locked = true;
+      if (!current) orientation.unlock();
+    } catch { /* Some browsers require an installed PWA. */ }
+  }
+  function exit() {
+    const session = current;
+    current = null;
+    session?.observer?.disconnect();
+    if (session?.locked) orientation.unlock();
+    if (session?.fullscreen && document.fullscreenElement === document.documentElement)
+      document.exitFullscreen().catch(()=>{});
+  }
+  return {enter,exit};
+})();

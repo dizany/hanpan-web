@@ -9,9 +9,16 @@
 }
 #hanpanWeb button:last-child {background:#ffe094; color:#271c13}
 #hanpanWeb button[hidden] {display:none}
+/* Logical landscape for browsers that refuse orientation.lock(). */
 @media (orientation:portrait) {
-  #reef::after {
-    content:"휴대폰을 가로로 돌려 주세요"; position:absolute; top:55px; left:10%; right:10%; padding:6px; border-radius:14px;
-    display:grid; place-items:center; background:#06345d; pointer-events:none;
+  body #reef {
+    --reef-rotated:1;
+    inset:0 auto auto 100%;
+    width:100vh; height:100vw;
+    width:100dvh; height:100dvw;
+    transform-origin:0 0; transform:rotate(90deg);
+    font-size:clamp(12px,3.6vw,18px);
   }
+  body #reef strong {font-size:clamp(30px,9.5vh,10.5vw)}
+  body #reef .dash {width:clamp(68px,18vw,94px); height:clamp(68px,18vw,94px)}
 }
