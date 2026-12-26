@@ -12,7 +12,7 @@ const THEMES=[
   pal:{2:['#285b70','#163b4d','#d8fbff'],4:['#247a8a','#125163','#e6fffd'],8:['#26a68d','#136b61','#eafffa'],16:['#38bd78','#1b8050','#eefff6'],32:['#3b8de0','#1e54a8','#edf6ff'],64:['#7b5ce6','#482ea3','#f5efff'],128:['#c44ce0','#8024a3','#fdf0ff'],256:['#eb5298','#a61e64','#fff0f7'],512:['#ff8f52','#bf4818','#fff6ee'],1024:['#ffd25e','#c48216','#2b1702'],2048:['#e6ffff','#4ad8e8','#042733'],hi:['#fff49e','#f0aa1e','#2b1502']}}
 ];
 
-let d,el,cv,ctx,hudEl,footEl,sheetEl,dpr=1,raf=0,last=0,state='closed',ac=null,run=null,hiddenPause=false,clock=0,dragStart=null;
+let d,el,cv,ctx,hudEl,footEl,sheetEl,padEl,padTimer=0,dpr=1,raf=0,last=0,state='closed',ac=null,run=null,hiddenPause=false,clock=0,dragStart=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch{}};
 
 function ensureAudio(){try{if(hub.sound()){ac??=new AudioContext();ac.resume?.().catch(()=>{})}}catch{}}
@@ -104,9 +104,15 @@ function cellRect(n,rr,cc){
  return {x:pad+cc*(cs+gap),y:pad+rr*(cs+gap),s:cs,gap,pad};
 }
 
+function padPulse(dir){
+ if(!padEl)return;
+ clearTimeout(padTimer);
+ padEl.querySelectorAll('.g2-pad-arrows span').forEach(s=>s.classList.toggle('on',+s.dataset.d===dir));
+ padTimer=setTimeout(()=>padEl?.querySelectorAll('.g2-pad-arrows span.on').forEach(s=>s.classList.remove('on')),180);
+}
 function slide(dir){
  if(state!=='play'||!run)return;
- ensureAudio();
+ ensureAudio();padPulse(dir);
  const n=run.n,prevVals=cloneGridVals(run.grid),prevScore=run.score,prevMax=run.maxTile,prevMoves=run.moves;
  const next=emptyGrid(n);
  const dr=dir===2?-1:dir===3?1:0,dc=dir===0?-1:dir===1?1:0;
@@ -280,7 +286,9 @@ function draw(){
 function resize(){
  if(!el||!cv)return;
  const stage=el.querySelector('.g2-stage');
- const sz=Math.floor(Math.max(220,Math.min(410,(stage.clientWidth||innerWidth)-16,(stage.clientHeight||innerHeight-180)-12)));
+ const sw=(stage.clientWidth||innerWidth)-24,sh=(stage.clientHeight||innerHeight-180)-16;
+ const sz=Math.floor(Math.max(220,Math.min(410,sw,sh)));
+ if(padEl)padEl.hidden=(sh-sz)<58;
  dpr=Math.min(2.5,devicePixelRatio||1);
  cv.style.width=sz+'px';cv.style.height=sz+'px';
  cv.width=Math.max(1,Math.round(sz*dpr));cv.height=Math.max(1,Math.round(sz*dpr));
@@ -364,7 +372,7 @@ function onKey(e){
  if(map[e.code]!=null){e.preventDefault();slide(map[e.code])}
  else if(e.code==='KeyZ'){e.preventDefault();undo()}
 }
-function onPause(){if(!el)return;hiddenPause=true;persistRun();ac?.suspend?.().catch(()=>{});if(state==='play'){state='pause';renderSheet()}}
+function onPause(){if(!el)return;hiddenPause=true;dragStart=null;persistRun();ac?.suspend?.().catch(()=>{});if(state==='play'){state='pause';renderSheet()}}
 function onVis(){if(document.hidden)onPause();else if(el){hiddenPause=false;last=performance.now();ac?.resume?.().catch(()=>{})}}
 function onFocus(){if(el&&!document.hidden){hiddenPause=false;last=performance.now();ac?.resume?.().catch(()=>{})}}
 
@@ -373,12 +381,12 @@ function open(){
  loadData();screen='g2048';hiddenPause=false;dragStart=null;run=d.run?restoreRun(d.run):newRun(d.mode);state='title';
  el=document.createElement('div');el.id='g2048';
  el.innerHTML=`<div class="g2-hud"><button data-act="pause" aria-label="일시정지">❚❚</button><div class="g2-scores"><div class="g2-box sNow"><small>점수</small><b>0</b></div><div class="g2-box sBest"><small>최고</small><b>0</b></div></div><button data-act="leave">목록</button></div>
-  <div class="g2-stage"><canvas></canvas></div>
-  <div class="g2-foot"><div class="g2-actions"><button data-act="undo">↶ 되돌리기 <em>3</em></button><button data-act="theme">테마</button><button data-act="restart">새 게임</button></div><div class="g2-hint">상하좌우로 밀거나 방향키로 타일을 합치세요</div></div>
+  <div class="g2-stage"><canvas></canvas><div class="g2-pad" aria-label="터치 조작 영역"><div class="g2-pad-arrows" aria-hidden="true"><span data-d="2">▲</span><div class="g2-pad-mid"><span data-d="0">◀</span><i>스와이프 조작</i><span data-d="1">▶</span></div><span data-d="3">▼</span></div></div></div>
+  <div class="g2-foot"><div class="g2-actions"><button data-act="undo">↶ 되돌리기 <em>3</em></button><button data-act="theme">테마</button><button data-act="restart">새 게임</button></div><div class="g2-hint">보드나 아래 빈 공간을 밀거나 방향키로 타일을 합치세요</div></div>
   <div class="g2-sheet"></div>`;
  document.body.append(el);
  cv=el.querySelector('canvas');ctx=cv.getContext('2d');
- hudEl=el.querySelector('.g2-hud');footEl=el.querySelector('.g2-foot');sheetEl=el.querySelector('.g2-sheet');
+ hudEl=el.querySelector('.g2-hud');footEl=el.querySelector('.g2-foot');sheetEl=el.querySelector('.g2-sheet');padEl=el.querySelector('.g2-pad');
  hudEl.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.act==='pause'&&state==='play'){persistRun();state='pause';renderSheet()}
@@ -391,15 +399,24 @@ function open(){
   else if(act==='theme'){d.theme=(d.theme+1)%THEMES.length;save();renderHud()}
   else if(act==='restart'){ensureAudio();run=newRun(run.mode);persistRun();renderHud()}
  };
- cv.onpointerdown=e=>{
-  if(state!=='play')return;
-  dragStart={x:e.clientX,y:e.clientY,id:e.pointerId};
-  try{cv.setPointerCapture(e.pointerId)}catch{}
+ el.onpointerdown=e=>{
+  if(state!=='play'||e.target.closest('button,.g2-sheet'))return;
+  dragStart={x:e.clientX,y:e.clientY,id:e.pointerId,done:false};
+  try{el.setPointerCapture(e.pointerId)}catch{}
  };
- cv.onpointerup=cv.onpointercancel=e=>{
+ el.onpointermove=e=>{
+  if(!dragStart||dragStart.done||e.pointerId!==dragStart.id)return;
+  const dx=e.clientX-dragStart.x,dy=e.clientY-dragStart.y;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<38)return;
+  dragStart.done=true;
+  slide(Math.abs(dx)>Math.abs(dy)?(dx>0?1:0):(dy>0?3:2));
+ };
+ el.onpointerup=el.onpointercancel=e=>{
   if(!dragStart||e.pointerId!==dragStart.id)return;
-  const dx=e.clientX-dragStart.x,dy=e.clientY-dragStart.y;dragStart=null;
-  if(e.type!=='pointerup'||Math.max(Math.abs(dx),Math.abs(dy))<22)return;
+  const st=dragStart;dragStart=null;
+  if(e.type!=='pointerup'||st.done)return;
+  const dx=e.clientX-st.x,dy=e.clientY-st.y;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;
   slide(Math.abs(dx)>Math.abs(dy)?(dx>0?1:0):(dy>0?3:2));
  };
  window.addEventListener('resize',resize);
@@ -411,9 +428,9 @@ function open(){
 }
 function leave(){
  if(state!=='over'&&run)persistRun();
- cancelAnimationFrame(raf);window.removeEventListener('resize',resize);window.removeEventListener('keydown',onKey);
+ clearTimeout(padTimer);dragStart=null;cancelAnimationFrame(raf);window.removeEventListener('resize',resize);window.removeEventListener('keydown',onKey);
  window.removeEventListener('hanpanPause',onPause);window.removeEventListener('focus',onFocus);document.removeEventListener('visibilitychange',onVis);
- ac?.suspend?.().catch(()=>{});el?.remove();el=cv=ctx=hudEl=footEl=sheetEl=run=null;state='closed';hiddenPause=false;home();
+ ac?.suspend?.().catch(()=>{});el?.remove();el=cv=ctx=hudEl=footEl=sheetEl=padEl=run=null;state='closed';hiddenPause=false;home();
 }
 function back(){
  if(state==='title'){leave();return true}

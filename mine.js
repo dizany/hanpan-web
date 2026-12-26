@@ -9,7 +9,8 @@ const DIFFS=[
 ];
 const NUM_COL=['','#5ef2ff','#6effaa','#ff7294','#b88cff','#ffc45c','#5ce8d8','#f4f8ff','#ff8ce0'];
 
-let d,el,cv,ctx,hudEl,footEl,sheetEl,cs=32,W=288,H=288,dpr=1,raf=0,last=0,state='closed',ac=null,run=null,hiddenPause=false,clock=0,pressTimer=0,pressInfo=null;
+const LONG_MS=280;
+let d,el,cv,ctx,hudEl,footEl,sheetEl,cs=32,W=288,H=288,dpr=1,raf=0,last=0,state='closed',ac=null,run=null,hiddenPause=false,clock=0,pressTimer=0,pressInfo=null,lastTouchAt=-1e9,lastLongAt=-1e9;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch{}};
 function ensureAudio(){try{if(hub.sound()){ac??=new AudioContext();ac.resume?.().catch(()=>{})}}catch{}}
 function sfx(f1,f2,len=.08,type='triangle',vol=.05){
@@ -127,7 +128,7 @@ function toggleFlag(r,c){
  const i=idxOf(r,c);
  if(run.rev[i])return;
  run.flag[i]=run.flag[i]?0:1;
- sfx(run.flag[i]?640:320,run.flag[i]?820:240,.06,'triangle',.045);hub.buzz?.(14);
+ sfx(run.flag[i]?640:320,run.flag[i]?820:240,.06,'triangle',.045);hub.buzz?.(20);
  if(run.flag[i])burst(r,c,'#ff94aa',5,80);
  persistRun();renderHud();
 }
@@ -213,7 +214,22 @@ function draw(){
   ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.col;
   ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,TAU);ctx.fill();
  }
- ctx.globalAlpha=1;ctx.restore();
+ ctx.globalAlpha=1;
+ if(state==='play'&&pressInfo&&pressInfo.closed&&!pressInfo.long){
+  const held=performance.now()-pressInfo.start;
+  if(held>=65){
+   const prog=cl((held-65)/(LONG_MS-65),0,1);
+   const hx=(pressInfo.c+.5)*cs,hy=(pressInfo.r+.5)*cs,hr=Math.max(10,cs*.44);
+   ctx.save();
+   ctx.strokeStyle='rgba(255,148,170,.28)';ctx.lineWidth=3.5;
+   ctx.beginPath();ctx.arc(hx,hy,hr,0,TAU);ctx.stroke();
+   ctx.strokeStyle='#ff94aa';ctx.lineWidth=3.5;ctx.lineCap='round';
+   ctx.shadowColor='#ff5884';ctx.shadowBlur=8;
+   ctx.beginPath();ctx.arc(hx,hy,hr,-Math.PI/2,-Math.PI/2+TAU*prog);ctx.stroke();
+   ctx.restore();
+  }
+ }
+ ctx.restore();
 }
 
 function resize(){
@@ -276,10 +292,10 @@ function renderSheet(){
   const act=b.dataset.act;
   if(act==='leave')leave();
   else if(act==='mute'){d.mute=!d.mute;save();renderSheet()}
-  else if(act==='start'){ensureAudio();run=newRun(d.diff);state='play';d.run=null;save();resize();renderHud();sheetEl.hidden=true;last=performance.now()}
-  else if(act==='resumeRun'){ensureAudio();run=restoreRun(d.run);d.diff=run.diff;state='play';resize();renderHud();sheetEl.hidden=true;last=performance.now()}
+  else if(act==='start'){clearTimeout(pressTimer);pressInfo=null;ensureAudio();run=newRun(d.diff);state='play';d.run=null;save();resize();renderHud();sheetEl.hidden=true;last=performance.now()}
+  else if(act==='resumeRun'){clearTimeout(pressTimer);pressInfo=null;ensureAudio();run=restoreRun(d.run);d.diff=run.diff;state='play';resize();renderHud();sheetEl.hidden=true;last=performance.now()}
   else if(act==='resume'){ensureAudio();state='play';sheetEl.hidden=true;last=performance.now()}
-  else if(act==='title'){persistRun();state='title';renderSheet()}
+  else if(act==='title'){clearTimeout(pressTimer);pressInfo=null;persistRun();state='title';renderSheet()}
  };
 }
 
@@ -312,33 +328,40 @@ function open(){
  hudEl=el.querySelector('.mn-hud');footEl=el.querySelector('.mn-foot');sheetEl=el.querySelector('.mn-sheet');
  hudEl.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.act==='pause'&&state==='play'){persistRun();state='pause';renderSheet()}
+  if(b.dataset.act==='pause'&&state==='play'){clearTimeout(pressTimer);pressInfo=null;persistRun();state='pause';renderSheet()}
   else if(b.dataset.act==='leave'){persistRun();leave()}
  };
  footEl.onclick=e=>{
   const b=e.target.closest('button');if(!b||!run)return;
   if(b.dataset.mode==='dig'){run.flagMode=false;renderHud()}
   else if(b.dataset.mode==='flag'){run.flagMode=true;renderHud()}
-  else if(b.dataset.act==='restart'){ensureAudio();run=newRun(run.diff);state='play';d.run=null;save();resize();renderHud();sheetEl.hidden=true}
+  else if(b.dataset.act==='restart'){clearTimeout(pressTimer);pressInfo=null;ensureAudio();run=newRun(run.diff);state='play';d.run=null;save();resize();renderHud();sheetEl.hidden=true}
  };
  cv.oncontextmenu=e=>{
-  e.preventDefault();if(state!=='play')return;
+  e.preventDefault();
+  const now=performance.now();
+  if(state!=='play'||e.pointerType==='touch'||e.pointerType==='pen'||pressInfo?.long||now-lastTouchAt<1200||now-lastLongAt<1200)return;
   const pos=cellFromEvent(e);if(pos)tapCell(pos.r,pos.c,true);
  };
  cv.onpointerdown=e=>{
   if(state!=='play'||e.button===2)return;
+  if(e.pointerType!=='mouse')lastTouchAt=performance.now();
   const pos=cellFromEvent(e);if(!pos)return;
   clearTimeout(pressTimer);
-  pressInfo={...pos,x:e.clientX,y:e.clientY,long:false,id:e.pointerId};
-  pressTimer=setTimeout(()=>{
-   if(!pressInfo||pressInfo.id!==e.pointerId)return;
-   pressInfo.long=true;
-   tapCell(pressInfo.r,pressInfo.c,true);
-  },300);
+  const closed=!run.rev[idxOf(pos.r,pos.c)];
+  pressInfo={...pos,x:e.clientX,y:e.clientY,start:performance.now(),long:false,closed,id:e.pointerId};
+  try{cv.setPointerCapture(e.pointerId)}catch{}
+  if(closed){
+   pressTimer=setTimeout(()=>{
+    if(!pressInfo||pressInfo.id!==e.pointerId||state!=='play')return;
+    pressInfo.long=true;lastLongAt=performance.now();
+    tapCell(pressInfo.r,pressInfo.c,true);
+   },LONG_MS);
+  }
  };
  cv.onpointermove=e=>{
-  if(!pressInfo||e.pointerId!==pressInfo.id)return;
-  if(Math.hypot(e.clientX-pressInfo.x,e.clientY-pressInfo.y)>10){clearTimeout(pressTimer);pressInfo=null}
+  if(!pressInfo||e.pointerId!==pressInfo.id||pressInfo.long)return;
+  if(Math.hypot(e.clientX-pressInfo.x,e.clientY-pressInfo.y)>Math.max(18,cs*.55)){clearTimeout(pressTimer);pressInfo=null}
  };
  cv.onpointerup=cv.onpointercancel=e=>{
   if(!pressInfo||e.pointerId!==pressInfo.id)return;
@@ -354,7 +377,7 @@ function open(){
 }
 function leave(){
  if(state!=='over'&&state!=='win'&&run&&run.placed)persistRun();
- clearTimeout(pressTimer);cancelAnimationFrame(raf);window.removeEventListener('resize',resize);
+ clearTimeout(pressTimer);pressInfo=null;cancelAnimationFrame(raf);window.removeEventListener('resize',resize);
  window.removeEventListener('hanpanPause',onPause);window.removeEventListener('focus',onFocus);document.removeEventListener('visibilitychange',onVis);
  ac?.suspend?.().catch(()=>{});el?.remove();el=cv=ctx=hudEl=footEl=sheetEl=run=null;state='closed';hiddenPause=false;home();
 }
