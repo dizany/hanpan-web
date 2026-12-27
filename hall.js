@@ -1,6 +1,6 @@
 // Only a Supabase project URL and publishable key belong in this file.
 const hall=(()=>{
- const url='', apikey='';
+ const url='https://efvuowspjbvwrzuiuali.supabase.co', apikey='sb_publishable_tVh0_4H6D2JXzTMhI8IvFg_bfrTM4ql';
  const enabled=/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)&&apikey.startsWith('sb_publishable_');
  const key='publicHall1:'+url;
  const local=k=>Number(localStorage.getItem(k))||0;
@@ -43,6 +43,12 @@ const hall=(()=>{
    const r=await fetch(url+path,{method:'POST',headers,body:JSON.stringify(body),signal:ctrl.signal,redirect:'error'});
    if(!r.ok)throw Error(String(r.status));
    const raw=await r.text();return raw?JSON.parse(raw):null
+  }catch(err){
+   const stage=path.includes('signup')?'익명 가입':path.includes('token')?'로그인 갱신':
+    path.includes('hall_top')?'순위 조회':body.nick===null?'공개 기록 삭제':'기록 등록';
+   const reason=/^\d{3}$/.test(err.message)?'HTTP '+err.message:
+    ctrl.signal.aborted?'시간 초과':'네트워크 오류';
+   throw Object.assign(new Error(stage),{hint:stage+' 실패 ('+reason+')'})
   }finally{clearTimeout(timer)}
  }
  const save=s=>localStorage.setItem(key,JSON.stringify(s));
@@ -129,7 +135,7 @@ const hall=(()=>{
      el.textContent=([null,'🥇','🥈','🥉'][r.pos]||r.pos+'위')+' '+r.nick+(r.mine?' (나)':'');
      const b=document.createElement('b');b.textContent=Number(r.points).toLocaleString()+unit;el.append(b);rows.append(el)
     }
-   }catch{if(n===seq)status.textContent='서버에 연결하지 못했어요. 내 기록은 유지돼요. 잠시 후 갱신해 주세요.'}
+   }catch(err){if(n===seq)status.textContent=(err.hint||'온라인 연결 실패')+' · 기기 기록은 유지돼요. 잠시 후 다시 시도해 주세요.'}
   }
   game.onchange=span.onchange=q('#hallLoad').onclick=()=>refresh();
   q('#hallJoin').onclick=()=>refresh('join');q('#hallLeave').onclick=()=>refresh('leave');
