@@ -339,13 +339,19 @@ function spawn(i,x,y,requested){
   const pool=pools[b][requested];
   i=pool[Math.floor(rnd(pool.length))]
  }
- const r=species[i][2]/a.unit,band=pools[b].findIndex(group=>group.includes(i));
- a.fish.push({i,r,band,x:x??a.x+sign*(W/2+100+rnd(200))/a.zoom,y:i===4?floorY-38:y??(ceiling(a.z)+75+rnd(floorY-ceiling(a.z)-145)),dir:-sign,p:rnd(6),hit:0})
+ const band=pools[b].findIndex(group=>group.includes(i));
+ // Fixed local lengths. Keep the opening tutorial and crown fights predictable.
+ const base=species[i][2];
+ const cm=band<0||(!b&&a.fish.length<7)?base:
+  band===2&&rnd(1)<.32?Math.round([49,80,127,255,530,970][b]*(.9+rnd(.1))):
+  Math.round(base*(band===2?.94+rnd(.32):.74+rnd(.46)));
+ const r=cm/a.unit;
+ a.fish.push({i,cm,r,band,x:x??a.x+sign*(W/2+100+rnd(200))/a.zoom,y:i===4?floorY-38:y??(ceiling(a.z)+75+rnd(floorY-ceiling(a.z)-145)),dir:-sign,p:rnd(6),hit:0})
 }
 function populate(){
  const a=run;a.fish=[];a.grab=0;
  a.nextThink=a.age+1;
- const n=[58,44,36,32][a.z];
+ const n=[64,52,44,40][a.z];
  a.nextBalance=a.age+2;
  // Spread the first school across both flanks, leaving a clear starting lane.
  const school=a.z===1?[0,0,1,0,2,1,0,2]:[0,0,1,2,2,1,0,2];
@@ -659,13 +665,13 @@ function hurt(e,reason='충돌'){
  if(a.perk==='shell'&&a.age>=(a.shellReady||0)){
   a.shellReady=a.age+20;a.guard=1.5;a.stun=0;tip('가시 방패 · 피해 방어!');return
  }
- a.cause=species[e.i][0]+' '+lengthLabel(species[e.i][2])+' · '+reason;
+ a.cause=species[e.i][0]+' '+lengthLabel(e.cm)+' · '+reason;
  a.guard=3.3;a.vx=(a.x>e.x?1:-1)*300;shakeAmt=9;hub.buzz(34);ping(110,.3,false,'chomp');
  if(a.form===3&&!king(e.i)&&a.age>=(a.reflect||0)){a.reflect=a.age+7;e.dir=-e.dir;e.x+=e.dir*140;a.score+=12;a.popups?.push({x:a.x,y:a.y-a.r,txt:'가시 반격!',life:1.1,col:'#a8ffe8'});tip('가시 반격!');return}
  a.popups?.push({x:a.x,y:a.y-a.r,txt:'−1 ♥',life:1.1,col:'#ff7a88'});
  e.biteAt=t;a.hp--;tip(a.cause+"  ♥ −1");a.chain=a.timer=0;if(!a.hp)finish(false)
 }
-const maxLength=1200;
+const maxLength=1800;
 const lengthLabel=cm=>cm<200?Math.floor(cm)+'cm':(Math.floor(cm)/100).toFixed(2)+'m';
 const areaLimit=a=>[40,70,105,210,450,maxLength][region(a)];
 function grow(a,e){
@@ -673,7 +679,7 @@ function grow(a,e){
  const limit=areaLimit(a);
  // Returning to a shallow area never takes length away.
  if(before>=limit-1e-7)return;
- const share=species[e.i][2]/before;
+ const share=e.cm/before;
  if(share<=.25+1e-9){
   if(!a.tips&&a.age>=(a.smallHint||0)){
    tip('성장하려면 '+(Math.floor(before/4+1e-7)+1)+'cm 이상을 사냥하세요');
@@ -683,25 +689,25 @@ function grow(a,e){
  }
  const efficiency=cl((share-.25)/.20,.15,1);
  const ratio=cl(e.r/a.r,.12,1.4);
- const base=king(e.i)?3:a.z===0?(.45+species[e.i][2]/36)*cl(ratio*1.5,.25,1):.7+Math.min(1.65,species[e.i][2]/25);
+ const base=king(e.i)?3:a.z===0?(.45+e.cm/36)*cl(ratio*1.5,.25,1):.7+Math.min(1.65,e.cm/25);
  const nutrition=king(e.i)?1:cl(e.r*a.unit/(before*.38),.1,1);
  const normal=nutrition*(base+Math.max(0,before-115)*.012*ratio);
 
  const late=cl((before-60)/70,0,1);
  const floor=late*(.65+a.z*.35+Math.sqrt(before/100)*.42+ratio*1.5);
- const gain=Math.min(limit-before,efficiency*Math.max(floor,normal*(1+.55*late),a.z===3?species[e.i][2]*.094:0));
+ const gain=Math.min(limit-before,efficiency*Math.max(floor,normal*(1+.55*late),a.z===3?e.cm*.094:0));
  const cm=before+gain;
  a.gain=(a.age<a.gainUntil?a.gain:0)+gain;
  a.gainUntil=a.age+.85;
  // Keep the entire local food chain in the same units while zooming out.
  const radius=cm<=130?cm:130+85*(cm-130)/(cm+115);
  const unit=cm/radius;
- for(const f of a.fish)f.r*=a.unit/unit;
+ for(const f of a.fish)f.r=f.cm/unit;
  a.r=radius;a.unit=unit;d.longest=Math.max(d.longest||0,Math.floor(cm));
  if(cm>=limit&&limit<maxLength){
   tip('해역 성장 한도 · '+zones[region(a)+1]+(a.z<3?' ↓':' →'))
  }else if(Math.floor(cm/100)>Math.floor(before/100)){
-  tip(cm>=maxLength?'최대 크기 달성! 12m': '거대 성장!  '+lengthLabel(cm));hub.buzz(30);ping(880,.45,false,'evolve')
+  tip(cm>=maxLength?'최대 크기 달성! 18m': '거대 성장!  '+lengthLabel(cm));hub.buzz(30);ping(880,.45,false,'evolve')
  }
 }
 function eat(e){
@@ -715,7 +721,7 @@ function eat(e){
  const bonus=d.seen.includes(i)?0:3;
  if(bonus){d.seen.push(i);if(d.seen.length===species.length){if(!d.owned.includes(4))d.owned.push(4);tip('도감 완성 · 오로라 스킨 획득')}}
  const pearls=bonus+(king(i)?10:1);a.earned+=pearls;d.money+=pearls;
- const pts=Math.ceil(species[i][2]*(a.fever?5:Math.min(3,a.chain)));
+ const pts=Math.ceil(e.cm*(a.fever?5:Math.min(3,a.chain)));
  a.score+=pts;
  a.popups?.push({x:e.x,y:e.y-e.r*.6,txt:'+'+pts+(pearls>1?'  ◉+'+pearls:''),life:1,col:pearls>1?'#ffe98a':'#b8fff0'});
  if(bonus)ping(980,.28,false,'pearl');
@@ -777,8 +783,8 @@ function step(dt){
  const alert=a.fish.some(f=>f.r>a.r*1.55&&f.i>=6&&
   (a.x-f.x)*f.dir>0&&Math.hypot(f.x-a.x,f.y-a.y)<f.r+220);
  const framing=(1.25+.05*(1-wide))*(1-.095*a.boost)*(alert?.94:1);
- const targetZoom=Math.min((H-54)*.34/a.r,framing*Math.min(W*(.107+.019*giant)/a.r,(H-54)*(.245+.05*giant)/a.r,
-  (.94-.26*high)*(1.18+.18*Math.exp(-Math.max(0,a.r-11)/32))*(1+.22*giant)/(1+(a.r-11)*.011+wide*.28)));
+ const targetZoom=Math.min((H-54)*.34/a.r,framing*Math.min(W*(.107+.035*giant)/a.r,(H-54)*(.245+.05*giant)/a.r,
+  (.94-.26*high)*(1.18+.18*Math.exp(-Math.max(0,a.r-11)/32))*(1+.42*giant)/(1+(a.r-11)*.011+wide*.28)));
  a.zoom+=(targetZoom-a.zoom)*(1-Math.exp(-dt*3));
  const X=u=>W*.5+(u-a.x)*a.zoom;
  const vortex=x=>550+1400*Math.round((x-550)/1400);
@@ -870,7 +876,7 @@ function step(dt){
   else if(i!==4){
    if((i===9||i===15)&&!hunting&&dist<230&&!e.can){flow[0]=0;e.dir=Math.sign(dx)||1}
    const lurking=(i===9||i===15)&&!hunting&&dist<230&&!e.can;
-   const mass=cl(species[i][2]/200,0,1);
+   const mass=cl(e.cm/200,0,1);
    const cruise=i===13?72+45*Math.sin(t*4.6+e.p):i===3?16:i===25?74:i===1&&pulse>.8?102:Math.min(85,20+i*4);
    const pursuit=(coastal?(i===25?188:177):i===16?132:109-18*mass)+(mode?Math.min(45,a.age*.36):0);
    const tx=flow[0]+(lurking?0:e.dir*(chase?pursuit:cruise));
@@ -890,7 +896,7 @@ function step(dt){
    e.x+=e.vx*dt;
    e.y=cl(e.y+dt*e.vy,ceiling(a.z)+40,floorY-55)
   }
-  e.turn=(e.turn??oldDir)+(e.dir-(e.turn??oldDir))*(1-Math.exp(-dt*(species[i][2]>100?7:14)));
+  e.turn=(e.turn??oldDir)+(e.dir-(e.turn??oldDir))*(1-Math.exp(-dt*(e.cm>100?7:14)));
   if(!boss&&!(a.age<e.keep)&&Math.abs(X(e.x)-W/2-a.look)>W/2+e.r*a.zoom+440){
    a.fish.splice(a.fish.indexOf(e),1);spawn();continue
   }
@@ -1110,7 +1116,7 @@ function play(){
  }
  const labels=[];
  for(const e of ordered){
-  const x=X(e.x),r=Math.max(Math.min(12,a.r*z*.78),e.r*z);
+  const x=X(e.x),r=Math.max(Math.min(12+12*cl((a.r*a.unit-35)/650,0,1),a.r*z*.72),e.r*z);
   const sy=Y(e.y);
   if(x<-r||x>W+r||sy<50-r||sy>H+r){
    let u=cl(x,42,W-42),v=cl(sy,68,H-28);
@@ -1156,7 +1162,7 @@ function play(){
   fish(e.i,x,sy,r,e.dir*(.52+.48*Math.abs(e.turn??1)),cl((e.vy||0)/450,-.28,.28),0,e.active,e.p,biteFrame(e.biteAt));
 
   if((!e.can||king(e.i)||e.i>=18)&&(!ruler||e===ruler||Math.hypot(x-X(ruler.x),sy-Y(ruler.y))>ruler.r*z+r+36)){
-   const lbl=king(e.i)?'왕관 '+species[e.i][0]+' '+lengthLabel(species[e.i][2]):e.rival?'대결':e.active?(e.i===7?'방전':'가시'):(e.i>=18?species[e.i][0]+' ':'')+lengthLabel(species[e.i][2]);
+   const lbl=king(e.i)?'왕관 '+species[e.i][0]+' '+lengthLabel(e.cm):e.rival?'대결':e.active?(e.i===7?'방전':'가시'):(e.i>=18?species[e.i][0]+' ':'')+lengthLabel(e.cm);
    const pr=king(e.i)?0:e.rival?1:!e.can?2:3;
    const dist=Math.hypot(x-(W/2-a.look),sy-py);
    labels.push({p:pr,d:dist,s:lbl,x,y:sy-r-11,sz:11,fg:king(e.i)?'#ffe99a':e.rival?'#ffe87e':e.can?'#c7ffe6':'#ffd2d7',bg:king(e.i)?'#3d1e0ad8':!e.can?'#3b1019c8':'#041d36b8',st:!e.can?'#ff637466':king(e.i)?'#ffc95488':''});
@@ -1350,8 +1356,8 @@ function show(next){
   line('입으로 먹이를 잡고, 왕관 보스의 돌진을 피한 뒤 목표 크기에서 빛나는 꼬리를 물어요.<br>지도 ◆ 보물 · ♛ 보스 · ▲ 위로 돌아가기 · ▼ 아래 절벽<br>고래 옆 황금 가오리를 찾아보세요. 한 판에 한 번 80% 크기로 부활할 수 있어요.');
   line('왼쪽을 누르고 밀어 이동 · 오른쪽 대시를 길게 눌러 가속<br>초록 원은 먹이, 빨간 원은 위험! 6연속 사냥하면 피버 6초 · 체력 +1<br>처음 10마리로 진화가 결정돼요. 같은 수면 민첩 → 포식 → 방어 순서예요.');
   line('새우·플랑크톤 → 물살 날개　｜　물고기 → 칼날 턱<br>성게·해파리 → 7초마다 가시 반격　｜　노랑은 크기 차이 10% 이내의 경쟁자예요.<br>뒤에서 먹기 · 정면은 튕김 · 측면 대시 두 번 (칼날 턱은 한 번) · 뒤를 잡히면 피해');
-  line('내 길이의 ¼ 이하인 먹이는 점수와 진주만 얻고 성장하지 않아요. 45% 이상이면 성장량이 온전히 적용돼요.<br>해역별 성장 한도　40cm → 70cm → 105cm → 2.1m → 4.5m → 12m<br>이전 해역으로 돌아가도 몸길이는 유지돼요.')
-  line('위로 갈수록 시야가 넓어져요. 아래 화살표를 따라 35cm, 60cm, 90cm에 절벽으로 내려가세요.<br>외해부터 오른쪽으로 이동하세요. 1.8m에 상어 해역, 3.8m에 고래 대양으로 갈 수 있어요. 10m가 되면 대왕고래의 빛나는 꼬리를 노리세요. 최대 12m까지 성장하고 이후에도 점수와 진주는 계속 모여요.<br>심해에서 등불아귀를 먹으면 10초 동안 시야가 넓어져요.')
+  line('내 길이의 ¼ 이하인 먹이는 점수와 진주만 얻고 성장하지 않아요. 45% 이상이면 성장량이 온전히 적용돼요.<br>해역별 성장 한도　40cm → 70cm → 105cm → 2.1m → 4.5m → 18m<br>이전 해역으로 돌아가도 몸길이는 유지돼요.')
+  line('위로 갈수록 시야가 넓어져요. 아래 화살표를 따라 35cm, 60cm, 90cm에 절벽으로 내려가세요.<br>외해부터 오른쪽으로 이동하세요. 1.8m에 상어 해역, 3.8m에 고래 대양으로 갈 수 있어요. 10m가 되면 대왕고래의 빛나는 꼬리를 노리세요. 최대 18m까지 성장하고 이후에도 점수와 진주는 계속 모여요.<br>심해에서 등불아귀를 먹으면 10초 동안 시야가 넓어져요.')
  }else if(next==='book'){
   title('바다 도감　'+d.seen.length+' / '+species.length);
   line('첫 사냥 시 무료 해금 · 모두 모으면 오로라 스킨');
@@ -1360,7 +1366,7 @@ function show(next){
    const found=d.seen.includes(i),box=node('article','',list),img=node('canvas','',box);
    img.width=280;img.height=160;const old=g;g=img.getContext('2d');fish(i,140,80,46);g=old;
    if(!found)img.style.filter='brightness(0)';
-   node('b',found?name+' · '+lengthLabel(r):'???',box);
+   node('b',found?name+(king(i)?' · ':' · 기준 ')+lengthLabel(r):'???',box);
    if(found){
     const chosen=d.avatar===i;
     node('div',traits[trait(i)],box).className='fishTrait';
