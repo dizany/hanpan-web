@@ -251,10 +251,10 @@ const festival=(()=>{
    card.style.setProperty('--tint9',idx<3?'#5a3b2a':idx<9?'#4b345b':idx<12?'#22534d':idx===21?'#653344':idx===22?'#19566e':idx===23?'#4e3170':idx===24?'#1a4f66':idx===25?'#604224':idx===26?'#5b3a1e':idx===27?'#3d2864':idx===28?'#184f5c':idx===29?'#154a36':idx===30?'#52275c':idx===31?'#223e68':'#2f4464');
    const n=card.dataset.game,v=records.get(n),title=card.querySelector('h2');
    if(title&&!title.querySelector('.cat9')){
-    title.insertAdjacentHTML('beforeend',`<span class="cardMeta"><small class="cat9">${hub.genre(idx)}</small>${v&&parseFloat(v)>0?`<small class="best9">★ ${v}</small>`:''}</span>`);
+    title.insertAdjacentHTML('beforeend',`<span class="cardMeta"><small class="cat9">${hub.genre(idx)}</small>${v&&parseFloat(v)>0&&!card.querySelector('.hallRank')?`<small class="best9">★ ${v}</small>`:''}</span>`);
    }
    if(['꼬리 키우기','도시 꿀꺽','눈대중 테스트','별빛 서바이버','네온 디펜스','행성 합체','별빛 2048','블록 블라스트','네온 지뢰찾기','별빛 솔리테어','별빛 버블','별빛 스도쿠'].includes(n)&&!localStorage['seen9'+n]){
-    card.classList.add('new9');card.addEventListener('click',e=>{if(e.target.closest('button:not(.fav)'))localStorage['seen9'+n]='1'})
+    card.classList.add('new9');card.addEventListener('click',e=>{if(e.target.closest('button:not(.fav,.hallRank)'))localStorage['seen9'+n]='1'})
    }
   }
   // Build featured spotlight card

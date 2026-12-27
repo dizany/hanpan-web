@@ -56,6 +56,8 @@ const hall=(()=>{
  function request(action,nick,filter){
   const run=async()=>{
    const s=data(key);
+   const summaryPath='/rest/v1/rpc/hall_summary';
+   if(enabled&&action==='summary'&&!s.nick)return post(summaryPath,{});
    if(!enabled||(!s.nick&&action!=='join'))return;
    const scores=records(),delta={};
    for(const [id,n] of Object.entries(scores))if(n>(s.sent?.[id]||0))delta[id]=n;
@@ -75,14 +77,69 @@ const hall=(()=>{
     await post('/rest/v1/rpc/hall_save',{nick:nick||s.nick,scores:delta},s.access);
     s.nick=nick||s.nick;s.sent={...s.sent,...delta};save(s)
    }
+   if(action==='summary')return post(summaryPath,{},s.access);
    if(filter)return post('/rest/v1/rpc/hall_top',filter,s.access)
   };
   const work=()=>navigator.locks?navigator.locks.request(key,run):run();
   const result=queue.then(work);queue=result.catch(()=>{});return result
  }
- function sync(){if(enabled&&navigator.onLine)request('sync').catch(()=>{})}
+ // Card indices follow hub.names. A single card can host several boards.
+ const byCard={
+  9:['eye'],10:['cave','jump','gravity','roof','wall','rope'],13:['block','timed'],
+  14:['brick'],15:['road'],16:['tower'],17:['orbit'],18:['tail','hunt'],19:['city','duel'],
+  21:['monster'],22:['reef','length'],23:['survivor'],24:['defense'],25:['planet'],
+  26:['tile'],27:['blast'],30:['bubble']
+ };
+ let summary=[],generation=0;
+ function paint(){
+  const scores=records();
+  for(const card of document.querySelectorAll('#view.hub>.card')){
+   let first=false;
+   for(const button of card.querySelectorAll('.hallRank')){
+    const id=button.dataset.board,row=summary.find(r=>r.game===id);
+    const [,title,unit]=games.find(g=>g[0]===id);
+    const format=n=>n>0?Number(n).toLocaleString()+unit:'—';
+    const rank=Number(row?.my_rank??row?.my_pos);
+    const nick=row?.top_nick??row?.top_nickname??row?.best_nick??row?.nick;
+    const best=row?.top_points??row?.top_score??row?.best_points??row?.points;
+    const leader=nick?'1위 '+nick+' · '+format(best):'1위 —';
+    const mine='내 기록 '+format(scores[id])+' · '+(rank>0?rank+'위':'순위 —')+' ›';
+    button.children[0].textContent=leader;
+    button.children[1].textContent=mine;
+    button.setAttribute('aria-label',title+' 랭킹, '+leader+', '+mine);
+    button.classList.toggle('first',rank===1);
+    if(rank===1)first=true
+   }
+   card.classList.toggle('hallFirst',first)
+  }
+ }
+ function cards(list){
+  for(const card of list){
+   const ids=byCard[hub.index(card)];
+   if(!ids)continue;
+   if(ids.length>2)card.classList.add('hallMulti');
+   for(const id of ids){
+    const button=document.createElement('button');
+    button.type='button';button.className='hallRank';button.dataset.board=id;
+    if(ids.length>1)button.append(games.find(g=>g[0]===id)[1]);
+    button.append(document.createElement('span'),document.createElement('span'));
+    button.onclick=()=>open(id);
+    card.append(button)
+   }
+  }
+  paint();sync()
+ }
+ async function sync(){
+  const n=++generation;
+  let rows=[];
+  if(enabled&&navigator.onLine){
+   try{rows=await request('summary')}catch{}
+  }
+  if(n===generation){summary=Array.isArray(rows)?rows:[];paint()}
+ }
  window.addEventListener('online',sync);
- function open(){
+ window.addEventListener('offline',sync);
+ function open(selected){
   const s=data(key),scores=records();
   const boards=enabled?[...games,['champion','종합 챔피언','P']]:games;
   hub.sheet('🏆 명예의 전당',`<section id="hallBox">
@@ -111,7 +168,7 @@ const hall=(()=>{
   const root=document.getElementById('hallBox'),q=k=>root.querySelector(k);
   const [game,span]=root.querySelectorAll('select'),rows=q('#hallRows'),status=q('p');
   q('input').value=s.nick||'';
-  game.value=games.find(([id])=>scores[id])?.[0]||'tail';
+  game.value=selected||games.find(([id])=>scores[id])?.[0]||'tail';
   let seq=0;
   async function refresh(action='load'){
    const n=++seq,board=game.value,unit=boards.find(b=>b[0]===board)[2];
@@ -124,6 +181,8 @@ const hall=(()=>{
    status.textContent='순위 확인 중…';
    try{
     const list=await request(action,action==='join'?nick:null,{board,span:span.value});
+    if(action==='leave'){summary=[];paint()}
+    if(action!=='load'||list)sync();
     if(n!==seq||!root.isConnected)return;
     if(action==='leave'){open();return}
     if(!list){status.textContent='닉네임을 등록하면 온라인 순위를 볼 수 있어요.';return}
@@ -141,5 +200,5 @@ const hall=(()=>{
   q('#hallJoin').onclick=()=>refresh('join');q('#hallLeave').onclick=()=>refresh('leave');
   refresh()
  }
- return {open,sync}
+ return {open,sync,cards}
 })();

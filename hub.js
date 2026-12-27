@@ -18,7 +18,7 @@ document.addEventListener('visibilitychange',flush);
 window.addEventListener('pagehide',flush);
 document.addEventListener('click',e=>{
  const card=e.target.closest('#view>.card');
- if(!card||!e.target.closest('button')||e.target.closest('.fav'))return;
+ if(!card||!e.target.closest('button')||e.target.closest('.fav,.hallRank'))return;
  offset=scrollY;current=names.indexOf(card.dataset.game);
  if(current<0)return;
  sfx('tap');
@@ -155,7 +155,6 @@ function refreshRankChip(){
  chip.innerHTML=`<b class="rkLv">Lv.${r.lv}</b><span>${r.title}</span><i class="rkBar"><em style="width:${Math.round(r.pct*100)}%"></em></i>`;
 }
 function home(){
- setTimeout(hall.sync,500);
  flush();current=null;
  view.className='hub '+(d.big?'':'tiles');
  for(const c of cards()){
@@ -167,6 +166,7 @@ function home(){
    c.classList.add('illustrated')
   }
  }
+ hall.cards(cards());
  const keep=['o','j','f'].map(k=>saved(k)&&!saved(k).end);
  const cap=read('cape1');keep[12]=cap.lastStage||cap.at>1;keep[13]=read('hanpan.stardrop.v1').run;keep[25]=!!read('hanpan.planet1').run;
  keep[26]=!!read('hanpan.g2048.v1').run;keep[27]=!!read('hanpan.blast1').run;keep[28]=!!read('hanpan.mine1').run;keep[29]=!!read('hanpan.solitaire1').run;keep[31]=!!read('hanpan.sudoku1').run;

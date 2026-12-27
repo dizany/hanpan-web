@@ -21,7 +21,7 @@ main:has(#view.hub) header:before{width:28px;height:28px;border-radius:9px}
 .hub .filters button{flex:none;font-size:12px;font-weight:700;min-height:31px;padding:4px 12px;margin:0;border-radius:999px;background:#162234;border:1px solid #88a4c735;color:#c6d3e5;box-shadow:none;transition:transform .12s ease,background .15s ease}
 .hub .filters button:active{transform:scale(.95)}
 .filters button[aria-pressed=true]{background:linear-gradient(180deg,#f2d38a,#c9963f);color:#211405;border-color:#ffe8ad;font-weight:800;box-shadow:0 3px 10px #e5be6844}
-.hub>.card[hidden],.tiles>.card>:not(h2,.row,.fav){display:none!important}
+.hub>.card[hidden],.tiles>.card>:not(h2,.row,.fav,.hallRank){display:none!important}
 .hub>.card>.fav{position:absolute;right:4px;top:4px;z-index:4;font:19px sans-serif;padding:0;width:32px;height:32px;min-height:0;background:transparent;color:#ffe292;border:0;box-shadow:none;border-radius:50%}
 .hub.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:stretch}
 .tiles>:not(.card){grid-column:1/-1;margin:0}
@@ -227,3 +227,17 @@ main:has(#view.hub) header:before{width:28px;height:28px;border-radius:9px}
 #five .portals~.cities{grid-template-columns:1fr 1fr}
 #five .portals~.cities button{font-size:12px;white-space:normal;padding:3px;line-height:1.35;word-break:keep-all}
 #five .portals~.go{position:sticky;bottom:0}
+
+#view.hub .card button.hallRank{
+ display:grid;gap:2px;width:100%;min-width:0;margin:6px 0 0;padding:6px 4px;
+ border:1px solid #ffffff21;border-radius:10px;background:#081424dd;box-shadow:none;
+ color:#ffe09a;font:600 12px/1.35 system-ui;letter-spacing:-.25px;white-space:normal;
+ overflow-wrap:anywhere;text-align:center;position:relative;z-index:1
+}
+#view .hallRank span:last-child{color:#98f4dc}
+#view.hub .card.hallFirst{outline:2px solid #ffcf53;outline-offset:-2px}
+#view.hub .card button.hallRank.first{border-color:#ffcf53;background:#47320f}
+#view.hub.tiles .card.hallMulti:not([hidden]){
+ grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:6px
+}
+#view.hub.tiles .hallMulti h2,#view.hub.tiles .hallMulti .row{grid-column:1/-1}

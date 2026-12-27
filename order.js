@@ -79,7 +79,7 @@ const homeOrder=(()=>{
         if(drag){finish();return}
         blockClick=false;
         const card=e.target.closest('#view > .card[data-game]');
-        if(view.classList.contains('filtered')||e.target.closest('.fav')||!card||screen!=='home'||(e.touches?e.touches.length!==1:e.button!==0))return;
+        if(view.classList.contains('filtered')||e.target.closest('.fav,.hallRank')||!card||screen!=='home'||(e.touches?e.touches.length!==1:e.button!==0))return;
         const p=e.touches?e.touches[0]:e;
         const d=drag={card,next:card.nextElementSibling,x:p.clientX,y:p.clientY,
             touch:!!e.touches,offset:p.clientY-card.getBoundingClientRect().top};
