@@ -1365,8 +1365,27 @@ const orbitAssets=(()=>{
 })();
 function orbit(){
  orbitAssets.init();
- let cx=132,target=228,a=1.8,r=64,vr=0,omega=1.55,rim=77,flight,scroll=0,trail=[],lock=0,rings=[];
- let age=0,anchor=target,curPlanet=0,nextPlanet=1;
+ // 11 distinct planet archetypes matching pl-0..10.webp:
+ // varied sizes (19..38), unique tilted Saturn-style multi-band rings, subtle gravity mass, and moons
+ const PLANETS=[
+  {r:20,col:'#c6dcff',tilt:-.36,sq:.29,mass:.90,moons:0,style:'dust',bands:[[1.72,5,'#a6c0f055'],[1.52,2.6,'#e8f2ffaa']]},
+  {r:22,col:'#d9cbb8',tilt:.28,sq:.26,mass:.92,moons:0,style:'double',bands:[[1.82,4.5,'#e3d3be66'],[1.46,3.2,'#fff3e2aa']]},
+  {r:25,col:'#a9a4b8',tilt:-.52,sq:.32,mass:.95,moons:1,style:'multi',bands:[[1.88,6.5,'#c7bed855'],[1.62,2.4,'#fff4eb99'],[1.40,4.2,'#8d84a6aa']]},
+  {r:26,col:'#ff8a6b',tilt:.34,sq:.28,mass:.98,moons:1,style:'dust',bands:[[1.90,7,'#ff7a5255'],[1.64,3,'#ffd0b0cc'],[1.42,2.2,'#ff9666aa']]},
+  {r:28,col:'#d8c29d',tilt:-.24,sq:.25,mass:1.0,moons:0,style:'double',bands:[[1.96,7.5,'#e8d4ad66'],[1.58,3.6,'#fff4d6cc'],[1.36,2,'#c7aa7eaa']]},
+  {r:30,col:'#6ee2ff',tilt:-.41,sq:.30,mass:1.04,moons:1,style:'multi',bands:[[1.94,6,'#62d8ff55'],[1.66,2.8,'#dcf9ffcc'],[1.42,4.5,'#48a8e0aa']]},
+  {r:33,col:'#7ca8ff',tilt:.46,sq:.27,mass:1.08,moons:2,style:'double',bands:[[2.00,7.5,'#6f9bff55'],[1.70,2.5,'#b8ecffdd'],[1.45,4.2,'#5074d8aa']]},
+  {r:32,col:'#84ffe8',tilt:.62,sq:.24,mass:1.06,moons:1,style:'multi',bands:[[2.08,8.5,'#7ef5e255'],[1.78,2.8,'#e8ffffdd'],[1.50,4.8,'#4cd0c4aa'],[1.32,2,'#b8fff499']]},
+  {r:35,col:'#ffe19c',tilt:-.44,sq:.28,mass:1.12,moons:2,style:'multi',bands:[[2.14,9.5,'#ffd88a66'],[1.82,2.2,'#00000000'],[1.68,5.5,'#fff0c2dd'],[1.38,3.6,'#e0a858bb']]},
+  {r:37,col:'#ffbe7a',tilt:-.18,sq:.24,mass:1.15,moons:2,style:'multi',bands:[[2.04,8,'#ffaa5c55'],[1.74,3.4,'#ffe7b8cc'],[1.46,5.2,'#d97e48aa']]},
+  {r:38,col:'#ffe96a',tilt:.22,sq:.31,mass:1.18,moons:2,style:'dust',bands:[[2.10,9,'#ffae3355'],[1.76,4,'#fff4a3ee'],[1.44,3,'#ff7f24bb']]}
+ ];
+ const pSpec=i=>PLANETS[((i%11)+11)%11];
+ let curPlanet=rand(11),nextPlanet=(curPlanet+1+rand(10))%11;
+ const curOrbitR=()=>Math.max(58,Math.min(72,pSpec(curPlanet).r+34));
+ const nextRim=()=>Math.max(44,Math.min(78,Math.max(pSpec(nextPlanet).r+14,77-score*2.2)));
+ let cx=132,target=228,a=1.8,r=curOrbitR(),vr=0,omega=1.55,rim=nextRim(),flight,scroll=0,trail=[],lock=0,rings=[];
+ let age=0,anchor=target,popT=0;
  const amplitude=()=>score<5?0:Math.min(48,22+score);
  const centerAt=t=>anchor+amplitude()*Math.sin(t*(1.2+Math.min(1,score*.055))+score);
  const speed=()=>Math.min(3.9,1.65+.135*score)*(score<3?1:1+.34*Math.sin(age*3+score));
@@ -1382,53 +1401,105 @@ function orbit(){
  }
  // Use the same softened gravity for the projected path and actual flight.
  function advance(p,dt,t){
-  const target=centerAt(t);
+  const tx=centerAt(t),cm=pSpec(curPlanet).mass,nm=pSpec(nextPlanet).mass;
   if(score>=6&&score%3===0){
    const x=(score%2?65:295)-p.x,y=265-p.y,f=dt*460000/Math.pow(x*x+y*y+1300,1.5);
    p.v+=x*f;p.u+=y*f
   }
-  for(const [x,y,mass] of [[cx,374,395000],[target,156,1760000]]){
+  for(const [x,y,mass] of [[cx,374,395000*cm],[tx,156,1760000*nm]]){
    const dx=x-p.x,dy=y-p.y,f=dt*mass/Math.pow(dx*dx+dy*dy+1600,1.5);
    p.v+=dx*f;p.u+=dy*f
   }
   p.x+=dt*p.v;p.y+=dt*p.u;
-  return Math.hypot(p.x-target,p.y-156)<=rim
+  return Math.hypot(p.x-tx,p.y-156)<=rim
  }
- function planet(x,y,size,col,planetRadius,idx){
+ function drawRingHalf(spec,pr,idx,isFront){
+  const wobble=Math.sin(time*.55+idx*1.7)*.035;
+  const start=isFront?0:Math.PI,end=isFront?Math.PI:tau;
+  c.save();
+  c.rotate(spec.tilt+wobble);
+  c.globalAlpha=isFront?.95:.56;
+  // Soft outer halo band for Saturn-like luminance
+  const outerR=pr*spec.bands[0][0],outerRy=outerR*spec.sq;
+  c.strokeStyle=spec.col+'2a';c.lineWidth=spec.bands[0][1]+6;
+  c.beginPath();c.ellipse(0,0,outerR,outerRy,0,start,end);c.stroke();
+  for(let k=0;k<spec.bands.length;k++){
+   const [mul,lw,col]=spec.bands[k];
+   if(col==='#00000000')continue;
+   const rx=pr*mul,ry=rx*spec.sq;
+   c.strokeStyle=col;c.lineWidth=lw;
+   if(spec.style==='dashed'&&k===0)c.setLineDash([7,5]);
+   else c.setLineDash([]);
+   c.beginPath();c.ellipse(0,0,rx,ry,0,start,end);c.stroke();
+  }
+  c.setLineDash([]);
+  // Sparkling ring dust particles along outer ring ellipse
+  const dustN=spec.style==='dust'?8:5;
+  for(let m=0;m<dustN;m++){
+   const ang=time*(.55+idx*.03)*(idx%2?-1:1)+m*tau/dustN;
+   const s=Math.sin(ang);
+   if((isFront&&s>=0)||(!isFront&&s<0)){
+    const rr=pr*(spec.bands[0][0]-.08*(m%2));
+    dot(Math.cos(ang)*rr,s*rr*spec.sq,isFront?1.9:1.3,m%2?white:spec.col);
+   }
+  }
+  c.restore();
+ }
+ function planet(x,y,size,ringCol,idx,isTarget){
+  const spec=pSpec(idx);
+  const pulse=isTarget?1+Math.sin(time*3.2)*.028:(popT>0?1+Math.sin(popT*Math.PI)*.14:1);
+  const pr=spec.r*pulse;
+  const col=isTarget?ringCol:spec.col;
   c.save();c.translate(x,y);
-  const atm=c.createRadialGradient(0,0,planetRadius*.75,0,0,planetRadius+18);
-  atm.addColorStop(0,col+'44');atm.addColorStop(1,col+'00');
-  dot(0,0,planetRadius+18,atm);
-  dot(0,0,size,col+'10');c.strokeStyle=col+'99';c.lineWidth=1.4;c.setLineDash([5,6]);c.beginPath();c.arc(0,0,size,0,tau);c.stroke();c.setLineDash([]);
-  for(let j=0;j<3;j++)dot(size*Math.cos(time*.46+j*tau/3),size*Math.sin(time*.46+j*tau/3),2.2,col);
-  // Back ring half
-  c.save();c.rotate(-.42);c.strokeStyle='#ffe7b866';c.lineWidth=4.5;c.beginPath();c.ellipse(0,0,planetRadius+15,10,0,Math.PI,tau);c.stroke();c.restore();
-  // Textured 3D planet sphere with circular clip
+  // Atmosphere glow scaled to planet radius
+  const atm=c.createRadialGradient(0,0,pr*.68,0,0,pr+22);
+  atm.addColorStop(0,spec.col+'55');atm.addColorStop(.55,col+'24');atm.addColorStop(1,col+'00');
+  dot(0,0,pr+22,atm);
+  // Capture/orbit dashed guide ring
+  dot(0,0,size,col+'10');c.strokeStyle=col+(isTarget?'b5':'88');c.lineWidth=isTarget?1.6:1.3;c.setLineDash([5,6]);
+  c.beginPath();c.arc(0,0,size,0,tau);c.stroke();c.setLineDash([]);
+  for(let j=0;j<3;j++)dot(size*Math.cos(time*.46+j*tau/3),size*Math.sin(time*.46+j*tau/3),isTarget?2.4:1.9,col);
+  // Back ring half (behind sphere)
+  drawRingHalf(spec,pr,idx,false);
+  // Orbiting mini-moons behind sphere
+  for(let m=0;m<spec.moons;m++){
+   const ma=time*(.85+m*.38)+m*2.4+idx,mr=size+(m?8:4),mx=Math.cos(ma)*mr,my=Math.sin(ma)*mr*.48;
+   if(Math.sin(ma)<0){dot(mx,my,2.6+m*.7,'#e9f1ffcc');dot(mx-1,my-1,1.1,white)}
+  }
+  // Textured 3D planet sphere with circular clip + subtle self-rotation sheen
   const img=orbitAssets.planets[idx%11];
   if(img&&img.complete&&img.naturalWidth){
-   c.save();c.beginPath();c.arc(0,0,planetRadius,0,tau);c.clip();
-   const s=planetRadius*2.18;c.drawImage(img,-s/2,-s/2,s,s);
-   const rimG=c.createRadialGradient(-planetRadius*.38,-planetRadius*.4,2,0,0,planetRadius*1.04);
-   rimG.addColorStop(0,'#ffffff26');rimG.addColorStop(.68,'#0000');rimG.addColorStop(1,'#09041fcc');
-   dot(0,0,planetRadius,rimG);c.restore()
+   c.save();c.beginPath();c.arc(0,0,pr,0,tau);c.clip();
+   const s=pr*2.2;c.rotate(time*.08*(idx%2?-1:1));c.drawImage(img,-s/2,-s/2,s,s);c.restore();
+   c.save();c.beginPath();c.arc(0,0,pr,0,tau);c.clip();
+   const rimG=c.createRadialGradient(-pr*.38,-pr*.4,2,0,0,pr*1.04);
+   rimG.addColorStop(0,'#ffffff30');rimG.addColorStop(.66,'#0000');rimG.addColorStop(1,'#09041fcc');
+   dot(0,0,pr,rimG);c.restore()
   }else{
-   const g=c.createRadialGradient(-13,-16,1,0,0,planetRadius);
-   g.addColorStop(0,white);g.addColorStop(.38,col);g.addColorStop(1,'#352054');
-   dot(0,0,planetRadius,g)
+   const g=c.createRadialGradient(-pr*.35,-pr*.4,1,0,0,pr);
+   g.addColorStop(0,white);g.addColorStop(.4,spec.col);g.addColorStop(1,'#24163e');
+   dot(0,0,pr,g)
   }
-  c.strokeStyle=col+'bb';c.lineWidth=1.1;c.beginPath();c.arc(0,0,planetRadius,0,tau);c.stroke();
-  // Front ring half
-  c.save();c.rotate(-.42);c.strokeStyle='#fff0c8c8';c.lineWidth=4.2;c.beginPath();c.ellipse(0,0,planetRadius+15,10,0,0,Math.PI);c.stroke();c.restore();
+  c.strokeStyle=spec.col+'cc';c.lineWidth=1.2;c.beginPath();c.arc(0,0,pr,0,tau);c.stroke();
+  // Front ring half (in front of sphere)
+  drawRingHalf(spec,pr,idx,true);
+  // Orbiting mini-moons in front of sphere
+  for(let m=0;m<spec.moons;m++){
+   const ma=time*(.85+m*.38)+m*2.4+idx,mr=size+(m?8:4),mx=Math.cos(ma)*mr,my=Math.sin(ma)*mr*.48;
+   if(Math.sin(ma)>=0){dot(mx,my,3.0+m*.8,'#fff4e0ee');dot(mx-1,my-1,1.3,white)}
+  }
   c.restore()
  }
  function step(dt){
   age+=dt;target=centerAt(age);
+  if(popT>0)popT=Math.max(0,popT-dt*2.4);
   if(scroll>0){
    const q=Math.min(1,lock/.65);scroll=218*(1-q*q*(3-2*q));lock+=dt
   }
-  for(const rg of rings){rg.t-=dt;rg.r+=dt*140}rings=rings.filter(rg=>rg.t>0);
+  for(const rg of rings){rg.t-=dt;rg.r+=dt*155}rings=rings.filter(rg=>rg.t>0);
   if(!flight){
-   vr+=((64-r)*68-vr*13)*dt;r+=vr*dt;
+   const targetR=curOrbitR();
+   vr+=((targetR-r)*68-vr*13)*dt;r+=vr*dt;
    omega+=(Math.sign(omega)*speed()-omega)*dt*3;a+=omega*dt;
    return
   }
@@ -1440,11 +1511,13 @@ function orbit(){
    vr=(p.v*x+p.u*y)/r*.32;
    const spin=(x*p.u-y*p.v)/(r*r);
    omega=(spin<0?-1:1)*clamp(Math.abs(spin),1.7,4.6);
-   cx=target;age=0;flight=null;scroll=218;lock=0;
+   cx=target;age=0;flight=null;scroll=218;lock=0;popT=1;
    curPlanet=nextPlanet;nextPlanet=(nextPlanet+1+rand(10))%11;
    add(1);anchor=90+amplitude()+rand(181-2*amplitude());target=centerAt(0);
-   rim=Math.max(44,77-score*2.6);hub.buzz(12);fiveAudio.capture();
-   rings.push({x:cx,y:156,r:16,t:.5});burst(p.x,p.y,gold,14);kick(2.5)
+   rim=nextRim();hub.buzz(12);fiveAudio.capture();
+   const pCol=pSpec(curPlanet).col;
+   rings.push({x:cx,y:156,r:pSpec(curPlanet).r*.6,t:.55,col:pCol});
+   burst(p.x,p.y,pCol,14);burst(p.x,p.y,gold,8);kick(3)
   }else if(p.x<0||p.x>360||p.y<42||p.y>520)end('궤도를 벗어났어요')
  }
  return {down(){if(!flight&&!scroll){flight=ship();hub.clack();fiveAudio.launch()}},
@@ -1453,7 +1526,7 @@ function orbit(){
  for(let d=dt;d>0&&phase==='play';d-=1/180)step(Math.min(d,1/180));
  const p=flight||ship();
  if(scroll<=old)for(const t of trail)t.y+=old-scroll;
- trail.push({x:p.x,y:p.y-scroll});if(trail.length>36)trail.shift()
+ trail.push({x:p.x,y:p.y-scroll});if(trail.length>38)trail.shift()
  },
  draw(){
   sky('#0a0d29','#2a164f');
@@ -1470,11 +1543,20 @@ function orbit(){
    }
    c.restore();box(0,0,360,520,'#080c2444')
   }
-  stars(time*5+score*40);
-  planet(target,156-scroll,rim,gold,30,nextPlanet);
-  planet(cx,374-scroll,64,'#78d5ff',34,curPlanet);
+  stars(time*5+score*40+(218-scroll)*.35);
+  // Dynamic warp streaks while scrolling between planets or in flight
+  if(scroll>14||flight){
+   c.save();c.globalAlpha=scroll>14?clamp(scroll/218,.15,.55):.24;c.strokeStyle='#b8ecff';c.lineWidth=1.4;
+   for(let i=0;i<9;i++){
+    const sx=(i*47+score*31)%344+8,sy=((i*91+time*(scroll>14?420:210))%520);
+    c.beginPath();c.moveTo(sx,sy);c.lineTo(sx,sy+(scroll>14?26:12));c.stroke()
+   }
+   c.restore()
+  }
+  planet(target,156-scroll,rim,gold,nextPlanet,true);
+  planet(cx,374-scroll,curOrbitR(),'#78d5ff',curPlanet,false);
   for(const rg of rings){
-   c.save();c.globalAlpha=clamp(rg.t/.5,0,1);c.strokeStyle=gold;c.lineWidth=3.5;
+   c.save();c.globalAlpha=clamp(rg.t/.55,0,1);c.strokeStyle=rg.col||gold;c.lineWidth=3.8;
    c.beginPath();c.arc(rg.x,rg.y-scroll,rg.r,0,tau);c.stroke();c.restore()
   }
   if(score>=6&&score%3===0){
