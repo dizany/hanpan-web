@@ -317,7 +317,7 @@ const shaft=x=>360+spacing*Math.round((x-360)/spacing);
 const threshold=a=>[35,60,90,Infinity][a.z];
 const region=a=>a.z===3?3+(a.sea||0):a.z;
 const crowns=[10,11,12,17,24,22],king=i=>crowns.includes(i);
-const mix=[[50,21,29],[55,30,15],[48,32,20],[50,32,18],[48,34,18],[48,34,18]];
+const mix=[[50,21,29],[46,26,28],[44,27,29],[44,26,30],[43,26,31],[43,26,31]];
 const pools=[
  [[0,0,1],[2,3,4],[5,25,25,6,6]],
  [[2,3,5],[6,7],[9]],
@@ -348,8 +348,15 @@ function spawn(i,x,y,requested){
  const r=cm/a.unit;
  a.fish.push({i,cm,r,band,x:x??a.x+sign*(W/2+100+rnd(200))/a.zoom,y:i===4?floorY-38:y??(ceiling(a.z)+75+rnd(floorY-ceiling(a.z)-145)),dir:-sign,p:rnd(6),hit:0})
 }
+// Gentle migrants cross behind the hunting layer, outside the food chain.
+function migrant(a){
+ const dir=rnd(1)<.5?1:-1;
+ const cm=[85,145,225][a.z];
+ return {dir,cm,x:a.x+(a.look-dir*(W*.5+180))/a.zoom,
+  y:cl(a.y+(rnd(1)<.5?-1:1)*H*.23/a.zoom,ceiling(a.z)+95,floorY-95)}
+}
 function populate(){
- const a=run;a.fish=[];a.grab=0;
+ const a=run;a.fish=[];a.grab=0;a.guest=null;a.visit=a.age+2;
  a.nextThink=a.age+1;
  const n=[64,52,44,40][a.z];
  a.nextBalance=a.age+2;
@@ -388,7 +395,7 @@ function balanceSchool(a){
  }
  const target=mix[region(a)],total=count[0]+count[1]+count[2];
  const deficit=target.map((v,k)=>v*total/100-count[k]);
- const missing=!a.z&&near[2]<2?2:near.findIndex(n=>!n);
+ const missing=near[2]<(a.z?3:2)?2:near.findIndex(n=>!n);
  const k=missing<0?deficit.indexOf(Math.max(...deficit)):missing;
  if(missing<0&&deficit[k]<1.5)return;
  const old=reserve.find(f=>deficit[cohort(f)]<-.5)||reserve.find(f=>cohort(f)===k);
@@ -762,6 +769,13 @@ function step(dt){
   if(a.transition>.65)return
  }
  a.age+=dt;
+ if(a.z<3&&a.age>=a.visit){
+  const m=a.guest??=migrant(a);
+  m.x+=m.dir*86*dt;
+  if(Math.abs((m.x-a.x)*a.zoom-a.look)>W*.5+320||Math.abs(m.y-a.y)*a.zoom>H){
+   a.guest=null;a.visit=a.age+6+rnd(6)
+  }
+ }
  ecology(a);
  for(const k of ['guard','timer','fever','light','tips','stun'])a[k]=Math.max(0,a[k]-dt);
  if(!a.timer&&!a.fever)a.chain=0;
@@ -783,7 +797,8 @@ function step(dt){
  const alert=a.fish.some(f=>f.r>a.r*1.55&&f.i>=6&&
   (a.x-f.x)*f.dir>0&&Math.hypot(f.x-a.x,f.y-a.y)<f.r+220);
  const framing=(1.25+.05*(1-wide))*(1-.095*a.boost)*(alert?.94:1);
- const targetZoom=Math.min((H-54)*.34/a.r,framing*Math.min(W*(.107+.035*giant)/a.r,(H-54)*(.245+.05*giant)/a.r,
+ const displayScale=1+cl((a.r*a.unit-40)/1760,0,1);
+ const targetZoom=displayScale*Math.min((H-54)*.34/a.r,framing*Math.min(W*(.107+.035*giant)/a.r,(H-54)*(.245+.05*giant)/a.r,
   (.94-.26*high)*(1.18+.18*Math.exp(-Math.max(0,a.r-11)/32))*(1+.42*giant)/(1+(a.r-11)*.011+wide*.28)));
  a.zoom+=(targetZoom-a.zoom)*(1-Math.exp(-dt*3));
  const X=u=>W*.5+(u-a.x)*a.zoom;
@@ -839,12 +854,12 @@ function step(dt){
   if(!e.can&&dist<180)a.danger=true;
   const coastal=!a.z&&(i===6||i===25);
   if(cover&&coastal){e.until=0;e.rest=a.age+1.25}
-  const hunting=!boss&&!cover&&!e.can&&!e.rival&&i>=6&&i!==8&&(coastal?pack.includes(e)&&dist<285:dist<(155+(a.z?45:0)+night(a)*55))&&a.guard<1&&a.y<floorY;
-  if(hunting&&a.age>=(e.rest||0)){e.until=a.age+(coastal?2.15:1.65);e.rest=e.until+2.4}
+  const hunting=!boss&&!cover&&!e.can&&!e.rival&&i>=6&&i!==8&&(coastal?pack.includes(e)&&dist<285:dist<(310+night(a)*55))&&a.guard<1&&a.y<floorY;
+  if(hunting&&a.age>=(e.rest||0)){e.until=a.age+(coastal?2.15:2.25);e.rest=e.until+3.35}
   const chase=hunting&&a.age<e.until;
   if(chase)e.keep=a.age+3;
   const committed=dist<(e.r+a.r)*a.zoom*1.3;
-  if(chase&&(!committed||a.age-e.until+(coastal?2.15:1.65)<dt))e.dir=Math.sign(dx)||1;
+  if(chase&&(!committed||a.age-e.until+(coastal?2.15:2.25)<dt))e.dir=Math.sign(dx)||1;
   else if(hunting&&!committed)e.dir=-Math.sign(dx)||1;
   else if(i===2&&dist<74&&e.can)e.dir=-Math.sign(dx)||1;
   const flow=current(e.x,e.y);
@@ -878,9 +893,9 @@ function step(dt){
    const lurking=(i===9||i===15)&&!hunting&&dist<230&&!e.can;
    const mass=cl(e.cm/200,0,1);
    const cruise=i===13?72+45*Math.sin(t*4.6+e.p):i===3?16:i===25?74:i===1&&pulse>.8?102:Math.min(85,20+i*4);
-   const pursuit=(coastal?(i===25?188:177):i===16?132:109-18*mass)+(mode?Math.min(45,a.age*.36):0);
+   const pursuit=(coastal?(i===25?188:177):i===16?166:158-16*mass)+(mode?Math.min(45,a.age*.36):0);
    const tx=flow[0]+(lurking?0:e.dir*(chase?pursuit:cruise));
-   let ty=flow[1]+(chase?cl(dy*2,coastal?-138:-76,coastal?138:76):Math.sin(a.age+e.p)*21);
+   let ty=flow[1]+(chase?cl(dy*2,-138,138):Math.sin(a.age+e.p)*21);
    if(i===3&&!chase)ty-=36*Math.cos(t*3.4+e.p);
    // Steer around cover and past the player's flank without teleporting.
    if((e.r>85||a.den)&&!e.can){
@@ -1093,6 +1108,14 @@ function play(){
   }
  }
  adventureArt(a,X,Y,z);
+ if(a.guest){
+  const m=a.guest,x=X(m.x),y=Y(m.y)+12*Math.sin(t*1.5);
+  const size=Math.min(W*.19,m.cm*z/a.unit);
+  g.save();g.globalAlpha=.82;
+  fish(23,x,y,size,m.dir,.04*Math.cos(t*1.5));
+  if(Math.abs(x-W/2)<W/2-55)text('온순한 고래 · '+lengthLabel(m.cm),x,y-size*.54,12,'#baffff');
+  g.restore()
+ }
  const ruler=a.fish.find(f=>king(f.i));
  const ordered=ruler?[...a.fish.filter(f=>f!==ruler),ruler]:a.fish;
  const dashEl=ui.querySelector('.dash'),dashPad=dashEl?dashEl.offsetHeight+40:110;
@@ -1190,13 +1213,17 @@ function play(){
   ring(X(a.x),py,r+life*84,'#98fffe',3);g.restore()
  }
  drawWake(a,X,Y,r);
- ring((W/2-a.look),py,r+7,a.guard?"#a4fbff":"#ffe170",2);
+ // Fit the marker to the body and follow its pitch.
+ const pitch=cl(a.vy/390,-.5,.5)*a.dir;
+ const rimY=r*.59+4;
+ g.beginPath();g.ellipse(W/2-a.look,py,r*.87+4,rimY,pitch,0,TAU);
+ g.strokeStyle=a.guard?'#a4fbff':'#ffe170';g.lineWidth=2;g.stroke();
  if(a.fever||a.guard||a.light)glow((W/2-a.look),py,r+36,a.fever?'#ffce29': '#65fdff');
  const bubbles=6+Math.floor(Math.min(12,r/8));
  for(let j=0;j<bubbles;j++){const k=(t*1.3+j/bubbles)%1;ring((W/2-a.look)-a.dir*(r+60*k),py-k*k*38+5*Math.sin(j),1+3*k,'#dfffff99')}
  fish(d.avatar,(W/2-a.look),py,r,a.dir,cl(a.vy/390,-.5,.5),a.form,false,0,biteFrame(a.biteAt));
- if(a.hidden)pillLabel('은신 중',W/2-a.look,py-r-12,11,'#fff2a2','#0e3336cc','#71ffd477');
- else text('▼',(W/2-a.look),py-r-7,11,'#ffdf4a');
+ if(a.hidden)pillLabel('은신 중',W/2-a.look,py-rimY-12,11,'#fff2a2','#0e3336cc','#71ffd477');
+ else text('▼',(W/2-a.look),py-rimY-7,11,'#ffdf4a');
  if(a.z===2){
   const l=g.createRadialGradient((W/2-a.look),py,50,(W/2-a.look),py,a.light?W*.85:W*(a.perk==='light'?.5265:.39));
   l.addColorStop(0,'#00001800');l.addColorStop(1,'#00001884');g.fillStyle=l;g.fillRect(0,0,W,H)
@@ -1209,7 +1236,7 @@ function play(){
  g.fillStyle='#001838bc';g.fillRect(0,0,W,50);
  const cm=Math.min(maxLength,a.r*a.unit+1e-7);
  // Anchor the size to the lower rim, even when nearby labels overlap.
- const labelY=cl(py+r+9,65,H-31);
+ const labelY=cl(py+rimY+9,65,H-31);
  text(lengthLabel(cm),W/2-a.look,labelY,12,'#fff19c');
  const target=nextSize(a);
  const limit=areaLimit(a),full=cm>=limit;
