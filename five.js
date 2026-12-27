@@ -1422,29 +1422,21 @@ function orbit(){
   const shSpan=n<8?0:Math.min(.98,.48+.028*(n-8));
   const nd={n,idx,pr:spec.r,ax,y,amp,spd:1.05+Math.min(.9,n*.035),phase:n*1.7+rand(6),rim,shSpan,shSpd:(n%2?1:-1)*(1.65+Math.min(.7,n*.02))};
   nodes.push(nd);
-  // Place impactful Black Holes directly in the inter-planet flight corridors!
-  // Step 2 puts a black hole right between Planet 1 & Planet 2 on the opening screen;
-  // afterwards ~75% of corridors (never 2 empty in a row) spawn a corridor black hole.
-  const wantHole=n===2||(n>=3&&(emptyHoles>=1||rand(4)<3));
+  // Leave five practice jumps and at least one clear gap between hazards.
+  const wantHole=n===6||(n>6&&emptyHoles>=(n<13?2:1)&&(emptyHoles>=3||rand(3)<(n<13?1:2)));
   if(prev&&wantHole){
    emptyHoles=0;
-   const prev2=nodes.length>=3?nodes[nodes.length-3]:null;
-   const useLongLane=prev2&&n>=3&&n%2===1;
-   const aX=useLongLane?prev2.ax:prev.ax,aY=useLongLane?(prev.y+prev2.y)*.5:prev.y;
-   const midX=(aX+nd.ax)*.5,midY=useLongLane?prev.y-18:(prev.y+nd.y)*.5;
-   const side=((n+rand(2))%2)?1:-1;
-   let hx=clamp(midX+side*(24+rand(38)),-168,168),hy=midY;
-   // Guarantee safe clearance from nearby planet capture orbits so core never overlaps a planet
-   for(const near of nodes.slice(-3)){
-    const dx=hx-near.ax,dy=hy-near.y,d=Math.hypot(dx,dy)||1,minD=near.rim+near.amp*.45+42;
-    if(d<minD){hx=clamp(near.ax+dx/d*minD,-178,178)}
-   }
-   const sway=n<6?0:Math.min(34,14+(n-5)*1.6);
+   const mid=(prev.ax+ax)/2,side=Math.abs(mid)<22?(rand(2)?1:-1):mid>0?-1:1;
+   const difficulty=clamp((n-6)/18,0,1),sway=10*difficulty;
+   // Reserve perpendicular clearance even at the extremes of both planets' motion.
+   const drift=prev.amp+amp,slope=(Math.abs(ax-prev.ax)+drift)/(prev.y-y);
+   const offset=drift/2+sway+(103-50*difficulty)*Math.hypot(1,slope);
+   const hx=clamp(mid+side*offset,-185,185);
    holes.push({
-    n,x:hx,y:hy,sway,spd:.85+Math.min(.65,n*.02),phase:n*2.1,
-    spin:side,coreR:21,pullR:198,mass:3350000
+    n,x:hx,y:(prev.y+y)/2,sway,spd:.85+Math.min(.65,n*.02),phase:n*2.1,
+    spin:side,coreR:21,pullR:135+63*difficulty,mass:1350000+2000000*difficulty
    });
-  }else if(prev&&n>=2)emptyHoles++;
+  }else if(n>=6)emptyHoles++;
   return nd;
  }
  for(let i=0;i<6;i++)makeNode(nodes.at(-1));
@@ -1894,7 +1886,7 @@ function orbit(){
    }else if(lockedK===1){
     label('궤도 포착 조준! · 뒷행성(★+3/+5) 직행도 가능',180,H-21,12,mint);
    }else{
-    const rule=score>=8?'방어막 회피':score>=5?'이동 행성':'블랙홀 슬링샷 · 다단 도약';
+    const rule=score>=8?'방어막 회피':score>=5?'이동 행성':'조준 후 발사 · 다단 도약';
     label(rule+'  ·  '+(Math.abs(omega)/1.62).toFixed(1)+'배속',180,H-21,12,white);
    }
   }
