@@ -75,7 +75,7 @@ const hall=(()=>{
    }
    if(action==='join'||Object.keys(delta).length){
     await post('/rest/v1/rpc/hall_save',{nick:nick||s.nick,scores:delta},s.access);
-    s.nick=nick||s.nick;s.sent={...s.sent,...delta};save(s)
+    leaders.clear();s.nick=nick||s.nick;s.sent={...s.sent,...delta};save(s)
    }
    if(action==='summary')return post(summaryPath,{},s.access);
    if(filter)return post('/rest/v1/rpc/hall_top',filter,s.access)
@@ -91,6 +91,40 @@ const hall=(()=>{
   26:['tile'],27:['blast'],30:['bubble']
  };
  let summary=[],generation=0;
+ // Summary deployments use different column names. Never use my_score as the leader's score.
+ function leaderOf(row){
+  for(const prefix of ['top','first','leader','best','winner','champion','top1','rank1']){
+   const nick=row[prefix+'_nick']||row[prefix+'_nickname']||row[prefix+'_name'];
+   const points=row[prefix+'_points']??row[prefix+'_score'];
+   if(nick&&points>0)return {nick,points}
+  }
+  if(row.nick&&row.points>0)return {nick:row.nick,points:row.points}
+ }
+ const leaders=new Map();
+ function remember(board,list){
+  const first=list.find(r=>Number(r.pos)===1);
+  const leader=first?.nick&&first.points>0?{nick:first.nick,points:first.points}:null;
+  leaders.set(board,{leader,until:Date.now()+60000});
+  return leader
+ }
+ async function fillMissing(n){
+  const {access,nick}=data(key);
+  if(!nick||!access)return;
+  const pending=summary.filter(row=>row.leader===undefined&&byBoard.has(row.game));
+  async function worker(){
+   while(n===generation&&pending.length){
+    const row=pending.shift(),board=row.game;
+    try{
+     const list=await post('/rest/v1/rpc/hall_top',{board,span:'all'},access);
+     if(n!==generation)return;
+     row.leader=remember(board,list);
+     paint()
+    }catch{} // Keep the summary rank even if a detail lookup fails.
+   }
+  }
+  await Promise.all([worker(),worker()])
+ }
+ const byBoard=new Set(games.map(([id])=>id));
  function paint(){
   const scores=records();
   for(const card of document.querySelectorAll('#view.hub>.card')){
@@ -100,9 +134,8 @@ const hall=(()=>{
     const [,title,unit]=games.find(g=>g[0]===id);
     const format=n=>n>0?Number(n).toLocaleString()+unit:'—';
     const rank=Number(row?.my_rank??row?.my_pos);
-    const nick=row?.top_nick??row?.top_nickname??row?.best_nick??row?.nick;
-    const best=row?.top_points??row?.top_score??row?.best_points??row?.points;
-    const leader=nick?'1위 '+nick+' · '+format(best):'1위 —';
+    const top=row?.leader;
+    const leader=top?'1위 '+top.nick+' · '+format(top.points):'1위 —';
     const mine='내 기록 '+format(scores[id])+' · '+(rank>0?rank+'위':'순위 —')+' ›';
     button.children[0].textContent=leader;
     button.children[1].textContent=mine;
@@ -135,7 +168,14 @@ const hall=(()=>{
   if(enabled&&navigator.onLine){
    try{rows=await request('summary')}catch{}
   }
-  if(n===generation){summary=Array.isArray(rows)?rows:[];paint()}
+  if(n!==generation)return;
+  summary=Array.isArray(rows)?rows:[];
+  for(const row of summary){
+   const cached=leaders.get(row.game);
+   row.leader=leaderOf(row)??(cached?.until>Date.now()?cached.leader:undefined)
+  }
+  paint();
+  if(summary.length)await fillMissing(n)
  }
  window.addEventListener('online',sync);
  window.addEventListener('offline',sync);
@@ -180,7 +220,10 @@ const hall=(()=>{
    if(action==='leave'&&!confirm('서버에서 닉네임과 전체 순위를 삭제할까요? 이 기기 기록은 남아요.'))return;
    status.textContent='순위 확인 중…';
    try{
-    const list=await request(action,action==='join'?nick:null,{board,span:span.value});
+    const period=span.value;
+    const list=await request(action,action==='join'?nick:null,{board,span:period});
+    if(action==='leave'||action==='join')leaders.clear();
+    if(list&&period==='all'&&board!=='champion')remember(board,list);
     if(action==='leave'){summary=[];paint()}
     if(action!=='load'||list)sync();
     if(n!==seq||!root.isConnected)return;
