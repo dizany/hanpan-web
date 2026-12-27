@@ -173,7 +173,7 @@ function settle(){
    }
    const tag=tSpin?'✦ T-SPIN '+full.length+'줄 ':full.length===4?'★ 4줄 ':'';
    const b2bTag=game.b2b>=2?'B2B×'+game.b2b+' ':'';
-   notice(tag+b2bTag+(game.chain>1?game.chain+'연속 ':'')+(level()>before?'레벨 '+level()+' ':'')+'+'+gain);
+   notice=tag+b2bTag+(game.chain>1?game.chain+'연속 ':'')+(level()>before?'레벨 '+level()+' ':'')+'+'+gain;
    until=clock+(tSpin||game.b2b>=2?1650:1250);
    flash={start:clock,rows:full.map(y=>[y,game.rows[y]]),tSpin};
    game.rows=game.rows.filter(r=>!r.every(Boolean));
@@ -184,7 +184,7 @@ function settle(){
    if(game.challenge===1&&game.lines>=40)return complete();
  }else if(tSpin){
    const gain=150*before;game.score+=gain;game.chain=0;
-   notice('✦ T-SPIN MINI +'+gain);until=clock+1150;
+   notice='✦ T-SPIN MINI +'+gain;until=clock+1150;
    for(const [cx,cy] of p.cells)fxParticles.push({x:(p.x+cx)*24+12,y:(p.y+cy)*24+12,vx:(Math.random()-.5)*110,vy:-35-Math.random()*80,r:2.2,col:'#d68eff',life:1});
    chime(72,0,.22);chime(79,.06,.26);hub.buzz?.(15);
  }else{game.chain=0;beep(135,.09)}
