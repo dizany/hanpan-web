@@ -1,8 +1,8 @@
 const five=(()=>{
 const names=['벽돌 포격','무한 질주','타워 쌓기','궤도 탈출','꼬리 키우기','도시 꿀꺽'];
 const units=['점','m','층','개','점','점'];
-const hints=['조준하고 떼면 연속 발사 · 탭으로 가속','왼손으로 방향 전환 · 오른손으로 제동과 가속','블록이 겹칠 때 화면을 탭하세요','탭으로 발사 · 붉은 방어막을 피하세요','아무 곳이나 누르고 돌려서 360° 조종','누르고 밀어서 이동 · 떼면 정지'];
-const rules=['숫자를 0으로 만드세요. +는 공 추가, ×는 폭발, ↔는 가로 레이저예요. 벽돌이 바닥에 닿으면 끝나요.','앞차 뒤에서 니트로를 충전하고 옆으로 빠져나가세요. 과속과 근접 추월은 수배 게이지를 올려요. 경찰과 3초간 거리를 벌리면 탈출! 초록색 +는 수리 아이템이에요.','튀어나온 부분은 잘려요. 정확히 맞히면 폭이 유지돼요.','금빛 궤도에 진입하세요. 3점부터 변속, 5점부터 이동 행성, 8점부터 회전 방어막이 등장해요.','움직이는 별을 잡아요! 노랑은 무료 가속, 하늘색은 자석, 보라는 성장 2배예요. 내 꼬리는 통과해요. 상대 몸과 경계를 피하세요. 가속하면 꼬리가 구슬로 바뀌어요.','작은 구멍으로 화분부터 삼켜요. 점점 커지면 자동차와 빌딩도 먹을 수 있어요. 도시를 모두 비워 보세요!'];
+const hints=['조준하고 떼면 연속 발사 · 탭으로 가속','왼손으로 방향 전환 · 오른손으로 제동과 가속','블록이 겹칠 때 화면을 탭하세요','탭 발사 · 비행 중 탭 부스트 · 뒷행성 직행 & 블랙홀 슬링샷','아무 곳이나 누르고 돌려서 360° 조종','누르고 밀어서 이동 · 떼면 정지'];
+const rules=['숫자를 0으로 만드세요. +는 공 추가, ×는 폭발, ↔는 가로 레이저예요. 벽돌이 바닥에 닿으면 끝나요.','앞차 뒤에서 니트로를 충전하고 옆으로 빠져나가세요. 과속과 근접 추월은 수배 게이지를 올려요. 경찰과 3초간 거리를 벌리면 탈출! 초록색 +는 수리 아이템이에요.','튀어나온 부분은 잘려요. 정확히 맞히면 폭이 유지돼요.','앞 행성(+1)을 넘어 뒤쪽 먼 행성으로 한 번에 직행(+3, +5)해 보세요! 비행 중 한 번 더 탭하면 하이퍼 부스트가 켜지고, 경로 한가운데 블랙홀의 중력을 스치면 슬링샷 가속(+1 보너스)을 얻어요. 블랙홀 중심과 붉은 방어막은 피하세요!','움직이는 별을 잡아요! 노랑은 무료 가속, 하늘색은 자석, 보라는 성장 2배예요. 내 꼬리는 통과해요. 상대 몸과 경계를 피하세요. 가속하면 꼬리가 구슬로 바뀌어요.','작은 구멍으로 화분부터 삼켜요. 점점 커지면 자동차와 빌딩도 먹을 수 있어요. 도시를 모두 비워 보세요!'];
 const art=['<path fill="#f48554" d="M4 7h32v17H4zM43 7h32v17H43zM23 31h32v17H23z"/><circle cx="20" cy="65" r="8" fill="#9df2d9"/>','<path fill="#f85b66" d="M19 5h42l7 20v49H12V25Z"/><path fill="#153653" d="M22 20h36l4 20H18Z"/>','<path fill="#85ead9" d="M5 60h70v14H5zM12 40h56v14H12zM28 20h44v14H28Z"/>','<circle fill="#a383ff" cx="40" cy="40" r="26"/><ellipse cx="40" cy="40" rx="39" ry="10" transform="rotate(-30 40 40)"/>','<path d="M12 65h50V42H17V17h23" stroke="#92ec93" stroke-width="14"/><circle cx="65" cy="17" r="8" fill="#f76555"/>','<ellipse cx="40" cy="57" rx="36" ry="17" fill="#11132c" stroke="#b899ff"/><path d="M21 51V18H39V6H59V51Z" fill="#51c9da"/>'];
 const best=i=>i===5&&duel?Number(localStorage.getItem('cityDuelBest'))||0:Number(localStorage.getItem('solo61-'+i))||0;
 const records=()=>names.map((n,i)=>n+' '+(i===5?Number(localStorage.getItem('solo61-5'))||0:best(i))+units[i]).join(' · ');
@@ -355,13 +355,13 @@ function panel(state,reason=''){
  homeButton.onclick=home
 }
 function open(i){
- id=i;screen='five';dpr=getDpr();view.innerHTML='<div id="five"><nav><button>목록</button><b>'+names[i]+'</b><button>일시정지</button></nav><canvas width="'+Math.round(360*dpr)+'" height="'+Math.round(520*dpr)+'"></canvas><footer></footer><aside></aside></div>';
+ id=i;screen='five';dpr=i===3?Math.min(3.5,Math.max(2.4,(window.devicePixelRatio||1)*1.35)):getDpr();view.innerHTML='<div id="five"><nav><button>목록</button><b>'+names[i]+'</b><button>일시정지</button></nav><canvas width="'+Math.round(360*dpr)+'" height="'+Math.round(520*dpr)+'"></canvas><footer></footer><aside></aside></div>';
  root=view.firstChild;const canvas=root.querySelector('canvas'),foot=root.querySelector('footer');
  c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
  root.querySelector('nav button').onclick=home;
  root.querySelector('nav button:last-child').onclick=back;
  foot.textContent=hints[i];
- if(i===5)root.classList.add('wild');
+ if(i===3||i===5)root.classList.add('wild');
  if(i===4){
   root.classList.add("wild","tails");root.classList.toggle("lagoon",lagoon);
   canvas.insertAdjacentHTML('afterend','<button class="boost" aria-label="가속" aria-pressed="false">가속</button>');
@@ -1365,61 +1365,240 @@ const orbitAssets=(()=>{
 })();
 function orbit(){
  orbitAssets.init();
- // 11 distinct planet archetypes matching pl-0..10.webp:
- // varied sizes (19..38), unique tilted Saturn-style multi-band rings, subtle gravity mass, and moons
+ const canvas=c.canvas;
+ // 11 distinct ringed planet archetypes (varied sizes 18..39, multi-band tilted Saturn rings, mass, moons)
  const PLANETS=[
-  {r:20,col:'#c6dcff',tilt:-.36,sq:.29,mass:.90,moons:0,style:'dust',bands:[[1.72,5,'#a6c0f055'],[1.52,2.6,'#e8f2ffaa']]},
-  {r:22,col:'#d9cbb8',tilt:.28,sq:.26,mass:.92,moons:0,style:'double',bands:[[1.82,4.5,'#e3d3be66'],[1.46,3.2,'#fff3e2aa']]},
-  {r:25,col:'#a9a4b8',tilt:-.52,sq:.32,mass:.95,moons:1,style:'multi',bands:[[1.88,6.5,'#c7bed855'],[1.62,2.4,'#fff4eb99'],[1.40,4.2,'#8d84a6aa']]},
-  {r:26,col:'#ff8a6b',tilt:.34,sq:.28,mass:.98,moons:1,style:'dust',bands:[[1.90,7,'#ff7a5255'],[1.64,3,'#ffd0b0cc'],[1.42,2.2,'#ff9666aa']]},
-  {r:28,col:'#d8c29d',tilt:-.24,sq:.25,mass:1.0,moons:0,style:'double',bands:[[1.96,7.5,'#e8d4ad66'],[1.58,3.6,'#fff4d6cc'],[1.36,2,'#c7aa7eaa']]},
-  {r:30,col:'#6ee2ff',tilt:-.41,sq:.30,mass:1.04,moons:1,style:'multi',bands:[[1.94,6,'#62d8ff55'],[1.66,2.8,'#dcf9ffcc'],[1.42,4.5,'#48a8e0aa']]},
-  {r:33,col:'#7ca8ff',tilt:.46,sq:.27,mass:1.08,moons:2,style:'double',bands:[[2.00,7.5,'#6f9bff55'],[1.70,2.5,'#b8ecffdd'],[1.45,4.2,'#5074d8aa']]},
-  {r:32,col:'#84ffe8',tilt:.62,sq:.24,mass:1.06,moons:1,style:'multi',bands:[[2.08,8.5,'#7ef5e255'],[1.78,2.8,'#e8ffffdd'],[1.50,4.8,'#4cd0c4aa'],[1.32,2,'#b8fff499']]},
-  {r:35,col:'#ffe19c',tilt:-.44,sq:.28,mass:1.12,moons:2,style:'multi',bands:[[2.14,9.5,'#ffd88a66'],[1.82,2.2,'#00000000'],[1.68,5.5,'#fff0c2dd'],[1.38,3.6,'#e0a858bb']]},
-  {r:37,col:'#ffbe7a',tilt:-.18,sq:.24,mass:1.15,moons:2,style:'multi',bands:[[2.04,8,'#ffaa5c55'],[1.74,3.4,'#ffe7b8cc'],[1.46,5.2,'#d97e48aa']]},
-  {r:38,col:'#ffe96a',tilt:.22,sq:.31,mass:1.18,moons:2,style:'dust',bands:[[2.10,9,'#ffae3355'],[1.76,4,'#fff4a3ee'],[1.44,3,'#ff7f24bb']]}
+  {r:18,col:'#c6dcff',tilt:-.36,sq:.29,mass:.88,moons:0,style:'dust',bands:[[1.74,4.8,'#a6c0f055'],[1.52,2.5,'#e8f2ffaa']]},
+  {r:21,col:'#d9cbb8',tilt:.28,sq:.26,mass:.91,moons:0,style:'double',bands:[[1.82,4.5,'#e3d3be66'],[1.46,3.1,'#fff3e2aa']]},
+  {r:24,col:'#a9a4b8',tilt:-.52,sq:.32,mass:.95,moons:1,style:'multi',bands:[[1.88,6.2,'#c7bed855'],[1.62,2.4,'#fff4eb99'],[1.40,4,'#8d84a6aa']]},
+  {r:26,col:'#ff8a6b',tilt:.34,sq:.28,mass:.98,moons:1,style:'dust',bands:[[1.90,6.8,'#ff7a5255'],[1.64,3,'#ffd0b0cc'],[1.42,2.2,'#ff9666aa']]},
+  {r:28,col:'#d8c29d',tilt:-.24,sq:.25,mass:1.0,moons:0,style:'double',bands:[[1.96,7.2,'#e8d4ad66'],[1.58,3.5,'#fff4d6cc'],[1.36,2,'#c7aa7eaa']]},
+  {r:30,col:'#6ee2ff',tilt:-.41,sq:.30,mass:1.04,moons:1,style:'multi',bands:[[1.94,6,'#62d8ff55'],[1.66,2.8,'#dcf9ffcc'],[1.42,4.4,'#48a8e0aa']]},
+  {r:33,col:'#7ca8ff',tilt:.46,sq:.27,mass:1.08,moons:2,style:'double',bands:[[2.00,7.4,'#6f9bff55'],[1.70,2.5,'#b8ecffdd'],[1.45,4.2,'#5074d8aa']]},
+  {r:32,col:'#84ffe8',tilt:.62,sq:.24,mass:1.06,moons:1,style:'multi',bands:[[2.08,8.2,'#7ef5e255'],[1.78,2.8,'#e8ffffdd'],[1.50,4.6,'#4cd0c4aa'],[1.32,2,'#b8fff499']]},
+  {r:35,col:'#ffe19c',tilt:-.44,sq:.28,mass:1.12,moons:2,style:'multi',bands:[[2.14,9.2,'#ffd88a66'],[1.82,2.2,'#00000000'],[1.68,5.4,'#fff0c2dd'],[1.38,3.5,'#e0a858bb']]},
+  {r:37,col:'#ffbe7a',tilt:-.18,sq:.24,mass:1.15,moons:2,style:'multi',bands:[[2.04,7.8,'#ffaa5c55'],[1.74,3.3,'#ffe7b8cc'],[1.46,5,'#d97e48aa']]},
+  {r:39,col:'#ffe96a',tilt:.22,sq:.31,mass:1.18,moons:2,style:'dust',bands:[[2.10,8.8,'#ffae3355'],[1.76,3.9,'#fff4a3ee'],[1.44,3,'#ff7f24bb']]}
  ];
  const pSpec=i=>PLANETS[((i%11)+11)%11];
- let curPlanet=rand(11),nextPlanet=(curPlanet+1+rand(10))%11;
- const curOrbitR=()=>Math.max(58,Math.min(72,pSpec(curPlanet).r+34));
- const nextRim=()=>Math.max(44,Math.min(78,Math.max(pSpec(nextPlanet).r+14,77-score*2.2)));
- let cx=132,target=228,a=1.8,r=curOrbitR(),vr=0,omega=1.55,rim=nextRim(),flight,scroll=0,trail=[],lock=0,rings=[];
- let age=0,anchor=target,popT=0;
- const amplitude=()=>score<5?0:Math.min(48,22+score);
- const centerAt=t=>anchor+amplitude()*Math.sin(t*(1.2+Math.min(1,score*.055))+score);
- const speed=()=>Math.min(3.9,1.65+.135*score)*(score<3?1:1+.34*Math.sin(age*3+score));
- const shield=t=>t*1.92+score;
- const span=()=>score<8?0:Math.min(1.07,.55+.035*(score-8));
- function blocked(p,t){
-  const d=Math.atan2(p.y-156,p.x-centerAt(t))-shield(t);
-  return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))<span()
- }
- function ship(){
-  const x=Math.cos(a),y=Math.sin(a),v=r*omega+Math.sign(omega)*169;
-  return {x:cx+r*x,y:374+r*y,v:vr*x-v*y,u:vr*y+v*x}
- }
- // Use the same softened gravity for the projected path and actual flight.
- function advance(p,dt,t){
-  const tx=centerAt(t),cm=pSpec(curPlanet).mass,nm=pSpec(nextPlanet).mass;
-  if(score>=6&&score%3===0){
-   const x=(score%2?65:295)-p.x,y=265-p.y,f=dt*460000/Math.pow(x*x+y*y+1300,1.5);
-   p.v+=x*f;p.u+=y*f
+ let H=680,VH=1140,zm=H/VH,VW=360/zm;
+ function syncSize(){
+  if(canvas.clientWidth&&canvas.clientHeight){
+   H=Math.max(430,Math.round(360*canvas.clientHeight/canvas.clientWidth));
   }
-  for(const [x,y,mass] of [[cx,374,395000*cm],[tx,156,1760000*nm]]){
-   const dx=x-p.x,dy=y-p.y,f=dt*mass/Math.pow(dx*dx+dy*dy+1600,1.5);
-   p.v+=dx*f;p.u+=dy*f
+  const tw=Math.round(360*dpr),th=Math.round(H*dpr);
+  if(canvas.width!==tw||canvas.height!==th){
+   canvas.width=tw;canvas.height=th;c.setTransform(dpr,0,0,dpr,0,0);
+  }
+  VH=Math.max(1140,H*1.58);zm=H/VH;VW=360/zm;
+ }
+ syncSize();
+ const anchorSY=()=>H-114;
+ const toScreen=(wx,wy)=>[180+wx*zm,anchorSY()+(wy-camY)*zm];
+ function fxBurst(wx,wy,col,n=12){const [sx,sy]=toScreen(wx,wy);burst(sx,sy,col,n)}
+
+ let wTime=0,stepGen=0,lastLane=1,emptyHoles=0;
+ const nodes=[],holes=[],rings=[],popups=[],trail=[];
+ function makeNode(prev){
+  const n=stepGen++;
+  const idx=prev?(prev.idx+1+rand(10))%11:rand(11);
+  const spec=pSpec(idx);
+  let ax=0,y=0,lane=1;
+  if(!prev){
+   ax=-48+rand(97);y=0;lane=ax<-25?0:ax>25?2:1;
+  }else{
+   const dy=246+(n%3)*12;
+   y=prev.y-dy;
+   const choices=[0,1,2].filter(l=>l!==lastLane);
+   lane=choices[rand(choices.length)];
+   const ranges=[[-176,-86],[-48,48],[86,176]][lane];
+   ax=ranges[0]+rand(ranges[1]-ranges[0]+1);
+   if(Math.abs(ax-prev.ax)<82)ax=clamp(prev.ax+(ax>=prev.ax?96:-96),-182,182);
+  }
+  lastLane=lane;
+  const amp=n<5?0:Math.min(54,20+n*1.1);
+  ax=clamp(ax,-186+amp,186-amp);
+  const rim=Math.max(spec.r+19,Math.min(78,Math.round(54+spec.r*.56-Math.min(15,n*.35))));
+  const shSpan=n<8?0:Math.min(.98,.48+.028*(n-8));
+  const nd={n,idx,pr:spec.r,ax,y,amp,spd:1.05+Math.min(.9,n*.035),phase:n*1.7+rand(6),rim,shSpan,shSpd:(n%2?1:-1)*(1.65+Math.min(.7,n*.02))};
+  nodes.push(nd);
+  // Place impactful Black Holes directly in the inter-planet flight corridors!
+  // Step 2 puts a black hole right between Planet 1 & Planet 2 on the opening screen;
+  // afterwards ~75% of corridors (never 2 empty in a row) spawn a corridor black hole.
+  const wantHole=n===2||(n>=3&&(emptyHoles>=1||rand(4)<3));
+  if(prev&&wantHole){
+   emptyHoles=0;
+   const prev2=nodes.length>=3?nodes[nodes.length-3]:null;
+   const useLongLane=prev2&&n>=3&&n%2===1;
+   const aX=useLongLane?prev2.ax:prev.ax,aY=useLongLane?(prev.y+prev2.y)*.5:prev.y;
+   const midX=(aX+nd.ax)*.5,midY=useLongLane?prev.y-18:(prev.y+nd.y)*.5;
+   const side=((n+rand(2))%2)?1:-1;
+   let hx=clamp(midX+side*(24+rand(38)),-168,168),hy=midY;
+   // Guarantee safe clearance from nearby planet capture orbits so core never overlaps a planet
+   for(const near of nodes.slice(-3)){
+    const dx=hx-near.ax,dy=hy-near.y,d=Math.hypot(dx,dy)||1,minD=near.rim+near.amp*.45+42;
+    if(d<minD){hx=clamp(near.ax+dx/d*minD,-178,178)}
+   }
+   const sway=n<6?0:Math.min(34,14+(n-5)*1.6);
+   holes.push({
+    n,x:hx,y:hy,sway,spd:.85+Math.min(.65,n*.02),phase:n*2.1,
+    spin:side,coreR:21,pullR:198,mass:3350000
+   });
+  }else if(prev&&n>=2)emptyHoles++;
+  return nd;
+ }
+ for(let i=0;i<6;i++)makeNode(nodes.at(-1));
+
+ const nodeX=(nd,t)=>nd.ax+nd.amp*Math.sin(t*nd.spd+nd.phase);
+ const holeX=(bh,t)=>bh.x+bh.sway*Math.sin(t*bh.spd+bh.phase);
+ const shieldAng=(nd,t)=>t*nd.shSpd+nd.phase;
+ const curOrbitR=()=>Math.max(54,Math.min(72,nodes[0].pr+32));
+ const orbitSpeed=()=>Math.min(3.85,1.62+.11*score)*(score<3?1:1+.32*Math.sin(wTime*2.8+score));
+ function blocked(nd,p,t){
+  if(!nd.shSpan)return false;
+  const d=Math.atan2(p.y-nd.y,p.x-nodeX(nd,t))-shieldAng(nd,t);
+  return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))<nd.shSpan
+ }
+
+ let camY=nodes[0].y,a=1.8,r=curOrbitR(),vr=0,omega=1.6,flight=null,popT=0;
+ function ship(){
+  const cx=nodeX(nodes[0],wTime),cy=nodes[0].y;
+  const x=Math.cos(a),y=Math.sin(a),v=r*omega+Math.sign(omega)*252;
+  return {x:cx+r*x,y:cy+r*y,v:vr*x-v*y,u:vr*y+v*x,boosted:false,boostT:0,slingshot:false,nearHole:null}
+ }
+
+ // Shared deterministic physics for BOTH live trajectory preview and actual flight!
+ function advance(p,dt,t){
+  if(p.boostT>0)p.boostT=Math.max(0,p.boostT-dt);
+  p.nearHole=null;
+  // 1. Black Hole strong corridor gravity + rotational slingshot assist + event horizon
+  for(const bh of holes){
+   if(Math.abs(bh.y-p.y)>bh.pullR+24)continue;
+   const hx=holeX(bh,t),dx=hx-p.x,dy=bh.y-p.y,d2=dx*dx+dy*dy,d=Math.sqrt(d2)||1;
+   if(d<=bh.coreR)return {dead:'hole',bh,x:hx,y:bh.y};
+   if(d<bh.pullR){
+    const env=1-Math.pow(d/bh.pullR,2.5);
+    const f=dt*bh.mass*env/Math.pow(d2+900,1.40);
+    p.v+=dx*f;p.u+=dy*f;
+    if(d<118){
+     // Swirling frame-dragging slingshot whip in vortex spin direction
+     const tx=-dy/d*bh.spin,ty=dx/d*bh.spin,swirl=(1-d/118)*210*dt;
+     p.v+=tx*swirl;p.u+=ty*swirl;
+     const sp=Math.hypot(p.v,p.u)||1;
+     p.v+=p.v/sp*78*(1-d/118)*dt;p.u+=p.u/sp*78*(1-d/118)*dt;
+     if(d<98)p.slingshot=true;
+    }
+    p.nearHole={x:hx,y:bh.y,str:env};
+   }
+  }
+  // 2. Home planet + upcoming target planets gravity
+  const home=nodes[0],hdx=nodeX(home,t)-p.x,hdy=home.y-p.y,hd2=hdx*hdx+hdy*hdy;
+  if(hd2<64000){
+   const hf=dt*360000*pSpec(home.idx).mass/Math.pow(hd2+1500,1.5);
+   p.v+=hdx*hf;p.u+=hdy*hf;
+  }
+  const maxK=Math.min(4,nodes.length-1);
+  for(let k=1;k<=maxK;k++){
+   const nd=nodes[k],tx=nodeX(nd,t),dx=tx-p.x,dy=nd.y-p.y,d2=dx*dx+dy*dy;
+   if(d2<115000){
+    const env=1-d2/115000;
+    const pf=dt*1720000*pSpec(nd.idx).mass*(.35+.65*env)/Math.pow(d2+1550,1.5);
+    p.v+=dx*pf;p.u+=dy*pf;
+   }
   }
   p.x+=dt*p.v;p.y+=dt*p.u;
-  return Math.hypot(p.x-tx,p.y-156)<=rim
+  // 3. Check capture on ANY ahead planet (1st, 2nd, 3rd, or 4th!)
+  for(let k=1;k<=maxK;k++){
+   const nd=nodes[k],tx=nodeX(nd,t),dist=Math.hypot(p.x-tx,p.y-nd.y);
+   // Mid-flight Hyper Boost lets you punch past outer grazing of Planet 1 to snipe back planets!
+   const capR=(p.boostT>0&&k===1)?nd.pr+11:nd.rim;
+   if(dist<=capR){
+    if(blocked(nd,p,t))return {dead:'shield',k,x:p.x,y:p.y};
+    return {hit:k,x:tx,y:nd.y};
+   }
+  }
+  return null;
  }
+
+ function triggerBoost(){
+  if(!flight||flight.boosted)return;
+  flight.boosted=true;flight.boostT=.44;
+  const sp=Math.hypot(flight.v,flight.u)||1;
+  flight.v+=flight.v/sp*168;flight.u+=flight.u/sp*168;
+  rings.push({x:flight.x,y:flight.y,r:10,vr:210,t:.4,max:.4,col:'#7ef8ff'});
+  fxBurst(flight.x,flight.y,mint,12);
+  fiveAudio.power();hub.buzz(15);kick(2.5);
+ }
+
+ function step(dt){
+  wTime+=dt;
+  if(popT>0)popT=Math.max(0,popT-dt*2.4);
+  const camTarget=flight?Math.min(nodes[0].y,flight.y+330):nodes[0].y;
+  camY+=(camTarget-camY)*Math.min(1,dt*(flight?5.5:7.5));
+  for(const rg of rings){rg.t-=dt;rg.r+=dt*(rg.vr||165)}
+  while(rings.length&&rings[0].t<=0)rings.shift();
+  for(const pp of popups){pp.t-=dt;pp.y-=dt*34}
+  while(popups.length&&popups[0].t<=0)popups.shift();
+
+  if(!flight){
+   const targetR=curOrbitR();
+   vr+=((targetR-r)*68-vr*13)*dt;r+=vr*dt;
+   omega+=(Math.sign(omega)*orbitSpeed()-omega)*dt*3;a+=omega*dt;
+   return;
+  }
+  const p=flight;
+  const res=advance(p,dt,wTime);
+  if(res?.dead==='hole'){
+   fxBurst(res.x,res.y,'#d48eff',20);fxBurst(p.x,p.y,pink,12);
+   fiveAudio.bomb();kick(8);end('블랙홀에 빨려 들어갔어요');return;
+  }
+  if(res?.dead==='shield'){
+   fxBurst(p.x,p.y,'#ff4d72',16);
+   fiveAudio.clang();kick(6);end('붉은 방어막에 부딪혔어요');return;
+  }
+  if(res?.hit){
+   const k=res.hit,landed=nodes[k];
+   const x=p.x-res.x,y=p.y-res.y,dist=Math.max(12,Math.hypot(x,y));
+   a=Math.atan2(y,x);r=dist;
+   vr=(p.v*x+p.u*y)/dist*.30;
+   const spin=(x*p.u-y*p.v)/(dist*dist);
+   omega=(spin<0?-1:1)*clamp(Math.abs(spin),1.7,4.5);
+   const wasSling=p.slingshot;
+   flight=null;popT=1;
+   // Advance galaxy chain past all skipped planets!
+   nodes.splice(0,k);
+   while(nodes.length<6)makeNode(nodes.at(-1));
+   while(holes.length&&holes[0].y>nodes[0].y+220)holes.shift();
+   const basePts=[0,1,3,5,8][k]||(k*2);
+   const totalPts=basePts+(wasSling?1:0);
+   add(totalPts);
+   const pCol=pSpec(landed.idx).col;
+   rings.push({x:res.x,y:res.y,r:landed.pr*.65,vr:185+k*35,t:.58,max:.58,col:pCol});
+   if(k>=2||wasSling)rings.push({x:res.x,y:res.y,r:landed.pr*.35,vr:260,t:.48,max:.48,col:gold});
+   fxBurst(p.x,p.y,pCol,12+k*4);fxBurst(p.x,p.y,gold,6+k*4);
+   hub.buzz(k>=2?24:12);fiveAudio.capture();
+   if(k>=2||wasSling)fiveAudio.lv();
+   kick(2.5+k*1.1);
+   if(k>=2||wasSling){
+    const tag=k>=3?k+'단 초장거리! +'+totalPts:k===2?'2단 직행! +'+totalPts:'중력 슬링샷! +'+totalPts;
+    const sub=wasSling&&k>=2?' (슬링샷 +1)':'';
+    say(tag+sub);
+    popups.push({x:res.x,y:res.y-landed.pr-24,txt:'+'+totalPts+(wasSling?' ★슬링샷':''),col:k>=3?'#9efcff':gold,t:1.05,max:1.05});
+   }else{
+    popups.push({x:res.x,y:res.y-landed.pr-18,txt:'+1',col:mint,t:.65,max:.65});
+   }
+   return;
+  }
+  const halfW=VW*.5+65,topLim=nodes[Math.min(4,nodes.length-1)].y-190,botLim=nodes[0].y+210;
+  if(Math.abs(p.x)>halfW||p.y<topLim||p.y>botLim)end('궤도를 벗어났어요');
+ }
+
  function drawRingHalf(spec,pr,idx,isFront){
   const wobble=Math.sin(time*.55+idx*1.7)*.035;
   const start=isFront?0:Math.PI,end=isFront?Math.PI:tau;
   c.save();
   c.rotate(spec.tilt+wobble);
   c.globalAlpha=isFront?.95:.56;
-  // Soft outer halo band for Saturn-like luminance
   const outerR=pr*spec.bands[0][0],outerRy=outerR*spec.sq;
   c.strokeStyle=spec.col+'2a';c.lineWidth=spec.bands[0][1]+6;
   c.beginPath();c.ellipse(0,0,outerR,outerRy,0,start,end);c.stroke();
@@ -1428,12 +1607,8 @@ function orbit(){
    if(col==='#00000000')continue;
    const rx=pr*mul,ry=rx*spec.sq;
    c.strokeStyle=col;c.lineWidth=lw;
-   if(spec.style==='dashed'&&k===0)c.setLineDash([7,5]);
-   else c.setLineDash([]);
    c.beginPath();c.ellipse(0,0,rx,ry,0,start,end);c.stroke();
   }
-  c.setLineDash([]);
-  // Sparkling ring dust particles along outer ring ellipse
   const dustN=spec.style==='dust'?8:5;
   for(let m=0;m<dustN;m++){
    const ang=time*(.55+idx*.03)*(idx%2?-1:1)+m*tau/dustN;
@@ -1445,28 +1620,37 @@ function orbit(){
   }
   c.restore();
  }
- function planet(x,y,size,ringCol,idx,isTarget){
-  const spec=pSpec(idx);
-  const pulse=isTarget?1+Math.sin(time*3.2)*.028:(popT>0?1+Math.sin(popT*Math.PI)*.14:1);
+
+ function drawPlanetNode(nd,stepIdx,locked){
+  const x=nodeX(nd,wTime),y=nd.y,idx=nd.idx,spec=pSpec(idx);
+  const isHome=stepIdx===0;
+  const size=isHome?curOrbitR():nd.rim;
+  const pulse=!isHome?1+Math.sin(time*3.2+stepIdx)*.03:(popT>0?1+Math.sin(popT*Math.PI)*.14:1);
   const pr=spec.r*pulse;
-  const col=isTarget?ringCol:spec.col;
+  const tierCol=isHome?'#78d5ff':stepIdx===1?gold:stepIdx===2?'#6ef7ff':'#e09eff';
   c.save();c.translate(x,y);
-  // Atmosphere glow scaled to planet radius
-  const atm=c.createRadialGradient(0,0,pr*.68,0,0,pr+22);
-  atm.addColorStop(0,spec.col+'55');atm.addColorStop(.55,col+'24');atm.addColorStop(1,col+'00');
-  dot(0,0,pr+22,atm);
-  // Capture/orbit dashed guide ring
-  dot(0,0,size,col+'10');c.strokeStyle=col+(isTarget?'b5':'88');c.lineWidth=isTarget?1.6:1.3;c.setLineDash([5,6]);
+  // Atmosphere glow
+  const atm=c.createRadialGradient(0,0,pr*.68,0,0,pr+24);
+  atm.addColorStop(0,spec.col+'58');atm.addColorStop(.55,tierCol+'26');atm.addColorStop(1,tierCol+'00');
+  dot(0,0,pr+24,atm);
+  // Capture/orbit ring (brighter + pulsing reticle when trajectory locks onto this planet!)
+  dot(0,0,size,tierCol+(locked?'22':'0e'));
+  c.strokeStyle=locked?mint:tierCol+(isHome?'88':'b5');
+  c.lineWidth=locked?2.8:(isHome?1.4:1.7);
+  c.setLineDash(locked?[8,4]:[5,6]);
   c.beginPath();c.arc(0,0,size,0,tau);c.stroke();c.setLineDash([]);
-  for(let j=0;j<3;j++)dot(size*Math.cos(time*.46+j*tau/3),size*Math.sin(time*.46+j*tau/3),isTarget?2.4:1.9,col);
-  // Back ring half (behind sphere)
+  if(locked){
+   c.strokeStyle=mint+'66';c.lineWidth=1.4;
+   c.beginPath();c.arc(0,0,size+7+Math.sin(time*9)*2.5,0,tau);c.stroke();
+  }
+  for(let j=0;j<3;j++)dot(size*Math.cos(time*.46+j*tau/3+stepIdx),size*Math.sin(time*.46+j*tau/3+stepIdx),!isHome?2.4:1.9,locked?mint:tierCol);
+  // Back Saturn ring & back moons
   drawRingHalf(spec,pr,idx,false);
-  // Orbiting mini-moons behind sphere
   for(let m=0;m<spec.moons;m++){
    const ma=time*(.85+m*.38)+m*2.4+idx,mr=size+(m?8:4),mx=Math.cos(ma)*mr,my=Math.sin(ma)*mr*.48;
    if(Math.sin(ma)<0){dot(mx,my,2.6+m*.7,'#e9f1ffcc');dot(mx-1,my-1,1.1,white)}
   }
-  // Textured 3D planet sphere with circular clip + subtle self-rotation sheen
+  // Textured 3D planet sphere
   const img=orbitAssets.planets[idx%11];
   if(img&&img.complete&&img.naturalWidth){
    c.save();c.beginPath();c.arc(0,0,pr,0,tau);c.clip();
@@ -1474,143 +1658,247 @@ function orbit(){
    c.save();c.beginPath();c.arc(0,0,pr,0,tau);c.clip();
    const rimG=c.createRadialGradient(-pr*.38,-pr*.4,2,0,0,pr*1.04);
    rimG.addColorStop(0,'#ffffff30');rimG.addColorStop(.66,'#0000');rimG.addColorStop(1,'#09041fcc');
-   dot(0,0,pr,rimG);c.restore()
+   dot(0,0,pr,rimG);c.restore();
   }else{
    const g=c.createRadialGradient(-pr*.35,-pr*.4,1,0,0,pr);
    g.addColorStop(0,white);g.addColorStop(.4,spec.col);g.addColorStop(1,'#24163e');
-   dot(0,0,pr,g)
+   dot(0,0,pr,g);
   }
   c.strokeStyle=spec.col+'cc';c.lineWidth=1.2;c.beginPath();c.arc(0,0,pr,0,tau);c.stroke();
-  // Front ring half (in front of sphere)
+  // Front Saturn ring & front moons
   drawRingHalf(spec,pr,idx,true);
-  // Orbiting mini-moons in front of sphere
   for(let m=0;m<spec.moons;m++){
    const ma=time*(.85+m*.38)+m*2.4+idx,mr=size+(m?8:4),mx=Math.cos(ma)*mr,my=Math.sin(ma)*mr*.48;
    if(Math.sin(ma)>=0){dot(mx,my,3.0+m*.8,'#fff4e0ee');dot(mx-1,my-1,1.3,white)}
   }
-  c.restore()
+  // Rotating red shield on guarded planets
+  if(!isHome&&nd.shSpan){
+   const sa=shieldAng(nd,wTime);
+   c.save();c.strokeStyle='#ff3d63';c.lineWidth=8.5;c.lineCap='round';c.shadowColor='#ff4d72';c.shadowBlur=12;
+   c.beginPath();c.arc(0,0,size,sa-nd.shSpan,sa+nd.shSpan);c.stroke();
+   c.strokeStyle='#ffe2ea';c.lineWidth=2.4;
+   c.beginPath();c.arc(0,0,size,sa-nd.shSpan,sa+nd.shSpan);c.stroke();c.restore();
+  }
+  // Multi-planet direct jump reward badge on 2nd / 3rd / 4th ahead planets!
+  if(stepIdx>=2&&stepIdx<=4){
+   const pts=[0,1,3,5,8][stepIdx],by=-size-14;
+   box(-31,by-11,62,20,'#0b1330dd',10);
+   c.strokeStyle=(locked?mint:tierCol)+'aa';c.lineWidth=1.2;c.beginPath();c.roundRect(-31,by-11,62,20,10);c.stroke();
+   label((stepIdx>=3?'★★ +':'★ +')+pts,0,by+3,12.5,locked?mint:tierCol);
+  }
+  c.restore();
  }
- function step(dt){
-  age+=dt;target=centerAt(age);
-  if(popT>0)popT=Math.max(0,popT-dt*2.4);
-  if(scroll>0){
-   const q=Math.min(1,lock/.65);scroll=218*(1-q*q*(3-2*q));lock+=dt
+
+ function drawBlackHole(bh){
+  const x=holeX(bh,wTime),y=bh.y;
+  c.save();c.translate(x,y);
+  // Outer gravitational pull field boundary so players see its real pull reach!
+  const fg=c.createRadialGradient(0,0,bh.coreR,0,0,bh.pullR);
+  fg.addColorStop(0,'#9d4eff38');fg.addColorStop(.45,'#5e2ca81c');fg.addColorStop(1,'#5e2ca800');
+  dot(0,0,bh.pullR,fg);
+  c.save();c.rotate(time*.22*bh.spin);
+  c.strokeStyle='#b98eff38';c.lineWidth=1.3;c.setLineDash([7,9]);
+  c.beginPath();c.arc(0,0,bh.pullR*.86,0,tau);c.stroke();c.setLineDash([]);c.restore();
+  // Inward-spiraling gravity dust motes
+  for(let i=0;i<7;i++){
+   const ph=((time*.48+i/7)%1),rad=bh.pullR*.82*(1-ph)+bh.coreR*ph;
+   const ang=i*tau/7+ph*3.4*bh.spin+time*.7*bh.spin;
+   c.globalAlpha=(1-ph)*.75;
+   dot(Math.cos(ang)*rad,Math.sin(ang)*rad,1.4+(1-ph)*1.5,i%2?'#dfafff':'#7ef4ff');
   }
-  for(const rg of rings){rg.t-=dt;rg.r+=dt*155}rings=rings.filter(rg=>rg.t>0);
-  if(!flight){
-   const targetR=curOrbitR();
-   vr+=((targetR-r)*68-vr*13)*dt;r+=vr*dt;
-   omega+=(Math.sign(omega)*speed()-omega)*dt*3;a+=omega*dt;
-   return
+  c.globalAlpha=1;
+  // Swirling accretion disk + vortex arms showing slingshot spin direction
+  const ag=c.createRadialGradient(0,0,bh.coreR*.7,0,0,58);
+  ag.addColorStop(0,'#04010d');ag.addColorStop(.38,'#ff8a5c99');ag.addColorStop(.68,'#a355ff66');ag.addColorStop(1,'#a355ff00');
+  dot(0,0,58,ag);
+  c.save();c.rotate(-.32*bh.spin);
+  c.strokeStyle='#ffb978aa';c.lineWidth=4.2;c.beginPath();c.ellipse(0,0,46,15,0,0,tau);c.stroke();
+  c.strokeStyle='#fff0c8dd';c.lineWidth=1.8;c.beginPath();c.ellipse(0,0,34,11,0,0,tau);c.stroke();
+  c.restore();
+  for(let j=0;j<3;j++){
+   c.save();c.rotate(time*2.8*bh.spin+j*tau/3);
+   c.strokeStyle=j===0?'#ffe09ecc':j===1?'#df9bffbb':'#7ef4ffbb';c.lineWidth=2.2;
+   c.beginPath();c.arc(0,0,25+j*6,0,1.75);c.stroke();c.restore();
   }
-  const p=flight;
-  if(advance(p,dt,age)){
-   if(blocked(p,age)){fiveAudio.clang();kick(6);end("붉은 방어막에 부딪혔어요");return}
-   const x=p.x-target,y=p.y-156;
-   a=Math.atan2(y,x);r=Math.hypot(x,y);
-   vr=(p.v*x+p.u*y)/r*.32;
-   const spin=(x*p.u-y*p.v)/(r*r);
-   omega=(spin<0?-1:1)*clamp(Math.abs(spin),1.7,4.6);
-   cx=target;age=0;flight=null;scroll=218;lock=0;popT=1;
-   curPlanet=nextPlanet;nextPlanet=(nextPlanet+1+rand(10))%11;
-   add(1);anchor=90+amplitude()+rand(181-2*amplitude());target=centerAt(0);
-   rim=nextRim();hub.buzz(12);fiveAudio.capture();
-   const pCol=pSpec(curPlanet).col;
-   rings.push({x:cx,y:156,r:pSpec(curPlanet).r*.6,t:.55,col:pCol});
-   burst(p.x,p.y,pCol,14);burst(p.x,p.y,gold,8);kick(3)
-  }else if(p.x<0||p.x>360||p.y<42||p.y>520)end('궤도를 벗어났어요')
+  // Event horizon singularity + photon ring
+  dot(0,0,bh.coreR+2.5,'#ffcf86');
+  dot(0,0,bh.coreR,'#04010c');
+  c.strokeStyle='#e5b8ff';c.lineWidth=1.6;c.beginPath();c.arc(0,0,bh.coreR,0,tau);c.stroke();
+  label('블랙홀',0,52,12,'#eec8ff');
+  c.restore();
  }
- return {down(){if(!flight&&!scroll){flight=ship();hub.clack();fiveAudio.launch()}},
- tick(dt){
- const old=scroll;
- for(let d=dt;d>0&&phase==='play';d-=1/180)step(Math.min(d,1/180));
- const p=flight||ship();
- if(scroll<=old)for(const t of trail)t.y+=old-scroll;
- trail.push({x:p.x,y:p.y-scroll});if(trail.length>38)trail.shift()
- },
- draw(){
-  sky('#0a0d29','#2a164f');
-  const bg=orbitAssets.bg;
-  if(bg&&bg.complete&&bg.naturalWidth){
-   c.save();c.globalAlpha=.72;
-   const sW=bg.naturalWidth,sH=bg.naturalHeight,dh=360*sH/sW;
-   const sy=score*218+(218-scroll);
-   const firstIdx=Math.floor(-sy/dh);
-   for(let idx=firstIdx;idx*dh+sy<520;idx++){
-    const yy=idx*dh+sy;
-    if(Math.abs(idx)%2===1){c.save();c.translate(0,yy+dh);c.scale(1,-1);c.drawImage(bg,0,0,360,dh);c.restore()}
-    else c.drawImage(bg,0,yy,360,dh);
+
+ return {
+  down(){
+   if(!flight){
+    if(Math.abs(nodes[0].y-camY)>135)return;
+    flight=ship();trail.length=0;hub.clack();fiveAudio.launch();
+   }else{
+    triggerBoost();
    }
-   c.restore();box(0,0,360,520,'#080c2444')
-  }
-  stars(time*5+score*40+(218-scroll)*.35);
-  // Dynamic warp streaks while scrolling between planets or in flight
-  if(scroll>14||flight){
-   c.save();c.globalAlpha=scroll>14?clamp(scroll/218,.15,.55):.24;c.strokeStyle='#b8ecff';c.lineWidth=1.4;
-   for(let i=0;i<9;i++){
-    const sx=(i*47+score*31)%344+8,sy=((i*91+time*(scroll>14?420:210))%520);
-    c.beginPath();c.moveTo(sx,sy);c.lineTo(sx,sy+(scroll>14?26:12));c.stroke()
+  },
+  tick(dt){
+   for(let d=dt;d>0&&phase==='play';d-=1/180)step(Math.min(d,1/180));
+   const p=flight||ship();
+   trail.push({x:p.x,y:p.y,hot:!!(flight&&(flight.boostT>0||flight.slingshot))});
+   if(trail.length>46)trail.shift();
+  },
+  draw(){
+   syncSize();
+   // Fullscreen deep-space backdrop in 360xH screen coordinates
+   const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#06081d');g.addColorStop(.55,'#141238');g.addColorStop(1,'#241347');
+   box(0,0,360,H,g);
+   const bg=orbitAssets.bg;
+   if(bg&&bg.complete&&bg.naturalWidth){
+    c.save();c.globalAlpha=.68;
+    const sW=bg.naturalWidth,sH=bg.naturalHeight,dh=360*sH/sW;
+    const sy=-camY*zm*.55;
+    const firstIdx=Math.floor(-sy/dh)-1;
+    for(let idx=firstIdx;idx*dh+sy<H+dh;idx++){
+     const yy=idx*dh+sy;
+     if(Math.abs(idx)%2===1){c.save();c.translate(0,yy+dh);c.scale(1,-1);c.drawImage(bg,0,0,360,dh);c.restore()}
+     else c.drawImage(bg,0,yy,360,dh);
+    }
+    c.restore();box(0,0,360,H,'#060a1f4a');
    }
-   c.restore()
-  }
-  planet(target,156-scroll,rim,gold,nextPlanet,true);
-  planet(cx,374-scroll,curOrbitR(),'#78d5ff',curPlanet,false);
-  for(const rg of rings){
-   c.save();c.globalAlpha=clamp(rg.t/.55,0,1);c.strokeStyle=rg.col||gold;c.lineWidth=3.8;
-   c.beginPath();c.arc(rg.x,rg.y-scroll,rg.r,0,tau);c.stroke();c.restore()
-  }
-  if(score>=6&&score%3===0){
-   const x=score%2?65:295,y=265-scroll;
-   const vg=c.createRadialGradient(x,y,4,x,y,36);
-   vg.addColorStop(0,'#060214');vg.addColorStop(.5,'#8348ff99');vg.addColorStop(1,'#8348ff00');
-   dot(x,y,36,vg);
-   for(let j=0;j<3;j++){
-    c.save();c.translate(x,y);c.rotate(time*2.6+j*tau/3);
-    c.strokeStyle=j?'#d89affaa':'#7df4ffaa';c.lineWidth=2;
-    c.beginPath();c.arc(0,0,19+j*4.5,0,1.9);c.stroke();c.restore()
+   // Crisp multi-layer parallax starfield across full H
+   for(let i=1;i<128;i++){
+    const depth=(i%3)+1,sx=(i*173)%360;
+    const sy=(((i*i*53+time*(4+depth*3)-camY*zm*(.12*depth))%H)+H)%H;
+    dot(sx,sy,depth*.34+.25,i%5?'#ffffff78':white);
    }
-   dot(x,y,11,'#09051f');
-   label('중력 우물',x,y+44,11,'#f2c2ff')
-  }
-  if(span()){
-   c.save();c.strokeStyle='#ff3d63';c.lineWidth=9;c.lineCap='round';c.shadowColor='#ff4d72';c.shadowBlur=12;
-   c.beginPath();c.arc(target,156-scroll,rim,shield(age)-span(),shield(age)+span());c.stroke();
-   c.strokeStyle='#ffe2ea';c.lineWidth=2.5;
-   c.beginPath();c.arc(target,156-scroll,rim,shield(age)-span(),shield(age)+span());c.stroke();c.restore()
-  }
-  if(!scroll){
-   const rule=score>=8?'붉은 방어막 회피':score>=5?'이동 행성':score>=3?'변속 공전':'기본 공전';
-   label(rule+'   ·   '+(Math.abs(omega)/1.65).toFixed(1)+'배속',180,492,14,white)
-  }
-  if(trail.length>1){
-   c.save();c.globalCompositeOperation='lighter';
-   for(let i=1;i<trail.length;i++){
-    const f=i/trail.length;
-    c.strokeStyle='rgba(120,235,255,'+(f*.48)+')';c.lineWidth=f*5.5;
-    c.beginPath();c.moveTo(trail[i-1].x,trail[i-1].y);c.lineTo(trail[i].x,trail[i].y);c.stroke()
+   const camMoving=Math.abs(nodes[0].y-camY)>18;
+   if(camMoving||flight){
+    c.save();c.globalAlpha=flight?.28:.42;c.strokeStyle=flight?.boostT>0?'#ffe58f':'#b8ecff';c.lineWidth=1.3;
+    for(let i=0;i<11;i++){
+     const sx=(i*47+score*29)%344+8,sy=((i*97+time*(flight?.boostT>0?560:340))%H);
+     c.beginPath();c.moveTo(sx,sy);c.lineTo(sx,sy+(flight?.boostT>0?28:16));c.stroke();
+    }
+    c.restore();
    }
-   c.restore()
-  }
-  if(!flight&&!scroll){
-   const q=ship(),points=[];let hit=false;
-   for(let j=1;j<=225;j++){
-    const t=age+j/180;hit=advance(q,1/180,t);
-    if(hit&&blocked(q,t)){hit=false;break}
-    if(j%9===0&&j<Math.max(57,225-score*18))points.push([q.x,q.y]);
-    if(hit||q.x<0||q.x>360||q.y<42||q.y>520)break
+
+   // Pre-simulate aiming trajectory so target lock-on highlights the destination planet!
+   let previewPts=[],previewRes=null;
+   if(!flight&&Math.abs(nodes[0].y-camY)<=135){
+    const q=ship(),maxSteps=Math.max(165,330-score*3);
+    for(let j=1;j<=maxSteps;j++){
+     const t=wTime+j/180;
+     previewRes=advance(q,1/180,t);
+     if(j%8===0)previewPts.push([q.x,q.y,q.slingshot]);
+     if(previewRes)break;
+     if(Math.abs(q.x)>VW*.5+55||q.y<nodes[Math.min(4,nodes.length-1)].y-160||q.y>nodes[0].y+180)break;
+    }
    }
-   for(const [x,y] of points)dot(x,y,hit&&score<5?2.6:1.7,hit&&score<5?mint:'#c5bde9aa');
-   if(hit&&score<5)label('발사!',180,70,16,mint)
+   const lockedK=previewRes?.hit||0;
+
+   // Enter zoomed-out high-resolution world camera
+   c.save();
+   c.translate(180,anchorSY()-camY*zm);
+   c.scale(zm,zm);
+
+   // Subtle constellation guide lines connecting the upcoming planet chain
+   c.save();c.strokeStyle='#9cb8ff1c';c.lineWidth=1.5;c.setLineDash([6,10]);
+   c.beginPath();
+   for(let k=0;k<Math.min(5,nodes.length);k++){
+    const nd=nodes[k],nx=nodeX(nd,wTime);
+    if(k===0)c.moveTo(nx,nd.y);else c.lineTo(nx,nd.y);
+   }
+   c.stroke();c.setLineDash([]);c.restore();
+
+   // Corridor Black Holes
+   for(const bh of holes){
+    if(bh.y>camY+260||bh.y<camY-VH-220)continue;
+    drawBlackHole(bh);
+   }
+
+   // Render visible planets (back-to-front: farthest target down to current home planet)
+   for(let k=Math.min(4,nodes.length-1);k>=0;k--){
+    drawPlanetNode(nodes[k],k,lockedK===k);
+   }
+
+   // Expanding capture / boost shockwave rings
+   for(const rg of rings){
+    c.save();c.globalAlpha=clamp(rg.t/(rg.max||.55),0,1);c.strokeStyle=rg.col||gold;c.lineWidth=4;
+    c.beginPath();c.arc(rg.x,rg.y,rg.r,0,tau);c.stroke();c.restore();
+   }
+
+   // Live curved trajectory preview (shows black hole bending, slingshot tint, & danger!)
+   if(previewPts.length){
+    const danger=!!previewRes?.dead;
+    for(let i=0;i<previewPts.length;i++){
+     const [px,py,sling]=previewPts[i];
+     const fade=1-i/(previewPts.length+6);
+     const col=danger?'#ff5c7c':lockedK>=2?(i%2?gold:'#7ef8ff'):lockedK===1?mint:sling?'#df9bff':'#c9c2eb';
+     c.globalAlpha=clamp(fade*(lockedK||danger?.92:.62),.14,.95);
+     dot(px,py,lockedK>=2?3.1:lockedK===1?2.7:2.0,col);
+    }
+    c.globalAlpha=1;
+    if(danger&&previewRes){
+     label('✕',previewRes.x,previewRes.y+6,18,'#ff5c7c');
+    }
+   }
+
+   // Gravitational lens tether when ship is actively being pulled by a Black Hole
+   const p=flight||ship();
+   if(flight?.nearHole){
+    c.save();c.globalAlpha=clamp(flight.nearHole.str*.65,.12,.6);
+    c.strokeStyle=flight.slingshot?'#ffe08a':'#c78cff';c.lineWidth=1.8;c.setLineDash([5,5]);
+    c.beginPath();c.moveTo(p.x,p.y);c.lineTo(flight.nearHole.x,flight.nearHole.y);c.stroke();
+    c.setLineDash([]);c.restore();
+   }
+
+   // Glowing ship plasma wake
+   if(trail.length>1){
+    c.save();c.globalCompositeOperation='lighter';
+    for(let i=1;i<trail.length;i++){
+     const f=i/trail.length,hot=trail[i].hot;
+     c.strokeStyle=hot?'rgba(255,214,115,'+(f*.62)+')':'rgba(120,235,255,'+(f*.5)+')';
+     c.lineWidth=f*(hot?7.5:5.5);
+     c.beginPath();c.moveTo(trail[i-1].x,trail[i-1].y);c.lineTo(trail[i].x,trail[i].y);c.stroke();
+    }
+    c.restore();
+   }
+
+   // Floating world bonus popups
+   for(const pp of popups){
+    c.save();c.globalAlpha=clamp(pp.t/pp.max,0,1);
+    label(pp.txt,pp.x,pp.y,18,pp.col);c.restore();
+   }
+
+   // Spacecraft
+   c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(p.u,p.v));
+   const hot=!!(flight&&(flight.boostT>0||flight.slingshot));
+   const pl=hot?30+Math.sin(time*55)*7:flight?20+Math.sin(time*45)*5:11+Math.sin(time*25)*3;
+   const fg=c.createLinearGradient(-9,0,-9-pl,0);
+   fg.addColorStop(0,'#ffffff');fg.addColorStop(.42,hot?'#ffd86b':'#5deeff');fg.addColorStop(1,hot?'#d45bff00':'#ff6b3500');
+   c.fillStyle=fg;c.beginPath();c.moveTo(-7,-4.5);c.lineTo(-9-pl,0);c.lineTo(-7,4.5);c.closePath();c.fill();
+   c.fillStyle=hot?'#88a8ff':'#5678a8';
+   c.beginPath();c.moveTo(-2,0);c.lineTo(-13,12);c.lineTo(-8,2);c.closePath();c.fill();
+   c.beginPath();c.moveTo(-2,0);c.lineTo(-13,-12);c.lineTo(-8,-2);c.closePath();c.fill();
+   c.fillStyle=white;c.beginPath();c.moveTo(17,0);c.lineTo(-10,8.5);c.lineTo(-6,0);c.lineTo(-10,-8.5);c.closePath();c.fill();
+   dot(3.2,0,3.3,'#193654');dot(4,-.8,1.5,hot?'#ffe89a':'#9beaff');
+   c.restore();
+
+   c.restore(); // Exit world camera back to 360xH screen HUD space
+
+   // Screen-space tactical HUD prompt at bottom
+   box(34,H-38,292,26,'#081026cc',13);
+   if(flight){
+    const msg=!flight.boosted?'탭하여 하이퍼 부스트 가동! 🚀':(flight.slingshot?'★ 중력 슬링샷 가속 중!':'하이퍼 부스트 비행 중');
+    label(msg,180,H-21,12.5,!flight.boosted?mint:gold);
+   }else if(previewRes?.dead==='hole'){
+    label('⚠ 블랙홀 중심 주의 · 각도를 비껴 슬링샷!',180,H-21,12,'#ff8ca4');
+   }else if(lockedK>=2){
+    const pts=[0,1,3,5,8][lockedK];
+    label('★ '+lockedK+'단 직행 조준 완료! 지금 탭하면 +'+pts+'개',180,H-21,12.5,gold);
+   }else if(lockedK===1){
+    label('궤도 포착 조준! · 뒷행성(★+3/+5) 직행도 가능',180,H-21,12,mint);
+   }else{
+    const rule=score>=8?'방어막 회피':score>=5?'이동 행성':'블랙홀 슬링샷 · 다단 도약';
+    label(rule+'  ·  '+(Math.abs(omega)/1.62).toFixed(1)+'배속',180,H-21,12,white);
+   }
   }
-  const p=flight||ship();c.save();c.translate(p.x,p.y-scroll);c.rotate(Math.atan2(p.u,p.v));
-  const pl=flight?18+Math.sin(time*45)*5:10+Math.sin(time*25)*3;
-  const fg=c.createLinearGradient(-9,0,-9-pl,0);fg.addColorStop(0,'#efffff');fg.addColorStop(.45,'#5deeff');fg.addColorStop(1,'#ff6b3500');
-  c.fillStyle=fg;c.beginPath();c.moveTo(-7,-4);c.lineTo(-9-pl,0);c.lineTo(-7,4);c.closePath();c.fill();
-  c.fillStyle='#5678a8';c.beginPath();c.moveTo(-2,0);c.lineTo(-12,11);c.lineTo(-8,2);c.closePath();c.fill();
-  c.beginPath();c.moveTo(-2,0);c.lineTo(-12,-11);c.lineTo(-8,-2);c.closePath();c.fill();
-  c.fillStyle=white;c.beginPath();c.moveTo(16,0);c.lineTo(-10,8);c.lineTo(-6,0);c.lineTo(-10,-8);c.closePath();c.fill();
-  dot(3,0,3.2,'#193654');dot(3.8,-.8,1.5,'#9beaff');c.restore()
- }}
+ };
 }
 function snake(){
  const canvas=c.canvas,size=7200,mid=size/2,colors=['#ffe678','#66f7f5','#ff709b','#b690ff','#99fb76'];

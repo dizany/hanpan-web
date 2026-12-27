@@ -272,6 +272,7 @@ function damageEnemy(e,dmg){
    spawnEnemy('mini',e.hpScale,e.lane,Math.max(0,e.dist-.18));
    spawnEnemy('mini',e.hpScale,e.lane,Math.min(run.map.lanes[e.lane].length-1.1,e.dist+.12));
   }
+  renderHud();renderDockLight();
  }
 }
 
@@ -486,7 +487,7 @@ function step(dt){
  }
  for(let i=run.texts.length-1;i>=0;i--){run.texts[i].y-=26*dt;run.texts[i].life-=dt;if(run.texts[i].life<=0)run.texts.splice(i,1)}
 
- if(clock-run.lastHud>.12){run.lastHud=clock;renderHud();if(run.armed>=0||run.selTile||!run.waveActive)renderDockLight()}
+ if(clock-run.lastHud>.12){run.lastHud=clock;renderHud();renderDockLight()}
 }
 
 function drawMiniMap(canvas,idx){
@@ -810,8 +811,9 @@ function renderDockLight(){
  if(!dockEl||!run)return;
  const wb=dockEl.querySelector('.df-wavebar span'),go=dockEl.querySelector('.df-wavebar button');
  if(wb&&go){
-  if(run.waveActive){wb.textContent='적 '+run.enemies.length+'기 진행 중 · 빈 칸 탭 후 포탑 설치';go.hidden=true}
-  else{wb.textContent='다음 W'+(run.wave+1)+': '+waveSummary(run.wave+1);go.hidden=false;go.textContent=run.wave===0?'1웨이브 시작':'지금 호출 (+G)'}
+  const armedTxt=run.armed>=0?'['+TOWERS[run.armed].name+'] 빈 칸을 탭해 설치 (다시 눌러 해제)':run.selTile?'선택한 칸에 설치할 포탑을 고르세요':'';
+  if(run.waveActive){wb.textContent=armedTxt||('적 '+run.enemies.length+'기 진행 중 · 포탑이나 빈 칸 탭해 설치');go.hidden=true}
+  else{wb.textContent=armedTxt||('다음 W'+(run.wave+1)+': '+waveSummary(run.wave+1));go.hidden=false;go.textContent=run.wave===0?'1웨이브 시작':'지금 호출 (+G)'}
  }
  dockEl.querySelectorAll('.df-tw').forEach((b,i)=>{b.disabled=run.gold<TOWERS[i].cost});
  if(run.selTower){
