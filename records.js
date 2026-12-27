@@ -109,8 +109,12 @@ function playRecord(mode){
         return g;
     });
     const ghostHz=8;
-    let trace=[],previous=[],ghostTime=0,stored=0;
+    let trace=[],previous=[],ghostTime=0,stored=0,savedFallbackScore=-1;
     const traceKey='ghost6-'+mode;
+    function saveFallbackGhost(){
+        if(previous.length>1||trace.length<2||score()<=0)return;
+        try{localStorage.setItem(traceKey,JSON.stringify(trace));savedFallbackScore=score()}catch{}
+    }
     function capture(dt){
         ghostTime+=dt;
         if(dt>0&&score()>0){
@@ -130,14 +134,16 @@ function playRecord(mode){
             stored=score();
             try{localStorage.setItem('distance-'+mode,stored);
             if(phase==='over'||stored%20===0)localStorage.setItem(traceKey,JSON.stringify(trace))}catch{}
+        }else if(previous.length<2&&score()>0&&trace.length>1&&(phase==='over'||(score()%20===0&&score()!==savedFallbackScore))){
+            saveFallbackGhost();
         }
     }
     let priorBest=0,split=0,splitStart=0,splitMsg='',splitUntil=0;
     function reset(){
         split=splitStart=splitUntil=0;splitMsg='';squash=0;sparks=[];
         hitstop=0;shake=0;crashRot=0;crashVy=0;crashDone=false;
-        priorBest=best=stored=recordBest(mode);trace=[];ghostTime=0;
-        try{previous=JSON.parse(localStorage.getItem(traceKey))||[]}catch{previous=[]}
+        priorBest=best=stored=recordBest(mode);trace=[];ghostTime=0;savedFallbackScore=-1;
+        try{const raw=JSON.parse(localStorage.getItem(traceKey));previous=Array.isArray(raw)?raw:[]}catch{previous=[]}
         elapsed=stage=notice=0;roof=360;
         waitingForInput=mode===0||mode===5;
         distance=v=jumps=0;gravity=1;held=false;
@@ -151,6 +157,7 @@ function playRecord(mode){
         if(phase==='running'){
             phase='paused';recAudio.stopBgm();
             if(stored>best)try{localStorage.setItem(traceKey,JSON.stringify(trace))}catch{}
+            else saveFallbackGhost();
             held=false;if(mode===3)charge=0;pause.textContent='계속';
         }else if(phase==='paused'){
             phase='running';pause.textContent='일시정지';last=performance.now();recAudio.startBgm(mode);
@@ -460,6 +467,7 @@ function playRecord(mode){
         hitstop=.09;shake=10;crashVy=-210;crashRot=0;crashDone=false;
         emitSparks(x,y,'#ff8a6b',22,220);emitSparks(x,y,light,12,170);
         capture(0);if(score()>=stored)try{localStorage.setItem(traceKey,JSON.stringify(trace))}catch{}
+        else saveFallbackGhost();
         if(score()>best){best=score();try{localStorage.setItem('distance-'+mode,best)}catch{}}
     }
     function dot(a,b,r,color){c.fillStyle=color;c.beginPath();c.arc(a,b,r,0,Math.PI*2);c.fill();}
