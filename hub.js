@@ -155,6 +155,7 @@ function refreshRankChip(){
  chip.innerHTML=`<b class="rkLv">Lv.${r.lv}</b><span>${r.title}</span><i class="rkBar"><em style="width:${Math.round(r.pct*100)}%"></em></i>`;
 }
 function home(){
+ setTimeout(hall.sync,500);
  flush();current=null;
  view.className='hub '+(d.big?'':'tiles');
  for(const c of cards()){
@@ -185,6 +186,7 @@ function home(){
  // Insert lobby chrome directly beneath lobbyTop
  lobbyTop.insertAdjacentHTML('afterend',
   (keep.some(Boolean)?'<div class="keeps"><span class="keepTag">이어서</span>'+keep.map((x,i)=>x?'<button onclick="hub.resume('+i+')">'+names[i]+(i===12?' '+Math.min(30,cap.lastStage||cap.at)+'단계':'')+'</button>':'').join('')+'</div>':'')+
+  '<button type="button" onclick="hall.open()" style="width:100%;margin:6px 0;color:#ffe5a0;background:linear-gradient(110deg,#322551,#1a304e);border:1px solid #a68153">🏆 명예의 전당　›</button>'+
   '<div class="heroSpot"></div>'+
   '<div class="lookup9"><svg class="findIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="find9" aria-label="게임 찾기" placeholder="'+names.length+'종 게임 빠르게 검색..."></div>'+
   '<div class="filters">'+['전체','즐겨찾기','최근 게임','두뇌','액션','파티','감각'].map((v,i)=>'<button onclick="hub.apply('+i+',true)">'+v+'</button>').join('')+'</div>');
