@@ -2018,21 +2018,41 @@ function play(){
  }
 }
 // Compress the 5–1000 cm range to keep plankton visible even on small screens.
+let tankX=0,tankDrag=null;
+function tankWidth(){return W*3}
+function tankMap(){
+ const w=Math.min(180,W*.34),x=(W-w)/2,y=H-21;
+ g.save();
+ g.fillStyle='#00192eca';g.fillRect(x-4,y-3,w+8,20);
+ for(const f of tankSwimmers){
+  g.fillStyle=f.whale?'#ffdb83':'#8cdddd';
+  g.fillRect(x+w*f.x/tankWidth()-1,y+11*(f.y-60)/(H-60),f.whale?4:2,2)
+ }
+ g.lineWidth=1.5;g.strokeStyle='#eeffff';
+ g.strokeRect(x+w*tankX/tankWidth(),y,w/3,14);
+ g.restore()
+}
+function moveTank(e){
+ const drag=tankDrag,p=pointer(e),dx=drag.x-p.x;
+ if(Math.hypot(dx,p.y-drag.y)>7)drag.moved=true;
+ if(drag.moved)tankX=cl(drag.start+dx,0,tankWidth()-W)
+}
 function tankBounds(f){
  const scale=cl(Math.min(W/800,(H-64)/310),.55,1.35);
- const r=f.r=Math.min(H*.26,W*.22,(f.i<0?34:7+2.4*Math.pow(f.cm,.54))*scale);
+ const r=f.r=Math.min(H*.20,W*.18,(f.i<0?34:7+2.4*Math.pow(f.cm,.54))*scale*.84);
  const mx=Math.min(W*.44,r*1.14+4),my=Math.min((H-64)*.44,r*(f.whale?.61:1.02)+4);
- f.left=mx;f.right=W-mx;f.top=60+my;f.bottom=H-my;
+ f.left=mx;f.right=tankWidth()-mx;f.top=60+my;f.bottom=H-my;
  f.lane=f.top+(f.bottom-f.top)*f.depth;
  f.speed=(60-34*Math.sqrt(f.cm/1000))*scale
 }
 function tankGoal(f){
  const span=f.right-f.left;
- f.gx=f.left+span*(f.whale?(f.x<W/2?.95:.05):rnd(1));
+ f.gx=f.left+span*(f.whale?(f.x<tankWidth()/2?.95:.05):rnd(1));
  f.gy=f.whale?cl(f.lane+rnd(24)-12,f.top,f.bottom):f.top+rnd(f.bottom-f.top);
  f.wt=f.whale?30:2+rnd(4)
 }
 function initTank(){
+ tankX=W;tankDrag=null;
  tankPellets=[];tankRipples=[];
  const src=d.seen.length?d.seen:[-1];
  tankSwimmers=src.map(i=>({i,cm:i<0?90:species[i][2],whale:cetacean(i)}))
@@ -2042,11 +2062,12 @@ function initTank(){
   f.depth=f.whale?[.18,.8,.49][layer++%3]:(j*.414+.2)%1;
   tankBounds(f);
   f.x=f.left+(f.right-f.left)*((.31+j*.618)%1);f.y=f.lane;
+  if(!j&&tankSwimmers.length<6)f.x=1.5*W;
   // Spread the opening view across empty water before free swimming starts.
-  if(j&&!f.whale){
+  if(j){
    let best=-1;
    for(let k=0;k<32;k++){
-    const x=f.left+rnd(f.right-f.left),y=f.top+rnd(f.bottom-f.top);
+    const x=f.left+rnd(f.right-f.left),y=f.whale?f.lane:f.top+rnd(f.bottom-f.top);
     let gap=Infinity;
     for(let n=0;n<j;n++){
      const other=tankSwimmers[n];
@@ -2055,7 +2076,7 @@ function initTank(){
     if(gap>best){best=gap;f.x=x;f.y=y}
    }
   }
-  f.dir=f.x<W/2?1:-1;f.vx=f.dir*f.speed;f.vy=0;f.phase=rnd(TAU);
+  f.dir=f.x<tankWidth()/2?1:-1;f.vx=f.dir*f.speed;f.vy=0;f.phase=rnd(TAU);
   tankGoal(f)
  })
 }
@@ -2090,7 +2111,7 @@ function show(next){
  if(next==='tank'){
   if(prevState!=='tank'||!tankSwimmers.length)initTank();
   const bar=node('header');button(bar,'‹ 돌아가기',go('title'));
-  node('span',d.seen.length?'나의 수족관 · '+d.seen.length+'종 · 희귀 '+rareFish.filter(i=>d.seen.includes(i)).length+'/'+rareFish.length+' · 탭 먹이':'화면을 탭해 먹이를 줘 보세요 · 먹이를 먹으면 친구들이 모여요',bar);
+  node('span','수족관 · '+d.seen.length+'종 · 희귀 '+rareFish.filter(i=>d.seen.includes(i)).length+'/'+rareFish.length+' · 좌우 드래그 · 탭 먹이',bar);
   button(bar,['기본','진주','수정'][decor],()=>{decor=(decor+1)%3;localStorage.setItem('reef.decor',decor);show('tank')});
   button(bar,['산호초','황혼','심해'][tankBiome],()=>{tankBiome=(tankBiome+1)%3;show('tank')});return
  }
@@ -2183,8 +2204,14 @@ function resize(){
  if(!w||!h)return;
  const ratio=window.hanpanDpr(3,devicePixelRatio||1);
  if(w!==W||h!==H)stick=dash=null;
+ if(state==='tank'&&W&&H&&(w!==W||h!==H)){
+  tankDrag=null;tankX*=w/W;
+  for(const item of [...tankSwimmers,...tankPellets,...tankRipples]){
+   item.x*=w/W;item.y*=h/H
+  }
+ }
  W=w;H=h;cv.width=W*ratio;cv.height=H*ratio;g.setTransform(ratio,0,0,ratio,0,0);
- if(state==='tank')for(const f of tankSwimmers){tankBounds(f);tankGoal(f)}
+ if(state==='tank')for(const f of tankSwimmers){tankBounds(f);f.x=cl(f.x,f.left,f.right);f.y=cl(f.y,f.top,f.bottom);tankGoal(f)}
  if(['pause','end'].includes(state)&&run)play()
 }
 function frame(now){
@@ -2214,9 +2241,11 @@ function frame(now){
    play();g.restore()
   }
  }else if(state==='tank'){
-  ocean(tankBiome,t*24);
-  if(decor)for(let j=0;j<16;j++){
-   const x=W*(.05+.3*(j%4)+.027*Math.floor(j/4)),y=H-10-j%3*7;
+  if(!tankSwimmers.length)initTank();
+  ocean(tankBiome,t*24+tankX*2);
+  g.save();g.translate(-tankX,0);
+  if(decor)for(let j=0;j<48;j++){
+   const x=W*(Math.floor(j/16)+.05+.28*(j%4)+.027*Math.floor(j%16/4)),y=H-10-j%3*7;
    if(decor===1){oval(x,y,11,10,'#decfff');oval(x-3,y-4,5,3,'#fff')}
    else{path('#6386e6',[x-9,y],[x,y-31-j%4*8],[x+12,y]);path('#9ffbff',[x-9,y],[x,y-31-j%4*8],[x+1,y])}
   }
@@ -2226,13 +2255,12 @@ function frame(now){
    g.save();g.globalAlpha=rp.life*.65;ring(rp.x,rp.y,rp.r,rp.col||'#bffaff',2);g.restore()
   }
   for(let k=tankPellets.length-1;k>=0;k--){
-   const fp=tankPellets[k];fp.y+=dt*26;fp.x=cl(fp.x+Math.sin(t*3.2+k)*dt*9,16,W-16);fp.life-=dt;
+   const fp=tankPellets[k];fp.y+=dt*26;fp.x=cl(fp.x+Math.sin(t*3.2+k)*dt*9,16,tankWidth()-16);fp.life-=dt;
    glow(fp.x,fp.y,11,'#ffe98888');oval(fp.x,fp.y,4,4,'#fff4a6');
    if(fp.life<=0||fp.y>H-14)tankPellets.splice(k,1)
   }
-  if(!tankSwimmers.length)initTank();
   for(const f of tankSwimmers){
-   let target=null,bestD=1e9;
+   let target=null,bestD=W*.75;
    for(const fp of tankPellets){
     if(fp.life<=0)continue;
     const dd=Math.hypot(fp.x-f.x,fp.y-f.y);
@@ -2261,7 +2289,9 @@ function frame(now){
       tx+=cl(other.x-f.x,-35,35);ty+=cl(other.y+other.r*.6-f.y,-25,25)
      }
      const sx=f.x-other.x,sy=(f.y-other.y)*1.6;
-     const range=(f.r+other.r)*.92,dist=Math.sqrt(sx*sx+sy*sy);
+     const range=(f.r+other.r)*.92;
+     if(Math.abs(sx)>=range)continue;
+     const dist=Math.sqrt(sx*sx+sy*sy);
      if(dist>=range)continue;
      const repel=f.speed*1.6*(1-dist/range)/Math.max(dist,1);
      tx+=sx*repel;ty+=sy*repel
@@ -2271,10 +2301,12 @@ function frame(now){
    }
    f.x=cl(f.x+f.vx*dt,f.left,f.right);f.y=cl(f.y+f.vy*dt,f.top,f.bottom);
    if(Math.abs(f.vx)>8)f.dir=f.vx>=0?1:-1;
+   if(Math.abs(f.x-tankX-W/2)>W/2+f.r*2.5)continue;
    swim(f,dt);
    const tilt=cl(f.vy/280,-.32,.32);
    fish(f.i,f.x,f.y,f.r,f.dir,tilt,f.i<0?d.last:0,false,f.phase,biteFrame(f.biteAt),f);
   }
+  g.restore();tankMap();
  }else{
   ocean(0,t*32);
   [2,1,3,5,6,2,3,0,2].forEach((i,j)=>{
@@ -2305,10 +2337,10 @@ function open(){
   const point=pointer(e);
   if(hiddenPause){hiddenPause=false;last=performance.now();ac?.resume?.().catch(()=>{})}
   if(state==='tank'&&!e.target.closest('header,button')){
-   const tx=cl(point.x,20,W-20),ty=cl(point.y,64,H-24);
-   tankPellets.push({x:tx,y:ty,life:8});if(tankPellets.length>10)tankPellets.shift();
-   tankRipples.push({x:tx,y:ty,r:5,life:1,col:'#c6ffff'});
-   ping(660,.12,false,'pearl');hub.buzz(8);return
+   if(!e.isPrimary)return;
+   tankDrag={...point,start:tankX,id:e.pointerId,moved:false};
+   try{el.setPointerCapture(e.pointerId)}catch{}
+   return
   }
   if(state!=='play'||e.target.closest('.travel'))return;
   if(e.target.closest('.dash')){dash=e.pointerId;ping(260,.2,false,'dash')}
@@ -2317,10 +2349,21 @@ function open(){
   try{e.target.setPointerCapture(e.pointerId)}catch{}
  };
  el.onpointermove=e=>{
+  if(state==='tank'&&tankDrag?.id===e.pointerId){moveTank(e);return}
   if(e.pointerId!==stick?.id)return;
   const point=pointer(e),x=point.x-stick.x,y=point.y-stick.y,n=Math.max(36,Math.hypot(x,y));stick.u=x/n;stick.v=y/n
  };
  el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{
+  if(tankDrag?.id===e.pointerId){
+   const point=tankDrag;tankDrag=null;
+   if(state!=='tank'||e.type!=='pointerup')return;
+   const end=pointer(e);
+   if(point.moved||Math.hypot(end.x-point.x,end.y-point.y)>7)return;
+   const tx=tankX+cl(point.x,20,W-20),ty=cl(point.y,64,H-28);
+   tankPellets.push({x:tx,y:ty,life:8});if(tankPellets.length>10)tankPellets.shift();
+   tankRipples.push({x:tx,y:ty,r:5,life:1,col:'#c6ffff'});
+   ping(660,.12,false,'pearl');hub.buzz(8);return
+  }
   if(e.pointerId===stick?.id)stick=null;if(e.pointerId===dash)dash=null
  };
  window.addEventListener('resize',resize);last=performance.now();show('title');raf=requestAnimationFrame(frame)
