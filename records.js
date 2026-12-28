@@ -72,7 +72,7 @@ function playRecord(mode){
     screen='record';
     const [name,hint,,shade,light]=challenges[mode];
     recordListScroll=window.scrollY;
-    const dpr=Math.min(3,window.devicePixelRatio||1);
+    const dpr=window.hanpanDpr(3,window.devicePixelRatio||1);
     view.innerHTML=`<div id="recordPlay"><nav>${button('목록','openRecords()')}<strong>${name}</strong><button id="pauseRun">일시정지</button></nav><canvas width="${Math.round(360*dpr)}" height="${Math.round(540*dpr)}" aria-label="${hint}"></canvas></div>`;
     const canvas=view.querySelector('canvas'), c=canvas.getContext('2d'), pause=view.querySelector('#pauseRun');
     c.scale(dpr,dpr);

@@ -156,7 +156,12 @@ function resolveShot(hitR,hitC,shot){
   if(popped.length<3)popped.length=0;
  }
  if(popped.length>0){
+  const center=cellXY(hitR,hitC,run.parity);
   run.combo++;
+  if(run.combo>1){
+   hub.buzz(Math.min(28,run.combo*5));
+   run.rings.push({x:center.x,y:center.y,r:6,maxR:DX*Math.min(4,1+run.combo*.6),col:'#68defe',core:'#ffdf88',life:.5,max:.5})
+  }
   for(const [r,c,cv0] of popped){
    run.grid[r][c]=-1;
    const p=cellXY(r,c,run.parity);
@@ -189,7 +194,6 @@ function resolveShot(hitR,hitC,shot){
    run.next.sp=rnd()<.55?'bomb':'rainbow';
    run.texts.push({x:SHOOT_X,y:SHOOT_Y-44,txt:run.next.sp==='bomb'?'💣 폭탄 버블 획득!':'🌈 만능 프리즘 획득!',col:'#ffe878',sz:15,life:1.1,max:1.1});
   }
-  const center=cellXY(hitR,hitC,run.parity);
   run.texts.push({x:cl(center.x,56,LW-56),y:center.y,txt:(run.combo>1?run.combo+'콤보 ':'')+'+'+gain,col:'#fff4b8',sz:16,life:.85,max:.85});
   if(sp!=='bomb'&&sp!=='rainbow'){sfx(380+Math.min(8,run.combo)*65,580+Math.min(8,run.combo)*75,.11,'sine',.06);hub.buzz?.(14)}
  }else{
@@ -424,6 +428,8 @@ function drawBubble(x,y,r,colIdx,sp=''){
  ctx.fillStyle='rgba(255,255,255,.84)';
  ctx.beginPath();ctx.ellipse(-rr*.33,-rr*.36,rr*.29,rr*.14,-.66,0,TAU);ctx.fill();
  ctx.fillStyle='rgba(255,255,255,.7)';
+ ctx.strokeStyle='#adffffac';ctx.lineWidth=1.2;
+ ctx.beginPath();ctx.arc(0,0,rr*.84,.38+.15*Math.cos(clock*2+x),1.64);ctx.stroke();
  ctx.beginPath();ctx.arc(-rr*.52,-rr*.1,rr*.065,0,TAU);ctx.fill();
  ctx.restore();
 }
@@ -512,7 +518,8 @@ function draw(){
  // Particles & popups
  for(const p of run.parts){
   ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.col;
-  ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,TAU);ctx.fill();
+  ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*1.42,Math.atan2(-p.vx,p.vy),0,TAU);ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillRect(p.x-1,p.y-1,1.6,1.6);
  }
  ctx.globalAlpha=1;ctx.textAlign='center';ctx.textBaseline='middle';
  for(const tx of run.texts){
@@ -528,7 +535,7 @@ function resize(){
  if(!el||!cv)return;
  const stage=el.querySelector('.bb-stage');
  const sw=Math.max(200,(stage.clientWidth||innerWidth)-12),sh=Math.max(280,(stage.clientHeight||innerHeight-90)-10);
- scale=Math.min(sw/LW,sh/LH);dpr=Math.min(2.5,devicePixelRatio||1);
+ scale=Math.min(sw/LW,sh/LH);dpr=window.hanpanDpr(2.5,devicePixelRatio||1);
  const cw=Math.round(LW*scale),ch=Math.round(LH*scale);
  cv.style.width=cw+'px';cv.style.height=ch+'px';
  cv.width=Math.max(1,Math.round(cw*dpr));cv.height=Math.max(1,Math.round(ch*dpr));

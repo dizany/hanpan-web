@@ -82,6 +82,7 @@ const save=()=>{try{localStorage.setItem(key,JSON.stringify(d))}catch{}},cl=(x,a
 const card=()=>collectionCard('reefOpen','물고기 키우기','작은 치어에서 심해의 제왕까지','reef.open()','<path fill="#fd8740" stroke="#ffe68d" d="M26 40Q47 3 75 40Q47 77 26 40L7 55V24Z"/><circle cx="58" cy="35" r="5" fill="#15315f" stroke="white"/><path d="M39 26Q32 40 39 54" stroke="white" stroke-width="7"/>').replace('종목 선택','게임 시작');
 const rfBgs=[0,1,2].map(i=>{const im=new Image();im.src='rf-bg-'+i+'.webp';return im});
 const fishCache=new Map();
+let decor=Number(localStorage.getItem("reef.decor"))||0;
 let noiseBuf=null,tankPellets=[],tankSwimmers=[],tankRipples=[],tankBiome=0,shakeAmt=0;
 function getNoise(){
  if(!ac)return null;
@@ -299,7 +300,7 @@ function coastalArt(i,c){
 function bakeFish(i,skinId,form,rank,active,r){
  const key=i<0?[i,skinId,form,rank].join(':'):i===5&&active?'puffed':form?i+':'+form:i;
  const cap=state==='book'?1:state==='tank'?(r<82?1:2):i===d.avatar||king(i)||run?.pod?.i===i?4:2;
- const scale=Math.min(cap,Math.max(1,Math.ceil(r*3.09*Math.min(3,devicePixelRatio||1)/280)));
+ const scale=Math.min(cap,Math.max(1,Math.ceil(r*3.09*window.hanpanDpr(3,devicePixelRatio||1)/280)));
  const old=fishCache.get(key);
  if(old){
   fishCache.delete(key);
@@ -490,7 +491,7 @@ function swim(f,dt){
  f.pace=(f.pace??0)+(cl(speed/175,0,2.4)-(f.pace??0))*k;
  f.pitch=(f.pitch||0)+(Math.atan2(f.vy||0,100+Math.abs(f.vx||0))*.72-(f.pitch||0))*k;
  f.yaw=(f.yaw??f.dir)+(f.dir-(f.yaw??f.dir))*(1-Math.exp(-dt*11));
- f.stroke=(f.stroke??f.p??0)+dt*(2.2+5.8*f.pace)
+ f.stroke=(f.stroke??f.p??0)+dt*(2.2+5.8*f.pace)*(king(f.i)?.63:schools.includes(f.i)?1.27:1)
 }
 function breathe(i,beat,pace){
  const fin=species[i]?.[1]||suits[d.skin][1];
@@ -528,7 +529,7 @@ function fish(i,x,y,r,dir=1,tilt=0,form=0,active=false,phase=0,bite=0,motion=nul
   const bend=u=>u*u*sway*Math.sin(beat-u*(eel?7:whale?2.6:3.7))+curl*u*(2-u);
   if(!whale&&!eel)g.scale(1-.042*(1-Math.cos(beat*2)),1);
   // Overlap by one physical pixel without stretching the texture on each strip.
-  const bleed=Math.min(step*.25,1.15/(unit*Math.min(3,devicePixelRatio||1)));
+  const bleed=Math.min(step*.25,1.15/(unit*window.hanpanDpr(3,devicePixelRatio||1)));
   let y0=bend(1);
   for(let s=0;s<n;s++){
    const left=s*step,y1=bend(1-(s+1)/n);
@@ -573,6 +574,20 @@ function ocean(z,scroll,bottom=H,depth=0){
   path(fade(0,H*.78,col,'#68fff400'),[x0,0],[x0+34,0],[x0-92,H*.8],[x0-220,H*.8]);
  }
  g.restore();
+ if(z===2){
+  g.fillStyle='#00051c40';g.fillRect(0,0,W,H)
+ }
+ const detail=window.hanpanQuality??1;
+ for(let j=0;j<12+detail*10;j++){
+  const x=((j*89-scroll*.32)%W+W)%W,y=bottom+4;
+  const h=19+j%6*7,lean=9*Math.sin(t*1.6+j*.73);
+  path(z===2?'#41e3eb46':'#076c6099',[x-4,y],[x-7,y-h*.6,x+lean,y-h],[x+6,y-h*.6,x+4,y]);
+  if(z===2)oval(x+lean,y-h,2,3,'#92fff5ab')
+ }
+ if(detail&&z!==2)for(let j=0;j<16*detail;j++){
+  const x=((j*123-scroll*.11)%W+W)%W,y=H*(.14+.09*(j%8))+9*Math.sin(j+t);
+  oval(x,y,15+9*Math.cos(t+j),1.2,'#abffff1c',.13*Math.cos(t+j))
+ }
  // Glossy bubbles & bioluminescent marine snow
  for(let j=0;j<58;j++){
   const x=((j*137-scroll*.22)%W+W)%W,y=H-(j*43+depth*.38+t*(10+j%12))%H;
@@ -1268,13 +1283,14 @@ function wildlife(a,dt){
   let vx=46*s.dir+(tx-f.x)*2,vy=(ty-f.y)*2,dead=false;
   for(const h of threats){
    const dx=f.x-h.x,dy=f.y-h.y,dist=Math.max(1,Math.hypot(dx,dy));
-   const limit=h===m?view*.26:80;
+   const limit=h===m?view*.32:king(h.i)?155:96;
    if(dist>limit)continue;
    if(!f.hidden&&h!==a&&h!==m&&dist<21&&!(h.full>a.age)){
     h.full=a.age+1.4;h.biteAt=t;dead=true;break
    }
    const force=(limit-dist)/limit*185/dist;
-   vx+=dx*force;vy+=dy*force
+   const scatter=force*(j%2?.48:-.48);
+   vx+=dx*force-dy*scatter;vy+=dy*force+dx*scatter
   }
   if(dead){s.items.splice(j,1);continue}
   for(let k=0;k<s.items.length;k++){
@@ -1721,6 +1737,11 @@ function play(){
  }
  adventureArt(a,X,Y,z);drawWild(a,X,Y,z);
  const ruler=a.fish.find(f=>king(f.i));
+ if(ruler&&!ruler.announced&&Math.abs(X(ruler.x)-W/2)<W*1.4){
+  const x=cl(X(ruler.x),W*.14,W*.86);
+  oval(x,H*.36,W*.21,H*.084,'#03102755',.09);
+  path('#03102755',[x-W*.19,H*.36],[x-W*.27,H*.29],[x-W*.27,H*.43])
+ }
  if(ruler&&['aim','rush'].includes(ruler.phase))dangerArt(ruler,a,X,Y,z);
  const ordered=ruler?[...a.fish.filter(f=>f!==ruler),ruler]:a.fish;
  const dashEl=ui.querySelector('.dash'),dashPad=dashEl?dashEl.offsetHeight+40:110;
@@ -1897,6 +1918,12 @@ function play(){
   const {at,id,cm}=a.intro,elapsed=a.age-at;
   const w=Math.min(284,W-24),y=H*.28-10*Math.min(1,elapsed*3);
   g.save();g.globalAlpha=cl(Math.min(elapsed*5,(2.5-elapsed)*3),0,1);
+  for(let j=0;j<10;j++){
+   const u=(elapsed*.83+j*.1)%1,x=W*(j+.5)/10;
+   if(id===61)path('#c979ff83',[x-8,H],[x+35,H-95*u,x,H-142*u],[x-18,H-75*u,x+8,H]);
+   else if(id===56)path('#ff655558',[W*u,H*.38+j*10],[W*u-85,H*.38+j*10+8],[W*u,H*.38+j*10+3]);
+   else oval(x,H*(1-u),3+j%5,4+j%5,'#a0ffff88')
+  }
   rrect(W/2-w/2,y,w,48,14);g.fillStyle='#041531e8';g.fill();
   g.lineWidth=1.5;g.strokeStyle='#fbc965';g.stroke();
   text('♛ '+species[id][0]+' · '+lengthLabel(cm),W/2,y+20,16,'#ffe392');
@@ -1998,7 +2025,8 @@ function show(next){
  if(next==='tank'){
   if(prevState!=='tank'||!tankSwimmers.length)initTank();
   const bar=node('header');button(bar,'‹ 돌아가기',go('title'));
-  node('span',d.seen.length?'나의 수족관 · '+d.seen.length+'종 (화면을 탭해 먹이 주기)':'화면을 탭해 먹이를 줘 보세요 · 먹이를 먹으면 친구들이 모여요',bar);
+  node('span',d.seen.length?'나의 수족관 · '+d.seen.length+'종 · 희귀 '+rareFish.filter(i=>d.seen.includes(i)).length+'/'+rareFish.length+' · 탭 먹이':'화면을 탭해 먹이를 줘 보세요 · 먹이를 먹으면 친구들이 모여요',bar);
+  button(bar,['기본','진주','수정'][decor],()=>{decor=(decor+1)%3;localStorage.setItem('reef.decor',decor);show('tank')});
   button(bar,['산호초','황혼','심해'][tankBiome],()=>{tankBiome=(tankBiome+1)%3;show('tank')});return
  }
  const panel=node('section'),btn=(s,f,c)=>button(panel,s,f,c),title=s=>node('h2',s,panel),line=s=>node('p',s,panel);
@@ -2088,7 +2116,7 @@ function resize(){
  if(!el)return;
  const w=el.clientWidth,h=el.clientHeight;
  if(!w||!h)return;
- const ratio=Math.min(3,devicePixelRatio||1);
+ const ratio=window.hanpanDpr(3,devicePixelRatio||1);
  if(w!==W||h!==H)stick=dash=null;
  W=w;H=h;cv.width=W*ratio;cv.height=H*ratio;g.setTransform(ratio,0,0,ratio,0,0);
  if(state==='tank')for(const f of tankSwimmers){tankBounds(f);tankGoal(f)}
@@ -2117,6 +2145,11 @@ function frame(now){
   }
  }else if(state==='tank'){
   ocean(tankBiome,t*24);
+  if(decor)for(let j=0;j<16;j++){
+   const x=W*(.05+.3*(j%4)+.027*Math.floor(j/4)),y=H-10-j%3*7;
+   if(decor===1){oval(x,y,11,10,'#decfff');oval(x-3,y-4,5,3,'#fff')}
+   else{path('#6386e6',[x-9,y],[x,y-31-j%4*8],[x+12,y]);path('#9ffbff',[x-9,y],[x,y-31-j%4*8],[x+1,y])}
+  }
   for(let k=tankRipples.length-1;k>=0;k--){
    const rp=tankRipples[k];rp.r+=dt*65;rp.life-=dt*1.8;
    if(rp.life<=0){tankRipples.splice(k,1);continue}

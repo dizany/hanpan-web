@@ -198,7 +198,7 @@ function startAutoComplete(){
 function cardHtml(c,attrs='',style='',hi=false){
  if(!c.up)return `<div class="sl-card dn" ${attrs} style="${style}"></div>`;
  const red=isRed(c.s);
- return `<div class="sl-card up${red?' red':''}${hi?' hi':''}" ${attrs} style="${style}"><div class="tl"><span>${RANKS[c.r]}</span><span>${SUITS[c.s]}</span></div><div class="mid">${SUITS[c.s]}</div></div>`;
+ return `<div data-face="${c.s}-${c.r}" class="sl-card up${red?' red':''}${hi?' hi':''}" ${attrs} style="${style}"><div class="tl"><span>${RANKS[c.r]}</span><span>${SUITS[c.s]}</span></div><div class="mid">${SUITS[c.s]}</div></div>`;
 }
 function renderHud(){
  if(!hudEl||!run)return;
@@ -214,6 +214,7 @@ function renderHud(){
 }
 function renderAll(){
  if(!boardEl||!run)return;
+ const prior=new Map([...boardEl.querySelectorAll('[data-face]')].map(n=>[n.dataset.face,n.getBoundingClientRect()]));
  const hSrc=hintPair?.src,hDst=hintPair?.dest;
  let topHtml=`<div class="sl-slot stock${hSrc?.zone==='stock'?' hi':''}" data-zone="stock">${run.stock.length?cardHtml({up:false},'data-zone="stock"','top:0'):'↻'}</div>`;
  // Waste (show fan up to 3)
@@ -246,6 +247,14 @@ function renderAll(){
   tabHtml+=`<div class="sl-col${hiCol?' hi':''}" data-zone="tab" data-i="${ti}"><div class="sl-empty" data-zone="tab" data-i="${ti}">K</div>${cards}</div>`;
  }
  boardEl.innerHTML=`<div class="sl-top">${topHtml}</div><div class="sl-tab">${tabHtml}</div>`;
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  for(const n of boardEl.querySelectorAll('[data-face]')){
+   const old=prior.get(n.dataset.face),now=n.getBoundingClientRect();
+   if(!old||!old.width||!now.width)continue;
+   const dx=old.x-now.x,dy=old.y-now.y;
+   if(Math.abs(dx)+Math.abs(dy)>4)n.animate?.([{transform:'translate('+dx+'px,'+dy+'px) rotate(-4deg)'},{transform:'none'}],{duration:185,easing:'ease-out'})
+  }
+ }
  renderHud();
 }
 function renderSheet(){

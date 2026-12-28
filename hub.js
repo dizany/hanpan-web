@@ -1,4 +1,10 @@
 const hub=(()=>{
+function quality(n){
+ window.hanpanQuality=[0,1,2].includes(n)?n:1;
+ document.documentElement.dataset.quality=window.hanpanQuality
+}
+quality(Number(localStorage.getItem('hanpan.quality')??1));
+window.hanpanDpr=(cap,ratio)=>Math.min([1.25,Math.min(cap,2.5),Math.max(cap,3)][window.hanpanQuality],ratio);
 const read=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}};
 const key='hanpan.hub.6',d={fav:[],recent:[],stats:{},eyes:{},ears:{},dice:Array(6).fill(0),quad:0,...read(key)};
 const write=()=>{try{localStorage.setItem(key,JSON.stringify(d))}catch{}};
@@ -21,6 +27,11 @@ document.addEventListener('click',e=>{
  if(!card||!e.target.closest('button')||e.target.closest('.fav,.hallRank'))return;
  offset=scrollY;current=names.indexOf(card.dataset.game);
  if(current<0)return;
+ if(card.classList.contains('hallFirst')){
+  const welcome=document.createElement('div');
+  welcome.className='recordGold';welcome.textContent='♛ '+names[current]+' · 1위 입장';
+  document.body.append(welcome);setTimeout(()=>welcome.remove(),2100)
+ }
  sfx('tap');
  at=performance.now();
  stat(current).count++;d.recent=[current,...d.recent.filter(x=>x!==current)];write();
@@ -216,8 +227,12 @@ function settings(){
   ['noGhost','기록 도전 고스트 끄기','이전 최고 기록 안내선을 숨깁니다']
  ];
  sheet('환경 설정',
+  '<label class="setRow"><span><b>그래픽 품질</b><small>다음 게임부터 적용됩니다</small></span><select id="renderQuality"><option>저사양</option><option>표준</option><option>고품질</option></select></label>'+
   '<div class="setList">'+items.map(([k,name,sub])=>`<label class="setRow"><span><b>${name}</b><small>${sub}</small></span><input type="checkbox" ${d[k]?'checked':''} onchange="hub.toggle('${k}')"></label>`).join('')+'</div>'+
   '<p class="setNote">감각 도전의 문제 음은 계속 들려요. 각 게임 안에서 따로 끈 소리와 진동 설정은 그대로 유지돼요.</p>')
+ const select=document.getElementById('renderQuality');
+ select.selectedIndex=window.hanpanQuality;
+ select.onchange=()=>{quality(select.selectedIndex);localStorage.setItem('hanpan.quality',String(select.selectedIndex));buzz(8)}
 }
 function toggle(k){
  d[k]=!d[k];write();

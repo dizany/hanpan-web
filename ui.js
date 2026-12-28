@@ -1,7 +1,7 @@
 const view=document.querySelector('#view');
 const titles={o:'오목',j:'장기',f:'알까기'}, levels=['입문','쉬움','보통','어려움','최고수'];
 let screen='',g=null,selected=-1,timer,boardAnim=0,janggiAnim=null,janggiDust=[];
-const boardDpr=()=>Math.min(3,Math.max(1.5,window.devicePixelRatio||1));
+const boardDpr=()=>window.hanpanDpr(3,Math.max(1.5,window.devicePixelRatio||1));
 const boardCache={};
 const pieceMip=new Map();
 const pieceImage=new Image();

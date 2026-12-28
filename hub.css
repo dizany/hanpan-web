@@ -241,3 +241,14 @@ main:has(#view.hub) header:before{width:28px;height:28px;border-radius:9px}
  grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:6px
 }
 #view.hub.tiles .hallMulti h2,#view.hub.tiles .hallMulti .row{grid-column:1/-1}
+#renderQuality{padding:8px;border:1px solid #6893b4;color:#e2f6ff;background:#17273e;border-radius:10px;font:inherit}
+.recordGold{position:fixed;top:max(60px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:9999;pointer-events:none;border-radius:22px;padding:12px 18px;background:linear-gradient(118deg,#fdbb4c,#fff9c5,#ffcb54);color:#412715;font-weight:900;text-align:center;width:max-content;max-width:90vw;box-shadow:0 3px 30px #ffac3488}
+#view .hallRank.first span:first-of-type:before{content:'♛ ';color:#ffdf60}
+@media(prefers-reduced-motion:no-preference){
+:root:not([data-quality="0"]) .recordGold{animation:hpGold 2.4s both}
+:root:not([data-quality="0"]) #view .hallFirst{animation:hpCrown .95s ease-out}
+:root:not([data-quality="0"]) #view:not(.hub)>:first-child:not(canvas){animation:hpEnter .19s ease-out}
+@keyframes hpGold{0%,100%{opacity:0;transform:translate(-50%,-18px)}12%,87%{opacity:1;transform:translate(-50%,0)}}
+@keyframes hpCrown{35%{box-shadow:0 0 28px #ffd978,inset 0 0 32px #ffbc3255}}
+@keyframes hpEnter{from{opacity:.48}to{opacity:1}}
+}

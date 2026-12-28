@@ -435,7 +435,7 @@ function resize(){
  const stage=el.querySelector('.pl-stage');
  const sw=Math.max(200,(stage.clientWidth||innerWidth)-8),sh=Math.max(260,(stage.clientHeight||innerHeight-180)-8);
  scale=Math.min(sw/JW,sh/JH);
- dpr=Math.min(2.5,devicePixelRatio||1);
+ dpr=window.hanpanDpr(2.5,devicePixelRatio||1);
  const cw=Math.round(JW*scale),ch=Math.round(JH*scale);
  cv.style.width=cw+'px';cv.style.height=ch+'px';
  cv.width=Math.max(1,Math.round(cw*dpr));cv.height=Math.max(1,Math.round(ch*dpr));

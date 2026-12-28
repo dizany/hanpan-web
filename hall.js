@@ -146,7 +146,17 @@ const hall=(()=>{
    card.classList.toggle('hallFirst',first)
   }
  }
+ let previous;
  function cards(list){
+  const scores=records();
+  const improved=previous&&games.find(([id])=>scores[id]>(previous[id]||0));
+  previous=scores;
+  if(improved){
+   const [id,title,unit]=improved,banner=document.createElement('div');
+   banner.className='recordGold';banner.setAttribute('role','status');
+   banner.textContent='★ '+title+' 최고 기록 '+scores[id].toLocaleString()+unit;
+   document.body.append(banner);setTimeout(()=>banner.remove(),2400)
+  }
   for(const card of list){
    const ids=byCard[hub.index(card)];
    if(!ids)continue;

@@ -110,7 +110,7 @@ const eye=(()=>{
     function play(){
         const {k,goal:g,cx,cy,left,len,r,tilt,dots}=q;
         const hint=['선의 한가운데를 찍어 봐요','좌우 넓이가 같도록 자를 위치를 골라요',q.triangle?'삼각형의 무게중심을 찍어 봐요':'원의 중심을 찍어 봐요',g+'°가 되도록 선을 돌려요','500mL 컵에 '+g+'mL만 채워요','왼쪽부터 '+g+'% 지점을 찍어요','아래 선을 위와 같은 길이로 만들어요',g+'초가 지났다고 느끼면 멈춰요','1초 동안 보이는 구슬 수를 기억해요','아래쪽 변을 움직여 정사각형을 만들어요'][k];
-        const dpr=Math.min(3,window.devicePixelRatio||1);
+        const dpr=window.hanpanDpr(3,window.devicePixelRatio||1);
         page(progress()+(players>1?' · '+(player+1)+'번':''),`<h2>${names[k]}</h2><p>${hint}</p><canvas width="${Math.round(300*dpr)}" height="${Math.round(260*dpr)}"></canvas><div id="actions"></div>`);
         const canvas=view.querySelector('canvas'),c=canvas.getContext('2d'),actions=document.querySelector('#actions');
         let answer=null,show=false,startTime=0,done=false,pizzaGap=0,marbleReveal=0,marbleStart=0,pouring=false,lastTick=0;

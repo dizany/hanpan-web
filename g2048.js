@@ -289,7 +289,7 @@ function resize(){
  const sw=(stage.clientWidth||innerWidth)-24,sh=(stage.clientHeight||innerHeight-180)-16;
  const sz=Math.floor(Math.max(220,Math.min(410,sw,sh)));
  if(padEl)padEl.hidden=(sh-sz)<58;
- dpr=Math.min(2.5,devicePixelRatio||1);
+ dpr=window.hanpanDpr(2.5,devicePixelRatio||1);
  cv.style.width=sz+'px';cv.style.height=sz+'px';
  cv.width=Math.max(1,Math.round(sz*dpr));cv.height=Math.max(1,Math.round(sz*dpr));
  ctx.setTransform((sz*dpr)/SIZE,0,0,(sz*dpr)/SIZE,0,0);

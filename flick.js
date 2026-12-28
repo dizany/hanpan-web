@@ -1,6 +1,6 @@
 const arena=480,arenaHeight=720,radius=17;
 let animation=0,pull=null,rolling=false,selectedFlick=null,joystickPointer=null,joystickAim=null,joystickStart=null,feltCanvas=null,feltDpr=0,flickSparks=[],flickRings=[],flickTrails=[],fallingStones=[],outBadges=[],flickShake=0,slowMoGlow=0,lastSlowWhoosh=-1;
-const flickDpr=()=>Math.min(3,Math.max(1.5,window.devicePixelRatio||1));
+const flickDpr=()=>window.hanpanDpr(3,Math.max(1.5,window.devicePixelRatio||1));
 function buildFelt(dpr){
     const f=document.createElement('canvas');f.width=Math.round(arena*dpr);f.height=Math.round(arenaHeight*dpr);
     const x=f.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);

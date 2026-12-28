@@ -25,7 +25,7 @@ function miniStart(k,replay){
  const track=replay?mini.track:+(document.querySelector('#track6')?.selectedIndex||0);
  if(!replay){hub.d['roster'+k]=[...view.querySelectorAll('input')].map(e=>e.value);hub.write()}
  const n=names.length,s=mini={track,names,k,scores:names.map(()=>0),turn:0,phase:'play',rank:[]};
- const dpr=Math.min(3,window.devicePixelRatio||1);
+ const dpr=window.hanpanDpr(3,window.devicePixelRatio||1);
  view.innerHTML='<div class="sea-head"><h2>'+arcadeTitles[k]+'</h2>'+button('설정','miniSetup('+k+')')+button('목록','home()')+'</div><div id="miniInfo"></div><canvas width="'+Math.round(400*dpr)+'" height="'+Math.round(500*dpr)+'"></canvas><div id="miniScores"></div><div id="miniActions"></div>';
  window.scrollTo(0,0);
  const canvas=view.querySelector('canvas'),c=canvas.getContext('2d'),info=view.querySelector('#miniInfo'),scores=view.querySelector('#miniScores'),actions=view.querySelector('#miniActions');
