@@ -94,32 +94,117 @@ function glow(x,y,r,c){
 function text(s,x,y,size=15,c='white'){
  g.font='900 '+size+'px system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#002244bb';g.strokeText(s,x,y);g.fillStyle=c;g.fillText(s,x,y)
 }
-// High-detail offscreen anatomical sprite baker rendered with sinusoidal 8-strip spine deformation
+// Local coordinates are shared with the bite point and swimming spine.
+const cetacean=i=>i===16||(i>=21&&i<=23);
+const pelagic=i=>[9,11,14,17,18,19,20,24].includes(i);
+function contour(d,fill,stroke,width=.5){
+ const p=new Path2D(d);
+ if(fill){g.fillStyle=fill;g.fill(p)}
+ if(stroke){g.lineWidth=width;g.strokeStyle=stroke;g.stroke(p)}
+ return p
+}
+function marineBody(i){
+ const whale=cetacean(i),orca=i===16,minke=i===21,calf=i===23,tuna=i===18;
+ const back=orca?'#070f1c':minke?'#162f45':calf?'#457fa2':i===22?'#285571':i===17?'#532c39':i===11?'#475989':'#153a54';
+ const flank=orca?'#172839':minke?'#526f81':calf?'#79b3ce':i===22?'#558ca5':tuna?'#239fc4':i===17?'#9b6264':'#638fa6';
+ const skin=fade(-19,19,back,flank,orca?'#071221':shadeHex(flank,1.12),shadeHex(flank,.72),back);
+ const fin=fade(-36,5,flank,back,flank,back);
+ const silver=fade(0,22,'#8daebb','#edf6ee','#a1c1cc','#50798e');
+ const edge='#bfefff88';
+ g.lineJoin='round';g.lineCap='round';
+ if(whale){
+  // Horizontal flukes seen obliquely, with a central notch.
+  contour('M-46 -2 Q-53 -11 -72 -13 Q-69 -5 -61 0 L-64 1 Q-71 6 -74 12 Q-57 12 -46 2Z',skin,edge);
+  contour(orca?'M-18 -12 Q-15 -29 -19 -48 Q-6 -41 1 -13Z':
+   minke?'M-37 -7 Q-36 -10 -39 -17 Q-30 -15 -26 -8Z':'M-36 -6 L-37 -12 Q-31 -12 -27 -7Z',fin,edge);
+ }else{
+  const tip=tuna?'#f4bf37':i===24?'#e7ece2':i===9?'#08172a':back;
+  contour('M-41 0 Q-51 -5 -69 -31 Q-66 -13 -57 0 Q-60 12 -66 22 Q-54 17 -41 0Z',fin,tip,1.2);
+  contour('M-17 -12 Q-21 -25 -25 -39 Q-10 -36 1 -12Z',fin,tip,1.3);
+  contour('M-36 -5 L-40 -12 L-27 -7 M-36 6 L-39 11 L-26 8 M-22 10 L-29 20 L-12 13',fin);
+  if(tuna)for(let k=0;k<6;k++)for(const sign of [-1,1]){
+   const x=-42+4*k,y=sign*(4+1.42*k);
+   path(tip,[x,y],[x-2,y+sign*3],[x+4,y+sign*1.5])
+  }
+ }
+ contour('M20 7 Q4 33 -7 32 L7 6',back);
+ const outline=orca||calf?'M-59 -1 C-31 -3 -17 -23 26 -20 Q49 -19 52 -5 L58 -1 Q61 14 26 20 C-6 26 -28 5 -59 2Z':
+ whale?'M-58 -2 C-36 -4 -9 -18 23 -16 Q43 -15 59 -5 Q64 8 46 14 C9 29 -13 9 -58 2Z':
+ 'M-51 -2 C-29 -4 -6 -23 25 -15 Q45 -11 59 0 Q47 10 25 16 C-7 22 -26 5 -51 2Z';
+ const body=contour(outline,skin);
+ g.save();g.clip(body);
+ if(orca){
+  contour('M-43 4 Q-25 8 -22 -2 Q-14 2 -17 10 Q2 18 20 8 Q39 5 60 0 L61 28 H-44Z',silver);
+  contour('M15 -6 Q25 -15 34 -11 Q30 -5 15 -6','#f6fff9');
+  contour('M-31 -6 Q-24 -16 -8 -12 Q-19 -10 -21 -1Z','#98adbd99');
+ }else{
+  contour(whale?'M-56 2 Q-21 2 4 8 Q34 9 61 -4 L62 30 H-57Z':
+   'M-52 0 Q-19 3 -5 4 L0 2 L11 5 Q36 8 59 0 V25 H-52Z',silver);
+  if(whale){
+   contour('M-48 0 Q-12 -7 11 -4 Q-14 -5 -33 1Z','#cdefff23');
+   for(let k=0;k<13;k++){
+    const y=7+k*.91;
+    contour('M-10 '+(y-4)+' Q24 '+(y+6)+' 62 '+(-5+k*1.23),null,'#274c63aa',.36)
+   }
+   if(minke)contour('M-44 1 Q-12 -11 12 -3 Q-6 -4 -21 4Z','#cde6ee88');
+  }else{
+   for(let k=0;k<5;k++){
+    const x=11+k*2.2;
+    contour('M'+x+' -6 q-2 5 0 12',null,'#0b2435bb',.92)
+   }
+   contour('M-47 0 Q-10 -4 11 -2',null,tuna?'#ffd342':'#dcf9ff70',tuna?1.6:.42);
+  }
+  // Deterministic mottling avoids flicker when a higher resolution is baked.
+  let seed=i+77;
+  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  for(let j=0;j<720;j++){
+   const x=rnd()*118-57,y=rnd()*32-20;
+   const size=(whale?1.35:.6)*rnd()+.1;
+   oval(x,y,size,size*.62,j%2?'#c4f6ff25':'#09273c1b',-.14)
+  }
+ }
+ g.strokeStyle='#dcffff66';g.lineWidth=2;g.stroke(body);
+ contour('M-33 -7 Q5 -21 40 -13 Q7 -14 -33 -7','#befaff33');
+ g.restore();
+ if(i===14)contour('M33 -6 Q40 -12 37 -26 Q51 -29 51 -21 L52 19 Q49 26 38 24 Q42 12 33 5',skin,edge);
+ const x=i===14?46:whale?35:39,y=i===14?-22:whale?-.5:-3;
+ contour(whale?'M34 3 Q49 1 59 -2':'M32 6 Q41 3 52 4',null,'#071d30',.94);
+ oval(x,y,whale?2:2.8,whale?1.6:2.5,'#132332');
+ oval(x,y,1.35,1.3,'#7496a0');oval(x+.15,y,1,1,'#020e17');oval(x+.53,y-.54,.41,.41,'#fff');
+ const flipper=orca?'M14 7 Q5 7 -14 24 Q-21 37 -4 34 Q9 30 15 12':
+ whale?'M12 6 C0 7 -14 23 -27 28 Q-4 28 13 11':
+ 'M12 5 Q-4 5 -30 33 Q-1 24 13 9';
+ contour(flipper,fade(6,33,flank,back,back),edge,.55);
+ if(minke)contour('M-16 22 Q-9 21 -8 24 L-2 21 L-7 16Z','#eaf7ff');
+ if(tuna)contour(flipper,null,'#ffcf58',.8);
+ if(king(i))path(fade(-42,-27,'#fff8a8','#ffbc2b'),[9,-27],[6,-40],[15,-34],[21,-44],[27,-34],[36,-40],[33,-27]);
+}
+
 function shadeHex(hex,mul){
  const v=parseInt(hex.slice(1),16),h=k=>Math.max(0,Math.min(255,Math.round(((v>>k)&255)*mul))).toString(16).padStart(2,'0');
  return '#'+h(16)+h(8)+h(0)
 }
-function bakeFish(i,skinId,form,rank,active){
- const key=`${i}:${skinId}:${form}:${rank}:${active?1:0}`;
- if(fishCache.has(key))return fishCache.get(key);
- const cv2=document.createElement('canvas');cv2.width=280;cv2.height=240;
- const prevG=g;g=cv2.getContext('2d');
+// Use the actual screen footprint, keeping only the sharpest copy per variant.
+let cachePixels=0;
+function bakeFish(i,skinId,form,rank,active,r){
+ const key=i<0?[i,skinId,form,rank].join(':'):i===5&&active?'puffed':i;
+ const scale=Math.min(4,Math.max(1,Math.ceil(r*3.09*Math.min(3,devicePixelRatio||1)/280)));
+ const old=fishCache.get(key);
+ if(old){
+  fishCache.delete(key);
+  if(old.width>=280*scale){fishCache.set(key,old);return old}
+  cachePixels-=old.width*old.height
+ }
+ const cv2=document.createElement('canvas');cv2.width=280*scale;cv2.height=240*scale;
+ const prevG=g;g=cv2.getContext('2d');g.scale(scale,scale);
  const me=i<0,c=me?suits[skinId][1]:species[i][1];
  const dark=shadeHex(c,.45),hi=shadeHex(c,1.45);
  const shark=me?rank>=3||skinId===1||form===2:[6,9,10,11,12,14,17,19,20,24,25].includes(i);
  const h=i===7?.33:shark||form===1?.5:i===5?.94:.69;
  g.save();g.translate(140,124);g.scale(1.16,1.16);
  const bodyGrad=fade(-52,44,hi,c,c,dark);
- if([21,22,23].includes(i)){
-  // Graceful baleen whales with throat pleats, glossy dorsal ridge, and broad fluke
-  path(bodyGrad,[-40,0],[-58,-15,-72,-12],[-64,0,-55,2],[-64,6,-70,15],[-50,15,-40,0]);
-  path(dark,[-22,-9],[-24,-24,-14,-12],[-7,-9]);
-  path(bodyGrad,[-50,0],[-6,-28,48,-24,54,-3],[56,22,19,28,-16,13],[-34,4,-50,0]);
-  path(fade(-2,25,'#c9eef7','#eefaff','#8cc1d8'),[-30,5],[5,13,34,10,52,2],[48,24,7,27,-30,5]);
-  g.strokeStyle='#3b6e8c88';g.lineWidth=1.2;for(let j=0;j<9;j++){g.beginPath();g.moveTo(8+j*4.8,11);g.quadraticCurveTo(10+j*4.5,18,6+j*4.8,22-j*.45);g.stroke()}
-  path(bodyGrad,[10,6],[-18,12,-32,30],[-2,27,15,9]);
-  for(let j=0;j<14;j++)oval(-28+j*4.5,-6+2*Math.sin(j*1.2),1.6,.9,'#b8f6ff66');
-  oval(24,-3,3.8,3.8,'#061c36');oval(25,-4.3,1.2,1.2,'#fff');
+ if(cetacean(i)||pelagic(i)){
+  marineBody(i)
  }else if(i===13){
   // Giant squid with undulating ribbon tentacles and luminous mantle
   path(fade(-58,52,hi,c,dark),[-58,0],[6,-54,26,0],[6,54,-58,0]);
@@ -182,15 +267,17 @@ function bakeFish(i,skinId,form,rank,active){
   }else if(me&&skinId===4){
    // Iridescent Aurora shimmer bands
    for(let j=-1;j<=1;j++)oval(j*18,-6,14,40,'#8efaff55',.2);
-  }else if(i===16){
-   // Orca saddle & eye patch
-   oval(7,-16,12,5,'#fff',-.32);oval(6,18,26,12,'#fff');
   }else if(shark){
    for(let k=0;k<3;k++){g.strokeStyle='#0d224699';g.lineWidth=2.5;g.beginPath();g.moveTo(12-k*7,-14);g.quadraticCurveTo(8-k*7,4,12-k*7,18);g.stroke()}
   }else{
    for(let j=-1;j<=1;j++){const u=j*21-6;path('#fffbe855',[u,-48],[u-16,0,u,50],[u+7,50],[u-9,0,u+8,-48])}
   }
-  for(let j=0;j<8;j++)for(let k=0;k<3;k++)oval(-31+j*8+k%2*4,-18+15*k,3.4,4.2,'#ffffff22');
+  for(let j=0;j<11;j++)for(let k=0;k<13;k++){
+   const x=-42+j*6+(k%2)*3,y=-34+k*5.5;
+   contour('M'+x+' '+y+' q-5 3 0 6',null,y<0?'#edffff40':'#042c512d',.68)
+  }
+  contour('M18 -28 Q5 1 18 32',null,'#12354388',1.2);
+  contour('M-42 0 Q-9 -11 13 -3',null,'#fff8c899',.9);
   g.restore();
   // Glossy rim outline matching exact quadratic body contour
   g.strokeStyle='#0a224466';g.lineWidth=1.4;g.beginPath();
@@ -207,18 +294,24 @@ function bakeFish(i,skinId,form,rank,active){
   if(i===17)for(let j=0;j<5;j++)path('#fff',[10+8*j,6],[17+8*j,6],[14+8*j,18]);
   // Glossy eye with iris depth & twin catchlights
   const ex=26,ey=-7;
-  oval(ex,ey,11.2,11.8,'#ffffff');
+  g.save();g.translate(ex,ey);g.scale(.68,.68);g.translate(-ex,-ey);
+  oval(ex,ey,11.2,11.8,'#ffe4a0');
   oval(ex+2.2,ey,7.6,8.4,fade(ey-8,ey+8,shark?'#ff8f6a':'#28c8ff','#071d3a'));
   oval(ex+2.6,ey,4.8,5.4,'#050f24');
   oval(ex+4.8,ey-3.8,3.2,3.2,'#ffffff');
   oval(ex-.4,ey+3.2,1.5,1.5,'#a6ecffaa');
+  g.restore();
   if(rank>=1)path(finGrad,[-16,12],[-35,38,-3,18],[3,6]);
   if(rank===4)for(const u of [0,15])path('#ffd56a',[u,-16],[u-24,-55],[u+8,-22]);
   if(king(i)||me&&skinId===4)path(fade(-74,-44,'#fff8a8','#ffbc2b'),[-18,-45],[-23,-65],[-8,-55],[0,-74],[10,-55],[23,-65],[18,-45]);
  }
  g.restore();
  g=prevG;
- if(fishCache.size>96)fishCache.clear();
+ cachePixels+=cv2.width*cv2.height;
+ while(cachePixels>8*1024*1024&&fishCache.size){
+  const [id,img]=fishCache.entries().next().value;
+  cachePixels-=img.width*img.height;fishCache.delete(id)
+ }
  fishCache.set(key,cv2);return cv2
 }
 // Draw soft appendages behind the cached mantle or bell, in sprite coordinates.
@@ -243,7 +336,7 @@ function biteFrame(at){
 }
 function fish(i,x,y,r,dir=1,tilt=0,form=0,active=false,phase=0,bite=0){
  const rank=i<0&&run&&state==='play'?stage(run):0;
- const sp=bakeFish(i,i<0?d.skin:0,form,rank,active);
+ const sp=bakeFish(i,i<0?d.skin:0,form,rank,active,r),res=sp.width/280;
  const unit=r*3.09/280;
  g.save();g.translate(x,y);g.rotate(tilt*Math.sign(dir));g.scale(dir*unit,unit);
  if(i===3||i===13){
@@ -252,27 +345,31 @@ function fish(i,x,y,r,dir=1,tilt=0,form=0,active=false,phase=0,bite=0){
   tendrils(jelly,p);
   if(jelly)g.scale(1-.14*pump,1+.16*pump);
   else g.scale(1+.06*pump,1-.1*pump);
-  g.drawImage(sp,-140,-120)
+  g.drawImage(sp,-140,-120,280,240)
  }else if(i===0||i===4){
-  g.rotate(.09*Math.sin(t*3+phase));g.drawImage(sp,-140,-120)
+  g.rotate(.09*Math.sin(t*3+phase));g.drawImage(sp,-140,-120,280,240)
  }else{
-  const whale=i>=21&&i<=23,eel=i===7;
+  const whale=cetacean(i),eel=i===7;
   const beat=t*(whale?3:eel?10:i>=9?5:8)+phase;
   // Keep the head steady. Join successive spine segments at their exact endpoints.
-  const n=r<12?4:8,end=eel?160:140,step=end/n;
+  const n=r<12?4:r>70?20:8,end=eel?160:140,step=end/n;
   const bend=u=>u*u*(eel?48:whale?24:35)*Math.sin(beat-u*(eel?7:3.2));
+  // Overlap by one physical pixel without stretching the texture on each strip.
+  const bleed=Math.min(step*.25,1.15/(unit*Math.min(3,devicePixelRatio||1)));
   let y0=bend(1);
   for(let s=0;s<n;s++){
    const left=s*step,y1=bend(1-(s+1)/n);
    g.save();g.translate(left-140,y0);g.transform(1,(y1-y0)/step,0,1,0,0);
-   g.drawImage(sp,left,0,step,240,0,-120,step+.36/unit,240);
+   g.drawImage(sp,left*res,0,(step+bleed)*res,sp.height,0,-120,step+bleed,240);
    g.restore();y0=y1
   }
-  g.drawImage(sp,end,0,280-end,240,end-140,-120,280-end,240);
-  if(i!==1){
+  g.drawImage(sp,end*res,0,sp.width-end*res,sp.height,end-140,-120,280-end,240);
+  if(whale||pelagic(i)){
+   if(bite>0)oval(52,whale?5:10,11,bite*6,'#401a26',-.16)
+  }else if(i!==1){
    const jaw=2+bite*(whale?15:11);
    g.translate(whale?46:49,whale?8:13);
-   oval(0,0,11,jaw,'#431933',-.18);
+   oval(0,0,10,jaw-1,'#431933',-.18);
    if(bite>.25)oval(1,jaw*.45,7,jaw*.33,'#ff8b94',-.18)
   }
  }
