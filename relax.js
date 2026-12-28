@@ -1351,14 +1351,6 @@ function play(i,round=0,mode=0,free=false,slow=false,choice=-1){
    }
    c.restore()
   }
-  const timber=layer(216,210,()=>{
-   box(0,45,216,165,grad(0,0,216,0,'#34171a','#a25731','#d88441','#763622','#321620'),12);
-   for(let n=0;n<950;n++){
-    const x=rand(216),y=45+rand(162);
-    line(x,y,x+rand(6)-3,y+rand(45),rand(4)+.3,n%3?'#2a0d114d':'#ffce783d')
-   }
-
-  });
   const stump=layer(360,140,()=>{
    box(4,49,352,88,grad(4,0,356,0,'#201216','#80432a','#36171a'),22);
    for(let k=0;k<280;k++){const x=7+rand(346);line(x,52,x+rand(9)-5,134,rand(6)+.4,'#160d164f')}
@@ -1466,31 +1458,94 @@ function play(i,round=0,mode=0,free=false,slow=false,choice=-1){
    if(t>nextSnap){nextSnap=t+.14+rand(.48);fx('crackle')}
   }
   // Convex solids in camera space, with per-face texture coordinates.
-  const cap=layer(220,220,()=>rings(110,110,110,110));
-  const grain=layer(360,360,()=>{
-   box(0,0,360,360,grad(0,0,360,0,'#b06738','#f3b970','#ffc987','#d38a47'));
-   for(let j=0;j<1700;j++){
-    const x=rand(360),y=rand(380)-20;
-    line(x,y,x+rand(6)-3,y+rand(75),.4+rand(2),j%2?'#7c35182b':'#fff2b32b')
+  const species=[
+   ['소나무','#502417','#bd6936',[255,195,119],6.8],
+   ['참나무','#2d1c19','#856049',[229,165,104],5.1],
+   ['자작나무','#b9a897','#fff5d9',[255,224,173],4.6]
+  ];
+  let kind=-1,seed,timber;
+  function bark(){
+   const [,dark,pale]=species[kind];
+   return layer(432,210,()=>{
+    box(0,0,432,210,grad(0,0,0,210,pale,dark,pale,dark));
+    for(let n=0;n<3200;n++){
+     const x=rand(432),y=rand(220)-10;
+     const col=n%3?dark+'88':pale+'bb';
+     if(kind===2)line(x,y,x+rand(14),y+rand(2),rand(2)+.3,n%28?col:'#362622dd');
+     else line(x,y,x+rand(8)-4,y+rand(35),rand(4)+.3,col)
+    }
+    if(kind!==2)for(let j=0;j<84;j++){
+     let x=rand(432),y=rand(172);
+     for(let k=0;k<8;k++){
+      const a=x+rand(6)-3,b=y+rand(11);
+      line(x+1,y,a+1,b,1.5,pale+'a0');line(x,y,a,b,1.5,'#190e0dbb');x=a;y=b
+     }
+    }
+    for(const x of [94,305]){
+     const y=120+24*Math.sin(seed+x);
+     for(let n=8;n>0;n--)ellipse(x,y,n*1.4,n*2,n%2?dark:pale+'88');
+     ellipse(x,y,5,8,'#341816')
+    }
+   })
+  }
+  // Vertices carry camera XYZ, surface UV and immutable trunk coordinates.
+  // Bake each plane once. Opposite sides share its texture, including on recuts.
+  function section(ps){
+   const xs=ps.map(p=>p[3]),ys=ps.map(p=>p[4]);
+   const left=Math.floor(Math.min(...xs))-2,top=Math.floor(Math.min(...ys))-2;
+   const tex=document.createElement('canvas');
+   tex.width=Math.ceil(Math.max(...xs))-left+2;tex.height=Math.ceil(Math.max(...ys))-top+2;
+   for(const p of ps){p[3]-=left;p[4]-=top}
+   const a=ps[0],diff=p=>p.map((v,k)=>v-a[k]);
+   let det=0,b,d;
+   for(let j=2;j<ps.length;j++){
+    const u=diff(ps[j-1]),v=diff(ps[j]),cross=u[3]*v[4]-u[4]*v[3];
+    if(Math.abs(cross)>Math.abs(det)){det=cross;b=u;d=v}
    }
-  });
+   if(!det)return tex;
+   const du=b.map((v,k)=>(v*d[4]-d[k]*b[4])/det),dv=b.map((v,k)=>(d[k]*b[3]-v*d[3])/det);
+   const g=tex.getContext('2d'),img=g.createImageData(tex.width,tex.height),data=img.data;
+   const [,,,rgb,pitch]=species[kind];
+   for(let j=0,p=0;j<tex.height;j++){
+    const base=k=>a[k]+(.5-a[3])*du[k]+(j+.5-a[4])*dv[k];
+    let x=base(5),z=base(6),h=base(7);
+    for(let i=0;i<tex.width;i++,x+=du[5],z+=du[6],h+=du[7]){
+     const X=x-5*Math.sin(seed+h*.012),Z=z-3*Math.cos(seed+h*.018);
+     const radius=Math.sqrt(X*X+Z*Z),knot=Math.sqrt((x-12)**2+(h-18-z*.25)**2);
+     const warp=smoke(X*.038+seed,Z*.038+h*.006)*3+smoke(X*.12,Z*.12)*.85;
+     const r=radius+warp+Math.max(0,23-knot)*.49;
+     const phase=r/pitch+.24*Math.sin(r*.17+seed);
+     const f=phase-Math.floor(phase);
+     const band=Math.max(0,1-Math.abs(f-.73)*4.6);
+     const fibre=smoke(x*1.27+seed,z*1.27+h*.045);
+     let shade=1-.32*band-.13*f+.12*fibre+.044*Math.cos(phase*12.566);
+     if(radius<3)shade*=.61;
+     if(knot<10)shade*=.51+.21*Math.cos(knot*2);
+     if(x*x+z*z>108*108)shade*=kind===2 ? .85 : .44;
+     data[p++]=rgb[0]*shade;data[p++]=rgb[1]*shade*shade;data[p++]=rgb[2]*shade*shade;data[p++]=255
+    }
+   }
+   g.putImageData(img,0,0);return tex
+  }
   const center=ps=>[0,1,2].map(k=>ps.reduce((s,p)=>s+p[k],0)/ps.length);
   const vertices=solid=>solid.flatMap(f=>f.ps);
   function log(){
+   kind=kind<0?Math.floor(rand(3)):(kind+1+Math.floor(rand(2)))%3;
+   seed=rand(100);timber=bark();
    const ends=[-1,1].map(sign=>Array.from({length:36},(_,j)=>{
     const a=tau*j/36,x=Math.cos(a),z=Math.sin(a);
-    return [180+113*x,250+sign*81+z*58,z*97-sign*48,110+110*x,110+110*z]
+    return [180+113*x,250+sign*81+z*58,z*97-sign*48,110+110*x,110+110*z,113*x,113*z,sign*94]
    }));
-   const solid=ends.map(ps=>({ps,tex:cap}));
+   const solid=ends.map(ps=>({ps,tex:section(ps)}));
    for(let j=0;j<36;j++){
     const k=(j+1)%36;
     solid.push({tex:timber,ps:[[0,j],[0,k],[1,k],[1,j]].map(([e,n],m)=>
-     [...ends[e][n].slice(0,3),(j%18+(m===1||m===2?1:0))*12,48+e*161])})
+     [...ends[e][n].slice(0,3),(j+(m===1||m===2?1:0))*12,48+e*161,...ends[e][n].slice(5)])})
    }
    return {solid,vx:0,vy:0,spin:0,axis:[1,0]}
   }
   let chunks=[log()],start=null,tip=null,refill=Infinity;
-  status=()=>fire?'불멍':count+'번 쪼갬';
+  status=()=>fire?'불멍':count+'회';
   // Clip every face against the plane through the gesture and the view axis.
   function chop(b,p,nx,ny,len){
    const sides=[[],[]],rim=[],along=[],depth=[0,0];
@@ -1505,7 +1560,7 @@ function play(i,round=0,mode=0,free=false,slow=false,choice=-1){
       parts.forEach(ps=>ps.push(q.slice()));
       const u=(q[0]-p.x)*ny-(q[1]-p.y)*nx;
       along.push(u);
-      if(!rim.some(a=>Math.hypot(a[0]-q[0],a[1]-q[1],a[2]-q[2])<.01))rim.push(q.slice(0,3))
+      if(!rim.some(a=>Math.hypot(a[0]-q[0],a[1]-q[1],a[2]-q[2])<.01))rim.push(q)
      }
     });
     parts.forEach((ps,j)=>{if(ps.length>=3)sides[j].push({ps,tex:f.tex})})
@@ -1514,7 +1569,8 @@ function play(i,round=0,mode=0,free=false,slow=false,choice=-1){
    const [x,y,z]=center(rim);
    const angle=v=>Math.atan2(v[2]-z,(v[0]-x)*ny-(v[1]-y)*nx);
    rim.sort((a,b)=>angle(a)-angle(b));
-   const ps=rim.map(v=>[...v,180+.8*(v[2]-z),180+.8*((v[0]-x)*ny-(v[1]-y)*nx)]);
+   const ps=rim.map(v=>[...v.slice(0,3),v[2]-z,(v[0]-x)*ny-(v[1]-y)*nx,...v.slice(5)]);
+   const grain=section(ps);
    spray(x,y,'#ffd18a',9,144);
    return sides.map((solid,j)=>{
     solid.push({ps:ps.map(v=>v.slice()),tex:grain});
@@ -1569,9 +1625,9 @@ function play(i,round=0,mode=0,free=false,slow=false,choice=-1){
     const A=(d[0]*e[4]-e[0]*d[4])/det,B=(d[1]*e[4]-e[1]*d[4])/det;
     const C=(e[0]*d[3]-d[0]*e[3])/det,D=(e[1]*d[3]-d[1]*e[3])/det;
     c.save();c.beginPath();for(const v of ps)c.lineTo(v[0],v[1]);c.closePath();
-    c.strokeStyle=tex===grain?'#ffdf99':'#57291c';c.lineWidth=1;c.stroke();c.clip();
+    c.strokeStyle=tex!==timber?'#ffdf99':['#79432b','#513425','#b3a38e'][kind];c.lineWidth=1;c.stroke();c.clip();
     c.save();c.transform(A,B,C,D,a[0]-A*a[3]-C*a[4],a[1]-B*a[3]-D*a[4]);
-    c.drawImage(tex,0,0,tex.width/2,tex.height/2);c.restore();
+    if(tex===timber)c.drawImage(tex,0,0,tex.width/2,tex.height/2);else c.drawImage(tex,0,0);c.restore();
     const lit=Math.sign(nz)*(.36*nz-.39*nx-.8*ny)/Math.hypot(nx,ny,nz);
     c.globalAlpha=clamp(.35-.42*lit,0,.64);c.fillStyle='#270e0a';c.fill();c.restore()
    }
@@ -1579,6 +1635,7 @@ function play(i,round=0,mode=0,free=false,slow=false,choice=-1){
   draw=()=>{
    c.drawImage(forest,0,0,360,500);
    if(fire)return campfire();
+   box(269,5,84,30,'#101827bb',13);text(species[kind][0],311,21,14,'#ffdfa2');
    c.drawImage(stump,0,342,360,140);shadow(180,391,134,32);
    chunks.sort((a,b)=>center(vertices(a.solid))[2]-center(vertices(b.solid))[2]);
    chunks.forEach(paintSolid);
