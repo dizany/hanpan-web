@@ -423,7 +423,11 @@ function draw(){
  if(shake>.1)c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
  game.draw();for(const p of fx){c.globalAlpha=clamp(p.t*2.4,0,1);dot(p.x,p.y,Math.max(.8,p.t*(p.s||6)),p.color)}c.globalAlpha=1;
  c.restore();
- box(0,0,360,42,'#081022e8');if(id===4)game.rankBadge();if(id===5&&duel)game.timer();label(score+units[id],61,28,20,mint);label('최고 '+high+units[id],289,27,14,gold);
+ box(0,0,360,42,'#081022e8');if(id===4)game.tailHud();
+ else{
+  if(id===5&&duel)game.timer();
+  label(score+units[id],61,28,20,mint);label('최고 '+high+units[id],289,27,14,gold)
+ }
  if(until>time&&!(id===5&&duel)){c.save();if(id===1)c.translate(0,59);if(id===4)c.translate(0,Math.max(0,Math.min(94,c.canvas.height/dpr*.44-125)));box(id===4?83:67,53,id===4?190:226,34,'#081127df',16);label(toast,180,76,15,gold);c.restore()}
 }
 function bricks(){
@@ -1939,7 +1943,7 @@ function snake(){
    {reach:190,priority:.095,dash:.15,pace:130+rand(20),caution:6},
    {reach:115,priority:.19,dash:.008,pace:88+rand(18),caution:16}
   ][nextLook%4]);
-  return {a,hue,style,kills:0,pattern:looks[nextLook%looks.length]===12?8:(nextLook*5+rand(3))%12,ends:[0,0,0],boostEnd:0,readyAt:time+1+Math.random()*3,cost:0,look:looks[nextLook++%looks.length],body:Array.from({length:n},(_,i)=>({x:x-5*i*Math.cos(a),y:y-5*i*Math.sin(a)}))}
+  return {a,hue,style,kills:0,points:0,pattern:looks[nextLook%looks.length]===12?8:(nextLook*5+rand(3))%12,ends:[0,0,0],boostEnd:0,readyAt:time+1+Math.random()*3,cost:0,look:looks[nextLook++%looks.length],body:Array.from({length:n},(_,i)=>({x:x-5*i*Math.cos(a),y:y-5*i*Math.sin(a)}))}
  }
  const adjectives='달빛 새벽 초코 바다 푸른 빨간 은빛 고요한 꼬마 번개 구름 겨울 여름 봄빛 밤하늘 불꽃 말랑 얼음 별빛 우주 민트 골든 노을 자몽 네온'.split(' ');
  const animals='용 토끼 여우 호랑이 곰 수달 냥이 상어 고래 판다 두부 감자 라떼 버터 혜성 쿠키 호두 방울 유령 별 사자 펭귄 치즈 망고'.split(' ');
@@ -2020,7 +2024,7 @@ function snake(){
  rivals[11]=worm(mid+1140,mid-720,Math.PI,98,36);
  for(const b of rivals.slice(1))if(Math.hypot(b.body[0].x-mid,b.body[0].y-mid)<350)for(const p of b.body)p.y+=570;
  for(const b of rivals)b.name=randomName([...rivals,me]);
- titan.name='♛ 심연의 용';
+ titan.name='심연의 용';
  function travel(w,dir,dt,speed){
   const diff=dir-w.a;
   w.a+=clamp(Math.atan2(Math.sin(diff),Math.cos(diff)),-5.6*dt,5.6*dt);
@@ -2101,8 +2105,13 @@ function snake(){
  let watching=false,death=null,revenge=null,zone=null,nextGold=18,record=Number(localStorage.tailHuntBest)||0;
  const feed=[];
  const marked=w=>(w===revenge?'🎯':'')+(w.kills>=2?'🔥'+w.kills+' ':'')+w.name;
- function reward(w,n){
-  if(w===me)add(n);
+ // Earned points survive boost costs. Recovered boost drops only restore length.
+ const pointsOf=w=>w===me?score:w.points;
+ function reward(w,n,scored=true){
+  if(scored){
+   if(w===me)add(n);
+   else w.points+=n
+  }
   for(let j=0;j<n;j++)w.body.push({...w.body.at(-1)})
  }
  function credit(w,v){
@@ -2232,10 +2241,10 @@ function snake(){
    return
   }
   const gain=w.ends[2]>time&&!f.dropped?2:1;
-  if(w===me){if(!f.dropped)add(gain);hub.clack();fiveAudio.pop(f.k||0)}
+  if(w===me){hub.clack();fiveAudio.pop(f.k||0)}
   if(f.dropped||f.star)discard(w,f,i);
   else Object.assign(f,food());
-  for(let j=0;j<gain;j++)w.body.push({...w.body.at(-1)})
+  reward(w,gain,!f.dropped)
  }
  // Resolve overlapping magnets before moving any food. Pickup checks stay independent.
  const pulls=new Map();
@@ -2673,7 +2682,7 @@ function snake(){
   const extra=rank>3;
   c.save();
   box(8,52,109,extra?91:73,lagoon?'#143849ad':'#030e20bf',10);
-  label('길이 순위',43,68,11,'#b0c5d9');
+  label('길이 '+rank+'위 / '+list.length+'명',62,68,11,rank===1?gold:'#cbe6ff');
   function entry(w,n,y){
    if(n===1)crown(20,y-4,.91);else label(n,20,y,10,'#adbed6');
    c.fillStyle=w===me?mint:n===1?gold:white;c.font='600 10px system-ui';c.textAlign='left';c.fillText(w.name,31,y,55);
@@ -2702,14 +2711,34 @@ function snake(){
   themes.before(info);
   if(state==='pause'){
    const details=document.createElement('details'),title=document.createElement('summary');
-   title.textContent='전체 순위 · 현재 길이';details.append(title);details.className='snakeRanks';
-   ranking().forEach((w,i)=>{
-    const row=document.createElement('div');row.textContent=(i===0?'👑 ':i+1+'위　')+marked(w)+(w===me?' (나)':'');
-    if(w===me)row.style.color=mint;
-    const n=document.createElement('b');n.textContent=w.body.length;row.append(n);details.append(row)
-   });
+   title.textContent='이번 판 순위 보기';details.append(title);details.className='snakeRanks';
+   const sort=document.createElement('select');
+   sort.setAttribute('aria-label','순위 기준');
+   for(const s of ['현재 길이 · 왕관 기준','누적 점수','킬 수'])sort.add(new Option(s));
+   const rows=document.createElement('section');
+   details.append(sort,rows);
+   function standings(){
+    const value=[w=>w.body.length,pointsOf,w=>w.kills][sort.selectedIndex];
+    const list=ranking().slice().sort((a,b)=>value(b)-value(a));
+    rows.replaceChildren();
+    function row(cells,self){
+     const line=document.createElement('div');
+     if(self)line.style.color=mint;
+     for(const cell of cells){
+      const span=document.createElement('span');span.textContent=cell;line.append(span)
+     }
+     rows.append(line)
+    }
+    row(['순위','이름','길이','점수','킬']);
+    let rank=1;
+    list.forEach((w,i)=>{
+     if(!sort.selectedIndex||i&&value(w)!==value(list[i-1]))rank=i+1;
+     row([rank,w===me?'나 · '+w.name:w.name,w.body.length,pointsOf(w),w.kills],w===me)
+    })
+   }
+   sort.onchange=standings;standings();
    const tips=document.createElement('p');
-   tips.textContent='얼굴 구슬 +10~120 · 왕관 2배 · 🔥 2킬부터 현상금 · 🎯 복수 +30 · 미니맵 금빛 지역은 구슬당 +3';
+   tips.textContent='왕관은 현재 길이 순위예요. 가속하면 길이만 줄고 점수는 유지돼요. 가속 구슬은 길이만 회복해요. 킬은 따로 집계하고 복수하면 30점을 얻어요.';
    go.before(tips,details);return
   }
   const field=document.createElement('label'),input=document.createElement('input');
@@ -2773,7 +2802,7 @@ function snake(){
    if(e.target.closest('button')&&skin===12){pattern=8;localStorage.tailPattern=pattern}
    refresh();draw()
   });showBody(false);refresh();
-  a.querySelector('p:last-of-type').textContent=state==='over'?'같은 맵의 먼 곳에서 부활 · 출발 후 3초 보호':'길이로 순위 결정 · 1위는 왕관 · 일시정지로 전체 순위';
+  a.querySelector('p:last-of-type').textContent=state==='over'?'같은 맵의 먼 곳에서 부활 · 출발 후 3초 보호':'왕관은 길이 1위 · 일시정지에서 길이·점수·킬 순위 확인';
   if(state==='over'){
    go.textContent='랜덤 부활';
    const watch=document.createElement('button');watch.textContent='1위 관전';go.before(watch);
@@ -2786,9 +2815,17 @@ function snake(){
    options.className='reviveOptions';options.append(...article.children);article.append(options,go);
   go.onclick=()=>{commit();if(state==='over')revive();panel('play');draw()}
  }
- return {snakePanel,exitWatch(){if(!watching)return false;watching=false;end(death.reason);return true},waiting:()=>!started,rankBadge(){
-  const rank=order.indexOf(me)+1;
-  if(rank)label(rank+'위 / '+order.length,180,27,13,rank===1?gold:white)
+ return {snakePanel,exitWatch(){if(!watching)return false;watching=false;end(death.reason);return true},waiting:()=>!started,tailHud(){
+  c.save();c.textAlign='center';
+  const stat=(x,title,value,color)=>{
+   c.font='600 10px system-ui';c.fillStyle='#c2d5ea';c.fillText(title,x,13);
+   c.font='bold 17px system-ui';c.fillStyle=color;c.fillText(value,x,34,109)
+  };
+  stat(60,'누적 점수',score+'점',mint);
+  stat(180,'이번 생',me.kills+'킬','#ffac83');
+  stat(300,'최고 점수',high+'점',gold);
+  for(const x of [120,240])box(x,9,1,24,'#ffffff26');
+  c.restore()
  },down(x,y){if(watching){watching=false;end(death.reason);return}stick={x,y,len:0}},move,up(){stick=null},cancel(){stick=null;releaseBoost()},
  tick(dt){
  if(!started)return;
