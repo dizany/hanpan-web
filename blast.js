@@ -164,13 +164,14 @@ function step(dt){
  clock+=dt;
  if(!run||state!=='play')return;
  if(run.mode===1){
+  const seconds=Math.ceil(run.timeLeft);
   run.timeLeft=Math.max(0,run.timeLeft-dt);
   if(run.timeLeft===0){
    if(run.score>(d.timedBest||0))d.timedBest=run.score;
    save();sfx(220,85,.35,'sawtooth',.07);hub.buzz?.(40);
    state='over';renderHud();renderSheet();return;
   }
-  renderHud();
+  if(seconds!==Math.ceil(run.timeLeft))renderHud();
  }
  if(run.shake>0)run.shake=Math.max(0,run.shake-dt);
  for(let i=run.parts.length-1;i>=0;i--){
@@ -350,10 +351,18 @@ function renderSheet(){
  };
 }
 
+let lastPaint=-Infinity;
 function frame(now){
+ if(state==='closed')return;
+ if(hiddenPause||!window.hanpanFrame(frame,now,state==='title'?'preview':state)){
+  if(hiddenPause||state==='pause'||document.hidden)last=now;
+  raf=requestAnimationFrame(frame);return
+ }
  const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+ // Keep the simulation clock running while the board is still.
+ const moving=state!=='play'||!run||run.parts.length||run.shake||drag||hoverPos||run.beams.length||run.texts.length;
  if(!hiddenPause)step(dt);
- draw();
+ if(moving||now-lastPaint>=95){draw();lastPaint=now}
  if(state!=='closed')raf=requestAnimationFrame(frame);
 }
 function onPause(){if(!el)return;hiddenPause=true;drag=null;persistRun();ac?.suspend?.().catch(()=>{});if(state==='play'){state='pause';renderSheet()}}

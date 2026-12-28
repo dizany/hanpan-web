@@ -1827,7 +1827,8 @@ function startKaiju(view,exit,classic){
   }
  }
  function run(now){
-  if(session&&session.isPreview&&now-prev<48){frame=requestAnimationFrame(run);return}
+ if(!window.hanpanFrame(run,now,paused?'pause':session?.isPreview?'preview':'play')){frame=requestAnimationFrame(run);return}
+
   if(!paused&&session)session.update(Math.min(.1,(now-prev)/1000));
   prev=now;frame=requestAnimationFrame(run)
  }

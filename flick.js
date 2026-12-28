@@ -327,6 +327,7 @@ function shoot(p,vx,vy){
     flickStatus('돌이 멈추면 차례가 바뀝니다.');
     let prior=0,acc=0;
     function frame(time){
+ if(!window.hanpanFrame(frame,time,'play')){animation=requestAnimationFrame(frame);return}
         const lastStone=g.board.some(p=>Math.hypot(p.vx,p.vy)>1&&Math.min(p.x,p.y,arena-p.x,arenaHeight-p.y)<65&&!g.board.some(q=>q!==p&&q.s===p.s));
         if(lastStone){
             slowMoGlow=Math.min(1,slowMoGlow+.12);

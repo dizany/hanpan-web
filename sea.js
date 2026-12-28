@@ -307,6 +307,7 @@ function sail(n){
     }
     function render(now){
         if(screen!=='pirate'||voyage!==s)return;
+ if(!window.hanpanFrame(render,now,'play')){seaFrame=requestAnimationFrame(render);return}
         const dt=Math.min(.05,Math.max(0,(now-lastTs)/1000));lastTs=now;
         let moving=false;
         if(Math.abs(s.vel)>.005){

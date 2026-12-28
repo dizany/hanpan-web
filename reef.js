@@ -525,7 +525,7 @@ function fish(i,x,y,r,dir=1,tilt=0,form=0,active=false,phase=0,bite=0,motion=nul
   const sway=(whale?48:eel?61:34)*(.53+pace*.49);
   const curl=turn*49+(motion?.pitch||0)*19;
   // Keep the head steady. Join successive spine segments at their exact endpoints.
-  const n=r<12?4:r>70?20:8,end=eel?160:140,step=end/n;
+  const n=r<12?4:r>70?20:window.hanpanReduced&&r<32?6:8,end=eel?160:140,step=end/n;
   const bend=u=>u*u*sway*Math.sin(beat-u*(eel?7:whale?2.6:3.7))+curl*u*(2-u);
   if(!whale&&!eel)g.scale(1-.042*(1-Math.cos(beat*2)),1);
   // Overlap by one physical pixel without stretching the texture on each strip.
@@ -550,10 +550,15 @@ function fish(i,x,y,r,dir=1,tilt=0,form=0,active=false,phase=0,bite=0,motion=nul
  }
  g.restore()
 }
+let water;
 function ocean(z,scroll,bottom=H,depth=0){
  const bgIdx=Math.min(2,z===3?0:z);
  const bg=rfBgs[bgIdx];
- g.fillStyle=fade(0,H,...[['#1fa6c4','#065a8a','#031d42'],['#165d85','#0a2b52','#04102b'],['#111e52','#081033','#020518'],['#2380be','#0a3c74','#02112f']][z]);
+ if(!water||water.g!==g||water.z!==z||water.H!==H){
+  water={g,z,H,light:fade(0,H*.78,z===2?'#68dfff18':'#98fff422','#68fff400'),
+   base:fade(0,H,...[['#1fa6c4','#065a8a','#031d42'],['#165d85','#0a2b52','#04102b'],['#111e52','#081033','#020518'],['#2380be','#0a3c74','#02112f']][z])};
+ }
+ g.fillStyle=water.base;
  g.fillRect(0,0,W,H);
  if(bg.complete&&bg.naturalWidth>0){
   const aspect=bg.naturalWidth/bg.naturalHeight;
@@ -568,16 +573,15 @@ function ocean(z,scroll,bottom=H,depth=0){
  }
  // Animated caustic shimmer bands drifting across upper water column
  g.save();g.globalCompositeOperation='screen';
- for(let j=0;j<8;j++){
+ for(let j=0;j<8;j+=window.hanpanReduced?2:1){
   const x0=(j*W/6+Math.sin(t*.38+j*1.7)*38-scroll*.08)%W;
-  const col=z===2?'#68dfff18':'#98fff422';
-  path(fade(0,H*.78,col,'#68fff400'),[x0,0],[x0+34,0],[x0-92,H*.8],[x0-220,H*.8]);
+  path(water.light,[x0,0],[x0+34,0],[x0-92,H*.8],[x0-220,H*.8]);
  }
  g.restore();
  if(z===2){
   g.fillStyle='#00051c40';g.fillRect(0,0,W,H)
  }
- const detail=window.hanpanQuality??1;
+ const detail=window.hanpanReduced?0:(window.hanpanQuality??1);
  for(let j=0;j<12+detail*10;j++){
   const x=((j*89-scroll*.32)%W+W)%W,y=bottom+4;
   const h=19+j%6*7,lean=9*Math.sin(t*1.6+j*.73);
@@ -589,7 +593,7 @@ function ocean(z,scroll,bottom=H,depth=0){
   oval(x,y,15+9*Math.cos(t+j),1.2,'#abffff1c',.13*Math.cos(t+j))
  }
  // Glossy bubbles & bioluminescent marine snow
- for(let j=0;j<58;j++){
+ for(let j=0;j<(detail?58:26);j++){
   const x=((j*137-scroll*.22)%W+W)%W,y=H-(j*43+depth*.38+t*(10+j%12))%H;
   const rad=1+j%3.5;
   oval(x,y,rad,rad,z===2&&j%3===0?'#7df9ff66':'#c9ffff38');
@@ -1397,6 +1401,21 @@ function drawWild(a,X,Y,z){
  }
 }
 
+function growth(a){return Math.sqrt(cl((a.r*a.unit-11)/989,0,1))}
+function drive(a,dt,held){
+ const mass=growth(a);
+ if(a.st>.36)a.tired=false;
+ const fast=held&&!a.tired;
+ const duration=1/.37+(5-1/.37)*mass;
+ const recovery=(.26+.035*d.up[1]+(a.form===1?.14:0))*(a.perk==='rest'?1.2:1)*(1+.3*mass);
+ a.st=cl(a.st+dt*(fast?-1/duration:recovery),0,1);
+ if(a.st<1e-8){a.st=0;a.tired=true}
+ if(fast)a.grab=0;
+ const cruise=229.25-(a.r-11)*.08;
+ const burst=(229.25*2.15+230*mass)*(a.perk==='dash'?1.1:1);
+ const speed=(a.grab>a.age?.35:1)*(fast?burst:cruise*(a.tired?.68:1))*(a.form===1?1.25:1)*(a.stun?0:1);
+ return {fast,speed}
+}
 function step(dt){
  const a=run;
  if(a.transition>0){
@@ -1422,12 +1441,7 @@ function step(dt){
  if(!a.timer&&!a.fever)a.chain=0;
  if(mode===1&&Math.floor(a.age)>Math.floor(a.age-dt))a.score+=5;
  if(mode<2&&a.form&&a.form!==d.last){d.last=a.form;save()}
- if(a.st>.36)a.tired=false;
- const fast=dash!=null&&!a.tired;
- a.st=cl(a.st+dt*(fast?-.37:(.26+.035*d.up[1]+(a.form===1?.14:0))*(a.perk==='rest'?1.2:1)),0,1);
- if(!a.st)a.tired=true;
- if(fast)a.grab=0;
- const speed=(a.grab>a.age?.35:1)*(232-a.r*.25)*(fast?(a.perk==='dash'?2.365:2.15):a.tired?.68:1)*(a.form===1?1.25:1)*(a.stun?0:1);
+ const {fast,speed}=drive(a,dt,dash!=null);
  const blend=1-Math.exp(-dt*(a.perk==='turn'?20:16)/(1+a.r*.012));
  a.vx+=((stick?.u||0)*speed-a.vx)*blend;a.vy+=((stick?.v||0)*speed-a.vy)*blend;
  if(Math.abs(a.vx)>6)a.dir=Math.sign(a.vx);
@@ -1483,8 +1497,17 @@ function step(dt){
  const pack=!a.z&&!cover&&!a.fever&&a.guard<1?a.fish
   .filter(f=>(f.i===6||f.i===25)&&f.r>a.r*1.1&&(a.age<(f.until||0)||a.age>=(f.rest||0)))
   .sort((f,h)=>Math.hypot(f.x-a.x,f.y-a.y)-Math.hypot(h.x-a.x,h.y-a.y)).slice(0,2):[];
+ const frameDt=dt;
  for(const e of [...a.fish]){
   const i=e.i,boss=king(i);
+  // Accumulate simulation time only for distant, unengaged swimmers.
+  const dt=frameDt+(e.deferred||0);
+  const off=Math.abs((e.x-a.x)*a.zoom-a.look)-W*.5-e.r*a.zoom;
+  if(!boss&&!e.event&&!(a.age<e.until||a.age<e.keep||a.age<e.bounce)&&
+     off>90&&off<410&&Math.abs(e.x-a.x)>e.r+a.r+140&&dt<.09){
+   e.deferred=dt;continue
+  }
+  e.deferred=0;
   const oldDir=e.dir;
   const pulse=Math.sin(a.age*2+e.p);
   const band=tier(e.r,a.r);
@@ -1637,7 +1660,11 @@ function drawWake(a,X,Y,r){
  if(b<.015&&!a.wake.length)return;
  g.save();g.lineCap='round';
  const hue=a.fever?'#ffd341':'#50faff';
- const age=a.age-a.surge;
+ const age=a.age-a.surge,mass=growth(a);
+ if(mass>.45&&age<.5){
+  g.globalAlpha=(1-age*2)*mass*.65;
+  ring(W/2-a.look,Y(a.y),r+age*340,'#cbffff',4*mass)
+ }
  if(age<.34){
   g.globalAlpha=1-age/.34;
   ring((W/2-a.look),Y(a.y),r+age*210,hue,3)
@@ -1646,11 +1673,11 @@ function drawWake(a,X,Y,r){
  for(let i=1;i<a.wake.length;i++){
   const p=a.wake[i],q=a.wake[i-1],x=X(p.x),y=Y(p.y);
   const f=1-(a.age-p.at)/.48;
-  g.globalAlpha=f*.4;g.lineWidth=(r+10)*f;g.strokeStyle=hue;
+  g.globalAlpha=f*.4;g.lineWidth=(r+10+mass*8)*f;g.strokeStyle=hue;
   g.beginPath();g.moveTo(x,y);g.lineTo(X(q.x),Y(q.y));g.stroke();
   g.globalAlpha=f*.86;g.lineWidth=3*f;g.strokeStyle='#eeffff';g.stroke();
   const k=p.at*115;
-  ring(x+Math.sin(k)*(r+13),y+Math.cos(k)*(r+13)-(1-f)*18,1.4+2*Math.sin(k*2)**2,'#bdffff',1.3)
+  if(!window.hanpanReduced||i%2)ring(x+Math.sin(k)*(r+13),y+Math.cos(k)*(r+13)-(1-f)*18,1.4+2*Math.sin(k*2)**2,'#bdffff',1.3)
  }
  g.translate((W/2-a.look),Y(a.y));g.rotate(Math.atan2(a.vy,a.vx));
  g.globalAlpha=b;glow(0,0,r+20,hue);
@@ -1978,7 +2005,11 @@ function play(){
  }
  const b=ui.querySelector('.dash');
  if(b){
-  b.style.background='radial-gradient(circle,#06427a 58%,transparent 60%),conic-gradient('+(a.tired?'#ff6363':'#68ffeb')+' '+a.st*360+'deg,#001b44 0deg)';
+  const level=Math.round(a.st*120)*3,style=String(a.tired)+level;
+  if(b.dataset.level!==style){
+   b.dataset.level=style;
+   b.style.background='radial-gradient(circle,#06427a 58%,transparent 60%),conic-gradient('+(a.tired?'#ff6363':'#68ffeb')+' '+level+'deg,#001b44 0deg)';
+  }
   const caption=a.tired?'회복':a.boosting?'가속 중':'대시';
   if(b.textContent!==caption)b.textContent=caption;
  }
@@ -2083,7 +2114,7 @@ function show(next){
   line('빈 하트는 잃은 체력, 파란 고리는 보호 시간이에요. 마지막 하트에서는 회복 가능한 보물이 초록색으로 빛나요. 보스 체력은 한 칸이며 아래 선은 공격과 약점 시간을 알려줘요.');
   line('대왕고래의 파동은 대시로 통과하고, 메갈로돈은 두 번 돌진하니 방향을 바꿔 피하세요. 크라켄의 붉은 원 밖으로 이동하세요.');
   line('입으로 먹이를 잡고, 왕관 보스의 돌진을 피한 뒤 목표 크기에서 빛나는 꼬리를 물어요.<br>지도 ◆ 보물 · ♛ 보스 · ▲ 위로 돌아가기 · ▼ 아래 절벽<br>고래 옆 황금 가오리를 찾아보세요. 한 판에 한 번 80% 크기로 부활할 수 있어요.');
-  line('왼쪽을 누르고 밀어 이동 · 오른쪽 대시를 길게 눌러 가속<br>민트색 ● 먹이 · 빨간 ▲ 위험 · 하늘색 ○ 먹을 수 없는 온순한 생물<br>6연속 사냥하면 피버 6초 · 체력 +1<br>처음 10마리로 진화가 결정돼요. 같은 수면 민첩 → 포식 → 방어 순서예요.');
+  line('왼쪽을 누르고 밀어 이동 · 오른쪽 대시를 길게 눌러 가속<br>커질수록 대시가 빨라지고 최대 5초까지 지속돼요<br>민트색 ● 먹이 · 빨간 ▲ 위험 · 하늘색 ○ 먹을 수 없는 온순한 생물<br>6연속 사냥하면 피버 6초 · 체력 +1<br>처음 10마리로 진화가 결정돼요. 같은 수면 민첩 → 포식 → 방어 순서예요.');
   line('새우·플랑크톤 → 물살 날개　｜　물고기 → 칼날 턱<br>성게·해파리 → 7초마다 가시 반격　｜　노랑은 크기 차이 10% 이내의 경쟁자예요.<br>뒤에서 먹기 · 정면은 튕김 · 측면 대시 두 번 (칼날 턱은 한 번) · 뒤를 잡히면 피해');
   line('내 길이의 ¼ 이하인 먹이는 점수와 진주만 얻고 성장하지 않아요. 45% 이상이면 성장량이 온전히 적용돼요.<br>해역별 성장 한도　40cm → 70cm → 105cm → 2.1m → 4.5m → 18m<br>이전 해역으로 돌아가도 몸길이는 유지돼요.')
   line('위로 갈수록 시야가 넓어져요. 아래 화살표를 따라 35cm, 60cm, 90cm에 절벽으로 내려가세요.<br>외해부터 오른쪽으로 이동하세요. 1.8m에 상어 해역, 3.8m에 고래 대양으로 갈 수 있어요. 10m가 되면 대왕고래의 빛나는 꼬리를 노리세요. 최대 18m까지 성장하고 이후에도 점수와 진주는 계속 모여요.<br>심해에서 등불아귀를 먹으면 10초 동안 시야가 넓어져요.')
@@ -2157,6 +2188,11 @@ function resize(){
  if(['pause','end'].includes(state)&&run)play()
 }
 function frame(now){
+ if(state==='closed')return;
+ if(hiddenPause||!window.hanpanFrame(frame,now,state==='title'?'preview':state)){
+  if(hiddenPause||state==='pause'||document.hidden)last=now;
+  raf=requestAnimationFrame(frame);return
+ }
  const dt=cl((now-last)/1000,0,.05);last=now;
  const active=!hiddenPause&&!document.hidden;
  if(active&&state!=='pause')t+=dt;

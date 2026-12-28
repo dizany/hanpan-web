@@ -595,6 +595,11 @@ function renderSheet(){
 }
 
 function frame(now){
+ if(state==='closed')return;
+ if(hiddenPause||!window.hanpanFrame(frame,now,state==='title'?'preview':state)){
+  if(hiddenPause||state==='pause'||document.hidden)last=now;
+  raf=requestAnimationFrame(frame);return
+ }
  const dt=Math.min(.04,Math.max(0,(now-last)/1000));last=now;
  if(!hiddenPause)step(dt);
  draw();

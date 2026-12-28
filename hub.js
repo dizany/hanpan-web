@@ -5,6 +5,39 @@ function quality(n){
 }
 quality(Number(localStorage.getItem('hanpan.quality')??1));
 window.hanpanDpr=(cap,ratio)=>Math.min([1.25,Math.min(cap,2.5),Math.max(cap,3)][window.hanpanQuality],ratio);
+// Each game keeps its own cancellable RAF. Pace only active game loops, never
+// browser callbacks, clocks or inputs. Carry deadlines forward on 90/120 Hz panels.
+const pacing=new WeakMap();
+let away=false,revision=0;
+function background(value){away=value;revision++}
+window.addEventListener('hanpanPause',()=>background(true));
+window.addEventListener('hanpanResume',()=>background(false));
+window.addEventListener('focus',()=>background(false));
+document.addEventListener('visibilitychange',()=>background(document.hidden));
+window.addEventListener('resize',()=>revision++);
+const batteryKey='hanpan.powerSave';
+let battery=localStorage.getItem(batteryKey)==='1';
+window.hanpanFrame=(loop,now,mode='play')=>{
+ if(away||document.hidden)return false;
+ let f=pacing.get(loop);
+ if(!f||f.revision!==revision||f.mode!==mode||(mode!=='pause'&&now-f.last>500)){
+  f={revision,mode,last:now,next:now,late:0,until:0};
+  pacing.set(loop,f)
+ }else if(mode==='pause')return false;
+ if(now+.65<f.next)return false;
+ const elapsed=now-f.last;
+ if(mode==='play'&&!battery&&now>=f.until){
+  // Require sustained slow delivery. A single load or GC spike is not heat.
+  f.late=Math.max(0,f.late+(elapsed>24?Math.min(65,elapsed):-elapsed*1.5));
+  if(f.late>=1400){f.until=now+15000;f.late=0}
+ }
+ const reduced=battery||now<f.until;
+ window.hanpanReduced=reduced;
+ const period=1000/(mode==='preview'?15:reduced?30:60);
+ f.next=now-f.next>=period?now+period:f.next+period;
+ f.last=now;
+ return true
+};
 const read=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}};
 const key='hanpan.hub.6',d={fav:[],recent:[],stats:{},eyes:{},ears:{},dice:Array(6).fill(0),quad:0,...read(key)};
 const write=()=>{try{localStorage.setItem(key,JSON.stringify(d))}catch{}};
@@ -228,8 +261,12 @@ function settings(){
  ];
  sheet('환경 설정',
   '<label class="setRow"><span><b>그래픽 품질</b><small>다음 게임부터 적용됩니다</small></span><select id="renderQuality"><option>저사양</option><option>표준</option><option>고품질</option></select></label>'+
+  '<label class="setRow"><span><b>절전 모드 · 30 FPS</b><small>끄면 최대 60 FPS · 느려지면 자동으로 부하를 낮춰요</small></span><input id="powerSave" type="checkbox"></label>'+
   '<div class="setList">'+items.map(([k,name,sub])=>`<label class="setRow"><span><b>${name}</b><small>${sub}</small></span><input type="checkbox" ${d[k]?'checked':''} onchange="hub.toggle('${k}')"></label>`).join('')+'</div>'+
   '<p class="setNote">감각 도전의 문제 음은 계속 들려요. 각 게임 안에서 따로 끈 소리와 진동 설정은 그대로 유지돼요.</p>')
+ const saver=document.getElementById('powerSave');
+ saver.checked=battery;
+ saver.onchange=()=>{battery=saver.checked;revision++;localStorage.setItem(batteryKey,battery?'1':'0');buzz(8)};
  const select=document.getElementById('renderQuality');
  select.selectedIndex=window.hanpanQuality;
  select.onchange=()=>{quality(select.selectedIndex);localStorage.setItem('hanpan.quality',String(select.selectedIndex));buzz(8)}

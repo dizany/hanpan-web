@@ -326,6 +326,7 @@ const eye=(()=>{
                 };
                 const t0=performance.now(),scoreEl=actions.querySelector('#eyeRollScore');
                 const animLoop=now=>{
+ if(!window.hanpanFrame(animLoop,now,'play')){animRaf=requestAnimationFrame(animLoop);return}
                     const u=Math.min(1,(now-t0)/460);
                     if(scoreEl)scoreEl.textContent=fmt(a.score*(1-Math.pow(1-u,3)))+'%';
                     if(k===1)pizzaGap=8*(1-Math.pow(1-u,3));
@@ -354,7 +355,7 @@ const eye=(()=>{
                 const shownAt=performance.now();marbleStart=shownAt;show=true;ok.disabled=true;eyeSfx.snap();
                 const tickRing=()=>{
                     if(!show||done)return;
-                    draw();
+                    if(window.hanpanFrame(tickRing,performance.now()))draw();
                     if(performance.now()-shownAt<1000)frame=requestAnimationFrame(tickRing);
                 };
                 tickRing();
@@ -383,7 +384,7 @@ const eye=(()=>{
             ok.onpointerdown=e=>{
                 if(!e.isPrimary)return;e.preventDefault();
                 ok.setPointerCapture(e.pointerId);startTime=performance.now();pouring=true;
-                function flow(){fill();frame=requestAnimationFrame(flow)}
+                function flow(){if(window.hanpanFrame(flow,performance.now()))fill();frame=requestAnimationFrame(flow)}
                 flow();
             };
             ok.onpointerup=e=>{if(e.isPrimary&&startTime){pouring=false;fill();submit()}};

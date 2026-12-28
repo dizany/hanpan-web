@@ -373,6 +373,7 @@ function paint(){
 }
 function loop(now){
  if(!root)return;
+ if(!window.hanpanFrame(loop,now,'play')){raf=requestAnimationFrame(loop);return}
  if(mode==='play'){
    blend();
    let elapsed=Math.min(90,Math.max(0,now-last));

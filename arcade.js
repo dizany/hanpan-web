@@ -748,6 +748,7 @@ function miniStart(k,replay){
  }
  function frame(now){
   if(screen!=='mini'||mini!==s)return;
+ if(!window.hanpanFrame(frame,now,'play')){miniFrame=requestAnimationFrame(frame);return}
   const rawDt=Math.min(.06,(now-(last||now))/1000);acc+=rawDt;last=now;
   while(acc>=1/120&&s.phase!=='end'){time+=1/120;acc-=1/120;if(k===0)race(1/120);if(k===1)parking(1/120)}
   if(k===2&&s.phase==='pause'&&s.turn%5!==4&&time-shot.at>1.55){s.turn++;reset()}

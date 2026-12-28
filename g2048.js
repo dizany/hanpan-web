@@ -360,10 +360,18 @@ function renderSheet(){
  };
 }
 
+let lastPaint=-Infinity;
 function frame(now){
+ if(state==='closed')return;
+ if(hiddenPause||!window.hanpanFrame(frame,now,state==='title'?'preview':state)){
+  if(hiddenPause||state==='pause'||document.hidden)last=now;
+  raf=requestAnimationFrame(frame);return
+ }
  const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+ // Keep the simulation clock running while the board is still.
+ const moving=state!=='play'||!run||run.parts.length||run.shake||run.animT<1||run.texts.length;
  if(!hiddenPause)step(dt);
- draw();
+ if(moving||now-lastPaint>=95){draw();lastPaint=now}
  if(state!=='closed')raf=requestAnimationFrame(frame);
 }
 function onKey(e){

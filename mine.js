@@ -305,10 +305,18 @@ function cellFromEvent(e){
  if(r<0||r>=run.rows||c<0||c>=run.cols)return null;
  return {r,c};
 }
+let lastPaint=-Infinity;
 function frame(now){
+ if(state==='closed')return;
+ if(hiddenPause||!window.hanpanFrame(frame,now,state==='title'?'preview':state)){
+  if(hiddenPause||state==='pause'||document.hidden)last=now;
+  raf=requestAnimationFrame(frame);return
+ }
  const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+ // Keep the simulation clock running while the board is still.
+ const moving=state!=='play'||!run||run.parts.length||run.shake||pressInfo||run.anim.some(t=>t>0);
  if(!hiddenPause)step(dt);
- draw();
+ if(moving||now-lastPaint>=95){draw();lastPaint=now}
  if(state!=='closed')raf=requestAnimationFrame(frame);
 }
 function onPause(){if(!el)return;hiddenPause=true;clearTimeout(pressTimer);pressInfo=null;persistRun();ac?.suspend?.().catch(()=>{});if(state==='play'){state='pause';renderSheet()}}

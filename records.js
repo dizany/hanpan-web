@@ -628,6 +628,7 @@ function playRecord(mode){
         }
     }
     function loop(now){
+ if(!window.hanpanFrame(loop,now,'play')){frame=requestAnimationFrame(loop);return}
         let dt=Math.min(.06,(now-last)/1000);last=now;
         if(phase==='running'){
             while(dt>0&&phase==='running'){const tick=Math.min(dt,1/120);step(tick);capture(tick);dt-=tick;}

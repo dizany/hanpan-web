@@ -2237,6 +2237,7 @@ function draw(){
 
 let last=0,acc=0;
 function loop(now){
+ if(!window.hanpanFrame(loop,now,mode==='play'?'play':'pause')){raf=requestAnimationFrame(loop);return}
  if(mode==='play'){
  acc+=Math.min(65,now-last);
  while(acc>=1000/60&&mode==='play'){step();acc-=1000/60}

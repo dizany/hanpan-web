@@ -1481,7 +1481,7 @@ function play(i,round=0,mode=0,free=false,slow=false,choice=-1){
    light(180,357,216+flicker,'#ff6319ad');
    c.drawImage(hearth,0,0,360,500);
 
-   if(t-lastHeat>=(window.hanpanQuality===0?.052:.032)){burn();lastHeat=t}
+   if(t-lastHeat>=(window.hanpanReduced||window.hanpanQuality===0?.052:.032)){burn();lastHeat=t}
    c.save();c.globalCompositeOperation='lighter';
    light(180,319,148+flicker+power*35,'#ff5e147a');
    const h=278+power*56;
@@ -1728,6 +1728,7 @@ function play(i,round=0,mode=0,free=false,slow=false,choice=-1){
  let celebrated=false,last=performance.now();
  function loop(now){
   if(token!==version)return;
+ if(!window.hanpanFrame(loop,now,'play')){frame=requestAnimationFrame(loop);return}
   if(away||document.hidden){last=now;frame=requestAnimationFrame(loop);return}
   const dt=Math.min(.05,Math.max(0,(now-last)/1000))*(slow?.34:1);last=now;t+=dt;
   if(!done||i===5)for(let left=dt;left>0;left-=.01)tick(Math.min(.01,left));

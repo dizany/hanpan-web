@@ -243,6 +243,7 @@ const sense=(()=>{
         const data=analyser?new Uint8Array(analyser.frequencyBinCount):null;
         const tick=()=>{
             if(activeToneBtn<0||!analyser){eqRaf=0;return;}
+ if(!window.hanpanFrame(tick,performance.now(),'preview')){eqRaf=requestAnimationFrame(tick);return}
             const btns=get('choices')?.children;
             const btn=btns?.[activeToneBtn];
             if(!btn){eqRaf=0;return;}

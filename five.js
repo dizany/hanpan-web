@@ -406,6 +406,7 @@ function open(i){
 window.addEventListener('hanpanPause',()=>{if(root&&phase==='play')panel('pause')});
 document.addEventListener('visibilitychange',()=>{if(root&&document.hidden&&phase==='play')panel('pause')});
 function loop(now){
+ if(!window.hanpanFrame(loop,now,phase==='play'?'play':'pause')){raf=requestAnimationFrame(loop);return}
  let dt=Math.min(id===5?.15:.06,Math.max(0,(now-last)/1000));last=now;
  if(phase==='play'){
  if(!game.waiting?.())time+=dt;

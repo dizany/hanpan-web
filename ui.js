@@ -282,6 +282,7 @@ function render(note=''){
             cancelAnimationFrame(boardAnim);
             const tick=()=>{
                 if(screen!=='play'||g?.kind!=='j')return;
+ if(!window.hanpanFrame(tick,performance.now(),'play')){boardAnim=requestAnimationFrame(tick);return}
                 draw();
                 if(janggiAnim||janggiDust.length)boardAnim=requestAnimationFrame(tick);
             };

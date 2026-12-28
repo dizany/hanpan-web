@@ -116,6 +116,7 @@ function startRpsSpin(){
     rpsState.spinNext=[now0+36,now0+44];
     const loop=t=>{
         if(screen!=='rps'||!rpsState||rpsState.mode!=='random'||rpsState.revealed||rpsState.clashing){rpsSpinRaf=0;return;}
+        if(!window.hanpanFrame(loop,t)){rpsSpinRaf=requestAnimationFrame(loop);return}
         let active=false;
         [0,1].forEach(side=>{
             if(rpsState.choices[side]){
@@ -564,6 +565,7 @@ function launchDice3D(count,onSettled){
     d.simTime=0;
     const step=t=>{
         if(!dice3d||dice3d!==d||screen!=='dice'){return;}
+ if(!window.hanpanFrame(step,t,'play')){d.raf=requestAnimationFrame(step);return}
         const dt=Math.min(.05,Math.max(.004,(t-d.lastT)/1000));d.lastT=t;
         simTime+=dt;d.simTime=simTime;
         if(d.active){
