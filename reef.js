@@ -1344,6 +1344,25 @@ function shallows(a,X,Y,z){
   }
  }
 }
+// Screen-space artwork offsets only. Collision and attack distances stay in world space.
+function backHeight(e,r){
+ if(king(e.i))return r*(e.i===22 ? .53 : .86);
+ if(!cetacean(e.i)&&e.i!==46)return r*.63;
+ const fin=(e.i===16||e.i===59) ? .58 : e.i===46 ? .48 : .23;
+ return r*(fin+.22*Math.abs(Math.sin(e.pitch||0)))
+}
+function foodMark(x,y,kind,small=false){
+ const size=small?2.1:3.2;
+ g.save();g.lineWidth=1.15;g.strokeStyle='#032332e6';g.beginPath();
+ if(kind==='danger'){
+  g.moveTo(x,y-size-1);g.lineTo(x+size+1,y+size);g.lineTo(x-size-1,y+size);g.closePath();
+  g.fillStyle='#ff695f'
+ }else{
+  g.arc(x,y,size,0,TAU);g.fillStyle=kind==='food'?'#52ffc0':'#11364d';
+  if(kind==='neutral')g.strokeStyle='#91d9ff'
+ }
+ g.fill();g.stroke();g.restore()
+}
 function drawWild(a,X,Y,z){
  shallows(a,X,Y,z);
  const m=a.pod;
@@ -1365,7 +1384,11 @@ function drawWild(a,X,Y,z){
  if(s){
   for(const f of s.items){
    const x=X(f.x),y=Y(f.y);
-   if(x>-24&&x<W+24&&y>30&&y<H+20)fish(f.i,x,y,cl(f.cm*z/a.unit*1.32,2,19),f.dir,0,0,false,f.p,0,f)
+   if(x>-24&&x<W+24&&y>30&&y<H+20){
+    const r=cl(f.cm*z/a.unit*1.32,2,19);
+    fish(f.i,x,y,r,f.dir,0,0,false,f.p,0,f);
+    if(mode!==2&&r>=4&&y-r*.6>57)foodMark(x,y-r*.6-4,f.cm/a.unit<a.r*.9?'food':'neutral',true)
+   }
   }
   for(const h of s.hunters||[]){
    const jump=Math.max(0,Math.sin(t*1.4+h.p)-.75)*H*.65;
@@ -1752,6 +1775,7 @@ function play(){
   g.save();g.font='700 '+size+'px system-ui';
   const tw=g.measureText(str).width,bw=tw+12,bh=size+7;
   let bx=cl(cx-bw/2,4,W-bw-4),by=cl(cy-bh/2,53,H-bh-22);
+  if(by<sonarBox.y+sonarBox.h&&bx+bw>sonarBox.x&&bx+bw-sonarBox.x<36)bx=sonarBox.x-bw-4;
   let box={x:bx,y:by,w:bw,h:bh};
   if(labelBoxes.some(b=>overlaps(box,b))){
    box={x:bx,y:by+bh+4,w:bw,h:bh};
@@ -1766,7 +1790,7 @@ function play(){
  const labels=[];
  for(const e of ordered){
   const x=X(e.x),r=Math.max(3,e.r*z);
-  const sy=Y(e.y);
+  const sy=Y(e.y),back=backHeight(e,r);
   if(x<-r||x>W+r||sy<50-r||sy>H+r){
    if(mode===2||peaceful(e.i))continue;
    let u=cl(x,42,W-42),v=cl(sy,68,H-28);
@@ -1782,9 +1806,9 @@ function play(){
   }
   if(king(e.i)){
    if(e.phase==='aim'){
-    labels.push({p:0,s:e.i===22?'파동 · 대시로 통과':(attacks[e.i]||'돌진')+(e.second?' ②':' 예고'),x:cl(x,70,W-70),y:cl(sy+r+16,94,H-42),sz:12,fg:'#ffd089',bg:'#4a1e0ed8',st:'#ff914d88'});
+    labels.push({p:0,s:e.i===22?'파동 · 대시로 통과':(attacks[e.i]||'돌진')+(e.second?' ②':' 예고'),x:cl(x,70,W-70),y:cl(sy+(cetacean(e.i)?r*.39:r)+16,94,H-42),sz:12,fg:'#ffd089',bg:'#4a1e0ed8',st:'#ff914d88'});
    }
-   if(e.phase==='weak'&&e.can)labels.push({p:0,s:'빛나는 약점 공격!',x:cl(x,78,W-78),y:cl(sy+r+19,94,H-39),sz:12,fg:'#9cffdd',bg:'#0b3c37dc',st:'#58ffc799'});
+   if(e.phase==='weak'&&e.can)labels.push({p:0,s:'빛나는 약점 공격!',x:cl(x,78,W-78),y:cl(sy+(cetacean(e.i)?r*.39:r)+19,94,H-39),sz:12,fg:'#9cffdd',bg:'#0b3c37dc',st:'#58ffc799'});
   }
   if(mode!==2&&!a.z&&!a.hidden&&!e.can&&e.until>a.age)text('!',x,sy+r+16,17,'#ff7654');
   const color=mode===2||peaceful(e.i)&&!e.can?'#a0eaff':king(e.i)&&e.phase!=='weak'?'#ff8060':e.rival?'#ffdb39':e.can?'#80ffc0':'#ff5869';
@@ -1815,14 +1839,24 @@ function play(){
 
   if(mode===2){
    const dist=Math.hypot(x-X(a.x),sy-py);
-   if(dist<W*.3)labels.push({p:1,d:dist,s:species[e.i][0]+' · '+lengthLabel(e.cm),x,y:sy-r*.6-12,sz:12,fg:'#bffff5',bg:'#062c41dd',st:'#88eccc99'});
+   if(dist<W*.3)labels.push({p:1,d:dist,s:species[e.i][0]+' · '+lengthLabel(e.cm),x,y:sy-back-12,sz:12,fg:'#bffff5',bg:'#062c41dd',st:'#88eccc99'});
    continue
   }
+  const neutral=peaceful(e.i)&&!e.can;
+  const marked=!king(e.i)&&!e.rival;
+  const below=marked&&sy-back<75&&sy+back+30<H-22;
+  const side=below?1:-1;
+  if(marked)foodMark(x,sy+side*(back+5),e.can?'food':neutral?'neutral':'danger',r<10);
   if((!e.can||king(e.i)||e.i>=18)&&(!ruler||e===ruler||Math.hypot(x-X(ruler.x),sy-Y(ruler.y))>ruler.r*z+r+36)){
    const lbl=king(e.i)?'왕관 '+species[e.i][0]+' '+lengthLabel(e.cm):e.rival?'대결':e.active?(e.i===7?'방전':'가시'):(e.i>=18?species[e.i][0]+' ':'')+lengthLabel(e.cm);
    const pr=king(e.i)?0:e.rival?1:!e.can?2:3;
    const dist=Math.hypot(x-(W/2-a.look),sy-py);
-   labels.push({p:pr,d:dist,s:lbl,x,y:sy-r-11,sz:11,fg:king(e.i)?'#ffe99a':e.rival?'#ffe87e':e.can?'#c7ffe6':'#ffd2d7',bg:king(e.i)?'#3d1e0ad8':!e.can?'#3b1019c8':'#041d36b8',st:!e.can?'#ff637466':king(e.i)?'#ffc95488':''});
+   const beside=e.i===22&&r>145&&Math.abs(e.yaw??e.dir)>.9;
+   const lx=beside?x-e.dir*r*.33:x;
+   labels.push({p:pr,d:dist,s:lbl,x:lx,y:beside?sy-r*.27-12:sy+side*(back+(marked?19:12)),sz:11,
+    fg:king(e.i)?'#ffe99a':e.rival?'#ffe87e':neutral?'#c9ecff':e.can?'#c7ffe6':'#ffd2d7',
+    bg:king(e.i)||e.rival?'#3d1e0ad8':neutral?'#08283cda':e.can?'#062e27d9':'#3b1019d8',
+    st:king(e.i)||e.rival?'#ffc95488':neutral?'#91d9ff77':e.can?'#52ffc080':'#ff756588'});
   }
  }
  labels.sort((u,v)=>u.p-v.p||(u.d||0)-(v.d||0));
@@ -2049,7 +2083,7 @@ function show(next){
   line('빈 하트는 잃은 체력, 파란 고리는 보호 시간이에요. 마지막 하트에서는 회복 가능한 보물이 초록색으로 빛나요. 보스 체력은 한 칸이며 아래 선은 공격과 약점 시간을 알려줘요.');
   line('대왕고래의 파동은 대시로 통과하고, 메갈로돈은 두 번 돌진하니 방향을 바꿔 피하세요. 크라켄의 붉은 원 밖으로 이동하세요.');
   line('입으로 먹이를 잡고, 왕관 보스의 돌진을 피한 뒤 목표 크기에서 빛나는 꼬리를 물어요.<br>지도 ◆ 보물 · ♛ 보스 · ▲ 위로 돌아가기 · ▼ 아래 절벽<br>고래 옆 황금 가오리를 찾아보세요. 한 판에 한 번 80% 크기로 부활할 수 있어요.');
-  line('왼쪽을 누르고 밀어 이동 · 오른쪽 대시를 길게 눌러 가속<br>초록 원은 먹이, 빨간 원은 위험! 6연속 사냥하면 피버 6초 · 체력 +1<br>처음 10마리로 진화가 결정돼요. 같은 수면 민첩 → 포식 → 방어 순서예요.');
+  line('왼쪽을 누르고 밀어 이동 · 오른쪽 대시를 길게 눌러 가속<br>민트색 ● 먹이 · 빨간 ▲ 위험 · 하늘색 ○ 먹을 수 없는 온순한 생물<br>6연속 사냥하면 피버 6초 · 체력 +1<br>처음 10마리로 진화가 결정돼요. 같은 수면 민첩 → 포식 → 방어 순서예요.');
   line('새우·플랑크톤 → 물살 날개　｜　물고기 → 칼날 턱<br>성게·해파리 → 7초마다 가시 반격　｜　노랑은 크기 차이 10% 이내의 경쟁자예요.<br>뒤에서 먹기 · 정면은 튕김 · 측면 대시 두 번 (칼날 턱은 한 번) · 뒤를 잡히면 피해');
   line('내 길이의 ¼ 이하인 먹이는 점수와 진주만 얻고 성장하지 않아요. 45% 이상이면 성장량이 온전히 적용돼요.<br>해역별 성장 한도　40cm → 70cm → 105cm → 2.1m → 4.5m → 18m<br>이전 해역으로 돌아가도 몸길이는 유지돼요.')
   line('위로 갈수록 시야가 넓어져요. 아래 화살표를 따라 35cm, 60cm, 90cm에 절벽으로 내려가세요.<br>외해부터 오른쪽으로 이동하세요. 1.8m에 상어 해역, 3.8m에 고래 대양으로 갈 수 있어요. 10m가 되면 대왕고래의 빛나는 꼬리를 노리세요. 최대 18m까지 성장하고 이후에도 점수와 진주는 계속 모여요.<br>심해에서 등불아귀를 먹으면 10초 동안 시야가 넓어져요.')
