@@ -749,16 +749,16 @@ function revive(){
  a.r=cm<=130?cm:130+85*(cm-130)/(cm+115);
  const unit=cm/a.r;
  for(const e of a.fish)e.r*=a.unit/unit;
- Object.assign(a,{unit,hp:4,revived:true,guard:6,stun:0,st:1,tired:false,grab:0,vx:0,vy:0,transition:0,y:185,wake:[],rings:[],fever:0});
- tip('부활 · 6초 보호');show('play')
+ Object.assign(a,{unit,revived:true,guard:6,stun:0,st:1,tired:false,grab:0,vx:0,vy:0,transition:0,y:185,wake:[],rings:[],fever:0});
+ changeLife(a,4);tip('부활 · 6초 보호');show('play')
 }
 function expedition(a,dt){
  const x=den(a.x),y=denY(a.z),id=a.z+'-'+x;
  const near=Math.abs(a.x-x)<115&&Math.abs(a.y-y)<66;
  a.den=near&&a.r<85;
  if(mode<2&&!a.opened.has(id)&&Math.hypot(a.x-x,a.y-y)<a.r+31){
-  a.opened.add(id);a.earned+=8;d.money+=8;a.hp=Math.min(4,a.hp+1);save();
-  tip('보물 발견 · 진주 +8 · 체력 +1');ping(990,.45)
+  a.opened.add(id);a.earned+=8;d.money+=8;const healed=changeLife(a,1);save();
+  tip('보물 발견 · 진주 +8'+(healed?' · 체력 +1':''));ping(990,.45)
  }
  if(a.z===3){
   const forward=stick?.u>.25&&a.vx>0&&a.x-a.origin>=2600&&a.sea<2&&a.r*a.unit>=nextSize(a);
@@ -788,7 +788,7 @@ const strikeRadius=e=>Math.min(142,e.r*.4+32);
 const waveRadius=(e,a)=>e.r*.42+Math.max(0,a.age-e.attackAt)*430;
 function bossMove(e,a,dx,dy,dt){
  const dist=Math.hypot(dx,dy);
- const set=(p,s)=>{e.phase=p;e.untilBoss=a.age+s};
+ const set=(p,s)=>{e.phase=p;e.duration=s;e.untilBoss=a.age+s;if(p==='aim')ping(330,.2)};
  const aim=()=>{
   e.dir=Math.sign(dx)||1;
   e.cx=dx/Math.max(dist,1);e.cy=dy/Math.max(dist,1);
@@ -916,7 +916,8 @@ function adventureArt(a,X,Y,z){
   for(let k=0;k<10;k++)oval(k*29-130,67,24,12,'#235572');
   g.restore();
   if(mode<2&&!a.opened.has(a.z+'-'+u)){
-   glow(x,y,38,'#ffd652');g.fillStyle='#873919';g.fillRect(x-14,y-9,28,20);
+   glow(x,y,a.hp===1?57:38,a.hp===1?'#35ff9a':'#ffd652');
+   if(a.hp===1){ring(x,y,22,'#64ffb7',3);heart(x,y-30,16,'#37ec92')}g.fillStyle='#873919';g.fillRect(x-14,y-9,28,20);
    g.fillStyle='#ffce42';g.fillRect(x-14,y-4,28,4);g.fillRect(x-3,y-8,6,18)
   }
   text(a.r<85?'은신처':['산호 동굴','난파선','해저 신전','해구 동굴'][a.z],x,y-27,11)
@@ -948,7 +949,7 @@ function sonar(a){
   const [px,py]=pt(u,floorY);g.fillStyle=a.r>=threshold(a)?'#66ffba':'#9eb0c8';g.beginPath();g.moveTo(px,py+4);g.lineTo(px-4,py-3);g.lineTo(px+4,py-3);g.closePath();g.fill();
  }
  if(mode<2&&!a.opened.has(a.z+'-'+b)){
-  const [px,py]=pt(b,denY(a.z));g.fillStyle='#ffdd58';g.beginPath();g.moveTo(px,py-4.5);g.lineTo(px+4.5,py);g.lineTo(px,py+4.5);g.lineTo(px-4.5,py);g.closePath();g.fill();
+  const [px,py]=pt(b,denY(a.z));if(a.hp===1)glow(px,py,12,'#27ff9f');g.fillStyle=a.hp===1?'#57ff9e':'#ffdd58';g.beginPath();g.moveTo(px,py-4.5);g.lineTo(px+4.5,py);g.lineTo(px,py+4.5);g.lineTo(px-4.5,py);g.closePath();g.fill();
  }
  for(const e of a.fish){
   if(king(e.i)){
@@ -990,6 +991,106 @@ function finish(win){
  save();ping(win?740:118,.6);show('end')
 }
 function tip(msg){run.msg=msg;run.tips=1.65}
+// Combat feedback uses simulation time so pausing also freezes the effects.
+const calm=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+function changeLife(a,amount){
+ const old=a.hp;
+ a.hp=cl(old+amount,0,4);
+ if(old===a.hp)return 0;
+ a.life={old,at:a.age,delta:a.hp-old};
+ if(amount<0){
+  shakeAmt=calm?.matches?0:8;hub.buzz(34);ping(110,.3,false,'chomp')
+ }else ping(760,.22,false,'pearl');
+ if(a.hp===1)a.beatAt=a.age+.45;
+ return a.hp-old
+}
+function heart(x,y,size,fill,split=0){
+ g.save();g.translate(x,y);g.scale(size/20,size/20);
+ for(const side of [-1,1]){
+  g.save();g.scale(side,1);g.translate(split*9,-split*3);g.rotate(split*.65);
+  g.beginPath();g.moveTo(0,9);g.bezierCurveTo(3,6,10,1,10,-4);
+  g.bezierCurveTo(10,-10,3,-12,0,-6);
+  if(split){g.lineTo(2,-2);g.lineTo(-1,1);g.lineTo(1,4);g.lineTo(0,9)}
+  g.fillStyle=fill;g.fill();g.strokeStyle='#ffdde5bb';g.lineWidth=1.1;g.stroke();g.restore()
+ }
+ oval(-4,-5,2.2,1.1,'#ffffff82',-.5);g.restore()
+}
+function lifeRow(a,x,y,floating){
+ const ev=a.life,age=ev?a.age-ev.at:10,hit=age<.68&&ev.delta<0;
+ const pulse=calm?.matches?0:Math.pow(.5+.5*Math.cos(a.age*TAU),4);
+ const size=floating?(hit&&!calm?.matches?17:12):15,step=size+3;
+ g.save();
+ if(floating){
+  rrect(x-step*2-5,y-size*.5-5,step*4+10,size+10,11);
+  g.fillStyle='#031625e8';g.fill();g.lineWidth=1.3;
+  g.strokeStyle=a.hp===1?'#ff797e':a.guard?'#70eaff':'#ffffff77';g.stroke()
+ }
+ for(let k=0;k<4;k++){
+  const hx=x+(k-1.5)*step,critical=a.hp===1&&!k;
+  heart(hx,y,size*(critical?1+.24*pulse:1),k>=a.hp?'#293545':critical&&pulse>.45?'#ff9a7d':'#ff334f');
+  if(hit&&k===a.hp&&floating&&!calm?.matches){
+   const u=age/.68;
+   g.save();g.globalAlpha=1-u;heart(hx,y-23*u,size,'#ff5262',u);g.restore()
+  }
+ }
+ g.restore()
+}
+function healthFX(a,x,y,r,rim){
+ const ev=a.life,age=ev?a.age-ev.at:10,hit=age<.62&&ev.delta<0;
+ const pulse=calm?.matches ? .25 : .5+.5*Math.cos(a.age*TAU);
+ const alpha=hit?.64*(1-age/.62):a.hp===1?.13+.21*pulse:0;
+ g.save();
+ if(alpha){
+  g.globalAlpha=alpha;
+  const width=Math.min(60,H*.15);
+  for(const [dx,dy] of [[width,0],[0,width],[-width,0],[0,-width]]){
+   const l=dx<0?W:0,b=dy<0?H:0;
+   const grad=g.createLinearGradient(l,b,l+dx,b+dy);
+   grad.addColorStop(0,'#ff1837');grad.addColorStop(1,'#ff183700');
+   g.fillStyle=grad;g.fillRect(Math.min(l,l+dx),Math.min(b,b+dy),Math.abs(dx)||W,Math.abs(dy)||H)
+  }
+  g.globalAlpha=1
+ }
+ if(a.guard>0){
+  const shield=Math.max(20,r*.94+6);
+  ring(x,y,shield,'#39caffaa',3);
+  g.beginPath();g.arc(x,y,shield,-pi/2,-pi/2+TAU*Math.min(1,a.guard/3));
+  g.strokeStyle='#cbffff';g.lineWidth=2;g.stroke()
+ }
+ if(hit){
+  const flash=calm?.matches ? .3 : .33+.23*Math.cos(age*16);
+  g.globalAlpha=flash;oval(x,y,Math.max(14,r*.84),rim,'#ff1b31',a.pitch*a.yaw||0)
+ }else if(age<1&&ev.delta>0){
+  g.globalAlpha=1-age;
+  ring(x,y,r+12+age*42,'#65ffb4',4);
+  const yy=y-rim-34-age*26;
+  heart(x,yy,19,'#20ed8c');text('+'+ev.delta,x+21,yy+4,14,'#9dffb9')
+ }
+ g.restore()
+}
+function bossMeter(a,e){
+ // One weak-point hit defeats a boss. The thin line below HP times its current move.
+ const fallen=a.fallen&&a.age-a.fallen.at<.9;
+ if(!fallen&&(!e||Math.abs(e.x-a.x)*a.zoom>W*.72+e.r*a.zoom))return;
+ const id=fallen?a.fallen.id:e.i,phase=fallen?'down':e.phase;
+ const danger=phase==='aim'||phase==='rush',weak=phase==='weak';
+ const sec=fallen?0:Math.max(0,e.untilBoss-a.age);
+ const action=fallen?'격파':phase==='aim'?(attacks[id]||'돌진')+' '+sec.toFixed(1)+'초':
+  phase==='rush'?'회피!':weak&&e.can?'약점 '+sec.toFixed(1)+'초':
+  !e.can?lengthLabel(e.cm)+' 필요':'접근 중';
+ const color=danger?'#ff866f':weak&&e.can?'#66ffd4':'#ffe292';
+ const w=Math.min(230,W-165),x=12,y=56;
+ g.save();rrect(x,y,w,39,10);g.fillStyle='#02142ce8';g.fill();
+ g.font='800 12px system-ui';g.textAlign='left';g.fillStyle='#fff';
+ g.fillText(species[id][0],x+9,y+15,w*.44);
+ g.textAlign='right';g.fillStyle=color;g.fillText(action,x+w-8,y+15,w*.5);
+ g.fillStyle='#47536a';g.fillRect(x+9,y+21,w-18,6);
+ g.fillStyle='#ff4663';g.fillRect(x+9,y+21,(w-18)*(fallen?Math.max(0,1-(a.age-a.fallen.at)*4):1),6);
+ if(danger||weak){
+  g.fillStyle=color;g.fillRect(x+9,y+31,(w-18)*cl(sec/e.duration,0,1),3)
+ }
+ g.restore()
+}
 function hurt(e,reason='충돌'){
  const a=run;
  if(mode===2||a.guard>0||(!e.rival&&e.r<=a.r)||e.can)return;
@@ -997,10 +1098,10 @@ function hurt(e,reason='충돌'){
   a.shellReady=a.age+20;a.guard=1.5;a.stun=0;tip('가시 방패 · 피해 방어!');return
  }
  a.cause=species[e.i][0]+' '+lengthLabel(e.cm)+' · '+reason;
- a.guard=3.3;a.vx=(a.x>e.x?1:-1)*300;shakeAmt=9;hub.buzz(34);ping(110,.3,false,'chomp');
+ a.guard=3.3;a.vx=(a.x>e.x?1:-1)*300;
  if(a.form===3&&!king(e.i)&&a.age>=(a.reflect||0)){a.reflect=a.age+7;e.dir=-e.dir;e.x+=e.dir*140;a.score+=12;a.popups?.push({x:a.x,y:a.y-a.r,txt:'가시 반격!',life:1.1,col:'#a8ffe8'});tip('가시 반격!');return}
  a.popups?.push({x:a.x,y:a.y-a.r,txt:'−1 ♥',life:1.1,col:'#ff7a88'});
- e.biteAt=t;a.hp--;tip(a.cause+"  ♥ −1");a.chain=a.timer=0;if(!a.hp)finish(false)
+ e.biteAt=t;changeLife(a,-1);tip(a.cause+"  ♥ −1");a.chain=a.timer=0;if(!a.hp)finish(false)
 }
 const maxLength=1800;
 const lengthLabel=cm=>cm<200?Math.floor(cm)+'cm':(Math.floor(cm)/100).toFixed(2)+'m';
@@ -1052,7 +1153,7 @@ function eat(e,school=false){
  a.rings.push({x:e.x,y:e.y,life:1});ping(360+45*Math.min(8,a.chain),.14,false,'chomp');
  if(!a.fever){
   a.chain++;a.timer=3.4;
-  if(a.chain>=6){a.fever=6;a.hp=Math.min(4,a.hp+1);a.popups?.push({x:a.x,y:a.y-a.r-12,txt:'FEVER! ♥+1',life:1.2,col:'#ffe875'});tip('피버!  6초 동안 큰 먹이 사냥');ping(1040,.6,false,'evolve')}
+  if(a.chain>=6){a.fever=6;const healed=changeLife(a,1);a.popups?.push({x:a.x,y:a.y-a.r-12,txt:healed?'FEVER! ♥+1':'FEVER!',life:1.2,col:'#ffe875'});tip('피버!  6초 동안 큰 먹이 사냥');ping(1040,.6,false,'evolve')}
  }
  const bonus=d.seen.includes(i)?0:3;
  if(bonus){d.seen.push(i);if(d.seen.length===species.length){if(!d.owned.includes(4))d.owned.push(4);tip('도감 완성 · 오로라 스킨 획득')}}
@@ -1072,7 +1173,7 @@ function eat(e,school=false){
  if(e.r>a.r*.66){shakeAmt=Math.max(shakeAmt,5);ping(152,.35,false,'chomp');hub.buzz(18);a.splash=a.age}
  if(stage(a)>prev){tip(stages[stage(a)]+' 진화!');ping(1150,.75,false,'evolve')}
  save();
- if(king(i)){a.defeated.add(i===56?6:i===61?7:region(a));shakeAmt=11;a.popups?.push({x:e.x,y:e.y-30,txt:mode>=3?'왕관 격파!':'왕관 격파! +10◉',life:1.4,col:'#ffe477'});tip(mode>=3?species[i][0]+' 격파!': '왕관 사냥! 진주 +10')}
+ if(king(i)){a.fallen={id:i,at:a.age};a.defeated.add(i===56?6:i===61?7:region(a));shakeAmt=11;a.popups?.push({x:e.x,y:e.y-30,txt:mode>=3?'왕관 격파!':'왕관 격파! +10◉',life:1.4,col:'#ffe477'});tip(mode>=3?species[i][0]+' 격파!': '왕관 사냥! 진주 +10')}
  else if(!school&&!e.event)spawn();
  if(i===22&&!mode){finish(true);return}
  if(!a.unlocked&&a.r>=threshold(a)){
@@ -1273,7 +1374,7 @@ function step(dt){
    if(horizontal){a.sea+=a.cross;a.cross=0}
    else{a.z+=a.up?-1:1;a.sea=0}
    a.origin=a.x;
-   if(a.z>(a.deepest||0)){a.hp=Math.min(4,a.hp+2);a.deepest=a.z}a.guard=4;a.stun=0;a.rings=[];
+   if(a.z>(a.deepest||0)){changeLife(a,2);a.deepest=a.z}a.guard=4;a.stun=0;a.rings=[];
    if(!horizontal){a.vx=0;a.vy=a.up?-60:60;a.y=a.up?floorY-290:185}
    a.up=false;a.look=0;a.wake=[];a.boost=0;a.whirl=undefined;a.unlocked=false;a.light=0;
    populate();tip(zones[region(a)]+' · 4초 보호')
@@ -1281,6 +1382,7 @@ function step(dt){
   if(a.transition>.65)return
  }
  a.age+=dt;
+ if(a.hp===1&&a.age>=a.beatAt){ping(79,.19);a.beatAt=a.age+1}
  wildlife(a,dt);ecology(a);
  for(const k of ['guard','timer','fever','light','tips','stun'])a[k]=Math.max(0,a[k]-dt);
  if(!a.timer&&!a.fever)a.chain=0;
@@ -1452,7 +1554,7 @@ function step(dt){
      a.fish.splice(a.fish.indexOf(e),1);eat(e);return
     }
    }else if(e.phase==='rush'&&bossHit(e,a,dx,dy)){
-    if(a.guard<=0){e.biteAt=t;a.guard=3;a.hp--;a.cause=species[i][0]+' '+(attacks[i]||'돌진');tip(a.cause);hub.buzz(35);ping(105);if(!a.hp){finish(false);return}}
+    if(a.guard<=0){e.biteAt=t;a.guard=3;changeLife(a,-1);a.cause=species[i][0]+' '+(attacks[i]||'돌진');tip(a.cause);if(!a.hp){finish(false);return}}
    }
    continue
   }
@@ -1738,8 +1840,9 @@ function play(){
  const bubbles=6+Math.floor(Math.min(12,r/8));
  for(let j=0;j<bubbles;j++){const k=(t*1.3+j/bubbles)%1;ring((W/2-a.look)-a.dir*(r+60*k),py-k*k*38+5*Math.sin(j),1+3*k,'#dfffff99')}
  fish(d.avatar,(W/2-a.look),py,r,a.dir,cl(a.vy/390,-.5,.5),a.form,false,0,biteFrame(a.biteAt),a);
- if(a.hidden)pillLabel('은신 중',W/2-a.look,py-rimY-12,11,'#fff2a2','#0e3336cc','#71ffd477');
- else text('▼',(W/2-a.look),py-rimY-7,11,'#ffdf4a');
+ if(mode!==2)healthFX(a,X(a.x),py,r,rimY);
+ if(a.hidden)pillLabel('은신 중',W/2-a.look,py-rimY-43,11,'#fff2a2','#0e3336cc','#71ffd477');
+ else if(mode===2)text('▼',(W/2-a.look),py-rimY-7,11,'#ffdf4a');
  if(a.z===2){
   const l=g.createRadialGradient((W/2-a.look),py,50,(W/2-a.look),py,a.light?W*.85:W*(a.perk==='light'?.5265:.39));
   l.addColorStop(0,'#00001800');l.addColorStop(1,'#00001884');g.fillStyle=l;g.fillRect(0,0,W,H)
@@ -1765,8 +1868,11 @@ function play(){
  const zTxt=zones[region(a)]+' · '+lengthLabel(cm)+(full?' · 한도':' / '+lengthLabel(goal));
  g.strokeText(zTxt,barX,18,narrow?W*.48:W*.34);g.fillStyle='white';g.fillText(zTxt,barX,18,narrow?W*.48:W*.34);
  g.font='900 '+(narrow?10.5:12)+'px system-ui';
- const sTxt=mode===2?'자유 관찰 · 무적':mode>=3?'♥'.repeat(a.hp)+(mode===3?' 무한 성장':' 거대 생물'):'♥'.repeat(a.hp)+' '+stages[stage(a)]+(a.form?' '+forms[a.form]:'');
- g.strokeText(sTxt,barX,43,narrow?W*.37:W*.32);g.fillStyle='#ffa89d';g.fillText(sTxt,barX,43,narrow?W*.37:W*.32);
+ const sTxt=mode===2?'자유 관찰 · 무적':mode>=3?(mode===3?'무한 성장':'거대 생물'):stages[stage(a)]+(a.form?' '+forms[a.form]:'');
+ if(mode!==2)lifeRow(a,barX+36,40,false);
+ if(!narrow||mode===2){
+  g.fillStyle='#eaffff';g.fillText(sTxt,barX+(mode===2?0:80),44,W*.32-74)
+ }
  g.restore();
  const cx=narrow?W*.56:W/2;
  text(mode===2?(night(a)>.5?'달빛 바다':'햇빛 바다'):a.score+'점  ×'+(a.fever?5:cl(a.chain,1,3)),cx,21,narrow?15:18,'#ffe589');
@@ -1801,13 +1907,18 @@ function play(){
   text('♛ '+species[id][0]+' · '+lengthLabel(cm),W/2,y+20,16,'#ffe392');
   text(attacks[id]+' · 공격 후 빛나는 약점',W/2,y+38,12,'#c2fff7');g.restore()
  }else if(a.tips){
-  const tipX=W<560?(W-146)/2:W/2;
-  g.save();g.font='700 12.5px system-ui';
+  const busy=ruler&&Math.abs(ruler.x-a.x)*z<W*.72+ruler.r*z;
+  const tipX=busy?W/2:W<560?(W-146)/2:W/2;
+  g.save();if(busy)g.translate(0,H-166);g.font='700 12.5px system-ui';
   const tw=Math.min(W-162,g.measureText(a.msg).width+20);
   rrect(tipX-tw/2,57,tw,26,13);g.fillStyle='#031b35d0';g.fill();
   g.strokeStyle='#ffe78a55';g.lineWidth=1;g.stroke();
   g.fillStyle='#fff6a6';g.textAlign='center';g.textBaseline='middle';
   g.fillText(a.msg,tipX,70,tw-14);g.restore();
+ }
+ if(mode!==2){
+  bossMeter(a,ruler);
+  lifeRow(a,X(a.x),Math.max(68,py-rimY-19),true)
  }
  if(stick){
   g.globalAlpha=d.opacity;oval(stick.x,stick.y,42,42,'#00305f');ring(stick.x,stick.y,42,'white',2);oval(stick.x+stick.u*32,stick.y+stick.v*32,18,18,'white');g.globalAlpha=1
@@ -1915,6 +2026,7 @@ function show(next){
   title('물고기 키우기 · 대양 탐험');
   line('자유 관찰 · 해역 이동으로 여섯 바다를 돌며 도감을 채워요. 피해와 사냥은 없어요.<br>무한 성장 · 연안 치어부터 여섯 해역을 거쳐 고래 대양에서 제한 없이 성장해요.<br>거대 생물 · 10m로 고래 대양에서 바로 시작해요. 대왕고래 → 메갈로돈 → 크라켄 순서로 등장해요. 자유 관찰과 두 성장 모드는 순위와 진주 보상에서 제외돼요.');
   line('얕은 물의 반짝이는 해류를 타고, 무리 속으로 대시해 보세요. 멀리 지나가는 고래와 돌고래는 통과할 수 있어요. 밤에는 발광어를 찾아보세요.');
+  line('빈 하트는 잃은 체력, 파란 고리는 보호 시간이에요. 마지막 하트에서는 회복 가능한 보물이 초록색으로 빛나요. 보스 체력은 한 칸이며 아래 선은 공격과 약점 시간을 알려줘요.');
   line('대왕고래의 파동은 대시로 통과하고, 메갈로돈은 두 번 돌진하니 방향을 바꿔 피하세요. 크라켄의 붉은 원 밖으로 이동하세요.');
   line('입으로 먹이를 잡고, 왕관 보스의 돌진을 피한 뒤 목표 크기에서 빛나는 꼬리를 물어요.<br>지도 ◆ 보물 · ♛ 보스 · ▲ 위로 돌아가기 · ▼ 아래 절벽<br>고래 옆 황금 가오리를 찾아보세요. 한 판에 한 번 80% 크기로 부활할 수 있어요.');
   line('왼쪽을 누르고 밀어 이동 · 오른쪽 대시를 길게 눌러 가속<br>초록 원은 먹이, 빨간 원은 위험! 6연속 사냥하면 피버 6초 · 체력 +1<br>처음 10마리로 진화가 결정돼요. 같은 수면 민첩 → 포식 → 방어 순서예요.');
@@ -1991,7 +2103,7 @@ function resize(){
  if(['pause','end'].includes(state)&&run)play()
 }
 function frame(now){
- const dt=Math.min(.05,(now-last)/1000);last=now;
+ const dt=cl((now-last)/1000,0,.05);last=now;
  const active=!hiddenPause&&!document.hidden;
  if(active&&state!=='pause')t+=dt;
  if(active&&t>=beat&&state!=='pause'){
