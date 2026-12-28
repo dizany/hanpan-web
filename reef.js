@@ -1015,22 +1015,17 @@ function heart(x,y,size,fill,split=0){
  }
  oval(-4,-5,2.2,1.1,'#ffffff82',-.5);g.restore()
 }
-function lifeRow(a,x,y,floating){
+function lifeRow(a,x,y){
  const ev=a.life,age=ev?a.age-ev.at:10,hit=age<.68&&ev.delta<0;
  const pulse=calm?.matches?0:Math.pow(.5+.5*Math.cos(a.age*TAU),4);
- const size=floating?(hit&&!calm?.matches?17:12):15,step=size+3;
+ const size=15,step=size+3;
  g.save();
- if(floating){
-  rrect(x-step*2-5,y-size*.5-5,step*4+10,size+10,11);
-  g.fillStyle='#031625e8';g.fill();g.lineWidth=1.3;
-  g.strokeStyle=a.hp===1?'#ff797e':a.guard?'#70eaff':'#ffffff77';g.stroke()
- }
  for(let k=0;k<4;k++){
   const hx=x+(k-1.5)*step,critical=a.hp===1&&!k;
   heart(hx,y,size*(critical?1+.24*pulse:1),k>=a.hp?'#293545':critical&&pulse>.45?'#ff9a7d':'#ff334f');
-  if(hit&&k===a.hp&&floating&&!calm?.matches){
+  if(hit&&k===a.hp&&!calm?.matches){
    const u=age/.68;
-   g.save();g.globalAlpha=1-u;heart(hx,y-23*u,size,'#ff5262',u);g.restore()
+   g.save();g.globalAlpha=1-u;heart(hx,y+12*u,size,'#ff5262',u);g.restore()
   }
  }
  g.restore()
@@ -1869,7 +1864,7 @@ function play(){
  g.strokeText(zTxt,barX,18,narrow?W*.48:W*.34);g.fillStyle='white';g.fillText(zTxt,barX,18,narrow?W*.48:W*.34);
  g.font='900 '+(narrow?10.5:12)+'px system-ui';
  const sTxt=mode===2?'자유 관찰 · 무적':mode>=3?(mode===3?'무한 성장':'거대 생물'):stages[stage(a)]+(a.form?' '+forms[a.form]:'');
- if(mode!==2)lifeRow(a,barX+36,40,false);
+ if(mode!==2)lifeRow(a,barX+36,40);
  if(!narrow||mode===2){
   g.fillStyle='#eaffff';g.fillText(sTxt,barX+(mode===2?0:80),44,W*.32-74)
  }
@@ -1916,10 +1911,7 @@ function play(){
   g.fillStyle='#fff6a6';g.textAlign='center';g.textBaseline='middle';
   g.fillText(a.msg,tipX,70,tw-14);g.restore();
  }
- if(mode!==2){
-  bossMeter(a,ruler);
-  lifeRow(a,X(a.x),Math.max(68,py-rimY-19),true)
- }
+ if(mode!==2)bossMeter(a,ruler);
  if(stick){
   g.globalAlpha=d.opacity;oval(stick.x,stick.y,42,42,'#00305f');ring(stick.x,stick.y,42,'white',2);oval(stick.x+stick.u*32,stick.y+stick.v*32,18,18,'white');g.globalAlpha=1
  }
