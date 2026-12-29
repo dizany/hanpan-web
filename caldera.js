@@ -40,6 +40,7 @@ function startCaldera(view,exit){
   <button data-jump="tokyo">도쿄</button><button data-jump="shanghai">상하이</button>
   <button data-jump="beijing">베이징</button><button data-jump="baekdu">백두산</button>
   <button data-jump="fuji">후지산</button>
+  <select aria-label="도시 근접 보기"><option value="">도시 확대</option></select>
  </nav>
  <footer><output aria-live="polite"></output><div class="tools">
  <button data-a="config">조건</button><button data-a="slow" aria-pressed="false">느리게</button><button data-a="light">노을</button>
@@ -584,14 +585,6 @@ function startCaldera(view,exit){
    g.stroke();
   }
 
-  // Urban street grid avenues across major sprawling East Asian metropolises
-  g.strokeStyle='#2b3138';g.lineWidth=1.4;
-  for(const [cx,cz,r] of [[0,0,76],[612*S,108*S,78],[-264*S,376*S,72],[-508*S,-144*S,72],[98*S,146*S,50],[408*S,168*S,56]]){
-   for(let o=-r;o<=r;o+=14){
-    g.beginPath();g.moveTo(wxToG(cx+o),wzToG(cz-r*.74));g.lineTo(wxToG(cx+o),wzToG(cz+r*.74));g.stroke();
-    g.beginPath();g.moveTo(wxToG(cx-r*.74),wzToG(cz+o));g.lineTo(wxToG(cx+r*.74),wzToG(cz+o));g.stroke();
-   }
-  }
  })();
 
  // NASA Black Marble style night city lights overlay (shines warmly in Sunset/Night mode!)
@@ -1141,49 +1134,67 @@ function startCaldera(view,exit){
  // Taipei 101 tapered spire
  buildings.push({x:-236*S,z:718*S,x0:-236*S,z0:718*S,w:6.6,d:6.6,h:46,col:0xbadad4,style:0,landmark:true,spire:true,tank:false});
 
- // Populate ~2,800+ organic metropolitan towers across 28 sprawling East Asian cities!
- for(const [name,cx,cz,rad,dens,maxH,tier] of CITIES){
-  const isPort=['인천','부산','울산','도쿄','오사카','후쿠오카','상하이','칭다오','다롄','톈진','블라디보스토크'].includes(name);
-  const count=round(rad*rad*(tier===1?.036:.028)*dens);
-  let placed=0,tries=0;
-  while(placed<count&&tries<count*5){
-   tries++;
-   const ang=cityRnd()*TAU;
-   const dist=pow(cityRnd(),.66)*rad;
-   const X=cx+cos(ang)*dist,Z=cz+sin(ang)*dist;
-   const hy=terrainAt(X,Z);
-   if(hy<1.05||hy>12.5)continue;
-   if(riverCarve(X,Z)<4.5*S)continue;
-   if(buildings.some(b=>abs(b.x0-X)<(b.w*.56+2.2)&&abs(b.z0-Z)<(b.d*.56+2.2)))continue;
-
-   const coreFactor=clamp(1-dist/rad,0,1);
-   const nearSea=landSdfAt(X,Z)<16*S;
-   if(isPort&&nearSea&&cityRnd()<.24){
-    buildings.push({x:X,z:Z,x0:X,z0:Z,w:4.2+cityRnd()*1.4,d:4.2,h:2+floor(cityRnd()*2),col:0xe4e8e6,style:3,landmark:false,tank:true});
-    placed++;continue;
+ // Neighbouring metros share parcels and road edges. Prefer the closest
+ // centre relative to its catchment, including the smaller satellite cities.
+ const pitchU=14,parcels=new Map(),streets=[],greens=[],icons=buildings.slice();
+ const ports=new Set(['인천','부산','울산','도쿄','오사카','후쿠오카','상하이','칭다오','다롄','톈진','블라디보스토크']);
+ const palettes=[
+  [0xb2cedf,0x8ab4c2,0xd4e2ec,0x93aac6,0xd4dfe8],
+  [0xeadcc8,0xc7bfb2,0xb8bec2,0xd3b7a8,0xe2ddd4],
+  [0xeee5d9,0xcbc0b0,0xbfb7ab,0xd4c8b8,0xe0d8cc],
+  [0x9aa4aa,0xb0aba2,0x89949c]
+ ];
+ const pick=list=>list[floor(cityRnd()*list.length)];
+ for(const city of CITIES){
+  const [,cx,cz,r]=city,angle=cityRnd()*PI,c=cos(angle),s=sin(angle);
+  const reach=2*r;
+  for(let i=floor((cx-reach)/pitchU);i<=(cx+reach)/pitchU;i++)
+   for(let j=floor((cz-reach)/pitchU);j<=(cz+reach)/pitchU;j++){
+    const x=i*pitchU,z=j*pitchU,u=x-cx,v=z-cz;
+    const dist=hypot((u*c+v*s)*.84,(v*c-u*s)*1.08)/r;
+    const key=i+','+j;
+    if(dist>1.46+.16*sin(i*.81+j*.63)+.12*cos(j*1.4)||dist>=(parcels.get(key)?.dist??Infinity))continue;
+    parcels.set(key,{city,x,z,dist,i,j});
    }
-   const isApt=coreFactor<.7&&cityRnd()<.45;
-   const h=clamp(floor(3+cityRnd()*5.5+pow(coreFactor,1.25)*(maxH-8)+(cityRnd()<.09?9:0)),3,maxH);
-   const w=isApt?(6.4+cityRnd()*2.6):(3.8+cityRnd()*2.2);
-   const d=isApt?(2.8+cityRnd()*1.1):(3.8+cityRnd()*2.2);
-   const style=h>=14?0:(isApt?2:(coreFactor>.42?(cityRnd()<.55?0:1):(cityRnd()<.24?3:1)));
-   const palettes=[
-    [0xc8dce9,0xb4cce0,0xe2eaf0,0xa2bad0,0xd4dfe8],
-    [0xdad4c8,0xc7bfb2,0xb8bec2,0xd3c7b8,0xe2ddd4],
-    [0xdad2c6,0xcbc0b0,0xbfb7ab,0xd4c8b8,0xe0d8cc],
-    [0x9aa4aa,0xb0aba2,0x89949c]
-   ];
-   const pal=palettes[style];
-   buildings.push({x:X,z:Z,x0:X,z0:Z,w,d,h,col:pal[floor(cityRnd()*pal.length)],style,landmark:h>=26,tank:false});
-   placed++;
+ }
+ const cityViews=new Map();
+ for(const {city,x,z,dist,i,j} of parcels.values()){
+  const [name,cx,cz,r,density,maxH]=city;
+  const core=max(0,1-dist/1.25),port=ports.has(name)&&landSdfAt(x,z)<32&&dist>.34;
+  const park=!port&&cityRnd()<.08,estate=!port&&dist>.32&&dist<1.12&&cityRnd()<.58;
+  const across=cityRnd()<.5,baseH=6+floor(cityRnd()*6);
+  let active=false;
+  for(const a of [-1,1])for(const b of [-1,1]){
+   const X=x+a*2.95,Z=z+b*2.95,y=terrainAt(X,Z);
+   if(y<1.15||y>13||riverCarve(X,Z)<7||abs(terrainAt(X+2,Z)-terrainAt(X-2,Z))+abs(terrainAt(X,Z+2)-terrainAt(X,Z-2))>2.4)continue;
+   if(icons.some(o=>abs(o.x-X)<o.w*.5+2.9&&abs(o.z-Z)<o.d*.5+2.9))continue;
+   if(park||cityRnd()>.64+.23*core+.18*density-.26*max(0,dist-1)){
+    greens.push({x:X,z:Z,park});active=true;continue;
+   }
+   const tank=port&&cityRnd()<.27;
+   const h=port?3+cityRnd()*2:estate?baseH+floor(core*6+cityRnd()*3):
+    min(maxH,2+floor(cityRnd()*4+core*core*(maxH-4)*(.16+.74*cityRnd())));
+   const style=port?3:estate?2:h>=12&&(h>=24||sin(X+Z*.42)>.05)?0:1;
+   const w=estate?(across?5.3:3.1):port?5:3.4+cityRnd()*1.8;
+   const d=estate?(across?3.1:5.3):port?5:3.4+cityRnd()*1.8;
+   const col=tank?0xe4e8e6:pick(palettes[style]);
+   buildings.push({x:X,z:Z,x0:X,z0:Z,w,d,h,col,style,landmark:h>=26,tank});
+   active=true;
+   const delta=hypot(X-cx,Z-cz);
+   if(delta<(cityViews.get(name)?.delta??Infinity))cityViews.set(name,{X,Z,delta});
+  }
+  if(active)for(const alongX of [true,false]){
+   const X=x+(alongX?0:7),Z=z+(alongX?7:0);
+   if(min(terrainAt(X,Z),terrainAt(X-7,Z),terrainAt(X+7,Z),terrainAt(X,Z-7),terrainAt(X,Z+7))<.85)continue;
+   streets.push({x:X,z:Z,alongX,artery:(alongX?j:i)%4===0,phase:cityRnd()});
   }
  }
  const TOTAL_BLDG=buildings.length;
 
- // Flood permeability grid
- for(let j=0;j<FN;j++)for(let i=0;i<FN;i++){
-  const x=F_MIN+i*F_CELL,z=F_MIN+j*F_CELL;
-  if(buildings.some(b=>abs(b.x0-x)<b.w*.6&&abs(b.z0-z)<b.d*.6))permeability[j*FN+i]=.28;
+ // Each footprint is narrower than a flood cell. Test just its nearest node.
+ for(const b of buildings){
+  const i=round((b.x0-F_MIN)/F_CELL),j=round((b.z0-F_MIN)/F_CELL);
+  if(abs(b.x0-F_MIN-i*F_CELL)<b.w*.6&&abs(b.z0-F_MIN-j*F_CELL)<b.d*.6)permeability[j*FN+i]=.28;
  }
 
  // Iconic East Asian Suspension Bridges
@@ -1230,7 +1241,7 @@ function startCaldera(view,exit){
   for(let k=0;k<3;k++){
    const tx=gx+(nSample()-.5)*14,tz=gz+(nSample()-.5)*14;
    const ty=terrainAt(tx,tz);
-   if(ty<3.0||ty>26)continue;
+   if(ty<3.0||ty>26||parcels.has(round(tx/pitchU)+","+round(tz/pitchU)))continue;
    const r=4.8+nSample()*5.2;
    staticTree(tx,ty+r*.12,tz,r*1.45,r*.7,r*1.35,[0x2e4e30,0x375936,0x41643a,0x29462b][(i+k)%4],nSample()*.2,nSample()*TAU);
   }
@@ -2519,6 +2530,57 @@ function startCaldera(view,exit){
   }
  }
 
+ // Cull in camera space so orbit, tilted views and flyovers use the same LOD.
+ const cityFrustum=new T.Frustum(),cityMatrix=new T.Matrix4(),bounds=new T.Sphere();
+ const skyline=batch(cube,matte,TOTAL_BLDG,false);
+ const cityDetail=batch(cube,matte,10000,false),foliage=batch(canopy,matte,2800,false);
+ function visibleAt(x,y,z,r){
+  bounds.center.set(x,y,z);bounds.radius=r;
+  return cityFrustum.intersectsSphere(bounds)
+ }
+ function drawDistricts(){
+  cityFrustum.setFromProjectionMatrix(cityMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+  if(zoom<1.65||activeCine)return;
+  for(const {x,z,alongX,artery,phase} of streets){
+   if(abs(x-panX)>245||abs(z-panZ)>245||!visibleAt(x,6,z,14))continue;
+   const dx=alongX?1:0,dz=1-dx,width=artery?2.55:1.82;
+   const y=terrainAt(x,z);
+   for(const side of [-1,1]){
+    const end=terrainAt(x+dx*7*side,z+dz*7*side);
+    if(min(y,end)<.7||abs(y-end)>2.1)continue;
+    const slope=atan2((end-y)*side,7),X=x+dx*3.5*side,Z=z+dz*3.5*side;
+    const rx=-dz*slope,rz=dx*slope,H=(y+end)*.5;
+    cityDetail(X,H+.035,Z,alongX?7.22:width,.19,alongX?width:7.22,artery?0x39434b:0x50565b,rx,0,rz);
+    if(zoom>3.7||artery){
+     cityDetail(X,H+.16,Z,alongX?4.5:.065,.035,alongX?.065:4.5,artery?0xfbc069:0xe5e5dc,rx,0,rz);
+    }
+   }
+   if(y<.85||zoom<3.7||!artery)continue;
+   const X=x-dz*1.33,Z=z+dx*1.33;
+   cityDetail(X,y+.96,Z,.1,1.9,.1,0x64727a);
+   if(lightMode)light(X,y+1.96,Z,.28,.16,.28,0xffd698);
+   if(phase>.4){
+    const u=((t*3.4+phase*14)%14)-7;
+    const cx=x+dx*u+dz*.6,cz=z+dz*u-dx*.6,cy=terrainAt(cx,cz);
+    if(cy<.9)continue;
+    cityDetail(cx,cy+.34,cz,alongX?1.2:.55,.32,alongX?.55:1.2,phase>.8?0xb55638:0xd6dce1);
+    cityDetail(cx,cy+.55,cz,alongX?.64:.47,.18,alongX?.47:.64,0x34475b);
+   }
+  }
+  for(const {x,z,park} of greens){
+   if(abs(x-panX)>210||abs(z-panZ)>210||!visibleAt(x,6,z,10))continue;
+   const y=terrainAt(x,z);
+   if(y<.9)continue;
+   if(park)cityDetail(x,y,z,5.84,.26,5.84,0x60834c);
+   for(let j=-1;j<=1;j++){
+    const X=x+j*1.52,Z=z+sin(x+j)*1.4,H=terrainAt(X,Z);
+    if(H<.9)continue;
+    if(zoom>4)cityDetail(X,H+.75,Z,.22,1.5,.22,0x614939);
+    foliage(X,H+1.6,Z,2.1,2.8+sin(z+j),2.1,j===0?0x628344:0x35644d);
+   }
+  }
+ }
+
  function drawWorld(){
   for(let j=staticCount;j<batches.length;j++)batches[j].count=0;
   flare.intensity=0;boltLight.intensity=0;domeIdx=0;ringIdx=0;fbIdx=0;
@@ -2546,9 +2608,10 @@ function startCaldera(view,exit){
    for(const c of cloudDeck)smoke(c.x,c.y,c.z,c.r*ca,lightMode===2?0x283448:0xdce8f2);
   }
 
-  // Render 1,700+ East Asian buildings & iconic landmarks
+  drawDistricts();
   for(const b of buildings){
    const {x,z,h,w,d,col,dx,dz}=b,v=max(0,b.fall);
+   if(!visibleAt(x,h*.68+5,z,h*(v>0?1.6:.72)+15))continue;
    const groundY=terrainAt(x,z);
    if(v>=1){
     if(b.vaporized||max(abs(x),abs(z))>2080)continue;
@@ -2564,6 +2627,10 @@ function startCaldera(view,exit){
    const totalH=h*1.35*(1-v*v*.65);
    const dmgTint=b.hp<1?(b.fire>0?0x7d4c3e:0x9b867d):col;
 
+   if(!b.landmark&&!v&&!b.fire&&(zoom<1.25||abs(x-panX)>380||abs(z-panZ)>380)){
+    skyline(x,groundY+totalH*.5,z,w,totalH,d,dmgTint);
+    continue;
+   }
    if(b.tank){
     const th=totalH*.9;
     tankBatch(x,groundY+th*.5,z,w,th,w,dmgTint,rx,0,rz);
@@ -2588,6 +2655,21 @@ function startCaldera(view,exit){
     if(b.landmark){
      const upH=totalH*.28,uy=mainH+upH*.5;
      walls[0](x-sin(rz)*uy,groundY+uy*cos(rx)*cos(rz),z+sin(rx)*uy,w*.72,upH,d*.72,dmgTint,rx,0,rz);
+    }
+    if(v===0&&zoom>2.6&&abs(x-panX)<210&&abs(z-panZ)<210){
+     const Y=groundY+totalH,r=b.landmark?.7:1;
+     const roofTone=sin(x*31+z*17);
+     cityDetail(x,Y+.09,z,w*r,.18,d*r,b.style===3?0x587689:roofTone>.42?0x637e78:roofTone<-.48?0x676e78:0xa4a19a);
+     if(b.style===3){
+      for(let n=-1;n<=1;n++)cityDetail(x+n*1.4,Y+.19,z,.66,.1,d*.85,0xb4c5c9);
+     }else{
+      if(h<6&&roofTone<-.35){
+       for(const side of [-1,1])cityDetail(x,Y+.58,z+side*d*.25,w*1.03,.19,d*.56,roofTone<-.75?0x884e3e:0x425875,side*atan2(1.6,d));
+      }else{
+       cityDetail(x-w*.14*roofTone,Y+.52,z+d*.12,w*.36,.8,d*.32,0xbfc3be);
+       if(zoom>4&&roofTone>-.5)for(let n=0;n<2;n++)cityDetail(x+w*.27,Y+.32,z-.75+n,.65,.34,.68,0x586670);
+      }
+     }
     }
     if(v===0&&(b.landmark||h>=16)){
      const X=x-sin(rz)*totalH,Y=groundY+totalH*cos(rx)*cos(rz),Z=z+sin(rx)*totalH;
@@ -2738,6 +2820,17 @@ function startCaldera(view,exit){
   camTween={...JUMP_TARGETS[b.dataset.jump]};
   notify(b.textContent+' 지역으로 이동',1.6);
  });
+
+ const citySelect=$('.jumps select');
+ for(const [name] of CITIES)if(cityViews.has(name))citySelect.add(new Option(name,name));
+ citySelect.onchange=()=>{
+  const name=citySelect.value,target=cityViews.get(name);
+  if(!target)return;
+  endCinematic();velPanX=velPanZ=0;
+  camTween={panX:target.X,panZ:target.Z,zoom:6.5,yaw:.63,pitch:.93};
+  notify(name+' · 도심 근접 보기',1.6);
+  citySelect.value='';citySelect.blur();
+ };
 
  function pose(dtCam=0){
   const offset=smallMotion?0:shake;

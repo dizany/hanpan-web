@@ -80,3 +80,5 @@
  #caldera aside{right:auto;left:10px;top:170px;display:flex;flex-wrap:wrap;max-width:56vw}
  #caldera .jumps{top:214px;max-width:56vw}
 }
+#caldera .jumps select{pointer-events:auto;width:86px;height:28px;padding:0 5px;border-radius:14px;border:1px solid #88ddcf90;background:#103339ed;color:#acf7e5;font:600 11px system-ui}
+#caldera.cine .jumps select{pointer-events:none}
