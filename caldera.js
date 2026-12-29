@@ -28,7 +28,7 @@ function startCaldera(view,exit){
  <aside>
   <button data-a="report">피해 분석</button>
   <button data-a="overlay" aria-pressed="false">피해 지도</button>
-  <button data-a="pan" aria-pressed="false">지도 이동</button>
+  <button data-a="pan" aria-pressed="false">3D 회전</button>
   <button data-a="cine" aria-pressed="true">우주 시점</button>
  </aside>
  <nav class="jumps" aria-label="지역 빠른 이동">
@@ -1083,7 +1083,7 @@ function startCaldera(view,exit){
  // ==========================================================================
  // 7. LIGHTING (DAY / SUNSET / NIGHT), HUD & SIMULATION STATE
  // ==========================================================================
- let lightMode=0,ashHaze=0,skyFlash=0,cineEnabled=true,panMode=false;
+ let lightMode=0,ashHaze=0,skyFlash=0,cineEnabled=true,panMode=true;
  const LIGHT_PRESETS=[
   {label:'노을',zenith:0x2864ab,horizon:0xc5dff2,ground:0x5a6e7c,fog:0xbdd8ec,deep:0x07233b,shore:0x216e7e,
    sunPos:[-340,420,-220],sunCol:0xfff4df,sunInt:3.1,hemiSky:0xe0f0ff,hemiGnd:0x606b74,hemiInt:1.32,emissive:0,exp:1.12,night:0},
@@ -1217,8 +1217,8 @@ function startCaldera(view,exit){
   notify(overlay?'피해 지도: 빨강 붕괴 · 주황 손상/화재 · 파랑 침수 · 녹색 정상':'일반 시점')
  };
  button('pan').onclick=()=>{
-  panMode=!panMode;button('pan').setAttribute('aria-pressed',String(panMode));
-  notify(panMode?'지도 이동 모드 ON · 한 손 드래그로 한반도 전역 이동':'회전 모드 · 한 손 회전 / 두 손·우클릭 이동')
+  panMode=!panMode;button('pan').setAttribute('aria-pressed',String(!panMode));
+  notify(panMode?'자유 지도 이동 · 한 손 드래그로 한반도 어디든 이동':'3D 회전 모드 · 한 손 드래그로 시점 회전·기울기 조절')
  };
  button('cine').onclick=()=>{
   cineEnabled=!cineEnabled;button('cine').setAttribute('aria-pressed',String(cineEnabled));
@@ -2228,12 +2228,14 @@ function startCaldera(view,exit){
  }
 
  // ==========================================================================
- // 14. COUNTRY-TO-STREET ZOOM, FREE PAN, QUICK JUMPS & ORBITAL CINEMATIC
+ // 14. COUNTRY-TO-STREET ZOOM, FREE GROUND-LOCKED PAN, QUICK JUMPS & CINEMATIC
  // ==========================================================================
- let panX=24,panZ=42,carry=0;
+ const PAN_LIM=530;
+ let panX=24,panZ=42,velPanX=0,velPanZ=0,carry=0;
  const touches=new Map(),keys=new Set();
  const ray=new T.Raycaster(),point=new T.Vector3(),plane=new T.Plane(new T.Vector3(0,1,0),0);
- let pinch=0,raf=0,last=performance.now(),disposed=false;
+ const gPt0=new T.Vector3(),gPt1=new T.Vector3();
+ let twoState=null,raf=0,last=performance.now(),disposed=false;
 
  const JUMP_TARGETS={
   all:{panX:26,panZ:34,zoom:.46,yaw:.08,pitch:.95},
@@ -2243,7 +2245,7 @@ function startCaldera(view,exit){
   baekdu:{panX:94,panZ:-404,zoom:2.5,yaw:.32,pitch:.55}
  };
  root.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{
-  endCinematic();
+  endCinematic();velPanX=velPanZ=0;
   camTween={...JUMP_TARGETS[b.dataset.jump]};
   notify(b.textContent+' 지역으로 이동',1.6);
  });
@@ -2280,22 +2282,34 @@ function startCaldera(view,exit){
 
   // Smooth camera tween when jumping between Seoul / Busan / Jeju / Baekdu / Korea overview
   if(camTween&&dtCam>0){
+   velPanX=velPanZ=0;
    const k=min(1,dtCam*6);
    panX+=(camTween.panX-panX)*k;panZ+=(camTween.panZ-panZ)*k;
    zoom+=(camTween.zoom-zoom)*k;yaw+=(camTween.yaw-yaw)*k;pitch+=(camTween.pitch-pitch)*k;
    if(abs(camTween.panX-panX)<.5&&abs(camTween.panZ-panZ)<.5&&abs(camTween.zoom-zoom)<.03)camTween=null;
   }
-  // Keyboard WASD / Arrow free map panning
+  // Keyboard WASD / Arrow free map panning + Q/E smooth rotation
   if(keys.size&&dtCam>0){
-   camTween=null;
+   camTween=null;velPanX=velPanZ=0;
    const spd=(440/zoom)*dtCam;
    let mx=0,mz=0;
    if(keys.has('KeyW')||keys.has('ArrowUp'))mz-=1;
    if(keys.has('KeyS')||keys.has('ArrowDown'))mz+=1;
    if(keys.has('KeyA')||keys.has('ArrowLeft'))mx-=1;
    if(keys.has('KeyD')||keys.has('ArrowRight'))mx+=1;
-   panX=clamp(panX+(mx*cos(yaw)+mz*sin(yaw))*spd,-460,460);
-   panZ=clamp(panZ+(mz*cos(yaw)-mx*sin(yaw))*spd,-460,460);
+   if(keys.has('KeyQ'))yaw+=1.35*dtCam;
+   if(keys.has('KeyE'))yaw-=1.35*dtCam;
+   panX=clamp(panX+(mx*cos(yaw)+mz*sin(yaw))*spd,-PAN_LIM,PAN_LIM);
+   panZ=clamp(panZ+(mz*cos(yaw)-mx*sin(yaw))*spd,-PAN_LIM,PAN_LIM);
+  }
+  // Smooth inertial glide after releasing a free map pan flick
+  if(!touches.size&&!camTween&&dtCam>0&&(abs(velPanX)>.4||abs(velPanZ)>.4)){
+   panX=clamp(panX+velPanX*dtCam,-PAN_LIM,PAN_LIM);
+   panZ=clamp(panZ+velPanZ*dtCam,-PAN_LIM,PAN_LIM);
+   const damp=exp(-7.5*dtCam);
+   velPanX*=damp;velPanZ*=damp;
+   if(abs(velPanX)<=.4)velPanX=0;
+   if(abs(velPanZ)<=.4)velPanZ=0;
   }
 
   skyMat.uniforms.space.value=0;
@@ -2312,41 +2326,115 @@ function startCaldera(view,exit){
 
  function resize(){
   const w=max(1,canvas.clientWidth),h=max(1,canvas.clientHeight);
-  touches.clear();camera.aspect=w/h;camera.updateProjectionMatrix();
+  touches.clear();twoState=null;velPanX=velPanZ=0;camera.aspect=w/h;camera.updateProjectionMatrix();
   renderer.setPixelRatio(min(window.hanpanDpr(2,devicePixelRatio),sqrt(2050000/(w*h))));
   renderer.setSize(w,h,false);pose();if(paused)drawWorld()
  }
- function pinchSize(){const [a,b]=touches.values();return max(1,hypot(a.x-b.x,a.y-b.y))}
- function panBy(dx,dy){
-  const scale=560/(min(canvas.clientWidth,canvas.clientHeight)*zoom);
-  panX=clamp(panX-scale*(dx*cos(yaw)+dy*sin(yaw)),-460,460);
-  panZ=clamp(panZ-scale*(dy*cos(yaw)-dx*sin(yaw)),-460,460);
+
+ // Exact ground-plane raycast projection so grabbed map points stay locked 1:1 under finger/cursor
+ function screenToGround(clientX,clientY,out){
+  const b=canvas.getBoundingClientRect();
+  if(!b.width||!b.height)return null;
+  ray.setFromCamera({x:2*(clientX-b.left)/b.width-1,y:1-2*(clientY-b.top)/b.height},camera);
+  if(ray.ray.direction.y>=-.05)return null;
+  const hit=ray.ray.intersectPlane(plane,out);
+  if(!hit||hit.distanceTo(camera.position)>3800)return null;
+  return hit;
+ }
+ function panScreen(x0,y0,x1,y1,dtMove=0){
+  let dpx=0,dpz=0;
+  const h0=screenToGround(x0,y0,gPt0),h1=screenToGround(x1,y1,gPt1);
+  if(h0&&h1&&hypot(h0.x-h1.x,h0.z-h1.z)<220){
+   dpx=h0.x-h1.x;dpz=h0.z-h1.z;
+  }else{
+   const dx=x1-x0,dy=y1-y0,scale=560/(max(1,min(canvas.clientWidth,canvas.clientHeight))*zoom);
+   dpx=-scale*(dx*cos(yaw)+dy*sin(yaw));
+   dpz=-scale*(dy*cos(yaw)-dx*sin(yaw));
+  }
+  panX=clamp(panX+dpx,-PAN_LIM,PAN_LIM);
+  panZ=clamp(panZ+dpz,-PAN_LIM,PAN_LIM);
+  if(!smallMotion&&dtMove>.004&&dtMove<.09){
+   velPanX=velPanX*.45+clamp(dpx/dtMove,-680,680)*.55;
+   velPanZ=velPanZ*.45+clamp(dpz/dtMove,-680,680)*.55;
+  }
+  pose();
+ }
+ // Zoom directly toward the cursor or 2-finger midpoint instead of a fixed center!
+ function zoomAt(clientX,clientY,factor){
+  const hasBefore=!!screenToGround(clientX,clientY,gPt0);
+  const bx=gPt0.x,bz=gPt0.z;
+  const nextZoom=clamp(zoom*factor,.42,9.0);
+  if(nextZoom===zoom)return;
+  zoom=nextZoom;pose();
+  if(hasBefore&&screenToGround(clientX,clientY,gPt1)){
+   panX=clamp(panX+clamp(bx-gPt1.x,-360,360),-PAN_LIM,PAN_LIM);
+   panZ=clamp(panZ+clamp(bz-gPt1.z,-360,360),-PAN_LIM,PAN_LIM);
+   pose();
+  }
+ }
+ // Rotate around the 2-finger midpoint so map rotation feels completely free, never fixed to one pivot
+ function rotateAround(clientX,clientY,dYaw,dPitch){
+  const hasBefore=!!screenToGround(clientX,clientY,gPt0);
+  const bx=gPt0.x,bz=gPt0.z;
+  yaw+=dYaw;pitch=clamp(pitch+dPitch,.16,1.48);pose();
+  if(hasBefore&&screenToGround(clientX,clientY,gPt1)){
+   panX=clamp(panX+clamp(bx-gPt1.x,-260,260),-PAN_LIM,PAN_LIM);
+   panZ=clamp(panZ+clamp(bz-gPt1.z,-260,260),-PAN_LIM,PAN_LIM);
+   pose();
+  }
+ }
+ function getTwoMetrics(){
+  const [a,b]=touches.values();
+  return {
+   midX:(a.x+b.x)*.5,midY:(a.y+b.y)*.5,
+   dist:max(1,hypot(a.x-b.x,a.y-b.y)),
+   angle:atan2(b.y-a.y,b.x-a.x),
+   cumAngle:0,twist:false
+  };
  }
 
  canvas.onpointerdown=e=>{
   if(paused||touches.size>=2)return;
+  velPanX=velPanZ=0;
   canvas.setPointerCapture(e.pointerId);
-  touches.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,drag:false,btn:e.button});
-  if(touches.size===2){pinch=pinchSize();for(const p of touches.values())p.drag=true}
+  touches.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),drag:false,btn:e.button});
+  if(touches.size===2){twoState=getTwoMetrics();for(const p of touches.values())p.drag=true}
  };
  canvas.onpointermove=e=>{
   const p=touches.get(e.pointerId);if(!p)return;
-  const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  const ox=p.x,oy=p.y,now=performance.now(),dtMove=(now-p.t)/1000;
+  const dx=e.clientX-ox,dy=e.clientY-oy;
+  p.x=e.clientX;p.y=e.clientY;p.t=now;
   if(touches.size===2){
-   if(activeCine)endCinematic();camTween=null;
-   const len=pinchSize();zoom=clamp(zoom*len/pinch,.42,9.0);pinch=len;
-   panBy(dx*1.2,dy*1.2);
+   if(activeCine)endCinematic();camTween=null;velPanX=velPanZ=0;
+   const cur=getTwoMetrics();
+   if(twoState){
+    panScreen(twoState.midX,twoState.midY,cur.midX,cur.midY,0);
+    zoomAt(cur.midX,cur.midY,cur.dist/twoState.dist);
+    const da=atan2(sin(cur.angle-twoState.angle),cos(cur.angle-twoState.angle));
+    twoState.cumAngle+=da;
+    if(!twoState.twist&&abs(twoState.cumAngle)>.09)twoState.twist=true;
+    if(twoState.twist)rotateAround(cur.midX,cur.midY,-da,0);
+    twoState.midX=cur.midX;twoState.midY=cur.midY;twoState.dist=cur.dist;twoState.angle=cur.angle;
+   }else twoState=cur;
   }else if(p.drag||hypot(p.x-p.sx,p.y-p.sy)>7){
    if(activeCine)endCinematic();camTween=null;p.drag=true;
-   // Free panning via Pan Mode button, right/middle click drag, or Shift+drag!
-   if(panMode||p.btn===2||p.btn===1||e.shiftKey)panBy(dx,dy);
-   else{yaw-=dx*.0085;pitch=clamp(pitch+dy*.0055,.16,1.48)}
+   // Default 1-finger/left drag = ground-locked free map pan!
+   // Right/middle drag, Shift+drag, or 3D 회전 toggle = smooth camera orbit & tilt around current view!
+   const orbit=!panMode||p.btn===2||p.btn===1||e.shiftKey;
+   if(orbit){
+    velPanX=velPanZ=0;
+    yaw-=dx*.008;pitch=clamp(pitch+dy*.0055,.16,1.48);pose();
+   }else panScreen(ox,oy,p.x,p.y,dtMove);
   }
  };
  canvas.oncontextmenu=e=>e.preventDefault();
  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
   const p=touches.get(e.pointerId);touches.delete(e.pointerId);
+  if(touches.size<2)twoState=null;
+  if(p&&p.drag&&performance.now()-p.t>90)velPanX=velPanZ=0;
   if(!p||paused||p.drag||e.type!=='pointerup'||hypot(e.clientX-p.sx,e.clientY-p.sy)>7)return;
+  velPanX=velPanZ=0;
   if(activeCine){const ev=activeCine.e;if(ev.a<ev.entryT-.55)ev.a=ev.entryT-.55;endCinematic();return}
   const b=canvas.getBoundingClientRect();
   ray.setFromCamera({x:2*(e.clientX-b.left)/b.width-1,y:1-2*(e.clientY-b.top)/b.height},camera);
@@ -2369,8 +2457,8 @@ function startCaldera(view,exit){
   }
   notify('한반도 육지나 인근 바다를 탭하세요')
  };
- canvas.onwheel=e=>{e.preventDefault();if(activeCine)endCinematic();camTween=null;zoom=clamp(zoom*exp(-e.deltaY*.0012),.42,9.0)};
- function onKeyDown(e){if(!paused&&['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))keys.add(e.code)}
+ canvas.onwheel=e=>{e.preventDefault();if(activeCine)endCinematic();camTween=null;velPanX=velPanZ=0;zoomAt(e.clientX,e.clientY,exp(-e.deltaY*.0012))};
+ function onKeyDown(e){if(!paused&&['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))keys.add(e.code)}
  function onKeyUp(e){keys.delete(e.code)}
  window.addEventListener('keydown',onKeyDown);window.addEventListener('keyup',onKeyUp);
 
@@ -2382,17 +2470,17 @@ function startCaldera(view,exit){
  }
  root.querySelectorAll('[data-power]').forEach((b,i)=>b.onclick=()=>select(i));
  button('light').onclick=()=>{lightMode=(lightMode+1)%3;lighting()};
- button('camera').onclick=()=>{endCinematic();camTween=null;yaw=.51;pitch=.62;zoom=1;panX=24;panZ=42};
+ button('camera').onclick=()=>{endCinematic();camTween=null;velPanX=velPanZ=0;yaw=.51;pitch=.62;zoom=1;panX=24;panZ=42};
  button('slow').onclick=()=>{slow=!slow;button('slow').setAttribute('aria-pressed',String(slow));notify(slow?'슬로모션 · 0.3배':'기본 속도')};
 
  function resume(){if(disposed||document.hidden)return;dialog.close();paused=false;last=performance.now();if(!muted)audio?.resume().catch(()=>{})}
  function panel(type){
-  touches.clear();keys.clear();paused=true;audio?.suspend().catch(()=>{});
+  touches.clear();twoState=null;velPanX=velPanZ=0;keys.clear();paused=true;audio?.suspend().catch(()=>{});
   const pause=type==='pause',restore=type==='reset';
   $('dialog h2').textContent=pause?'일시정지':restore?'한반도를 복구할까요?':'목록으로 돌아갈까요?';
   $('dialog p').innerHTML=pause
    ?'도전 기록 · 기기에 저장<br>'+badges.map((s,i)=>(medals&(1<<i)?'★ ':'☆ ')+s).join('<br>')
-    +'<br><br>지도 이동 버튼 또는 두 손·우클릭·WASD로 전국 자유 이동<br>핀치·휠로 한반도 전체 축소부터 도심 초근접 확대까지 가능합니다.'
+    +'<br><br>한 손 드래그·WASD로 한반도 전역 자유 이동<br>두 손가락 핀치·비틀기(또는 휠·우클릭·3D 회전)로 가리킨 위치 기준 확대·회전'
    :'현재 지형 변형(크레이터·단층·화산)과 건물·선박 피해가 초기화됩니다.<br>달성한 도전 기록은 유지됩니다.';
   const row=$('dialog div');row.replaceChildren();
   function add(label,fn,primary=false){const b=document.createElement('button');b.textContent=label;b.onclick=fn;if(primary)b.className='primary';row.append(b);return b}
@@ -2413,7 +2501,7 @@ function startCaldera(view,exit){
   if(disposed)return;
   raf=requestAnimationFrame(frame);
   if(paused||document.hidden||!window.hanpanFrame(frame,now))return;
-  if(!touches.size&&!keys.size&&!camTween&&!activeCine&&!events.length&&!ejecta.length&&!particles.length&&!buildings.some(b=>b.fall>=0&&b.fall<1)&&now-last<32)return;
+  if(!touches.size&&!keys.size&&!camTween&&!activeCine&&abs(velPanX)<=.4&&abs(velPanZ)<=.4&&!events.length&&!ejecta.length&&!particles.length&&!buildings.some(b=>b.fall>=0&&b.fall<1)&&now-last<32)return;
   const rawDt=min(.08,max(0,(now-last)/1000));
   const dt=rawDt*(slow?.3:1);last=now;
   carry+=dt;while(carry>=.025){step(.025);carry-=.025}
