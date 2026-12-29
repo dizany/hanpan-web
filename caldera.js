@@ -63,17 +63,17 @@ function startCaldera(view,exit){
  renderer.shadowMap.type=T.PCFSoftShadowMap;
  renderer.shadowMap.autoUpdate=false;
 
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,1.6,9600);
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,2.0,18000);
  const hemi=new T.HemisphereLight(0xdcebff,0x52606b,1.3);
  const sun=new T.DirectionalLight(0xfff4df,3.1);
  const fill=new T.DirectionalLight(0x88b3d8,.55);
- fill.position.set(420,240,460);
+ fill.position.set(840,480,920);
  sun.castShadow=true;
  sun.shadow.mapSize.setScalar(window.hanpanQuality===2?2048:1024);
- Object.assign(sun.shadow.camera,{left:-420,right:420,top:420,bottom:-420,near:20,far:1800});
+ Object.assign(sun.shadow.camera,{left:-640,right:640,top:640,bottom:-640,near:20,far:2600});
  sun.shadow.camera.updateProjectionMatrix();
  sun.shadow.bias=-.00038;sun.shadow.normalBias=.2;
- sun.position.set(-380,480,-260);
+ sun.position.set(-760,920,-520);
  scene.add(hemi,sun,sun.target,fill);
 
  const resources=new Set(),keep=o=>(resources.add(o),o);
@@ -97,8 +97,8 @@ function startCaldera(view,exit){
   resources.add(envRT);
  }catch{}
 
- const flare=new T.PointLight(0xff8c38,0,820,1.2);
- const boltLight=new T.PointLight(0xb2d8ff,0,480,1.35);
+ const flare=new T.PointLight(0xff8c38,0,1400,1.2);
+ const boltLight=new T.PointLight(0xb2d8ff,0,820,1.35);
  scene.add(flare,boltLight);
  function radiate(x,y,z,power,color=0xff8c38){
   if(flare.intensity<power){flare.position.set(x,y,z);flare.color.setHex(color);flare.intensity=power}
@@ -175,7 +175,7 @@ function startCaldera(view,exit){
     #include <colorspace_fragment>
    }`
  }));
- const skyDome=new T.Mesh(keep(new T.SphereGeometry(4600,36,24)),skyMat);
+ const skyDome=new T.Mesh(keep(new T.SphereGeometry(8800,36,24)),skyMat);
  scene.add(skyDome);
 
  const detail=texture(512,512,g=>{
@@ -192,17 +192,18 @@ function startCaldera(view,exit){
  detail.wrapS=detail.wrapT=T.RepeatWrapping;
 
  // ==========================================================================
- // 1. EAST ASIA 2200x2200 CONTINUOUS DEFORMABLE TERRAIN (260x260 = 68,121 VERTICES)
+ // 1. EAST ASIA 4400x4400 CONTINUOUS DEFORMABLE TERRAIN (280x280 = 78,961 VERTICES)
  // ==========================================================================
  // Origin (0,0) = Seoul! East = +X (Japan/Pacific), West = -X (Yellow Sea/China), North = -Z (Manchuria/Hokkaido), South = +Z (Jeju/Shanghai/Taiwan).
- const WORLD=2200,HALF=WORLD/2,SEG=260,STRIDE=SEG+1,STEP=WORLD/SEG;
+ const S=2,WORLD=2200*S,HALF=WORLD/2,SEG=280,STRIDE=SEG+1,STEP=WORLD/SEG;
+ const scP=pts=>pts.map(([x,z])=>[x*S,z*S]);
  const terrainGeo=keep(new T.PlaneGeometry(WORLD,WORLD,SEG,SEG));
  terrainGeo.rotateX(-PI/2);
  const tPos=terrainGeo.attributes.position,VCOUNT=tPos.count;
  const baseY=new Float32Array(VCOUNT),curY=new Float32Array(VCOUNT),sdfGrid=new Float32Array(VCOUNT);
 
  // Unified Eurasian Coastline: Primorye -> Korean Peninsula -> Liaodong -> Bohai -> Shandong -> Shanghai -> Fujian -> Continent Edges!
- const MAINLAND_POLY=[
+ const MAINLAND_POLY=scP([
   [540,-1180],[440,-820],[390,-560],[310,-420],[238,-336],[172,-304],[136,-282],
   // Korea East Coast (Tumen -> Hamhung -> Wonsan -> Gangneung -> Pohang -> Busan)
   [112,-242],[90,-182],[78,-132],[94,-78],[110,-16],[122,42],[128,96],[124,126],[112,158],
@@ -222,10 +223,10 @@ function startCaldera(view,exit){
   [-252,516],[-282,584],[-322,658],[-366,736],[-422,824],[-492,920],[-560,1040],[-610,1180],
   // Continental West & North Boundary (continuous Eurasian mainland)
   [-1180,1180],[-1180,-1180]
- ];
+ ]);
 
  // Japanese Archipelago: Honshu (main island with Tokyo Bay, Izu, Kii, Noto, Chugoku)
- const HONSHU_POLY=[
+ const HONSHU_POLY=scP([
   [688,-216],[724,-146],[722,-66],[692,8],[672,72],[648,116],
   // Tokyo Bay indentation + Izu Peninsula
   [616,132],[618,104],[596,118],[576,148],[546,154],[498,162],
@@ -233,27 +234,27 @@ function startCaldera(view,exit){
   [478,142],[462,174],[444,214],[410,206],[398,174],[352,184],[286,198],[226,214],[198,204],
   // Sea of Japan (East Sea) coast: San'in -> Wakasa -> Noto Peninsula -> Niigata -> Akita -> Aomori
   [234,174],[306,154],[382,132],[428,112],[468,66],[488,36],[494,68],[538,44],[588,-24],[624,-108],[642,-182],[664,-214]
- ];
+ ]);
 
  // Hokkaido (Northern Japan)
- const HOKKAIDO_POLY=[
+ const HOKKAIDO_POLY=scP([
   [668,-248],[714,-258],[778,-278],[834,-336],[818,-394],[758,-448],[704,-486],[674,-428],[658,-348],[638,-288]
- ];
+ ]);
 
  // Kyushu (Southern Japan)
- const KYUSHU_POLY=[
+ const KYUSHU_POLY=scP([
   [186,218],[226,232],[236,288],[216,356],[178,366],[154,322],[138,274],[152,232]
- ];
+ ]);
 
  // Shikoku (forming Seto Inland Sea)
- const SHIKOKU_POLY=[
+ const SHIKOKU_POLY=scP([
   [272,216],[344,202],[374,224],[348,256],[296,258],[260,242]
- ];
+ ]);
 
  // Taiwan (Formosa)
- const TAIWAN_POLY=[
+ const TAIWAN_POLY=scP([
   [-226,704],[-204,744],[-212,808],[-234,864],[-254,846],[-274,782],[-262,728]
- ];
+ ]);
 
  const LAND_POLYS=[MAINLAND_POLY,HONSHU_POLY,HOKKAIDO_POLY,KYUSHU_POLY,SHIKOKU_POLY,TAIWAN_POLY];
 
@@ -272,27 +273,28 @@ function startCaldera(view,exit){
  }
 
  function eastAsiaLandSDF(x,z){
-  const fCoast=(fbm(x*.015+7,z*.015+13,3)-.5)*14;
+  const fCoast=(fbm((x/S)*.015+7,(z/S)*.015+13,3)-.5)*14*S;
   let d=-9999;
   for(const poly of LAND_POLYS){
    const pd=polySDF(x,z,poly);
    if(pd>d)d=pd;
   }
   d+=fCoast;
+  const ux=x/S,uz=z/S;
   // Jeju Island (-24, 248)
-  const jeju=(1-hypot((x+24)/30,(z-248)/17))*22+(noise2(x*.05,z*.05)-.5)*4;
+  const jeju=(1-hypot((ux+24)/30,(uz-248)/17))*22*S+(noise2(ux*.05,uz*.05)-.5)*4*S;
   // Ulleungdo (185, 0) & Dokdo (234, 15)
-  const ulleung=11-hypot(x-185,z)+(noise2(x*.1,z*.1)-.5)*2.5;
-  const dokdo=5.5-hypot(x-234,z-15);
+  const ulleung=(11-hypot(ux-185,uz)+(noise2(ux*.1,uz*.1)-.5)*2.5)*S;
+  const dokdo=(5.5-hypot(ux-234,uz-15))*S;
   // Tsushima (118, 192), Geoje (76, 174), Ganghwa (-42, -6)
-  const tsushima=(1-hypot((x-118)/7,(z-192)/16))*9;
-  const geoje=10-hypot(x-76,z-174);
-  const ganghwa=9-hypot(x+42,z+6);
+  const tsushima=(1-hypot((ux-118)/7,(uz-192)/16))*9*S;
+  const geoje=(10-hypot(ux-76,uz-174))*S;
+  const ganghwa=(9-hypot(ux+42,uz+6))*S;
   // Okinawa (88, 568) & Ryukyu arc islet (128, 468)
-  const okinawa=(1-hypot((x-88)/10,(z-568)/26))*12;
-  const amami=9-hypot(x-128,z-468);
+  const okinawa=(1-hypot((ux-88)/10,(uz-568)/26))*12*S;
+  const amami=(9-hypot(ux-128,uz-468))*S;
   // Sakhalin southern tip far NE (730, -680)
-  const sakhalin=(1-hypot((x-740)/36,(z+720)/140))*32;
+  const sakhalin=(1-hypot((ux-740)/36,(uz+720)/140))*32*S;
   return max(d,jeju,ulleung,dokdo,tsushima,geoje,ganghwa,okinawa,amami,sakhalin);
  }
 
@@ -311,144 +313,138 @@ function startCaldera(view,exit){
   [[-260,-530],[-110,-504],[-20,-490],[110,-540]],                              // Songhua River (Harbin)
   [[568,48],[604,88],[622,114]],                                                // Tone River (Tokyo)
   [[446,128],[416,158],[398,174]]                                               // Yodo River (Osaka)
- ];
+ ].map(scP);
  function riverCarve(x,z){
-  let d=999;
+  let d=9999;
   for(const pts of RIVERS)for(let i=0;i<pts.length-1;i++){
    d=min(d,segDist(x,z,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1]));
   }
   return d;
  }
 
- // Major East Asian Cities: [name, cx, cz, radius, density, maxFloors, tier(1=major,2=regional)]
+ // Major East Asian Cities (2.15x expanded sprawling metropolitan footprints across 4400x4400 map!):
+ // [name, cx, cz, radius, density, maxFloors, tier(1=major,2=regional)]
  const CITIES=[
   // Korea
-  ['서울',0,0,40,1.25,38,1],
-  ['인천',-28,6,18,.95,18,2],
-  ['대전',18,72,20,.88,18,2],
-  ['대구',76,98,22,.9,20,2],
-  ['광주',-10,142,20,.85,18,2],
-  ['부산',98,146,28,1.15,30,1],
-  ['울산',112,120,16,.85,18,2],
-  ['제주',-24,238,14,.85,14,2],
-  ['평양',-62,-90,24,.95,22,1],
+  ['서울',0,0,86,1.25,44,1],
+  ['인천',-28,6,36,.95,20,2],
+  ['대전',18,72,42,.88,20,2],
+  ['대구',76,98,46,.9,22,2],
+  ['광주',-10,142,42,.85,20,2],
+  ['부산',98,146,58,1.15,34,1],
+  ['울산',112,120,34,.85,20,2],
+  ['제주',-24,238,30,.85,16,2],
+  ['평양',-62,-90,50,.95,24,1],
   // Japan
-  ['도쿄',612,108,42,1.28,40,1],
-  ['오사카',408,168,32,1.15,30,1],
-  ['나고야',475,138,24,.95,22,2],
-  ['후쿠오카',168,232,24,1.0,22,1],
-  ['히로시마',262,186,18,.88,18,2],
-  ['센다이',665,-48,20,.88,18,2],
-  ['삿포로',688,-335,24,.95,20,1],
+  ['도쿄',612,108,90,1.28,46,1],
+  ['오사카',408,168,66,1.15,34,1],
+  ['나고야',475,138,50,.95,24,2],
+  ['후쿠오카',168,232,50,1.0,24,1],
+  ['히로시마',262,186,38,.88,20,2],
+  ['센다이',665,-48,42,.88,20,2],
+  ['삿포로',688,-335,50,.95,22,1],
   // China, Taiwan & Primorye
-  ['베이징',-508,-144,38,1.2,34,1],
-  ['톈진',-462,-94,24,.95,22,2],
-  ['선양',-172,-258,26,.95,22,1],
-  ['하얼빈',-20,-490,26,.92,22,2],
-  ['다롄',-258,-86,20,.92,20,2],
-  ['칭다오',-318,84,24,.96,24,1],
-  ['난징',-394,326,26,.95,24,2],
-  ['상하이',-264,376,38,1.25,38,1],
-  ['항저우',-332,438,24,.92,22,2],
-  ['푸저우',-346,668,20,.88,20,2],
-  ['타이베이',-236,718,24,1.1,32,1],
-  ['블라디보스토크',238,-336,18,.88,18,1]
- ];
+  ['베이징',-508,-144,82,1.2,40,1],
+  ['톈진',-462,-94,50,.95,24,2],
+  ['선양',-172,-258,54,.95,24,1],
+  ['하얼빈',-20,-490,54,.92,24,2],
+  ['다롄',-258,-86,42,.92,22,2],
+  ['칭다오',-318,84,50,.96,26,1],
+  ['난징',-394,326,54,.95,26,2],
+  ['상하이',-264,376,82,1.25,44,1],
+  ['항저우',-332,438,50,.92,24,2],
+  ['푸저우',-346,668,42,.88,22,2],
+  ['타이베이',-236,718,50,1.1,36,1],
+  ['블라디보스토크',238,-336,38,.88,20,1]
+ ].map(([name,cx,cz,r,d,h,t])=>[name,cx*S,cz*S,r,d,h,t]);
 
  // Precompute East Asia Elevation & Bathymetry (Mountains, Volcanoes, Plains, Trenches!)
  for(let iz=0;iz<=SEG;iz++)for(let ix=0;ix<=SEG;ix++){
   const idx=iz*STRIDE+ix;
   const x=-HALF+ix*STEP,z=-HALF+iz*STEP;
+  const ux=x/S,uz=z/S;
   const sdf=eastAsiaLandSDF(x,z);
   sdfGrid[idx]=sdf;
-  const f1=fbm(x*.0065+11,z*.0065+23,5),f2=fbm(x*.024+41,z*.024+7,3);
+  const f1=fbm(ux*.0065+11,uz*.0065+23,5),f2=fbm(ux*.024+41,uz*.024+7,3);
 
   // Realistic Bathymetry: Shallow Yellow Sea/Bohai (-6), Deep East Sea (-17), Abyssal Japan Trench (-24)!
-  const eastSea=exp(-pow((x-280)/230,2))*exp(-pow((z+20)/290,2));
-  const trench=exp(-pow((x-830)/165,2))*clamp((450-z)/300,0,1);
-  const pacific=clamp((x-560)/260,0,1);
-  let y=-6.2 - eastSea*10.5 - pacific*9.5 - trench*11.0 + (f1-.45)*2.0;
+  const eastSea=exp(-pow((ux-280)/230,2))*exp(-pow((uz+20)/290,2));
+  const trench=exp(-pow((ux-830)/165,2))*clamp((450-uz)/300,0,1);
+  const pacific=clamp((ux-560)/260,0,1);
+  let y=-6.2 - eastSea*11.5 - pacific*10.5 - trench*12.0 + (f1-.45)*2.2;
 
-  if(sdf>-14){
-   const tC=clamp((sdf+12)/22,0,1),shore=tC*tC*(3-2*tC);
-   let landH=1.55 + (f2-.45)*.7;
+  if(sdf>-14*S){
+   const tC=clamp((sdf+12*S)/(22*S),0,1),shore=tC*tC*(3-2*tC);
+   let landH=1.7 + (f2-.45)*.8;
 
    // --- KOREAN PENINSULA MOUNTAINS ---
-   // Taebaek Mountain Spine
-   const spineX=76 + z*.05 - max(0,-z-40)*.18;
-   const taebaek=exp(-pow((x-spineX)/34,2))*clamp((140-z)/60,0,1)*clamp((z+200)/60,0,1);
-   landH+=taebaek*(13+f1*22);
+   const spineX=76 + uz*.05 - max(0,-uz-40)*.18;
+   const taebaek=exp(-pow((ux-spineX)/34,2))*clamp((140-uz)/60,0,1)*clamp((uz+200)/60,0,1);
+   landH+=taebaek*(16+f1*26);
    // Kaema Plateau (Northern Korea)
-   landH+=exp(-pow((x-2)/68,2)-pow((z+205)/56,2))*(15+f1*20);
+   landH+=exp(-pow((ux-2)/68,2)-pow((uz+205)/56,2))*(18+f1*24);
    // Mt. Baekdu (52, -270) with real Cheonji caldera lake!
-   const dBaek=hypot(x-52,z+270);
+   const dBaek=hypot(ux-52,uz+270);
    if(dBaek<48){
-    let bh=pow(1-dBaek/48,1.45)*38*(.85+f1*.35);
-    if(dBaek<11)bh-=14*(1-pow(dBaek/11,2));
+    let bh=pow(1-dBaek/48,1.45)*46*(.85+f1*.35);
+    if(dBaek<11)bh-=17*(1-pow(dBaek/11,2));
     landH+=bh;
    }
    // Jirisan (30, 134)
-   landH+=exp(-pow(hypot(x-30,z-134)/30,2))*(12+f1*10);
+   landH+=exp(-pow(hypot(ux-30,uz-134)/30,2))*(14+f1*12);
    // Jeju Hallasan (-24, 248)
-   const dHalla=hypot((x+24)*.85,z-248);
+   const dHalla=hypot((ux+24)*.85,uz-248);
    if(dHalla<25){
-    let hh=pow(1-dHalla/25,1.35)*22;
-    if(dHalla<4.5)hh-=4.5*(1-pow(dHalla/4.5,2));
+    let hh=pow(1-dHalla/25,1.35)*28;
+    if(dHalla<4.5)hh-=5.5*(1-pow(dHalla/4.5,2));
     landH+=hh;
    }
    // Ulleungdo peak
-   const dUll=hypot(x-185,z);
-   if(dUll<11)landH+=pow(1-dUll/11,1.2)*11;
+   const dUll=hypot(ux-185,uz);
+   if(dUll<11)landH+=pow(1-dUll/11,1.2)*14;
 
    // --- JAPANESE ARCHIPELAGO MOUNTAINS ---
    // Mount Fuji (562, 128) — Iconic 3,776m symmetrical snow-capped stratovolcano!
-   const dFuji=hypot(x-562,z-128);
+   const dFuji=hypot(ux-562,uz-128);
    if(dFuji<42){
-    let fh=pow(1-dFuji/42,1.38)*48;
-    if(dFuji<6.5)fh-=6.5*(1-pow(dFuji/6.5,2));
+    let fh=pow(1-dFuji/42,1.38)*58;
+    if(dFuji<6.5)fh-=8*(1-pow(dFuji/6.5,2));
     landH+=fh;
    }
-   // Japanese Alps (508, 76) — Towering snow-dusted central Honshu alpine ridge!
-   landH+=exp(-pow((x-508)/46,2)-pow((z-76)/54,2))*(24+f1*22);
+   // Japanese Alps (508, 76)
+   landH+=exp(-pow((ux-508)/46,2)-pow((uz-76)/54,2))*(28+f1*26);
    // Ou Mountains (Tohoku spine)
-   landH+=exp(-pow((x-652)/32,2)-pow((z+110)/95,2))*(15+f1*18);
+   landH+=exp(-pow((ux-652)/32,2)-pow((uz+110)/95,2))*(18+f1*22);
    // Chugoku & Shikoku mountain spines
-   landH+=exp(-pow((x-320)/85,2)-pow((z-172)/24,2))*(10+f1*12);
-   landH+=exp(-pow((x-316)/36,2)-pow((z-232)/16,2))*(12+f1*10);
+   landH+=exp(-pow((ux-320)/85,2)-pow((uz-172)/24,2))*(12+f1*14);
+   landH+=exp(-pow((ux-316)/36,2)-pow((uz-232)/16,2))*(14+f1*12);
    // Kyushu Mt. Aso / volcanic ridge (198, 272)
-   landH+=exp(-pow((x-198)/26,2)-pow((z-278)/48,2))*(14+f1*15);
+   landH+=exp(-pow((ux-198)/26,2)-pow((uz-278)/48,2))*(16+f1*18);
    // Hokkaido Daisetsuzan highlands (745, -345)
-   landH+=exp(-pow((x-745)/58,2)-pow((z+345)/62,2))*(18+f1*22);
+   landH+=exp(-pow((ux-745)/58,2)-pow((uz+345)/62,2))*(22+f1*26);
 
    // --- CHINA & MANCHURIA & TAIWAN MOUNTAINS ---
-   // Changbai Mountains (northeast of Baekdu)
-   landH+=exp(-pow((x-18)/82,2)-pow((z+345)/65,2))*(14+f1*18);
-   // Greater Khingan Range (Daxing'anling, northern Manchuria)
-   landH+=exp(-pow((x+380)/110,2)-pow((z+560)/180,2))*(18+f1*22);
-   // Taihang Mountains (west of Beijing & North China Plain)
-   landH+=exp(-pow((x+655+(z+80)*.22)/62,2)-pow((z+60)/250,2))*(20+f1*22);
-   // Shandong Taishan hills (-340, 56)
-   landH+=exp(-pow((x+355)/52,2)-pow((z-56)/36,2))*(10+f1*10);
-   // Wuyi & Nanling Mountains (SE China)
-   landH+=exp(-pow((x+510)/125,2)-pow((z-610)/195,2))*(16+f1*20);
-   // Taiwan Central Mountain Range (Yushan!)
-   landH+=exp(-pow((x+232)/18,2)-pow((z-782)/64,2))*(28+f1*16);
-   // Sikhote-Alin (Primorye)
-   landH+=exp(-pow((x-280)/85,2)-pow((z+480)/180,2))*(16+f1*18);
+   landH+=exp(-pow((ux-18)/82,2)-pow((uz+345)/65,2))*(18+f1*22);
+   landH+=exp(-pow((ux+380)/110,2)-pow((uz+560)/180,2))*(22+f1*26);
+   landH+=exp(-pow((ux+655+(uz+80)*.22)/62,2)-pow((uz+60)/250,2))*(24+f1*26);
+   landH+=exp(-pow((ux+355)/52,2)-pow((uz-56)/36,2))*(12+f1*12);
+   landH+=exp(-pow((ux+510)/125,2)-pow((uz-610)/195,2))*(20+f1*24);
+   landH+=exp(-pow((ux+232)/18,2)-pow((uz-782)/64,2))*(34+f1*20);
+   landH+=exp(-pow((ux-280)/85,2)-pow((uz+480)/180,2))*(20+f1*22);
 
-   // Gently level major metropolitan basins so skyscrapers sit cleanly
+   // Gently level expanded metropolitan basins so sprawling skylines sit cleanly
    for(const [,cx,cz,cr] of CITIES){
     const dc=hypot(x-cx,z-cz);
-    if(dc<cr*.95){
-     const k=pow(1-dc/(cr*.95),1.3);
-     landH=landH*(1-k*.82)+1.85*k*.82;
+    if(dc<cr*.98){
+     const k=pow(1-dc/(cr*.98),1.25);
+     landH=landH*(1-k*.86)+1.85*k*.86;
     }
    }
-   // Gentle lowland river valleys (never cut dark canyons through high mountains!)
+   // Gentle lowland river valleys
    const rd=riverCarve(x,z);
-   if(rd<9.5&&sdf>4&&landH<8.5){
-    const rk=pow(1-rd/9.5,1.4);
-    const lowMask=clamp(1-(landH-3.0)/5.5,0,1);
+   if(rd<11*S&&sdf>4*S&&landH<9.0){
+    const rk=pow(1-rd/(11*S),1.4);
+    const lowMask=clamp(1-(landH-3.0)/6.0,0,1);
     landH=max(.65,landH-rk*lowMask*min(landH-.65,1.65));
    }
    y=y*(1-shore)+landH*shore;
@@ -469,7 +465,7 @@ function startCaldera(view,exit){
   return (sdfGrid[i00]*(1-fx)+sdfGrid[i00+1]*fx)*(1-fz)+(sdfGrid[i00+STRIDE]*(1-fx)+sdfGrid[i00+STRIDE+1]*fx)*fz
  }
  function terrainGrad(x,z){
-  const e=5.0;
+  const e=8.0;
   return {gx:(terrainAt(x+e,z)-terrainAt(x-e,z))/(2*e),gz:(terrainAt(x,z+e)-terrainAt(x,z-e))/(2*e)}
  }
 
@@ -508,7 +504,7 @@ function startCaldera(view,exit){
   [[-508,-144],[-462,-94],[-318,84],[-394,326],[-264,376],[-332,438],[-346,668]], // Beijing-Shanghai-Fuzhou
   [[-508,-144],[-172,-258],[-258,-86]],                 // Beijing-Shenyang-Dalian
   [[168,232],[262,186],[408,168],[475,138],[612,108],[665,-48]] // Tokaido-Sanyo-Tohoku Shinkansen!
- ];
+ ].map(scP);
 
  (function buildBaseGround(){
   const rg=rasterCv.getContext('2d');
@@ -517,8 +513,9 @@ function startCaldera(view,exit){
    const z=-HALF+(py+.5)/RSIZE*WORLD;
    for(let px=0;px<RSIZE;px++){
     const x=-HALF+(px+.5)/RSIZE*WORLD;
+    const ux=x/S,uz=z/S;
     const h=terrainAt(x,z);
-    const n=noise2(x*.075+5,z*.075+9),n2=noise2(x*.28,z*.28);
+    const n=noise2(ux*.075+5,uz*.075+9),n2=noise2(ux*.28,uz*.28);
     let r,gr,b;
     if(h<-.5){
      const dp=clamp((-h-5)/18,0,1);
@@ -530,25 +527,24 @@ function startCaldera(view,exit){
      let urbanMix=0;
      for(const [,cx,cz,cr] of CITIES){
       const dc=hypot(x-cx,z-cz);
-      if(dc<cr*1.15)urbanMix=max(urbanMix,clamp(1-dc/(cr*1.15),0,1));
+      if(dc<cr*1.12)urbanMix=max(urbanMix,clamp(1-dc/(cr*1.12),0,1));
      }
      const grd=terrainGrad(x,z),slope=hypot(grd.gx,grd.gz);
      // Climate tint: warmer lush green in South China/Japan/Korea, drier golden-olive in North China Plain!
-     const dryPlain=clamp((-x-320)/260,0,1)*clamp((240-z)/280,0,1)*clamp((z+320)/260,0,1);
-     const alpine=clamp((h-21)*.052+(slope-.34)*1.55,0,1);
-     const snow=clamp((h-35)*.12,0,1); // Snow-capped Mt. Fuji, Japanese Alps, Mt. Baekdu, Yushan!
+     const dryPlain=clamp((-ux-320)/260,0,1)*clamp((240-uz)/280,0,1)*clamp((uz+320)/260,0,1);
+     const alpine=clamp((h-24)*.048+(slope-.24)*1.55,0,1);
+     const snow=clamp((h-42)*.11,0,1); // Snow-capped Mt. Fuji, Japanese Alps, Mt. Baekdu, Yushan!
      let fr=46+dryPlain*46+n*22+(n2-.5)*10;
      let fg=80+dryPlain*16+n*28+(n2-.5)*12;
      let fb=44+dryPlain*10+n*15+(n2-.5)*8;
-     // Subtle shaded relief ridge lighting baked into satellite map for ultra-crisp mountain ranges!
-     const shade=clamp(1+(-grd.gx*.65-grd.gz*.45)*.7,.66,1.28);
+     const shade=clamp(1+(-grd.gx*.85-grd.gz*.55)*.9,.66,1.28);
      const rr=108+n*26,rgc=102+n*24,rb=96+n*20;
      r=(fr*(1-alpine)+rr*alpine)*shade;
      gr=(fg*(1-alpine)+rgc*alpine)*shade;
      b=(fb*(1-alpine)+rb*alpine)*shade;
      r=r*(1-snow)+232*snow;gr=gr*(1-snow)+238*snow;b=b*(1-snow)+245*snow;
-     if(urbanMix>.12&&h<8.0){
-      const u=clamp((urbanMix-.12)*1.5,0,1);
+     if(urbanMix>.1&&h<8.5){
+      const u=clamp((urbanMix-.1)*1.55,0,1);
       const ur=94+(n-.5)*14,ug=98+(n-.5)*14,ub=104+(n-.5)*14;
       r=r*(1-u)+ur*u;gr=gr*(1-u)+ug*u;b=b*(1-u)+ub*u;
      }
@@ -572,28 +568,28 @@ function startCaldera(view,exit){
    g.stroke();
   }
   // Baekdu Cheonji sapphire crater lake!
-  g.fillStyle='#196494';g.beginPath();g.arc(wxToG(52),wzToG(-270),8/WORLD*GSIZE,0,TAU);g.fill();
+  g.fillStyle='#196494';g.beginPath();g.arc(wxToG(52*S),wzToG(-270*S),8*S/WORLD*GSIZE,0,TAU);g.fill();
 
   // National expressways & high-speed rail corridors
-  g.strokeStyle='#373e46';g.lineWidth=2.6;
+  g.strokeStyle='#373e46';g.lineWidth=2.4;
   for(const hw of HIGHWAYS){
    g.beginPath();
    hw.forEach(([x,z],i)=>i===0?g.moveTo(wxToG(x),wzToG(z)):g.lineTo(wxToG(x),wzToG(z)));
    g.stroke();
   }
-  g.strokeStyle='rgba(236,200,108,.62)';g.lineWidth=.9;
+  g.strokeStyle='rgba(236,200,108,.62)';g.lineWidth=.85;
   for(const hw of HIGHWAYS){
    g.beginPath();
    hw.forEach(([x,z],i)=>i===0?g.moveTo(wxToG(x),wzToG(z)):g.lineTo(wxToG(x),wzToG(z)));
    g.stroke();
   }
 
-  // Urban street grid avenues in Seoul, Tokyo, Shanghai, Beijing, Busan, Osaka
-  g.strokeStyle='#2b3138';g.lineWidth=1.6;
-  for(const [cx,cz,r] of [[0,0,34],[612,108,34],[-264,376,32],[-508,-144,32],[98,146,24],[408,168,26]]){
-   for(let o=-r;o<=r;o+=9){
-    g.beginPath();g.moveTo(wxToG(cx+o),wzToG(cz-r*.72));g.lineTo(wxToG(cx+o),wzToG(cz+r*.72));g.stroke();
-    g.beginPath();g.moveTo(wxToG(cx-r*.72),wzToG(cz+o));g.lineTo(wxToG(cx+r*.72),wzToG(cz+o));g.stroke();
+  // Urban street grid avenues across major sprawling East Asian metropolises
+  g.strokeStyle='#2b3138';g.lineWidth=1.4;
+  for(const [cx,cz,r] of [[0,0,76],[612*S,108*S,78],[-264*S,376*S,72],[-508*S,-144*S,72],[98*S,146*S,50],[408*S,168*S,56]]){
+   for(let o=-r;o<=r;o+=14){
+    g.beginPath();g.moveTo(wxToG(cx+o),wzToG(cz-r*.74));g.lineTo(wxToG(cx+o),wzToG(cz+r*.74));g.stroke();
+    g.beginPath();g.moveTo(wxToG(cx-r*.74),wzToG(cz+o));g.lineTo(wxToG(cx+r*.74),wzToG(cz+o));g.stroke();
    }
   }
  })();
@@ -760,11 +756,11 @@ function startCaldera(view,exit){
    void main(){
     vec4 wp=modelMatrix*vec4(position,1.);
     vec2 q=wp.xz;
-    vec2 duv=clamp((q+1100.)/2200.,0.,1.);
+    vec2 duv=clamp((q+2200.)/4400.,0.,1.);
     float bedH=texture2D(depthMap,duv).r*42.-28.;
     float waterD=max(.2,-bedH);
     float shoal=mix(2.6,.62,smoothstep(2.,24.,waterD));
-    float swell=sin(q.x*.018+clock*1.05)*.18+cos(q.y*.022-clock*.88)*.15;
+    float swell=sin(q.x*.012+clock*1.05)*.22+cos(q.y*.015-clock*.88)*.18;
     float wY=swell,crest=0.,slp=0.;
     for(int i=0;i<4;i++){
      float amp=uWaveA[i].y;
@@ -774,10 +770,10 @@ function startCaldera(view,exit){
       float dist=length(q-uWaveB[i].xy);
       float front=uWaveA[i].x;
       float d=dist-front;
-      float atten=clamp(1.-front/1250.,0.,1.);
-      float ring1=exp(-pow(d/22.,2.))*amp*3.8*shoal*atten;
-      float ring2=exp(-pow((d+72.)/26.,2.))*amp*2.1*shoal*atten*smoothstep(80.,160.,front);
-      float trough=-.9*exp(-pow((d-34.)/22.,2.))*amp*atten;
+      float atten=clamp(1.-front/2400.,0.,1.);
+      float ring1=exp(-pow(d/34.,2.))*amp*4.2*shoal*atten;
+      float ring2=exp(-pow((d+110.)/38.,2.))*amp*2.3*shoal*atten*smoothstep(120.,240.,front);
+      float trough=-1.0*exp(-pow((d-52.)/32.,2.))*amp*atten;
       wY+=ring1+ring2+trough;
       crest=max(crest,clamp((ring1+ring2)*.14,0.,1.));
       slp=max(slp,clamp((ring1*.16+ring2*.1),0.,1.));
@@ -785,18 +781,18 @@ function startCaldera(view,exit){
       vec2 dir=uWaveA[i].zw;
       float proj=dot(q,dir);
       float perp=dot(q-uWaveB[i].xy,vec2(dir.y,-dir.x));
-      float front=uWaveA[i].x - .00018*perp*perp;
+      float front=uWaveA[i].x - .00009*perp*perp;
       float d=proj-front;
-      float drawback=-2.6*amp*exp(-pow((d-68.)/46.,2.))*smoothstep(-8.,36.,d);
-      float wWidth=mix(15.,42.,smoothstep(2.,24.,waterD));
+      float drawback=-2.6*amp*exp(-pow((d-90.)/64.,2.))*smoothstep(-12.,48.,d);
+      float wWidth=mix(22.,60.,smoothstep(2.,24.,waterD));
       float frontSteep=d>0.?exp(-pow(d/(wWidth*.65),2.)):exp(-pow(d/(wWidth*2.8),2.));
-      float primary=amp*6.6*shoal*frontSteep;
-      float d2=d+145.;
-      float secondary=amp*3.8*shoal*(d2>0.?exp(-pow(d2/22.,2.)):exp(-pow(d2/52.,2.)))*smoothstep(1.2,2.8,uWaveB[i].w);
-      float lat=clamp(1.-pow(abs(perp)/560.,4.),0.,1.);
+      float primary=amp*6.8*shoal*frontSteep;
+      float d2=d+210.;
+      float secondary=amp*3.8*shoal*(d2>0.?exp(-pow(d2/32.,2.)):exp(-pow(d2/72.,2.)))*smoothstep(1.2,2.8,uWaveB[i].w);
+      float lat=clamp(1.-pow(abs(perp)/2040.,4.),0.,1.);
       wY+=(primary+secondary+drawback)*lat;
       crest=max(crest,clamp((primary+secondary)*lat*.11,0.,1.));
-      slp=max(slp,clamp(frontSteep*smoothstep(20.,0.,abs(d))*lat*amp*.65,0.,1.));
+      slp=max(slp,clamp(frontSteep*smoothstep(30.,0.,abs(d))*lat*amp*.65,0.,1.));
      }
     }
     wp.y+=wY;vWorld=wp.xyz;vCrest=crest;vSlope=slp;
@@ -806,13 +802,13 @@ function startCaldera(view,exit){
    uniform sampler2D waves,depthMap;uniform float clock,ash;uniform vec3 deep,shore,skyCol,sunDir,sunCol;
    void main(){
     vec2 q=vWorld.xz;
-    vec2 duv=clamp((q+1100.)/2200.,0.,1.);
+    vec2 duv=clamp((q+2200.)/4400.,0.,1.);
     float bedH=texture2D(depthMap,duv).r*42.-28.;
     float waterD=max(0.,vWorld.y-bedH);
     float t=clock*.012;
-    vec3 a=texture2D(waves,q*vec2(.0038,.006)+vec2(t,t*.5)).rgb;
-    vec3 b=texture2D(waves,q.yx*vec2(.012,.009)-vec2(t*1.1,t*.4)).rgb;
-    vec3 c=texture2D(waves,q*vec2(.032,.028)+vec2(-t*.55,t*.85)).rgb;
+    vec3 a=texture2D(waves,q*vec2(.0024,.0038)+vec2(t,t*.5)).rgb;
+    vec3 b=texture2D(waves,q.yx*vec2(.008,.006)-vec2(t*1.1,t*.4)).rgb;
+    vec3 c=texture2D(waves,q*vec2(.022,.019)+vec2(-t*.55,t*.85)).rgb;
     vec2 n=(a.rg+b.gr-1.)*.22+(c.rg-.5)*.1;
     vec3 normal=normalize(vec3(n.x,1.,n.y));
     vec3 eye=normalize(cameraPosition-vWorld);
@@ -830,23 +826,23 @@ function startCaldera(view,exit){
     col=mix(col,vec3(.88,.94,.96),clamp(surf*(.42+.35*b.g)+waveFoam*.9,0.,.92));
     float dist=length(q);
     vec3 fogC=mix(skyCol,vec3(.22,.19,.18),ash*.75);
-    col=mix(col,fogC,smoothstep(1500.,3600.,dist));
+    col=mix(col,fogC,smoothstep(3000.,7200.,dist));
     gl_FragColor=vec4(col,1.);
     #include <colorspace_fragment>
    }`
  }));
- const water=new T.Mesh(keep(new T.PlaneGeometry(5800,5800,192,192)),seaMat);
+ const water=new T.Mesh(keep(new T.PlaneGeometry(11600,11600,192,192)),seaMat);
  water.rotation.x=-PI/2;water.position.y=0;scene.add(water);
- // Seamless Eurasian continental horizon skirt extending west (China) & north (Siberia/Manchuria) so no square cutoff appears!
+ // Seamless Eurasian continental horizon skirt extending west (China) & north (Siberia/Manchuria)
  const skirtMat=keep(new T.MeshStandardMaterial({color:0x3f5e39,roughness:.96,metalness:0}));
- const westSkirt=new T.Mesh(keep(new T.PlaneGeometry(2400,5600)),skirtMat);
- westSkirt.rotation.x=-PI/2;westSkirt.position.set(-2296,1.4,0);
- const northSkirt=new T.Mesh(keep(new T.PlaneGeometry(3900,2400)),skirtMat);
- northSkirt.rotation.x=-PI/2;northSkirt.position.set(-1400,1.4,-2296);
+ const westSkirt=new T.Mesh(keep(new T.PlaneGeometry(4800,11200)),skirtMat);
+ westSkirt.rotation.x=-PI/2;westSkirt.position.set(-4592,1.4,0);
+ const northSkirt=new T.Mesh(keep(new T.PlaneGeometry(7800,4800)),skirtMat);
+ northSkirt.rotation.x=-PI/2;northSkirt.position.set(-2800,1.4,-4592);
  scene.add(westSkirt,northSkirt);
 
- // East Asia wide continuous 3D flood mesh spanning [-920, +920]!
- const FN=116,F_MIN=-920,F_MAX=920,F_SPAN=F_MAX-F_MIN,F_CELL=F_SPAN/(FN-1);
+ // East Asia wide continuous 3D flood mesh spanning [-1840, +1840]!
+ const FN=124,F_MIN=-1840,F_MAX=1840,F_SPAN=F_MAX-F_MIN,F_CELL=F_SPAN/(FN-1);
  const waterDepth=new Float32Array(FN*FN),nextDepth=new Float32Array(FN*FN);
  const permeability=new Float32Array(FN*FN).fill(1);
  const floodGeo=keep(new T.PlaneGeometry(F_SPAN,F_SPAN,FN-1,FN-1));
@@ -971,21 +967,21 @@ function startCaldera(view,exit){
     #endif`);
   };
   wallMats.push(mat);
-  return batch(cube,mat,1500)
+  return batch(cube,mat,2600)
  }
 
- const staticBox=batch(cube,matte,3200);
- const staticMetal=batch(cube,metal,2400);
- const staticTree=batch(canopy,matte,2400,false);
+ const staticBox=batch(cube,matte,4000);
+ const staticMetal=batch(cube,metal,3000);
+ const staticTree=batch(canopy,matte,3600,false);
  const staticCount=batches.length;
 
  const walls=[0,1,2,3].map(createFacadeBatch);
- const tankBatch=batch(cyl,metal,240);
- const box=batch(cube,matte,7200);
- const metalDyn=batch(cube,metal,900);
- const stone=batch(rock,matte,2400);
- const light=batch(cube,bright,2600,false);
- const magma=batch(rock,bright,2800,false);
+ const tankBatch=batch(cyl,metal,400);
+ const box=batch(cube,matte,11500);
+ const metalDyn=batch(cube,metal,1400);
+ const stone=batch(rock,matte,2800);
+ const light=batch(cube,bright,3800,false);
+ const magma=batch(rock,bright,3000,false);
 
  const glowMap=texture(128,128,g=>{
   const grad=g.createRadialGradient(64,64,0,64,64,64);
@@ -1112,7 +1108,7 @@ function startCaldera(view,exit){
  bowShockMesh.visible=false;bowShockMesh.frustumCulled=false;scene.add(bowShockMesh);
 
  const cloudDeck=[];
- for(let i=0;i<34;i++)cloudDeck.push({x:(nSample()-.5)*1400,y:170+nSample()*55,z:(nSample()-.5)*1400,r:62+nSample()*68});
+ for(let i=0;i<42;i++)cloudDeck.push({x:(nSample()-.5)*2800,y:210+nSample()*75,z:(nSample()-.5)*2800,r:82+nSample()*88});
 
  // ==========================================================================
  // 6. POPULATE 1,700+ EAST ASIA BUILDINGS, LANDMARKS, BRIDGES, 48 SHIPS & LABELS
@@ -1121,56 +1117,56 @@ function startCaldera(view,exit){
  let cSeed=4721;
  const cityRnd=()=>((cSeed=cSeed*16807%2147483647)/2147483647);
 
- // Iconic East Asian Landmarks!
+ // Iconic East Asian Landmarks (scaled to 4400x4400 with grand skyscraper heights!)
  // Seoul: 3-tier Lotte-style spire, Yeouido twins, Namsan Tower
- buildings.push({x:12,z:4,x0:12,z0:4,w:5.2,d:5.2,h:36,col:0xd6e9f6,style:0,landmark:true,spire:true,tank:false});
- buildings.push({x:-8,z:2,x0:-8,z0:2,w:4.2,d:4.2,h:26,col:0xc4dced,style:0,landmark:true,spire:false,tank:false});
- buildings.push({x:-3,z:4,x0:-3,z0:4,w:4.0,d:4.0,h:23,col:0xd9e6f0,style:0,landmark:true,spire:false,tank:false});
- buildings.push({x:2,z:-4,x0:2,z0:-4,w:2.2,d:2.2,h:24,col:0xe4e8ec,style:0,landmark:true,namsan:true,tank:false});
+ buildings.push({x:24,z:8,x0:24,z0:8,w:7.2,d:7.2,h:46,col:0xd6e9f6,style:0,landmark:true,spire:true,tank:false});
+ buildings.push({x:-16,z:4,x0:-16,z0:4,w:5.6,d:5.6,h:34,col:0xc4dced,style:0,landmark:true,spire:false,tank:false});
+ buildings.push({x:-6,z:8,x0:-6,z0:8,w:5.4,d:5.4,h:30,col:0xd9e6f0,style:0,landmark:true,spire:false,tank:false});
+ buildings.push({x:4,z:-8,x0:4,z0:-8,w:3.0,d:3.0,h:32,col:0xe4e8ec,style:0,landmark:true,namsan:true,tank:false});
  // Busan: Haeundae LCT waterfront spire
- buildings.push({x:104,z:144,x0:104,z0:144,w:4.6,d:4.6,h:29,col:0xcce2f2,style:0,landmark:true,spire:true,tank:false});
+ buildings.push({x:104*S,z:144*S,x0:104*S,z0:144*S,w:6.4,d:6.4,h:38,col:0xcce2f2,style:0,landmark:true,spire:true,tank:false});
  // Pyongyang landmark
- buildings.push({x:-62,z:-90,x0:-62,z0:-90,w:4.8,d:4.8,h:25,col:0xbecbd6,style:0,landmark:true,spire:true,tank:false});
+ buildings.push({x:-62*S,z:-90*S,x0:-62*S,z0:-90*S,w:6.4,d:6.4,h:32,col:0xbecbd6,style:0,landmark:true,spire:true,tank:false});
  // Tokyo: Skytree needle spire + Tokyo Tower + Shinjuku supertalls!
- buildings.push({x:618,z:102,x0:618,z0:102,w:2.6,d:2.6,h:40,col:0xe8f2fa,style:0,landmark:true,namsan:true,tank:false});
- buildings.push({x:606,z:110,x0:606,z0:110,w:2.2,d:2.2,h:28,col:0xe86442,style:0,landmark:true,namsan:true,tank:false});
- buildings.push({x:602,z:102,x0:602,z0:102,w:5.0,d:5.0,h:32,col:0xc8dff0,style:0,landmark:true,spire:true,tank:false});
+ buildings.push({x:618*S,z:102*S,x0:618*S,z0:102*S,w:3.4,d:3.4,h:52,col:0xe8f2fa,style:0,landmark:true,namsan:true,tank:false});
+ buildings.push({x:606*S,z:110*S,x0:606*S,z0:110*S,w:3.0,d:3.0,h:36,col:0xe86442,style:0,landmark:true,namsan:true,tank:false});
+ buildings.push({x:602*S,z:102*S,x0:602*S,z0:102*S,w:6.8,d:6.8,h:42,col:0xc8dff0,style:0,landmark:true,spire:true,tank:false});
  // Osaka Abeno Harukas
- buildings.push({x:410,z:168,x0:410,z0:168,w:4.6,d:4.6,h:29,col:0xd0e4f2,style:0,landmark:true,spire:true,tank:false});
+ buildings.push({x:410*S,z:168*S,x0:410*S,z0:168*S,w:6.2,d:6.2,h:38,col:0xd0e4f2,style:0,landmark:true,spire:true,tank:false});
  // Shanghai: Shanghai Tower + Oriental Pearl Tower!
- buildings.push({x:-258,z:376,x0:-258,z0:376,w:5.4,d:5.4,h:39,col:0xd2e8f8,style:0,landmark:true,spire:true,tank:false});
- buildings.push({x:-264,z:374,x0:-264,z0:374,w:2.5,d:2.5,h:32,col:0xe8b4c4,style:0,landmark:true,namsan:true,tank:false});
+ buildings.push({x:-258*S,z:376*S,x0:-258*S,z0:376*S,w:7.2,d:7.2,h:50,col:0xd2e8f8,style:0,landmark:true,spire:true,tank:false});
+ buildings.push({x:-264*S,z:374*S,x0:-264*S,z0:374*S,w:3.4,d:3.4,h:42,col:0xe8b4c4,style:0,landmark:true,namsan:true,tank:false});
  // Beijing CBD CITIC spire
- buildings.push({x:-504,z:-144,x0:-504,z0:-144,w:5.2,d:5.2,h:35,col:0xc6d8e8,style:0,landmark:true,spire:true,tank:false});
+ buildings.push({x:-504*S,z:-144*S,x0:-504*S,z0:-144*S,w:7.0,d:7.0,h:46,col:0xc6d8e8,style:0,landmark:true,spire:true,tank:false});
  // Taipei 101 tapered spire
- buildings.push({x:-236,z:718,x0:-236,z0:718,w:5.0,d:5.0,h:36,col:0xbadad4,style:0,landmark:true,spire:true,tank:false});
+ buildings.push({x:-236*S,z:718*S,x0:-236*S,z0:718*S,w:6.6,d:6.6,h:46,col:0xbadad4,style:0,landmark:true,spire:true,tank:false});
 
- // Populate 1,700+ organic metropolitan towers across all 28 East Asian cities!
- for(const [name,cx,cz,rad,dens,maxH] of CITIES){
+ // Populate ~2,800+ organic metropolitan towers across 28 sprawling East Asian cities!
+ for(const [name,cx,cz,rad,dens,maxH,tier] of CITIES){
   const isPort=['인천','부산','울산','도쿄','오사카','후쿠오카','상하이','칭다오','다롄','톈진','블라디보스토크'].includes(name);
-  const count=round(rad*rad*.115*dens);
+  const count=round(rad*rad*(tier===1?.036:.028)*dens);
   let placed=0,tries=0;
   while(placed<count&&tries<count*5){
    tries++;
    const ang=cityRnd()*TAU;
-   const dist=pow(cityRnd(),.62)*rad;
+   const dist=pow(cityRnd(),.66)*rad;
    const X=cx+cos(ang)*dist,Z=cz+sin(ang)*dist;
    const hy=terrainAt(X,Z);
-   if(hy<1.05||hy>12.0)continue;
-   if(riverCarve(X,Z)<3.6)continue;
-   if(buildings.some(b=>abs(b.x0-X)<(b.w*.52+1.2)&&abs(b.z0-Z)<(b.d*.52+1.2)))continue;
+   if(hy<1.05||hy>12.5)continue;
+   if(riverCarve(X,Z)<4.5*S)continue;
+   if(buildings.some(b=>abs(b.x0-X)<(b.w*.56+2.2)&&abs(b.z0-Z)<(b.d*.56+2.2)))continue;
 
    const coreFactor=clamp(1-dist/rad,0,1);
-   const nearSea=landSdfAt(X,Z)<13;
-   if(isPort&&nearSea&&cityRnd()<.28){
-    buildings.push({x:X,z:Z,x0:X,z0:Z,w:2.8+cityRnd()*1.0,d:2.8,h:2+floor(cityRnd()*2),col:0xe4e8e6,style:3,landmark:false,tank:true});
+   const nearSea=landSdfAt(X,Z)<16*S;
+   if(isPort&&nearSea&&cityRnd()<.24){
+    buildings.push({x:X,z:Z,x0:X,z0:Z,w:4.2+cityRnd()*1.4,d:4.2,h:2+floor(cityRnd()*2),col:0xe4e8e6,style:3,landmark:false,tank:true});
     placed++;continue;
    }
-   const isApt=coreFactor<.68&&cityRnd()<.44;
-   const h=clamp(floor(2+cityRnd()*4.5+pow(coreFactor,1.35)*(maxH-6)+(cityRnd()<.08?7:0)),2,maxH);
-   const w=isApt?(4.0+cityRnd()*1.8):(2.4+cityRnd()*1.5);
-   const d=isApt?(1.8+cityRnd()*.65):(2.4+cityRnd()*1.5);
-   const style=h>=12?0:(isApt?2:(coreFactor>.45?(cityRnd()<.55?0:1):(cityRnd()<.24?3:1)));
+   const isApt=coreFactor<.7&&cityRnd()<.45;
+   const h=clamp(floor(3+cityRnd()*5.5+pow(coreFactor,1.25)*(maxH-8)+(cityRnd()<.09?9:0)),3,maxH);
+   const w=isApt?(6.4+cityRnd()*2.6):(3.8+cityRnd()*2.2);
+   const d=isApt?(2.8+cityRnd()*1.1):(3.8+cityRnd()*2.2);
+   const style=h>=14?0:(isApt?2:(coreFactor>.42?(cityRnd()<.55?0:1):(cityRnd()<.24?3:1)));
    const palettes=[
     [0xc8dce9,0xb4cce0,0xe2eaf0,0xa2bad0,0xd4dfe8],
     [0xdad4c8,0xc7bfb2,0xb8bec2,0xd3c7b8,0xe2ddd4],
@@ -1178,7 +1174,7 @@ function startCaldera(view,exit){
     [0x9aa4aa,0xb0aba2,0x89949c]
    ];
    const pal=palettes[style];
-   buildings.push({x:X,z:Z,x0:X,z0:Z,w,d,h,col:pal[floor(cityRnd()*pal.length)],style,landmark:h>=22,tank:false});
+   buildings.push({x:X,z:Z,x0:X,z0:Z,w,d,h,col:pal[floor(cityRnd()*pal.length)],style,landmark:h>=26,tank:false});
    placed++;
   }
  }
@@ -1193,75 +1189,76 @@ function startCaldera(view,exit){
  // Iconic East Asian Suspension Bridges
  function addSuspensionBridge(x0,z0,x1,z1,pylons,yDeck){
   const len=hypot(x1-x0,z1-z0),ang=atan2(z1-z0,x1-x0),nx=-sin(ang),nz=cos(ang);
-  const segs=max(4,round(len/6.5));
+  const segs=max(4,round(len/11));
   for(let i=0;i<segs;i++){
    const f=(i+.5)/segs;
-   bridgeSpans.push({x:x0+(x1-x0)*f,z:z0+(z1-z0)*f,y0:yDeck,len:len/segs+.3,ang,hp:1,fall:-1});
+   bridgeSpans.push({x:x0+(x1-x0)*f,z:z0+(z1-z0)*f,y0:yDeck,len:len/segs+.4,ang,hp:1,fall:-1});
   }
   for(let p=1;p<=pylons;p++){
    const f=p/(pylons+1),px=x0+(x1-x0)*f,pz=z0+(z1-z0)*f;
-   for(const s of [-2.2,2.2])staticBox(px+nx*s,yDeck+4,pz+nz*s,1.0,16,1.0,0xe2e6ea,0,-ang);
-   staticBox(px,yDeck+10,pz,.9,.9,5.0,0xe2e6ea,0,-ang);
+   for(const s of [-3.2,3.2])staticBox(px+nx*s,yDeck+6,pz+nz*s,1.5,24,1.5,0xe2e6ea,0,-ang);
+   staticBox(px,yDeck+14,pz,1.2,1.2,7.2,0xe2e6ea,0,-ang);
   }
  }
- addSuspensionBridge(-48,12,-24,6,2,6.5);     // Incheon Grand Bridge
- addSuspensionBridge(96,158,122,148,2,6.5);   // Busan Gwangan Bridge
- addSuspensionBridge(-10,-3,-10,5,0,3.2);     // Seoul Han River Bridge W
- addSuspensionBridge(8,-4,8,4,0,3.2);         // Seoul Han River Bridge E
- addSuspensionBridge(602,118,628,114,2,6.8);  // Tokyo Bay Bridge
- addSuspensionBridge(326,188,322,208,2,6.5);  // Seto Ohashi Bridge (Honshu-Shikoku)
- addSuspensionBridge(-258,360,-244,382,2,6.8);// Shanghai Yangtze Bridge
+ addSuspensionBridge(-48*S,12*S,-24*S,6*S,2,8.0);       // Incheon Grand Bridge
+ addSuspensionBridge(96*S,158*S,122*S,148*S,2,8.0);    // Busan Gwangan Bridge
+ addSuspensionBridge(-10*S,-3*S,-10*S,5*S,0,4.2);      // Seoul Han River Bridge W
+ addSuspensionBridge(8*S,-4*S,8*S,4*S,0,4.2);          // Seoul Han River Bridge E
+ addSuspensionBridge(602*S,118*S,628*S,114*S,2,8.5);   // Tokyo Bay Bridge
+ addSuspensionBridge(326*S,188*S,322*S,208*S,2,8.0);   // Seto Ohashi Bridge (Honshu-Shikoku)
+ addSuspensionBridge(-258*S,360*S,-244*S,382*S,2,8.5); // Shanghai Yangtze Bridge
 
- // Major East Asian Container Port Gantry Cranes (Incheon, Busan, Tokyo, Osaka, Shanghai, Qingdao)
+ // Major East Asian Container Port Gantry Cranes
  for(const [px,pz] of [[-34,12],[96,154],[106,152],[614,118],[402,174],[-250,378],[-310,92]]){
-  staticBox(px,.6,pz,4.8,2.2,7.5,0x8a8d8e);
-  for(const sx of [-1.4,1.4])for(const sz of [-1.8,1.2])staticMetal(px+sx,4.4,pz+sz,.26,6.8,.26,0xc8432b);
-  staticMetal(px,7.6,pz+1.2,2.8,.32,7.8,0xd94f34);
-  staticBox(px,4.2,pz+2.6,2.0,.9,1.0,0x2e5e80);
+  const cx=px*S,cz=pz*S;
+  staticBox(cx,.8,cz,7.2,3.0,11.0,0x8a8d8e);
+  for(const sx of [-2.1,2.1])for(const sz of [-2.7,1.8])staticMetal(cx+sx,6.4,cz+sz,.4,10.0,.4,0xc8432b);
+  staticMetal(cx,11.2,cz+1.8,4.2,.5,11.5,0xd94f34);
+  staticBox(cx,6.2,cz+3.8,3.0,1.4,1.5,0x2e5e80);
  }
 
  // Foothill forest groves across Korea, Japan, China & Taiwan
- for(let i=0;i<780;i++){
+ for(let i=0;i<1100;i++){
   const idx=floor(nSample()*VCOUNT);
   const y=baseY[idx];
-  if(y<3.2||y>22)continue;
+  if(y<3.2||y>26)continue;
   const ix=idx%STRIDE,iz=floor(idx/STRIDE);
   const gx=-HALF+ix*STEP,gz=-HALF+iz*STEP;
-  if(CITIES.some(([,cx,cz,cr])=>hypot(gx-cx,gz-cz)<cr*1.1))continue;
+  if(CITIES.some(([,cx,cz,cr])=>hypot(gx-cx,gz-cz)<cr*1.12))continue;
   const grd=terrainGrad(gx,gz);
   if(hypot(grd.gx,grd.gz)>.38)continue;
   for(let k=0;k<3;k++){
-   const tx=gx+(nSample()-.5)*8,tz=gz+(nSample()-.5)*8;
+   const tx=gx+(nSample()-.5)*14,tz=gz+(nSample()-.5)*14;
    const ty=terrainAt(tx,tz);
-   if(ty<3.0||ty>22)continue;
-   const r=3.0+nSample()*3.2;
+   if(ty<3.0||ty>26)continue;
+   const r=4.8+nSample()*5.2;
    staticTree(tx,ty+r*.12,tz,r*1.45,r*.7,r*1.35,[0x2e4e30,0x375936,0x41643a,0x29462b][(i+k)%4],nSample()*.2,nSample()*TAU);
   }
  }
 
- // 180 Vehicles cruising East Asian expressways & corridors
- for(let i=0;i<180;i++){
+ // 220 Vehicles cruising East Asian expressways & corridors
+ for(let i=0;i<220;i++){
   const hw=HIGHWAYS[i%HIGHWAYS.length];
   const seg=i%(hw.length-1);
   const a=hw[seg],b=hw[seg+1],u=cityRnd();
   const x=a[0]+(b[0]-a[0])*u,z=a[1]+(b[1]-a[1])*u;
   const ang=atan2(b[1]-a[1],b[0]-a[0]);
   cars.push({
-   hw,seg,u,dir:i%2?1:-1,x,z,x0:x,z0:z,ang,drift:0,stopped:false,y:terrainAt(x,z)+.4,
+   hw,seg,u,dir:i%2?1:-1,x,z,x0:x,z0:z,ang,drift:0,stopped:false,y:terrainAt(x,z)+.5,
    col:[0xe5eef6,0xd94538,0xf2b938,0x3c8cb8,0x383e46,0x73848f][i%6]
   });
  }
 
  // 48 Dynamic Ships across East Sea, Yellow Sea, Korea Strait, Tokyo Bay, Pacific & East China Sea!
  const SHIP_ROUTES=[
-  // West Sea / Yellow Sea (Incheon - Qingdao - Shanghai - Dalian)
+  // West Sea / Yellow Sea
   [-110,16,.2,1],[-135,58,.15,1],[-170,120,.2,1],[-195,240,.3,1],[-140,340,.6,.8],
   [-180,10,-.7,.3],[-210,-40,-.6,.5],[-275,-15,-.7,.2],[-330,-42,.3,.9],[-110,-65,.2,1],
   [-90,115,.1,1],[-75,180,.5,.8],[-135,280,.4,.9],[-180,410,.6,.7],
-  // Korea Strait & South Sea (Busan - Jeju - Fukuoka - Osaka)
+  // Korea Strait & South Sea
   [65,205,.8,-.4],[118,175,.8,-.3],[148,195,.7,.5],[32,216,.9,.2],[42,272,.8,.3],
   [92,248,.6,.7],[138,265,.2,.9],[28,310,.7,.6],[-90,260,.8,.2],
-  // East Sea (Pohang - Ulleungdo - Dokdo - Niigata - Vladivostok)
+  // East Sea
   [160,65,.3,1],[210,45,.5,.8],[275,90,.7,.5],[335,62,.8,.3],[255,-45,.4,.9],
   [310,-120,.3,.9],[225,-185,.2,1],[380,-160,.6,.7],[470,-125,.5,.8],[545,-85,.3,.9],
   [190,-105,.6,.7],[420,-240,.4,.9],
@@ -1271,47 +1268,45 @@ function startCaldera(view,exit){
   [-130,520,.5,.8],[-185,620,.3,.9],[-285,680,.2,1],[-145,740,.4,.8]
  ];
  for(let i=0;i<SHIP_ROUTES.length;i++){
-  const [sx,sz,dx0,dz0]=SHIP_ROUTES[i];
-  const dl=hypot(dx0,dz0)||1;
+  const [sx0,sz0,dx0,dz0]=SHIP_ROUTES[i];
+  const sx=sx0*S,sz=sz0*S,dl=hypot(dx0,dz0)||1;
   if(terrainAt(sx,sz)>-1.2)continue;
   const kind=i%3;
   ships.push({
    x:sx,z:sz,x0:sx,z0:sz,y:0,dx:dx0/dl,dz:dz0/dl,dx0:dx0/dl,dz0:dz0/dl,
    vx:0,vy:0,vz:0,roll:0,pitch:0,hp:1,sunk:false,sink:0,fire:0,
-   spd:5.5+(i%5)*1.4,len:kind===0?16:kind===1?13:9.5,w:kind===0?3.6:kind===1?3.1:2.4,
+   spd:9+(i%5)*2.2,len:kind===0?26:kind===1?21:15,w:kind===0?5.6:kind===1?4.8:3.8,
    col:[0x2e4e6e,0x8f2d28,0xdce4ea][kind]
   });
  }
 
  // 3D Cartographic Labels (Mountains, Major Cities, Seas) projected live into screen space!
  const MAP_LABELS=[
-  // Mountain Ranges & Iconic Peaks (kind:'mtn')
-  {text:'태백산맥',x:82,z:18,kind:'mtn',minZ:.2,maxZ:5.5},
-  {text:'백두산 2744m',x:52,z:-270,kind:'mtn',minZ:.2,maxZ:9},
-  {text:'개마고원',x:2,z:-205,kind:'mtn',minZ:.25,maxZ:4.5},
-  {text:'한라산',x:-24,z:248,kind:'mtn',minZ:.35,maxZ:9},
-  {text:'지리산',x:30,z:134,kind:'mtn',minZ:.6,maxZ:6},
-  {text:'후지산 3776m',x:562,z:128,kind:'mtn',minZ:.2,maxZ:9},
-  {text:'일본 알프스',x:508,z:76,kind:'mtn',minZ:.22,maxZ:5.5},
-  {text:'오우산맥',x:652,z:-110,kind:'mtn',minZ:.28,maxZ:4.5},
-  {text:'다이세쓰잔',x:745,z:-345,kind:'mtn',minZ:.32,maxZ:4.5},
-  {text:'장백산맥',x:18,z:-355,kind:'mtn',minZ:.22,maxZ:4.2},
-  {text:'다싱안링 산맥',x:-380,z:-560,kind:'mtn',minZ:.2,maxZ:3.2},
-  {text:'타이항산맥',x:-655,z:-60,kind:'mtn',minZ:.2,maxZ:3.6},
-  {text:'우이산맥',x:-510,z:610,kind:'mtn',minZ:.22,maxZ:3.6},
-  {text:'대만 중앙산맥',x:-232,z:782,kind:'mtn',minZ:.28,maxZ:5.5},
-  // Major Seas & Trenches (kind:'sea')
-  {text:'동 해',x:320,z:-40,kind:'sea',minZ:.2,maxZ:2.0},
-  {text:'서 해 (황해)',x:-168,z:64,kind:'sea',minZ:.2,maxZ:2.0},
-  {text:'남 해 · 대한해협',x:76,z:240,kind:'sea',minZ:.25,maxZ:2.2},
-  {text:'보하이만',x:-348,z:-118,kind:'sea',minZ:.25,maxZ:2.0},
-  {text:'동중국해',x:-52,z:490,kind:'sea',minZ:.2,maxZ:2.0},
-  {text:'태평양 · 일본해구',x:840,z:60,kind:'sea',minZ:.2,maxZ:2.0},
-  // Cities from CITIES array
-  ...CITIES.map(([name,x,z,,,,tier])=>({
-   text:name,x,z,kind:'city',cap:tier===1,minZ:tier===1?.2:.72,maxZ:14
+  {text:'태백산맥',x:82,z:18,kind:'mtn',minZ:.18,maxZ:5.5},
+  {text:'백두산 2744m',x:52,z:-270,kind:'mtn',minZ:.18,maxZ:10},
+  {text:'개마고원',x:2,z:-205,kind:'mtn',minZ:.22,maxZ:4.5},
+  {text:'한라산',x:-24,z:248,kind:'mtn',minZ:.28,maxZ:10},
+  {text:'지리산',x:30,z:134,kind:'mtn',minZ:.55,maxZ:6},
+  {text:'후지산 3776m',x:562,z:128,kind:'mtn',minZ:.18,maxZ:10},
+  {text:'일본 알프스',x:508,z:76,kind:'mtn',minZ:.2,maxZ:5.5},
+  {text:'오우산맥',x:652,z:-110,kind:'mtn',minZ:.24,maxZ:4.5},
+  {text:'다이세쓰잔',x:745,z:-345,kind:'mtn',minZ:.28,maxZ:4.5},
+  {text:'장백산맥',x:18,z:-355,kind:'mtn',minZ:.2,maxZ:4.2},
+  {text:'다싱안링 산맥',x:-380,z:-560,kind:'mtn',minZ:.18,maxZ:3.2},
+  {text:'타이항산맥',x:-655,z:-60,kind:'mtn',minZ:.18,maxZ:3.6},
+  {text:'우이산맥',x:-510,z:610,kind:'mtn',minZ:.2,maxZ:3.6},
+  {text:'대만 중앙산맥',x:-232,z:782,kind:'mtn',minZ:.24,maxZ:5.5},
+  {text:'동 해',x:320,z:-40,kind:'sea',minZ:.18,maxZ:2.0},
+  {text:'서 해 (황해)',x:-168,z:64,kind:'sea',minZ:.18,maxZ:2.0},
+  {text:'남 해 · 대한해협',x:76,z:240,kind:'sea',minZ:.22,maxZ:2.2},
+  {text:'보하이만',x:-348,z:-118,kind:'sea',minZ:.22,maxZ:2.0},
+  {text:'동중국해',x:-52,z:490,kind:'sea',minZ:.18,maxZ:2.0},
+  {text:'태평양 · 일본해구',x:840,z:60,kind:'sea',minZ:.18,maxZ:2.0}
+ ].map(lb=>({...lb,x:lb.x*S,z:lb.z*S})).concat(
+  CITIES.map(([name,x,z,,,,tier])=>({
+   text:name,x,z,kind:'city',cap:tier===1,minZ:tier===1?.18:.68,maxZ:18
   }))
- ];
+ );
  const labelNodes=MAP_LABELS.map(item=>{
   const el=document.createElement('span');
   el.className='lbl '+item.kind+(item.cap?' cap':'');
@@ -1616,29 +1611,29 @@ function startCaldera(view,exit){
 
  // Choose nearest open ocean direction across East Asia (Pacific/Japan Trench, East Sea, Yellow Sea, South/East China Sea)
  function tsunamiDirection(x,z){
-  if(x>480)return PI;            // Pacific / Japan Trench -> pushes West into Tokyo, Sendai, Hokkaido, Osaka!
-  if(x>220&&z>180)return -PI/2;  // Philippine Sea / Shikoku / Kyushu South -> pushes North!
-  if(x<-180&&z>240)return PI;    // East China Sea -> pushes West into Shanghai, Hangzhou, Fujian, Taiwan!
-  if(x<-180)return 0;            // Yellow Sea / Bohai -> pushes East/West toward Shandong/Liaodong!
-  if(z>135)return -PI/2;         // South Sea -> pushes North into Busan, Jeju, Namhae!
-  if(x>48)return PI;             // East Sea -> pushes West into Korean East Coast!
-  return 0;                      // Yellow Sea -> pushes East into Incheon, Seoul, West Coast!
+  if(x>480*S)return PI;            // Pacific / Japan Trench -> pushes West into Tokyo, Sendai, Hokkaido, Osaka!
+  if(x>220*S&&z>180*S)return -PI/2;// Philippine Sea / Shikoku / Kyushu South -> pushes North!
+  if(x<-180*S&&z>240*S)return PI;  // East China Sea -> pushes West into Shanghai, Hangzhou, Fujian, Taiwan!
+  if(x<-180*S)return 0;            // Yellow Sea / Bohai -> pushes East/West toward Shandong/Liaodong!
+  if(z>135*S)return -PI/2;         // South Sea -> pushes North into Busan, Jeju, Namhae!
+  if(x>48*S)return PI;             // East Sea -> pushes West into Korean East Coast!
+  return 0;                        // Yellow Sea -> pushes East into Incheon, Seoul, West Coast!
  }
 
  function tsunamiFrontCoord(e){
   const a=e.a,uTarget=e.x*e.dx+e.z*e.dz;
-  const start=uTarget-340;
-  if(a<1.25)return start+a*220;
-  return start+275+(a-1.25)*88;
+  const start=uTarget-580;
+  if(a<1.25)return start+a*380;
+  return start+475+(a-1.25)*145;
  }
 
  function waveDistance(e,x,z){
   if(e.radial){
-   const dist=hypot(x-e.x,z-e.z),front=e.a*125;
+   const dist=hypot(x-e.x,z-e.z),front=e.a*185;
    return {v:0,d:front-dist,radial:true}
   }
   const u=x*e.dx+z*e.dz,perp=(x-e.x)*e.dz-(z-e.z)*e.dx;
-  const front=tsunamiFrontCoord(e)-.00018*perp*perp;
+  const front=tsunamiFrontCoord(e)-.00010*perp*perp;
   return {v:perp,d:front-u,radial:false}
  }
 
@@ -1665,10 +1660,10 @@ function startCaldera(view,exit){
     if(tGrid[idx]>=-.25&&tGrid[idx]<15){
      for(const e of fronts){
       const {v,d,radial}=waveDistance(e,x,z);
-      const band=radial?34:38;
-      if(d>=0&&d<band&&abs(v)<480){
-       const lat=radial?clamp(1-hypot(x-e.x,z-e.z)/980,0,1):clamp(1-pow(v/480,4),0,1);
-       const surge=e.p*5.4*lat*permeability[idx]*clamp(1.35-max(0,tGrid[idx]-1.0)*.09,0,1.35);
+      const band=radial?48:52;
+      if(d>=0&&d<band&&abs(v)<920){
+       const lat=radial?clamp(1-hypot(x-e.x,z-e.z)/1850,0,1):clamp(1-pow(v/920,4),0,1);
+       const surge=e.p*5.6*lat*permeability[idx]*clamp(1.35-max(0,tGrid[idx]-1.0)*.09,0,1.35);
        nextDepth[idx]=max(nextDepth[idx],surge);
       }
      }
@@ -1823,8 +1818,8 @@ function startCaldera(view,exit){
     const baseAng=e.phase+j*TAU/3+(j===0?0:.22);
     for(let l=0;l<18;l++){
      const a=baseAng+(noise2(j*5.3+x*.04,l*3.7+z*.04)-.5)*.62;
-     const m=u+cos(a)*12,n=v+sin(a)*12;
-     if(max(abs(m),abs(n))>1020)break;
+     const m=u+cos(a)*16,n=v+sin(a)*16;
+     if(max(abs(m),abs(n))>2040)break;
      segs.push({x0:u,z0:v,x1:m,z1:n,angle:a,start:t+l*.065,deformed:false,side:j%2?1:-1});
      u=m;v=n;
     }
@@ -2013,8 +2008,8 @@ function startCaldera(view,exit){
       const ang=e.phase+n*TAU/6+sin(n*2+a*1.8)*.18;
       const dist=6+(a-.4)*9.2*sqrt(p);
       const lx=x+cos(ang)*dist,lz=z+sin(ang)*dist;
-      if(max(abs(lx),abs(lz))<1020){
-       lava.push({x:lx,z:lz,vx:cos(ang)*5.4,vz:sin(ang)*5.4,p,resistance,age:0,cold:false,perm:true});
+      if(max(abs(lx),abs(lz))<2040){
+       lava.push({x:lx,z:lz,vx:cos(ang)*5.8,vz:sin(ang)*5.8,p,resistance,age:0,cold:false,perm:true});
       }
      }
      if(lava.length>620)lava.splice(0,lava.length-620);
@@ -2026,39 +2021,39 @@ function startCaldera(view,exit){
     if(b.fall>=0||e.hit.has(b))continue;
     const dx=b.x-x,dz=b.z-z,d=hypot(dx,dz);
     if(k===0&&a>e.entryT){
-     const front=(a-e.entryT)*145,blastRad=135*pow(p,.88);
+     const front=(a-e.entryT)*190,blastRad=182*pow(p,.88);
      if(d<front&&d<blastRad){
       const vap=d<(e.craterR*.88);
-      const overpressure=vap?9.5:(5.2*pow(p,1.28)/(1+pow(d/(48*pow(p,.85)),2.0)));
+      const overpressure=vap?9.5:(5.4*pow(p,1.28)/(1+pow(d/(64*pow(p,.85)),2.0)));
       damage(b,overpressure,dx,dz,resistance,d<blastRad*.85?5.2:0,vap);
       e.hit.add(b);
      }
     }else if(k===4&&a>e.entryT){
-     // Thermonuclear Mach-stem supersonic blast wave sweeping up to 195*p^0.86 units!
-     const front=(a-e.entryT)*175,blastRad=195*pow(p,.86);
+     // Thermonuclear Mach-stem supersonic blast wave sweeping up to 265*p^0.86 units!
+     const front=(a-e.entryT)*230,blastRad=265*pow(p,.86);
      if(d<front&&d<blastRad){
-      const vap=d<(42*pow(p,.72));
-      const overpressure=vap?12.0:(6.8*pow(p,1.32)/(1+pow(d/(66*pow(p,.84)),1.95)));
+      const vap=d<(56*pow(p,.72));
+      const overpressure=vap?12.0:(7.0*pow(p,1.32)/(1+pow(d/(88*pow(p,.84)),1.95)));
       damage(b,overpressure,dx,dz,resistance,d<blastRad*.9?4.5:0,vap);
       e.hit.add(b);
      }
     }else if(k===1){
-     const pFront=a*145,sFront=a*85,maxR=155*pow(p,.75);
+     const pFront=a*195,sFront=a*115,maxR=215*pow(p,.75);
      if(d<pFront&&d<maxR)b.sway=max(b.sway,.08*p);
      if(d<sFront&&d<maxR){
       b.sway=max(b.sway,.18*p);
       const faultAlign=abs(sin(1.5*(atan2(dz,dx)-e.phase)))*d;
-      if(a>d/85+.22){
-       const demand=p*(.92+exp(-faultAlign*.07)*1.12+b.h*.03)/(1+pow(d/74,2));
+      if(a>d/115+.22){
+       const demand=p*(.92+exp(-faultAlign*.055)*1.12+b.h*.03)/(1+pow(d/98,2));
        damage(b,demand,dx,dz,resistance,demand>.95?4.0:0,false);
        e.hit.add(b);
       }
      }
     }else if(k===2&&a>.55){
      const f=waveDistance(e,b.x,b.z);
-     if(f.d>=0&&abs(f.v)<480){
+     if(f.d>=0&&abs(f.v)<920){
       const elev=max(0,terrainAt(b.x,b.z)-1.2);
-      const lat=f.radial?clamp(1-hypot(b.x-x,b.z-z)/960,0,1):clamp(1-pow(f.v/480,4),0,1);
+      const lat=f.radial?clamp(1-hypot(b.x-x,b.z-z)/1850,0,1):clamp(1-pow(f.v/920,4),0,1);
       const exposure=p*lat*max(0,1-elev*.085);
       if(exposure>.14){
        b.wet=true;b.fire=0;
@@ -2068,10 +2063,10 @@ function startCaldera(view,exit){
       }
      }
     }else if(k===3){
-     const surgeR=min(98*pow(p,.78),a*36);
+     const surgeR=min(132*pow(p,.78),a*48);
      if(d<surgeR){
-      const dmg=2.7*p/(1+pow(d/(30*sqrt(p)),2));
-      damage(b,dmg,dx,dz,resistance,5.0,d<15*sqrt(p));
+      const dmg=2.7*p/(1+pow(d/(40*sqrt(p)),2));
+      damage(b,dmg,dx,dz,resistance,5.0,d<20*sqrt(p));
       e.hit.add(b);
      }
     }
@@ -2081,29 +2076,29 @@ function startCaldera(view,exit){
    if(k===2&&a>.25){
     for(const sh of ships){
      const f=waveDistance(e,sh.x,sh.z);
-     if(abs(f.v)<520&&f.d>-18&&f.d<46){
+     if(abs(f.v)<980&&f.d>-24&&f.d<60){
       const dirX=f.radial?(sh.x-x)/(hypot(sh.x-x,sh.z-z)||1):e.dx;
       const dirZ=f.radial?(sh.z-z)/(hypot(sh.x-x,sh.z-z)||1):e.dz;
-      sh.y=max(sh.y,e.p*7.5*clamp(1-abs(f.d-8)/28,0,1));
+      sh.y=max(sh.y,e.p*8.0*clamp(1-abs(f.d-8)/34,0,1));
       damageShip(sh,dirX,dirZ,dt*2.4*e.p,false);
      }
     }
     if(a>.55){
      for(const b of buildings)if(b.fall===1&&!b.vaporized){
       const f=waveDistance(e,b.x,b.z);
-      if(abs(f.v)<480&&f.d>0&&f.d<32){b.dx=e.dx;b.dz=e.dz;b.x+=dt*e.dx*20;b.z+=dt*e.dz*20}
+      if(abs(f.v)<920&&f.d>0&&f.d<40){b.dx=e.dx;b.dz=e.dz;b.x+=dt*e.dx*24;b.z+=dt*e.dz*24}
      }
      for(const sp of bridgeSpans)if(sp.fall<0){
       const f=waveDistance(e,sp.x,sp.z);
-      if(abs(f.v)<480&&f.d>0&&f.d<24&&p>=.95)sp.fall=0;
+      if(abs(f.v)<920&&f.d>0&&f.d<30&&p>=.95)sp.fall=0;
      }
      for(const c of cars){
       const {v,d}=waveDistance(e,c.x,c.z);
-      if(abs(v)<480&&d>0&&d<34){c.drift=max(c.drift,1.2);c.dx=e.dx;c.dz=e.dz}
+      if(abs(v)<920&&d>0&&d<42){c.drift=max(c.drift,1.2);c.dx=e.dx;c.dz=e.dz}
      }
      for(const l of lava)if(!l.cold){
       const {v,d}=waveDistance(e,l.x,l.z);
-      if(abs(v)<480&&d>=0&&d<38){
+      if(abs(v)<920&&d>=0&&d<48){
        l.cold=true;burst(l.x,terrainAt(l.x,l.z)+2.5,l.z,5,0xf2ffff,true,1.3);award(2)
       }
      }
@@ -2154,7 +2149,7 @@ function startCaldera(view,exit){
    if(!l.cold&&l.age<5.5){
     const g=terrainGrad(l.x,l.z);
     l.vx=(l.vx-g.gx*16*dt)*.94;l.vz=(l.vz-g.gz*16*dt)*.94;
-    l.x=clamp(l.x+l.vx*dt,-1020,1020);l.z=clamp(l.z+l.vz*dt,-1020,1020);
+    l.x=clamp(l.x+l.vx*dt,-2040,2040);l.z=clamp(l.z+l.vz*dt,-2040,2040);
     if(terrainAt(l.x,l.z)<-.05||waterDepth[fCell(l.x,l.z)]>.16){
      l.cold=true;burst(l.x,terrainAt(l.x,l.z)+2,l.z,4,0xf0ffff,true,1.1);award(2);
     }
@@ -2230,7 +2225,7 @@ function startCaldera(view,exit){
     sh.x+=dt*(sh.dx*sh.spd+sh.vx);sh.z+=dt*(sh.dz*sh.spd+sh.vz);
     sh.vx*=exp(-dt*2.4);sh.vz*=exp(-dt*2.4);
     sh.y=max(0,sh.y+sh.vy*dt);sh.vy=sh.y>0?sh.vy-24*dt:0;
-    if(terrainAt(sh.x+sh.dx*22,sh.z+sh.dz*22)>-.8||max(abs(sh.x),abs(sh.z))>980){
+    if(terrainAt(sh.x+sh.dx*28,sh.z+sh.dz*28)>-.8||max(abs(sh.x),abs(sh.z))>1960){
      sh.dx=-sh.dx;sh.dz=-sh.dz;
     }
    }
@@ -2556,7 +2551,7 @@ function startCaldera(view,exit){
    const {x,z,h,w,d,col,dx,dz}=b,v=max(0,b.fall);
    const groundY=terrainAt(x,z);
    if(v>=1){
-    if(b.vaporized||max(abs(x),abs(z))>1040)continue;
+    if(b.vaporized||max(abs(x),abs(z))>2080)continue;
     const rubbleN=min(floor(h*.35)+2,4);
     for(let j=0;j<rubbleN;j++){
      const dist=j*.55,U=x+dx*dist+sin(j*8+x)*1.5,V=z+dz*dist+cos(j*8+z)*1.5;
@@ -2720,23 +2715,23 @@ function startCaldera(view,exit){
  // ==========================================================================
  // 14. CONTINENT-TO-STREET ZOOM, FREE GROUND-LOCKED PAN, QUICK JUMPS & CINEMATIC
  // ==========================================================================
- const PAN_LIM=1040;
- let panX=80,panZ=60,velPanX=0,velPanZ=0,carry=0;
+ const PAN_LIM=2080;
+ let panX=160,panZ=120,velPanX=0,velPanZ=0,carry=0;
  const touches=new Map(),keys=new Set();
  const ray=new T.Raycaster(),point=new T.Vector3(),plane=new T.Plane(new T.Vector3(0,1,0),0);
  const gPt0=new T.Vector3(),gPt1=new T.Vector3();
  let twoState=null,raf=0,last=performance.now(),disposed=false;
 
  const JUMP_TARGETS={
-  asia:{panX:120,panZ:95,zoom:.35,yaw:.05,pitch:.96},
-  korea:{panX:30,panZ:42,zoom:.92,yaw:.12,pitch:.76},
-  seoul:{panX:0,panZ:0,zoom:3.6,yaw:.51,pitch:.54},
-  busan:{panX:98,panZ:146,zoom:3.8,yaw:.46,pitch:.52},
-  tokyo:{panX:612,panZ:108,zoom:3.8,yaw:.45,pitch:.52},
-  shanghai:{panX:-264,panZ:376,zoom:3.8,yaw:.42,pitch:.54},
-  beijing:{panX:-508,panZ:-144,zoom:3.6,yaw:.38,pitch:.55},
-  baekdu:{panX:52,panZ:-270,zoom:3.4,yaw:.32,pitch:.56},
-  fuji:{panX:562,panZ:128,zoom:3.8,yaw:.55,pitch:.48}
+  asia:{panX:240,panZ:190,zoom:.28,yaw:.05,pitch:.96},
+  korea:{panX:60,panZ:84,zoom:.72,yaw:.12,pitch:.76},
+  seoul:{panX:0,panZ:0,zoom:3.2,yaw:.51,pitch:.54},
+  busan:{panX:196,panZ:292,zoom:3.4,yaw:.46,pitch:.52},
+  tokyo:{panX:1224,panZ:216,zoom:3.3,yaw:.45,pitch:.52},
+  shanghai:{panX:-528,panZ:752,zoom:3.3,yaw:.42,pitch:.54},
+  beijing:{panX:-1016,panZ:-288,zoom:3.2,yaw:.38,pitch:.55},
+  baekdu:{panX:104,panZ:-540,zoom:2.9,yaw:.32,pitch:.56},
+  fuji:{panX:1124,panZ:256,zoom:3.4,yaw:.55,pitch:.48}
  };
  root.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{
   endCinematic();velPanX=velPanZ=0;
@@ -2759,16 +2754,16 @@ function startCaldera(view,exit){
     camera.fov=50-frac*5;camera.updateProjectionMatrix();
     const spaceMix=clamp((mp.y-180)/240,0,1);
     skyMat.uniforms.space.value=spaceMix;
-    scene.fog.near=620+spaceMix*1600;scene.fog.far=2800+spaceMix*2400;
+    scene.fog.near=900+spaceMix*2400;scene.fog.far=4400+spaceMix*3600;
     const altKm=max(1,round(mp.y*.26));
     cineHudSpan.textContent=`ALT ${altKm} km · VEL 20.0 km/s · ${altKm>65?'지구 저궤도 접근':altKm>28?'대기권 상층 진입':'초고온 플라즈마 돌파'}`;
    }else{
     const u=clamp((a-cutT)/.6,0,1),sU=u*u*(3-2*u),gy=max(0,terrainAt(e.x,e.z));
-    const gx=e.x+240*sin(yaw),gyCam=gy+135,gz=e.z+240*cos(yaw);
+    const gx=e.x+320*sin(yaw),gyCam=gy+175,gz=e.z+320*cos(yaw);
     camera.position.set(gx+offset*2.2*sin(t*74),gyCam+offset*2.2*cos(t*51),gz);
-    camera.lookAt(e.x,a<entry?mp.y*(1-sU)+(gy+18)*sU:(gy+24),e.z);
+    camera.lookAt(e.x,a<entry?mp.y*(1-sU)+(gy+22)*sU:(gy+28),e.z);
     camera.fov=38;camera.updateProjectionMatrix();
-    skyMat.uniforms.space.value=0;scene.fog.near=680;scene.fog.far=3200;
+    skyMat.uniforms.space.value=0;scene.fog.near=1100;scene.fog.far=5200;
     cineHudSpan.textContent=a<entry?'충돌 임박 · IMPACT IMMINENT':`대충돌 확인 · ${setting(0,e.p)} · 다중링 크레이터 형성`;
    }
    camera.updateMatrixWorld();return;
@@ -2783,7 +2778,7 @@ function startCaldera(view,exit){
   }
   if(keys.size&&dtCam>0){
    camTween=null;velPanX=velPanZ=0;
-   const spd=(520/zoom)*dtCam;
+   const spd=(920/zoom)*dtCam;
    let mx=0,mz=0;
    if(keys.has('KeyW')||keys.has('ArrowUp'))mz-=1;
    if(keys.has('KeyS')||keys.has('ArrowDown'))mz+=1;
@@ -2804,9 +2799,9 @@ function startCaldera(view,exit){
   }
 
   skyMat.uniforms.space.value=0;
-  // zoom=0.22 orbital East Asia (~3200u); zoom=1.0 Korea & East Sea (~720u); zoom=14.0 street close-up (~51u)!
-  const distance=720/min(1,camera.aspect*1.26)/zoom;
-  scene.fog.near=distance+340;scene.fog.far=distance+3200;
+  // zoom=0.18 orbital East Asia (~6388u); zoom=1.0 Korea & East Sea (~1150u); zoom=18.0 street close-up (~64u)!
+  const distance=1150/min(1,camera.aspect*1.26)/zoom;
+  scene.fog.near=distance+640;scene.fog.far=distance+5800;
   camera.position.set(
    panX+distance*cos(pitch)*sin(yaw)+offset*2.2*sin(t*74),
    distance*sin(pitch)+offset*2.2*cos(t*51),
@@ -2829,36 +2824,36 @@ function startCaldera(view,exit){
   ray.setFromCamera({x:2*(clientX-b.left)/b.width-1,y:1-2*(clientY-b.top)/b.height},camera);
   if(ray.ray.direction.y>=-.05)return null;
   const hit=ray.ray.intersectPlane(plane,out);
-  if(!hit||hit.distanceTo(camera.position)>7800)return null;
+  if(!hit||hit.distanceTo(camera.position)>14500)return null;
   return hit;
  }
  function panScreen(x0,y0,x1,y1,dtMove=0){
   let dpx=0,dpz=0;
   const h0=screenToGround(x0,y0,gPt0),h1=screenToGround(x1,y1,gPt1);
-  if(h0&&h1&&hypot(h0.x-h1.x,h0.z-h1.z)<420){
+  if(h0&&h1&&hypot(h0.x-h1.x,h0.z-h1.z)<850){
    dpx=h0.x-h1.x;dpz=h0.z-h1.z;
   }else{
-   const dx=x1-x0,dy=y1-y0,scale=640/(max(1,min(canvas.clientWidth,canvas.clientHeight))*zoom);
+   const dx=x1-x0,dy=y1-y0,scale=1150/(max(1,min(canvas.clientWidth,canvas.clientHeight))*zoom);
    dpx=-scale*(dx*cos(yaw)+dy*sin(yaw));
    dpz=-scale*(dy*cos(yaw)-dx*sin(yaw));
   }
   panX=clamp(panX+dpx,-PAN_LIM,PAN_LIM);
   panZ=clamp(panZ+dpz,-PAN_LIM,PAN_LIM);
   if(!smallMotion&&dtMove>.004&&dtMove<.09){
-   velPanX=velPanX*.45+clamp(dpx/dtMove,-1100,1100)*.55;
-   velPanZ=velPanZ*.45+clamp(dpz/dtMove,-1100,1100)*.55;
+   velPanX=velPanX*.45+clamp(dpx/dtMove,-2000,2000)*.55;
+   velPanZ=velPanZ*.45+clamp(dpz/dtMove,-2000,2000)*.55;
   }
   pose();
  }
  function zoomAt(clientX,clientY,factor){
   const hasBefore=!!screenToGround(clientX,clientY,gPt0);
   const bx=gPt0.x,bz=gPt0.z;
-  const nextZoom=clamp(zoom*factor,.22,14.0);
+  const nextZoom=clamp(zoom*factor,.18,18.0);
   if(nextZoom===zoom)return;
   zoom=nextZoom;pose();
   if(hasBefore&&screenToGround(clientX,clientY,gPt1)){
-   panX=clamp(panX+clamp(bx-gPt1.x,-560,560),-PAN_LIM,PAN_LIM);
-   panZ=clamp(panZ+clamp(bz-gPt1.z,-560,560),-PAN_LIM,PAN_LIM);
+   panX=clamp(panX+clamp(bx-gPt1.x,-1120,1120),-PAN_LIM,PAN_LIM);
+   panZ=clamp(panZ+clamp(bz-gPt1.z,-1120,1120),-PAN_LIM,PAN_LIM);
    pose();
   }
  }
@@ -2867,8 +2862,8 @@ function startCaldera(view,exit){
   const bx=gPt0.x,bz=gPt0.z;
   yaw+=dYaw;pitch=clamp(pitch+dPitch,.16,1.48);pose();
   if(hasBefore&&screenToGround(clientX,clientY,gPt1)){
-   panX=clamp(panX+clamp(bx-gPt1.x,-380,380),-PAN_LIM,PAN_LIM);
-   panZ=clamp(panZ+clamp(bz-gPt1.z,-380,380),-PAN_LIM,PAN_LIM);
+   panX=clamp(panX+clamp(bx-gPt1.x,-760,760),-PAN_LIM,PAN_LIM);
+   panZ=clamp(panZ+clamp(bz-gPt1.z,-760,760),-PAN_LIM,PAN_LIM);
    pose();
   }
  }
@@ -2903,7 +2898,8 @@ function startCaldera(view,exit){
     const da=atan2(sin(cur.angle-twoState.angle),cos(cur.angle-twoState.angle));
     twoState.cumAngle+=da;
     if(!twoState.twist&&abs(twoState.cumAngle)>.09)twoState.twist=true;
-    if(twoState.twist)rotateAround(cur.midX,cur.midY,-da,0);
+    // +da rotates the map clockwise when fingers twist clockwise (matches natural touch rotation)
+    if(twoState.twist)rotateAround(cur.midX,cur.midY,da,0);
     twoState.midX=cur.midX;twoState.midY=cur.midY;twoState.dist=cur.dist;twoState.angle=cur.angle;
    }else twoState=cur;
   }else if(p.drag||hypot(p.x-p.sx,p.y-p.sy)>7){
@@ -2935,12 +2931,12 @@ function startCaldera(view,exit){
   if(target){trigger(target.x,target.z,true);return}
   // 2. Real 3D East Asia Terrain (Korea, Japan, China, Taiwan, Mountains!)
   const tHits=ray.intersectObject(terrain,false);
-  if(tHits.length&&max(abs(tHits[0].point.x),abs(tHits[0].point.z))<1060){
-   trigger(clamp(tHits[0].point.x,-1040,1040),clamp(tHits[0].point.z,-1040,1040),true);return
+  if(tHits.length&&max(abs(tHits[0].point.x),abs(tHits[0].point.z))<2120){
+   trigger(clamp(tHits[0].point.x,-2080,2080),clamp(tHits[0].point.z,-2080,2080),true);return
   }
   // 3. Open Seas (East Sea, Yellow Sea, East China Sea, Pacific, Japan Trench!)
-  if(ray.ray.intersectPlane(plane,point)&&max(abs(point.x),abs(point.z))<1060){
-   trigger(clamp(point.x,-1040,1040),clamp(point.z,-1040,1040),true);return
+  if(ray.ray.intersectPlane(plane,point)&&max(abs(point.x),abs(point.z))<2120){
+   trigger(clamp(point.x,-2080,2080),clamp(point.z,-2080,2080),true);return
   }
   notify('동아시아 대륙·열도나 바다 위를 탭하세요')
  };
@@ -2957,7 +2953,7 @@ function startCaldera(view,exit){
  }
  root.querySelectorAll('[data-power]').forEach((b,i)=>b.onclick=()=>select(i));
  button('light').onclick=()=>{lightMode=(lightMode+1)%3;lighting()};
- button('camera').onclick=()=>{endCinematic();camTween=null;velPanX=velPanZ=0;yaw=.51;pitch=.62;zoom=1;panX=80;panZ=60;pose()};
+ button('camera').onclick=()=>{endCinematic();camTween=null;velPanX=velPanZ=0;yaw=.51;pitch=.62;zoom=1;panX=160;panZ=120;pose()};
  button('slow').onclick=()=>{slow=!slow;button('slow').setAttribute('aria-pressed',String(slow));notify(slow?'슬로모션 · 0.3배':'기본 속도')};
 
  function resume(){if(disposed||document.hidden)return;dialog.close();paused=false;last=performance.now();if(!muted)audio?.resume().catch(()=>{})}
