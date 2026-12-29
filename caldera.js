@@ -1,4 +1,4 @@
-// Caldera – East Asia 3D Natural & Nuclear Disaster Simulator (2200x2200 deformable East Asia: Korea, Japan, China, Taiwan; mountain range & city labels; thermonuclear detonation; seaquake-induced tsunami; persistent active volcanoes; ground-locked free pan & pointer-anchored zoom).
+// Caldera – East Asia 3D Natural & Nuclear Disaster Simulator (6600x6600 deformable East Asia: Korea, Japan, China, Taiwan; mountain range & city labels; thermonuclear detonation; seaquake-induced tsunami; persistent active volcanoes; ground-locked free pan & pointer-anchored zoom).
 function startCaldera(view,exit){
  const T=window.THREE,{sin,cos,PI,hypot,abs,min,max,sqrt,exp,floor,round,atan2,pow}=Math,TAU=2*PI;
  const clamp=(x,a,b)=>min(b,max(a,x));
@@ -64,7 +64,7 @@ function startCaldera(view,exit){
  renderer.shadowMap.type=T.PCFSoftShadowMap;
  renderer.shadowMap.autoUpdate=false;
 
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,2.0,18000);
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,2.0,26000);
  const hemi=new T.HemisphereLight(0xdcebff,0x52606b,1.3);
  const sun=new T.DirectionalLight(0xfff4df,3.1);
  const fill=new T.DirectionalLight(0x88b3d8,.55);
@@ -176,7 +176,7 @@ function startCaldera(view,exit){
     #include <colorspace_fragment>
    }`
  }));
- const skyDome=new T.Mesh(keep(new T.SphereGeometry(8800,36,24)),skyMat);
+ const skyDome=new T.Mesh(keep(new T.SphereGeometry(24800,36,24)),skyMat);
  scene.add(skyDome);
 
  const detail=texture(512,512,g=>{
@@ -193,10 +193,10 @@ function startCaldera(view,exit){
  detail.wrapS=detail.wrapT=T.RepeatWrapping;
 
  // ==========================================================================
- // 1. EAST ASIA 4400x4400 CONTINUOUS DEFORMABLE TERRAIN (280x280 = 78,961 VERTICES)
+ // 1. EAST ASIA 6600x6600 CONTINUOUS DEFORMABLE TERRAIN (360x360 = 130,321 VERTICES)
  // ==========================================================================
  // Origin (0,0) = Seoul! East = +X (Japan/Pacific), West = -X (Yellow Sea/China), North = -Z (Manchuria/Hokkaido), South = +Z (Jeju/Shanghai/Taiwan).
- const S=2,WORLD=2200*S,HALF=WORLD/2,SEG=280,STRIDE=SEG+1,STEP=WORLD/SEG;
+ const S=3,WORLD=2200*S,HALF=WORLD/2,SEG=360,STRIDE=SEG+1,STEP=WORLD/SEG;
  const scP=pts=>pts.map(([x,z])=>[x*S,z*S]);
  const terrainGeo=keep(new T.PlaneGeometry(WORLD,WORLD,SEG,SEG));
  terrainGeo.rotateX(-PI/2);
@@ -323,7 +323,7 @@ function startCaldera(view,exit){
   return d;
  }
 
- // Major East Asian Cities (2.15x expanded sprawling metropolitan footprints across 4400x4400 map!):
+ // Major East Asian Cities (2.15x expanded sprawling metropolitan footprints across 6600x6600 map!):
  // [name, cx, cz, radius, density, maxFloors, tier(1=major,2=regional)]
  const CITIES=[
   // Korea
@@ -716,7 +716,7 @@ function startCaldera(view,exit){
  // ==========================================================================
  // 3. EAST ASIA OCEAN-WIDE TSUNAMI SHADER & CONTINUOUS 3D FLOOD MESH
  // ==========================================================================
- const DEPTH_N=192,depthData=new Uint8Array(DEPTH_N*DEPTH_N*4);
+ const DEPTH_N=288,depthData=new Uint8Array(DEPTH_N*DEPTH_N*4);
  const depthTex=keep(new T.DataTexture(depthData,DEPTH_N,DEPTH_N,T.RGBAFormat));
  depthTex.minFilter=depthTex.magFilter=T.LinearFilter;
  function refreshOceanDepthMap(){
@@ -749,7 +749,7 @@ function startCaldera(view,exit){
    void main(){
     vec4 wp=modelMatrix*vec4(position,1.);
     vec2 q=wp.xz;
-    vec2 duv=clamp((q+2200.)/4400.,0.,1.);
+    vec2 duv=clamp((q+${HALF.toFixed(1)})/${WORLD.toFixed(1)},0.,1.);
     float bedH=texture2D(depthMap,duv).r*42.-28.;
     float waterD=max(.2,-bedH);
     float shoal=mix(2.6,.62,smoothstep(2.,24.,waterD));
@@ -779,7 +779,7 @@ function startCaldera(view,exit){
    uniform sampler2D waves,depthMap;uniform float clock,ash;uniform vec3 deep,shore,skyCol,sunDir,sunCol;
    void main(){
     vec2 q=vWorld.xz;
-    vec2 duv=clamp((q+2200.)/4400.,0.,1.);
+    vec2 duv=clamp((q+${HALF.toFixed(1)})/${WORLD.toFixed(1)},0.,1.);
     float bedH=texture2D(depthMap,duv).r*42.-28.;
     if(bedH>=0.&&vWorld.y>.4)discard;
     float waterD=max(0.,vWorld.y-bedH);
@@ -804,23 +804,23 @@ function startCaldera(view,exit){
     col=mix(col,vec3(.88,.94,.96),clamp(surf*(.42+.35*b.g)+waveFoam*.9,0.,.92));
     float dist=length(q);
     vec3 fogC=mix(skyCol,vec3(.22,.19,.18),ash*.75);
-    col=mix(col,fogC,smoothstep(3000.,7200.,dist));
+    col=mix(col,fogC,smoothstep(4500.,10800.,dist));
     gl_FragColor=vec4(col,1.);
     #include <colorspace_fragment>
    }`
  }));
- const water=new T.Mesh(keep(new T.PlaneGeometry(11600,11600,192,192)),seaMat);
+ const water=new T.Mesh(keep(new T.PlaneGeometry(5800*S,5800*S,288,288)),seaMat);
  water.rotation.x=-PI/2;water.position.y=0;scene.add(water);
  // Seamless Eurasian continental horizon skirt extending west (China) & north (Siberia/Manchuria)
  const skirtMat=keep(new T.MeshStandardMaterial({color:0x3f5e39,roughness:.96,metalness:0}));
- const westSkirt=new T.Mesh(keep(new T.PlaneGeometry(4800,11200)),skirtMat);
- westSkirt.rotation.x=-PI/2;westSkirt.position.set(-4592,1.4,0);
- const northSkirt=new T.Mesh(keep(new T.PlaneGeometry(7800,4800)),skirtMat);
- northSkirt.rotation.x=-PI/2;northSkirt.position.set(-2800,1.4,-4592);
+ const westSkirt=new T.Mesh(keep(new T.PlaneGeometry(2400*S,5600*S)),skirtMat);
+ westSkirt.rotation.x=-PI/2;westSkirt.position.set(-HALF-1200*S+8,1.4,0);
+ const northSkirt=new T.Mesh(keep(new T.PlaneGeometry(3900*S,2400*S)),skirtMat);
+ northSkirt.rotation.x=-PI/2;northSkirt.position.set(-1400*S,1.4,-HALF-1200*S+8);
  scene.add(westSkirt,northSkirt);
 
- // East Asia wide continuous 3D flood mesh spanning [-1840, +1840]!
- const FN=124,F_MIN=-1840,F_MAX=1840,F_SPAN=F_MAX-F_MIN,F_CELL=F_SPAN/(FN-1);
+ // East Asia wide continuous 3D flood mesh covering the populated region.
+ const FN=184,F_MIN=-920*S,F_MAX=920*S,F_SPAN=F_MAX-F_MIN,F_CELL=F_SPAN/(FN-1);
  const waterDepth=new Float32Array(FN*FN),nextDepth=new Float32Array(FN*FN);
  const permeability=new Float32Array(FN*FN).fill(1);
  const floodGeo=keep(new T.PlaneGeometry(F_SPAN,F_SPAN,FN-1,FN-1));
@@ -1086,7 +1086,7 @@ function startCaldera(view,exit){
  bowShockMesh.visible=false;bowShockMesh.frustumCulled=false;scene.add(bowShockMesh);
 
  const cloudDeck=[];
- for(let i=0;i<42;i++)cloudDeck.push({x:(nSample()-.5)*2800,y:210+nSample()*75,z:(nSample()-.5)*2800,r:82+nSample()*88});
+ for(let i=0;i<42;i++)cloudDeck.push({x:(nSample()-.5)*1400*S,y:210+nSample()*75,z:(nSample()-.5)*1400*S,r:82+nSample()*88});
 
  // ==========================================================================
  // 6. POPULATE 1,700+ EAST ASIA BUILDINGS, LANDMARKS, BRIDGES, 48 SHIPS & LABELS
@@ -1095,7 +1095,7 @@ function startCaldera(view,exit){
  let cSeed=4721;
  const cityRnd=()=>((cSeed=cSeed*16807%2147483647)/2147483647);
 
- // Iconic East Asian Landmarks (scaled to 4400x4400 with grand skyscraper heights!)
+ // Iconic East Asian Landmarks (scaled to 6600x6600 with grand skyscraper heights!)
  // Seoul: 3-tier Lotte-style spire, Yeouido twins, Namsan Tower
  buildings.push({x:24,z:8,x0:24,z0:8,w:7.2,d:7.2,h:46,col:0xd6e9f6,style:0,landmark:true,spire:true,tank:false});
  buildings.push({x:-16,z:4,x0:-16,z0:4,w:5.6,d:5.6,h:34,col:0xc4dced,style:0,landmark:true,spire:false,tank:false});
@@ -1176,6 +1176,23 @@ function startCaldera(view,exit){
  }
  const TOTAL_BLDG=buildings.length;
 
+ // Store the first closure time for each road cell. Local traffic is drawn
+ // procedurally, so sampling that time freezes it even after panning away.
+ const roadStride=Math.ceil(WORLD/pitchU)+1;
+ const closedAt=new Float32Array(roadStride*roadStride);
+ function roadCell(x,z){
+  return floor((z+HALF)/pitchU)*roadStride+floor((x+HALF)/pitchU)
+ }
+ function closeRoads(x,z,radius){
+  const left=max(0,floor((x-radius+HALF)/pitchU)),right=min(roadStride-1,floor((x+radius+HALF)/pitchU));
+  const top=max(0,floor((z-radius+HALF)/pitchU)),bottom=min(roadStride-1,floor((z+radius+HALF)/pitchU));
+  for(let j=top;j<=bottom;j++)for(let i=left;i<=right;i++){
+   const idx=j*roadStride+i;
+   if(closedAt[idx]===Infinity&&((i+.5)*pitchU-HALF-x)**2+((j+.5)*pitchU-HALF-z)**2<=(radius+pitchU*.71)**2)closedAt[idx]=t;
+  }
+ }
+ function streetTime(x,z){return min(t,closedAt[roadCell(x,z)])}
+
  // Each footprint is narrower than a flood cell. Test just its nearest node.
  for(const b of buildings){
   const i=round((b.x0-F_MIN)/F_CELL),j=round((b.z0-F_MIN)/F_CELL);
@@ -1240,7 +1257,7 @@ function startCaldera(view,exit){
   const x=a[0]+(b[0]-a[0])*u,z=a[1]+(b[1]-a[1])*u;
   const ang=atan2(b[1]-a[1],b[0]-a[0]);
   cars.push({
-   hw,seg,u,dir:i%2?1:-1,x,z,x0:x,z0:z,ang,drift:0,stopped:false,y:terrainAt(x,z)+.5,
+   hw,seg,u,seg0:seg,u0:u,ang0:ang,dir0:i%2?1:-1,dir:i%2?1:-1,x,z,x0:x,z0:z,ang,drift:0,stopped:false,y:terrainAt(x,z)+.5,
    col:[0xe5eef6,0xd94538,0xf2b938,0x3c8cb8,0x383e46,0x73848f][i%6]
   });
  }
@@ -1652,7 +1669,9 @@ function startCaldera(view,exit){
   }
   for(let i=0;i<FN*FN;i++){
    const isLand=tGrid[i]>=-.25;
+   const wasDry=waterDepth[i]<=.12;
    waterDepth[i]=isLand?max(0,nextDepth[i]*.97-.006):0;
+   if(wasDry&&waterDepth[i]>.12)closeRoads(F_MIN+(i%FN)*F_CELL,F_MIN+floor(i/FN)*F_CELL,F_CELL*.8);
    if(waterDepth[i]>.02)wet=true;
    fPos.setY(i,tGrid[i]+waterDepth[i]+.14);
    fDepthAttr.array[i]=waterDepth[i];
@@ -1707,7 +1726,8 @@ function startCaldera(view,exit){
   lastEnergyText='대기';seismoBuf.fill(0);
   for(const b of buildings)Object.assign(b,{x:b.x0,z:b.z0,hp:1,wet:false,fall:-1,sway:0,dx:0,dz:0,fire:0,vaporized:false,exploded:false});
   for(const sp of bridgeSpans)Object.assign(sp,{hp:1,fall:-1});
-  for(const c of cars)Object.assign(c,{stopped:false,x:c.x0,z:c.z0,drift:0,y:terrainAt(c.x0,c.z0)+.4});
+  closedAt.fill(Infinity);
+  for(const c of cars)Object.assign(c,{seg:c.seg0,dir:c.dir0,u:c.u0,ang:c.ang0,stopped:false,x:c.x0,z:c.z0,drift:0,y:terrainAt(c.x0,c.z0)+.4});
   for(const sh of ships)Object.assign(sh,{x:sh.x0,z:sh.z0,y:0,dx:sh.dx0,dz:sh.dz0,vx:0,vy:0,vz:0,roll:0,pitch:0,hp:1,sunk:false,sink:0,fire:0});
   notify('동아시아 전역 자유 이동·확대 · 한반도·일본·중국·바다 어디든 탭해 재난 발생',5)
  }
@@ -1745,7 +1765,7 @@ function startCaldera(view,exit){
   b.sway=min(.28,max(b.sway,amount*.18));
   if(ignite>0&&!b.wet&&b.hp<.92)b.fire=max(b.fire,ignite);
   if(b.hp>0)return;
-  b.hp=0;b.fall=0;destroyed++;
+  b.hp=0;b.fall=0;destroyed++;closeRoads(b.x,b.z,26);
   if(vaporize)b.vaporized=true;
   const length=hypot(dx,dz)||1;b.dx=dx/length;b.dz=dz/length;
   const gy=terrainAt(b.x,b.z);
@@ -1797,7 +1817,7 @@ function startCaldera(view,exit){
     for(let l=0;l<18;l++){
      const a=baseAng+(noise2(j*5.3+x*.04,l*3.7+z*.04)-.5)*.62;
      const m=u+cos(a)*16,n=v+sin(a)*16;
-     if(max(abs(m),abs(n))>2040)break;
+     if(max(abs(m),abs(n))>1020*S)break;
      segs.push({x0:u,z0:v,x1:m,z1:n,angle:a,start:t+l*.065,deformed:false,side:j%2?1:-1});
      u=m;v=n;
     }
@@ -1845,7 +1865,7 @@ function startCaldera(view,exit){
     const preH=terrainAt(x,z);
     e.isOceanImpact=openSea(x,z,preH);
     const {R}=excavateCrater(x,z,p,false);
-    e.craterR=R;
+    e.craterR=R;closeRoads(x,z,R+24);
     shake=max(shake,2.4*pow(p,.65));
     skyMat.uniforms.flashCol.value.setHex(0xffe8be);
     skyFlash=min(1.8,1.25*p);
@@ -1898,7 +1918,7 @@ function startCaldera(view,exit){
     const preH=terrainAt(x,z);
     e.isOceanImpact=openSea(x,z,preH);
     const {R}=excavateCrater(x,z,p,true);
-    e.craterR=R;
+    e.craterR=R;closeRoads(x,z,R+24);
     shake=max(shake,2.8*pow(p,.7));
     skyMat.uniforms.flashCol.value.setHex(0xe8f9ff);
     skyFlash=2.0; // Blinding 1st nuclear flash!
@@ -1952,7 +1972,7 @@ function startCaldera(view,exit){
     if(a>2.75&&!e.aftershock){e.aftershock=true;shake=max(shake,.58*p);rumble(280,1.6,.62,40)}
     for(const segs of e.faults)for(const sg of segs){
      if(!sg.deformed&&t>=sg.start){
-      sg.deformed=true;
+      sg.deformed=true;closeRoads(sg.x0,sg.z0,26);
       deformFaultLine(sg.x0,sg.z0,sg.x1,sg.z1,p,sg.side);
       cracks.push({x:(sg.x0+sg.x1)/2,z:(sg.z0+sg.z1)/2,angle:sg.angle,start:sg.start});
       if(cracks.length>260)cracks.shift();
@@ -1967,7 +1987,7 @@ function startCaldera(view,exit){
     if(targetStep>e.volStep){
      e.volStep=targetStep;
      const {R,H}=upliftVolcano(x,z,p,targetStep/6);
-     e.volR=R;e.volH=H;
+     e.volR=R;e.volH=H;closeRoads(x,z,R+32);
      if(targetStep===1){
       e.volObj={x,z,R,H,p,resistance,phase:e.phase,age:0,lastLava:-1};
       volcanoes.push(e.volObj);
@@ -1986,7 +2006,7 @@ function startCaldera(view,exit){
       const ang=e.phase+n*TAU/6+sin(n*2+a*1.8)*.18;
       const dist=6+(a-.4)*9.2*sqrt(p);
       const lx=x+cos(ang)*dist,lz=z+sin(ang)*dist;
-      if(max(abs(lx),abs(lz))<2040){
+      if(max(abs(lx),abs(lz))<1020*S){
        lava.push({x:lx,z:lz,vx:cos(ang)*5.8,vz:sin(ang)*5.8,p,resistance,age:0,cold:false,perm:true});
       }
      }
@@ -2111,9 +2131,10 @@ function startCaldera(view,exit){
   for(const l of lava){
    l.age+=dt;
    if(!l.cold&&l.age<5.5){
+    if(closedAt[roadCell(l.x,l.z)]===Infinity)closeRoads(l.x,l.z,16);
     const g=terrainGrad(l.x,l.z);
     l.vx=(l.vx-g.gx*16*dt)*.94;l.vz=(l.vz-g.gz*16*dt)*.94;
-    l.x=clamp(l.x+l.vx*dt,-2040,2040);l.z=clamp(l.z+l.vz*dt,-2040,2040);
+    l.x=clamp(l.x+l.vx*dt,-1020*S,1020*S);l.z=clamp(l.z+l.vz*dt,-1020*S,1020*S);
     if(terrainAt(l.x,l.z)<-.05||waterDepth[fCell(l.x,l.z)]>.16){
      l.cold=true;burst(l.x,terrainAt(l.x,l.z)+2,l.z,4,0xf0ffff,true,1.1);award(2);
     }
@@ -2125,6 +2146,7 @@ function startCaldera(view,exit){
   for(const b of buildings){
    b.sway=max(0,b.sway-dt*1.1);
    if(b.fire>0){
+    if(closedAt[roadCell(b.x,b.z)]===Infinity)closeRoads(b.x,b.z,22);
     b.fire=max(0,b.fire-dt);
     if(b.fall<0){
      damage(b,dt*.075,b.x,b.z,1,0,false);
@@ -2143,18 +2165,23 @@ function startCaldera(view,exit){
    }
   }
 
-  for(const sp of bridgeSpans)if(sp.fall>=0&&sp.fall<1)sp.fall=min(1,sp.fall+dt*1.3);
+  for(const sp of bridgeSpans)if(sp.fall>=0&&sp.fall<1){
+   if(!sp.fall)closeRoads(sp.x,sp.z,30);
+   sp.fall=min(1,sp.fall+dt*1.3);
+  }
 
   for(const c of cars){
    if(c.drift>0){
     c.x+=dt*c.dx*28;c.z+=dt*c.dz*28;c.drift=max(0,c.drift-dt*.56);
     c.y=max(0,terrainAt(c.x,c.z))+.4+9*c.drift;
     if(!c.drift)c.stopped=true;
-   }else if(!c.stopped){
+   }else if(c.stopped||closedAt[roadCell(c.x,c.z)]!==Infinity){
+    c.stopped=true;c.y=terrainAt(c.x,c.z)+.35;
+   }else{
     const a=c.hw[c.seg],b=c.hw[c.seg+1],segL=hypot(b[0]-a[0],b[1]-a[1])||1;
     c.u+=dt*c.dir*(12/segL);
-    if(c.u>1){c.u=0;c.seg=(c.seg+1)%(c.hw.length-1)}
-    if(c.u<0){c.u=1;c.seg=(c.seg+c.hw.length-2)%(c.hw.length-1)}
+    if(c.u>1){if(c.seg===c.hw.length-2){c.u=1;c.dir=-1}else{c.u=0;c.seg++}}
+    if(c.u<0){if(!c.seg){c.u=0;c.dir=1}else{c.u=1;c.seg--}}
     const p1=c.hw[c.seg],p2=c.hw[c.seg+1];
     c.x=p1[0]+(p2[0]-p1[0])*c.u;c.z=p1[1]+(p2[1]-p1[1])*c.u;
     c.ang=atan2(p2[1]-p1[1],p2[0]-p1[0]);
@@ -2189,7 +2216,7 @@ function startCaldera(view,exit){
     sh.x+=dt*(sh.dx*sh.spd+sh.vx);sh.z+=dt*(sh.dz*sh.spd+sh.vz);
     sh.vx*=exp(-dt*2.4);sh.vz*=exp(-dt*2.4);
     sh.y=max(0,sh.y+sh.vy*dt);sh.vy=sh.y>0?sh.vy-24*dt:0;
-    if(terrainAt(sh.x+sh.dx*28,sh.z+sh.dz*28)>-.8||max(abs(sh.x),abs(sh.z))>1960){
+    if(terrainAt(sh.x+sh.dx*28,sh.z+sh.dz*28)>-.8||max(abs(sh.x),abs(sh.z))>980*S){
      sh.dx=-sh.dx;sh.dz=-sh.dz;
     }
    }
@@ -2422,7 +2449,7 @@ function startCaldera(view,exit){
   if(!w||!h)return;
   const placed=[];
   for(const lb of labelNodes){
-   if(zoom<lb.minZ||zoom>lb.maxZ){
+   if(zoom<lb.minZ*2/S||zoom>lb.maxZ){
     if(lb.el.style.display!=='none')lb.el.style.display='none';
     continue;
    }
@@ -2479,9 +2506,9 @@ function startCaldera(view,exit){
    cityDetail(X,y+.96,Z,.1,1.9,.1,0x64727a);
    if(lightMode)light(X,y+1.96,Z,.28,.16,.28,0xffd698);
    if(phase>.4){
-    const u=((t*3.4+phase*14)%14)-7;
+    const u=((streetTime(x,z)*3.4+phase*14)%14)-7;
     const cx=x+dx*u+dz*.6,cz=z+dz*u-dx*.6,cy=terrainAt(cx,cz);
-    if(cy<.9)continue;
+    if(cy<.9||flooded(cx,cz))continue;
     cityDetail(cx,cy+.34,cz,alongX?1.2:.55,.32,alongX?.55:1.2,phase>.8?0xb55638:0xd6dce1);
     cityDetail(cx,cy+.55,cz,alongX?.64:.47,.18,alongX?.47:.64,0x34475b);
    }
@@ -2530,7 +2557,7 @@ function startCaldera(view,exit){
    if(!visibleAt(x,h*.68+5,z,h*(v>0?1.6:.72)+15))continue;
    const groundY=terrainAt(x,z);
    if(v>=1){
-    if(b.vaporized||max(abs(x),abs(z))>2080)continue;
+    if(b.vaporized||max(abs(x),abs(z))>PAN_LIM)continue;
     const rubbleN=min(floor(h*.35)+2,4);
     for(let j=0;j<rubbleN;j++){
      const dist=j*.55,U=x+dx*dist+sin(j*8+x)*1.5,V=z+dz*dist+cos(j*8+z)*1.5;
@@ -2701,6 +2728,7 @@ function startCaldera(view,exit){
 
   for(const b of batches.slice(staticCount))if(b.count){b.instanceMatrix.needsUpdate=true;b.instanceColor.needsUpdate=true}
   seaMat.uniforms.clock.value=t;floodMat.uniforms.clock.value=t;
+  skyDome.position.copy(camera.position);
   renderer.render(scene,camera);
   updateMapLabels();
   observe();
@@ -2713,23 +2741,23 @@ function startCaldera(view,exit){
  // ==========================================================================
  // 14. CONTINENT-TO-STREET ZOOM, FREE GROUND-LOCKED PAN, QUICK JUMPS & CINEMATIC
  // ==========================================================================
- const PAN_LIM=2080;
- let panX=160,panZ=120,velPanX=0,velPanZ=0,carry=0;
+ const PAN_LIM=1040*S;
+ let panX=80*S,panZ=60*S,velPanX=0,velPanZ=0,carry=0;
  const touches=new Map(),keys=new Set();
  const ray=new T.Raycaster(),point=new T.Vector3(),plane=new T.Plane(new T.Vector3(0,1,0),0);
  const gPt0=new T.Vector3(),gPt1=new T.Vector3();
  let twoState=null,raf=0,last=performance.now(),disposed=false;
 
  const JUMP_TARGETS={
-  asia:{panX:240,panZ:190,zoom:.28,yaw:.05,pitch:.96},
-  korea:{panX:60,panZ:84,zoom:.72,yaw:.12,pitch:.76},
+  asia:{panX:120*S,panZ:95*S,zoom:.56/S,yaw:.05,pitch:.96},
+  korea:{panX:30*S,panZ:42*S,zoom:1.44/S,yaw:.12,pitch:.76},
   seoul:{panX:0,panZ:0,zoom:3.2,yaw:.51,pitch:.54},
-  busan:{panX:196,panZ:292,zoom:3.4,yaw:.46,pitch:.52},
-  tokyo:{panX:1224,panZ:216,zoom:3.3,yaw:.45,pitch:.52},
-  shanghai:{panX:-528,panZ:752,zoom:3.3,yaw:.42,pitch:.54},
-  beijing:{panX:-1016,panZ:-288,zoom:3.2,yaw:.38,pitch:.55},
-  baekdu:{panX:104,panZ:-540,zoom:2.9,yaw:.32,pitch:.56},
-  fuji:{panX:1124,panZ:256,zoom:3.4,yaw:.55,pitch:.48}
+  busan:{panX:98*S,panZ:146*S,zoom:3.4,yaw:.46,pitch:.52},
+  tokyo:{panX:612*S,panZ:108*S,zoom:3.3,yaw:.45,pitch:.52},
+  shanghai:{panX:-264*S,panZ:376*S,zoom:3.3,yaw:.42,pitch:.54},
+  beijing:{panX:-508*S,panZ:-144*S,zoom:3.2,yaw:.38,pitch:.55},
+  baekdu:{panX:52*S,panZ:-270*S,zoom:2.9,yaw:.32,pitch:.56},
+  fuji:{panX:562*S,panZ:128*S,zoom:3.4,yaw:.55,pitch:.48}
  };
  root.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{
   endCinematic();velPanX=velPanZ=0;
@@ -2808,7 +2836,7 @@ function startCaldera(view,exit){
   }
 
   skyMat.uniforms.space.value=0;
-  // zoom=0.18 orbital East Asia (~6388u); zoom=1.0 Korea & East Sea (~1150u); zoom=18.0 street close-up (~64u)!
+  // zoom=0.15 orbital East Asia; zoom=1.0 Korea & East Sea (~1150u); zoom=18.0 street close-up (~64u)!
   const distance=1150/min(1,camera.aspect*1.26)/zoom;
   scene.fog.near=distance+640;scene.fog.far=distance+5800;
   camera.position.set(
@@ -2857,7 +2885,7 @@ function startCaldera(view,exit){
  function zoomAt(clientX,clientY,factor){
   const hasBefore=!!screenToGround(clientX,clientY,gPt0);
   const bx=gPt0.x,bz=gPt0.z;
-  const nextZoom=clamp(zoom*factor,.18,18.0);
+  const nextZoom=clamp(zoom*factor,.15,18.0);
   if(nextZoom===zoom)return;
   zoom=nextZoom;pose();
   if(hasBefore&&screenToGround(clientX,clientY,gPt1)){
@@ -2942,15 +2970,15 @@ function startCaldera(view,exit){
   const tHits=ray.intersectObject(terrain,false);
   // A submerged terrain hit is on the seabed, behind the tapped surface.
   if(mode===2&&ray.ray.intersectPlane(plane,point)&&(!tHits.length||tHits[0].distance>camera.position.distanceTo(point))){
-   if(max(abs(point.x),abs(point.z))<=2080){trigger(point.x,point.z,true);return}
+   if(max(abs(point.x),abs(point.z))<=PAN_LIM){trigger(point.x,point.z,true);return}
    notify('지도 안쪽 바다를 터치하세요');return
   }
-  if(tHits.length&&max(abs(tHits[0].point.x),abs(tHits[0].point.z))<2120){
-   trigger(clamp(tHits[0].point.x,-2080,2080),clamp(tHits[0].point.z,-2080,2080),true);return
+  if(tHits.length&&max(abs(tHits[0].point.x),abs(tHits[0].point.z))<1060*S){
+   trigger(clamp(tHits[0].point.x,-PAN_LIM,PAN_LIM),clamp(tHits[0].point.z,-PAN_LIM,PAN_LIM),true);return
   }
   // 3. Open Seas (East Sea, Yellow Sea, East China Sea, Pacific, Japan Trench!)
-  if(ray.ray.intersectPlane(plane,point)&&max(abs(point.x),abs(point.z))<2120){
-   trigger(clamp(point.x,-2080,2080),clamp(point.z,-2080,2080),true);return
+  if(ray.ray.intersectPlane(plane,point)&&max(abs(point.x),abs(point.z))<1060*S){
+   trigger(clamp(point.x,-PAN_LIM,PAN_LIM),clamp(point.z,-PAN_LIM,PAN_LIM),true);return
   }
   notify('동아시아 대륙·열도나 바다 위를 탭하세요')
  };
@@ -2967,7 +2995,7 @@ function startCaldera(view,exit){
  }
  root.querySelectorAll('[data-power]').forEach((b,i)=>b.onclick=()=>select(i));
  button('light').onclick=()=>{lightMode=(lightMode+1)%3;lighting()};
- button('camera').onclick=()=>{endCinematic();camTween=null;velPanX=velPanZ=0;yaw=.51;pitch=.62;zoom=1;panX=160;panZ=120;pose()};
+ button('camera').onclick=()=>{endCinematic();camTween=null;velPanX=velPanZ=0;yaw=.51;pitch=.62;zoom=1;panX=80*S;panZ=60*S;pose()};
  button('slow').onclick=()=>{slow=!slow;button('slow').setAttribute('aria-pressed',String(slow));notify(slow?'슬로모션 · 0.3배':'기본 속도')};
 
  function resume(){if(disposed||document.hidden)return;dialog.close();paused=false;last=performance.now();if(!muted)audio?.resume().catch(()=>{})}
