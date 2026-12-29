@@ -1,0 +1,42 @@
+#rest .catalog .calderaCard{grid-column:1/-1;display:grid;grid-template-columns:40% 1fr;grid-template-rows:1fr 1fr;gap:2px;text-align:left;background:radial-gradient(circle at 22% 100%,#ec6744,transparent 39%),linear-gradient(115deg,#713149,#192c48 70%);padding:0 6px;border-color:#ffa26070}
+#rest .calderaCard svg{grid-row:1/3;width:100%;height:92px;align-self:end}
+#rest .calderaCard b{align-self:end;font-size:21px}
+#rest .calderaCard small{align-self:start;color:#ffe3ba}
+#caldera{position:fixed;inset:0;z-index:110;background:#071527;color:white;font:600 14px system-ui;user-select:none;touch-action:none;isolation:isolate;--ink:#071728e8;--accent:#ffbe73}
+#caldera *{box-sizing:border-box}
+#caldera canvas{width:100%;height:100%;display:block;touch-action:none}
+#caldera button{font:inherit;color:#f7fbff;margin:0;padding:9px 12px;border:1px solid #b5e7ff38;border-radius:14px;background:var(--ink);box-shadow:0 3px 9px #07162233;text-shadow:none;min-height:40px;min-width:40px;touch-action:manipulation}
+#caldera button:active{transform:scale(.95)}
+#caldera button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:#203149;box-shadow:inset 0 0 16px #ffffff13}
+#caldera header,#caldera footer{position:absolute;left:0;right:0;display:flex;align-items:center;gap:7px;padding:10px max(10px,env(safe-area-inset-left));pointer-events:none}
+#caldera :is(button,details){pointer-events:auto}
+#caldera header{top:0;padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(#05112499,transparent)}
+#caldera header b{flex:1;text-align:center;font-size:17px;text-shadow:0 2px 5px #08142a}
+#caldera footer{bottom:0;flex-direction:column;padding-bottom:max(10px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#010d22a8)}
+#caldera .readout{position:absolute;top:max(60px,calc(env(safe-area-inset-top) + 52px));left:12px;background:var(--ink);padding:10px 13px;border-radius:14px;font-size:12px;color:#c6e8fa;pointer-events:none}
+#caldera .readout strong{font-size:17px;color:white;display:block}
+#caldera .readout i{display:block;height:4px;background:linear-gradient(90deg,#ffb259 var(--p),#354c68 var(--p));margin:6px 0;border-radius:5px}
+#caldera .powers,#caldera .tools{display:flex;gap:6px}
+#caldera .powers{width:min(100%,460px)}
+#caldera .powers button{flex:1;display:grid;justify-items:center;gap:3px;padding:7px 0;font-size:13px}
+#caldera svg{width:29px;height:29px;color:var(--accent)}
+#caldera .tools button{padding:6px 10px;font-size:13px}
+#caldera output{font-size:12px;border-radius:20px;background:#061326cf;padding:6px 12px;text-align:center;color:#fff3da}
+#caldera dialog{color:#f2faff;width:min(90%,360px);border:1px solid #9fdeff38;background:#10233a;border-radius:22px;padding:20px;text-align:center}
+#caldera dialog::backdrop{background:#041021a8}
+#caldera h2{margin:0 0 10px}
+#caldera p{font-size:13px;color:#c5dae9;line-height:1.7;word-break:keep-all}
+#caldera dialog button{margin:3px}
+#caldera dialog .primary{background:#90f2db;color:#062d37}
+@media(orientation:landscape) and (max-height:560px){
+ #caldera footer{left:auto;width:128px;top:50px;justify-content:end;padding:5px 9px}
+ #caldera .powers,#caldera .tools{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:3px}
+ #caldera .tools button,#caldera .powers button{font-size:11px;padding:3px}
+ #caldera output{position:fixed;bottom:5px;left:10px;max-width:52vw}
+ #caldera svg{width:22px;height:22px}
+}
+#caldera canvas{border-radius:0}
+#caldera header{border:0;margin:0;letter-spacing:0}
+#caldera header:before{display:none}
+#caldera header b{color:#fff}
+#caldera footer{border:0;margin:0}

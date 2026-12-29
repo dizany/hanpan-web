@@ -12,7 +12,7 @@ const games=[
  ['🪓','장작 패기','3D 나무 자르기와 불멍','원하는 방향으로 그어 보세요. 잘린 장작도 다시 벨 수 있어요.'],
  ['🦖','괴수 대소동','3D 도시 파괴','끌어서 이동하고 탭하면 주변 건물이 부서져요.']
 ];
-const card=()=>collectionCard('relaxLaunch','스트레스 해소','마음 가는 대로 즐기는 9가지 놀이','relax.menu()', '<circle cx="32" cy="44" r="25" fill="#50b7cc" stroke="#9afbe8"/><circle cx="60" cy="17" r="13" fill="#aa89fc" stroke="#e7dafa"/><path d="M16 42Q17 32 28 29M58 54h17M67 45v18" stroke="white" stroke-linecap="round"/>');
+const card=()=>collectionCard('relaxLaunch','스트레스 해소','마음 가는 대로 즐기는 10가지 놀이','relax.menu()', '<circle cx="32" cy="44" r="25" fill="#50b7cc" stroke="#9afbe8"/><circle cx="60" cy="17" r="13" fill="#aa89fc" stroke="#e7dafa"/><path d="M16 42Q17 32 28 29M58 54h17M67 45v18" stroke="white" stroke-linecap="round"/>');
 let endCity,frame,active=-1,audio,noise,bus,version=0,away=false;
 function pauseRelax(){away=true;audio?.suspend?.().catch(()=>{})}
 function resumeRelax(){if(document.hidden)return;away=false;audio?.resume?.().catch(()=>{})}
@@ -20,13 +20,17 @@ window.addEventListener('hanpanPause',pauseRelax);
 window.addEventListener('focus',resumeRelax);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseRelax();else resumeRelax()});
 function stop(){if(endCity){endCity();endCity=null}cancelAnimationFrame(frame);version++;active=-1}
-function back(){if(active===9&&endCity?.back)return endCity.back();if(active<0||active===9)home();else menu();return true}
+function back(){if((active===9||active===10)&&endCity?.back)return endCity.back();if(active<0||active===9)home();else menu();return true}
  function menu(){
  stop();screen='relax';view.className='';window.scrollTo(0,0);
- view.innerHTML='<div id="rest"><nav><button onclick="home()">목록</button><b>스트레스 해소</b><small>9종</small></nav><div class="tip">시간제한 없이, 원하는 만큼 즐기세요.</div><div class="catalog"></div></div>';
+ view.innerHTML='<div id="rest"><nav><button onclick="home()">목록</button><b>스트레스 해소</b><small>10종</small></nav><div class="tip">시간제한 없이, 원하는 만큼 즐기세요.</div><div class="catalog"></div></div>';
  const list=view.querySelector('.catalog');
  const bubbleSvg='<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="bbG" cx=".34" cy=".28" r=".75"><stop stop-color="#f2ffff" stop-opacity=".95"/><stop offset=".45" stop-color="#86e7ff" stop-opacity=".6"/><stop offset="1" stop-color="#2c7fa8" stop-opacity=".7"/></radialGradient></defs><rect x="5" y="5" width="54" height="54" rx="13" fill="#173d59" stroke="#85e9ff" stroke-opacity=".55" stroke-width="2"/><g fill="url(#bbG)" stroke="#c8f8ff" stroke-opacity=".45" stroke-width="1"><circle cx="19" cy="19" r="7.5"/><circle cx="32" cy="19" r="7.5"/><circle cx="45" cy="19" r="7.5"/><circle cx="19" cy="32" r="7.5"/><circle cx="45" cy="32" r="7.5"/><circle cx="19" cy="45" r="7.5"/><circle cx="32" cy="45" r="7.5"/><circle cx="45" cy="45" r="7.5"/></g><circle cx="32" cy="32" r="7.2" fill="#0d2638" stroke="#9cf6ff" stroke-dasharray="3 2" stroke-width="1.3"/><path d="M32 23l1.6 3.9 4.1.4-3.1 2.7.9 4-3.5-2.1-3.5 2.1.9-4-3.1-2.7 4.1-.4z" fill="#fff6b3"/><g fill="#fff" opacity=".8"><circle cx="16.5" cy="16.5" r="1.8"/><circle cx="29.5" cy="16.5" r="1.8"/><circle cx="42.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="29.5" r="1.8"/><circle cx="42.5" cy="29.5" r="1.8"/><circle cx="16.5" cy="42.5" r="1.8"/><circle cx="29.5" cy="42.5" r="1.8"/><circle cx="42.5" cy="42.5" r="1.8"/></g></svg>';
  const randSvg='<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="7" width="50" height="50" rx="14" fill="#1d354f" stroke="#9cf8dc" stroke-opacity=".75" stroke-width="2.5"/><path d="M18 22h9l10 20h9M18 42h9l4-8M36 28l1-6h9" fill="none" stroke="#a6ffe6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M43 17l6 5-6 5M43 37l6 5-6 5" fill="none" stroke="#ffd983" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ const city=document.createElement('button');
+ city.className='calderaCard';
+ city.innerHTML='<svg viewBox="0 0 140 92" aria-hidden="true"><circle cx="77" cy="49" r="38" fill="#ffb057"/><path fill="#8c443f" d="M0 78 42 42 61 62 89 24 135 79"/><path fill="#361f36" d="M0 90 61 32 77 31 140 90"/><path fill="#ff7034" d="M60 32 77 31 96 55 75 40 80 62 65 38 43 58"/><path fill="#ffdf7a" d="M65 28 42 3 65 18 77 0 72 29"/><path fill="#101e36" d="M0 92V64h14v15h8V56h17v16h13V49h10v40h35V59h17v20h6V46h12v46"/></svg><b>자연재해</b><small>3D 해안 도시 · 네 가지 재난</small>';
+ city.onclick=()=>play(10);list.append(city);
  games.slice(0,9).forEach(([icon,name,hint],i)=>{
   const btn=document.createElement('button');
   btn.style.setProperty('--glow',['#e78b56','#6fa4f2','#39dac8','#c697ff','#fa666c','#f1b445','#fe7251','#52d6ff','#ff9f48'][i]);
@@ -38,13 +42,14 @@ function back(){if(active===9&&endCity?.back)return endCity.back();if(active<0||
  });
  const rbtn=document.createElement('button');rbtn.className='randomCard';
  rbtn.innerHTML='<span aria-hidden="true">'+randSvg+'</span>랜덤 놀이<small>기분 따라 자동 추천</small>';
- rbtn.onclick=()=>play(Math.floor(Math.random()*9));
+ rbtn.onclick=()=>{const n=Math.floor(Math.random()*10);play(n===9?10:n)};
  list.append(rbtn);
 }
 const tau=Math.PI*2,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),rand=n=>Math.random()*n;
 const colors=['#ff8576','#ffc458','#77ebc8','#69bcff','#ba9afa','#ff9cca'];
 function play(i,round=0,mode=0,free=false,slow=false,choice=-1){
  stop();active=i;away=false;const token=version;
+ if(i===10){endCity=startCaldera(view,menu);return}
  if(i===9&&round>=0){endCity=startKaiju(view,home,()=>play(9,-1));return}
  const G=games[i],tools=[['망치','방망이','쇠구슬'],['줄 길이 변경'],['회오리 강화'],['새 모양'],['재료 변경'],['물건 변경'],['폭파'],['그림 변경'],['새 장작'],['포효']];
  const dpr=window.hanpanDpr(3,window.devicePixelRatio||1);
@@ -2235,6 +2240,7 @@ function play(i,round=0,mode=0,free=false,slow=false,choice=-1){
 function monster(){screen='relax';view.className='';window.scrollTo(0,0);play(9)}
 const monsterCard=()=>collectionCard('monsterLaunch','괴수 대소동','괴수 6종으로 9개 도시를 공략하세요.','relax.monster()', '<path fill="#1ba598" d="M7 5L29 18H51L73 5L66 35L71 55L51 73H29L9 55L14 35Z"/><path fill="#19405d" d="M13 33L35 40L30 49L14 43ZM67 33L45 40L50 49L66 43Z"/><path fill="#ff9556" d="M30 20L40 3L50 20L40 32Z"/><path d="M24 55L40 61L56 55"/>').replace('종목 선택','도시 선택');
 function playing(){
+ if(active===10)return false;
  if(active<0||view.querySelector('.fruitPicker'))return false;
  if(active===9&&view.querySelector('#rampage'))return !!endCity?.playing?.();
  return true
