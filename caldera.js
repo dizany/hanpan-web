@@ -9,7 +9,7 @@ function startCaldera(view,exit){
  const modes=[
   ['운석','#ff9b4a','동아시아 육지·산맥·바다 어디든 탭하세요 · 초강력 크레이터·2차 이젝타 폭격','M3 20 10 5l1 6L24 1l-6 12 6-2L15 23A8 8 0 0 1 3 20M7 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0'],
   ['지진','#ffdc7a','육지 단층 파열 · 바다(동해·일본해구 등)에 발생 시 초대형 해저지진 쓰나미 자동 유발','M1 12h6l3-9 4 20 4-15 2 4h5M4 18h4m9 0h5'],
-  ['쓰나미','#5ce6ff','동해·서해·남해·태평양 먼 수평선에서 초대형 대양 해일이 연안을 덮칩니다','M2 21Q6 20 8 11C12-2 25 4 24 12Q17 6 16 14Q16 20 24 21ZM1 24h23'],
+  ['쓰나미','#5ce6ff','바다를 터치하면 그 지점에서 해일이 퍼져 해안 저지대가 침수됩니다','M2 21Q6 20 8 11C12-2 25 4 24 12Q17 6 16 14Q16 20 24 21ZM1 24h23'],
   ['화산','#ff6b57','백두산·후지산·도심 어디든 영구 활화산 분화 · 복구 전까지 마그마·화산재·용암 지속 유지','M2 22 10 10h6l8 12ZM13 7V1M8 8 4 4m14 4 4-4M8 15l4-2 2 4 3-4'],
   ['핵폭발','#7eff6b','ICBM 열핵탄두 기폭 · 이중섬광·초고온 화구·윌슨 구름·거대 버섯구름·낙진 (최대 50 MT)','M13 13m-2.3 0a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M10 7.8L6.8 2.4A11 11 0 0 1 19.2 2.4L16 7.8M18.2 13h6.2a11 11 0 0 1-5.5 9.5L15.8 17.2M10.2 17.2L7.1 22.5A11 11 0 0 1 1.6 13h6.2']
  ];
@@ -734,8 +734,8 @@ function startCaldera(view,exit){
  }
  refreshOceanDepthMap();
 
- const uWaveA=[new T.Vector4(),new T.Vector4(),new T.Vector4(),new T.Vector4()];
- const uWaveB=[new T.Vector4(),new T.Vector4(),new T.Vector4(),new T.Vector4()];
+ const uWaveA=[new T.Vector4(),new T.Vector4(),new T.Vector4(),new T.Vector4(),new T.Vector4(),new T.Vector4()];
+ const uWaveB=[new T.Vector4(),new T.Vector4(),new T.Vector4(),new T.Vector4(),new T.Vector4(),new T.Vector4()];
 
  const seaMat=keep(new T.ShaderMaterial({
   uniforms:{
@@ -745,7 +745,7 @@ function startCaldera(view,exit){
    ash:{value:0},uWaveA:{value:uWaveA},uWaveB:{value:uWaveB}
   },
   vertexShader:`varying vec3 vWorld;varying float vCrest;varying float vSlope;
-   uniform float clock;uniform sampler2D depthMap;uniform vec4 uWaveA[4],uWaveB[4];
+   uniform float clock;uniform sampler2D depthMap;uniform vec4 uWaveA[6],uWaveB[6];
    void main(){
     vec4 wp=modelMatrix*vec4(position,1.);
     vec2 q=wp.xz;
@@ -755,37 +755,21 @@ function startCaldera(view,exit){
     float shoal=mix(2.6,.62,smoothstep(2.,24.,waterD));
     float swell=sin(q.x*.012+clock*1.05)*.22+cos(q.y*.015-clock*.88)*.18;
     float wY=swell,crest=0.,slp=0.;
-    for(int i=0;i<4;i++){
+    for(int i=0;i<6;i++){
      float amp=uWaveA[i].y;
      if(amp<.01)continue;
-     float radMode=uWaveB[i].z;
-     if(radMode>.5){
+     if(bedH>=0.)continue;
+     {
       float dist=length(q-uWaveB[i].xy);
       float front=uWaveA[i].x;
       float d=dist-front;
       float atten=clamp(1.-front/2400.,0.,1.);
-      float ring1=exp(-pow(d/34.,2.))*amp*4.2*shoal*atten;
-      float ring2=exp(-pow((d+110.)/38.,2.))*amp*2.3*shoal*atten*smoothstep(120.,240.,front);
-      float trough=-1.0*exp(-pow((d-52.)/32.,2.))*amp*atten;
+      float ring1=exp(-pow(abs(d)/34.,2.))*amp*4.2*shoal*atten;
+      float ring2=exp(-pow(abs(d+110.)/38.,2.))*amp*2.3*shoal*atten*smoothstep(120.,240.,front);
+      float trough=-1.0*exp(-pow(abs(d-52.)/32.,2.))*amp*atten;
       wY+=ring1+ring2+trough;
       crest=max(crest,clamp((ring1+ring2)*.14,0.,1.));
       slp=max(slp,clamp((ring1*.16+ring2*.1),0.,1.));
-     }else{
-      vec2 dir=uWaveA[i].zw;
-      float proj=dot(q,dir);
-      float perp=dot(q-uWaveB[i].xy,vec2(dir.y,-dir.x));
-      float front=uWaveA[i].x - .00009*perp*perp;
-      float d=proj-front;
-      float drawback=-2.6*amp*exp(-pow((d-90.)/64.,2.))*smoothstep(-12.,48.,d);
-      float wWidth=mix(22.,60.,smoothstep(2.,24.,waterD));
-      float frontSteep=d>0.?exp(-pow(d/(wWidth*.65),2.)):exp(-pow(d/(wWidth*2.8),2.));
-      float primary=amp*6.8*shoal*frontSteep;
-      float d2=d+210.;
-      float secondary=amp*3.8*shoal*(d2>0.?exp(-pow(d2/32.,2.)):exp(-pow(d2/72.,2.)))*smoothstep(1.2,2.8,uWaveB[i].w);
-      float lat=clamp(1.-pow(abs(perp)/2040.,4.),0.,1.);
-      wY+=(primary+secondary+drawback)*lat;
-      crest=max(crest,clamp((primary+secondary)*lat*.11,0.,1.));
-      slp=max(slp,clamp(frontSteep*smoothstep(30.,0.,abs(d))*lat*amp*.65,0.,1.));
      }
     }
     wp.y+=wY;vWorld=wp.xyz;vCrest=crest;vSlope=slp;
@@ -797,6 +781,7 @@ function startCaldera(view,exit){
     vec2 q=vWorld.xz;
     vec2 duv=clamp((q+2200.)/4400.,0.,1.);
     float bedH=texture2D(depthMap,duv).r*42.-28.;
+    if(bedH>=0.&&vWorld.y>.4)discard;
     float waterD=max(0.,vWorld.y-bedH);
     float t=clock*.012;
     vec3 a=texture2D(waves,q*vec2(.0024,.0038)+vec2(t,t*.5)).rgb;
@@ -1618,39 +1603,20 @@ function startCaldera(view,exit){
  // 9. MULTI-SEA TSUNAMI KINEMATICS & CONTINUOUS 3D FLOOD
  // ==========================================================================
  let hydroTime=0,wet=false;
- const fCell=(x,z)=>clamp(floor((z-F_MIN)/F_CELL),0,FN-1)*FN+clamp(floor((x-F_MIN)/F_CELL),0,FN-1);
+ const fCell=(x,z)=>clamp(round((z-F_MIN)/F_CELL),0,FN-1)*FN+clamp(round((x-F_MIN)/F_CELL),0,FN-1);
 
- // Choose nearest open ocean direction across East Asia (Pacific/Japan Trench, East Sea, Yellow Sea, South/East China Sea)
- function tsunamiDirection(x,z){
-  if(x>480*S)return PI;            // Pacific / Japan Trench -> pushes West into Tokyo, Sendai, Hokkaido, Osaka!
-  if(x>220*S&&z>180*S)return -PI/2;// Philippine Sea / Shikoku / Kyushu South -> pushes North!
-  if(x<-180*S&&z>240*S)return PI;  // East China Sea -> pushes West into Shanghai, Hangzhou, Fujian, Taiwan!
-  if(x<-180*S)return 0;            // Yellow Sea / Bohai -> pushes East/West toward Shandong/Liaodong!
-  if(z>135*S)return -PI/2;         // South Sea -> pushes North into Busan, Jeju, Namhae!
-  if(x>48*S)return PI;             // East Sea -> pushes West into Korean East Coast!
-  return 0;                        // Yellow Sea -> pushes East into Incheon, Seoul, West Coast!
- }
-
- function tsunamiFrontCoord(e){
-  const a=e.a,uTarget=e.x*e.dx+e.z*e.dz;
-  const start=uTarget-580;
-  if(a<1.25)return start+a*380;
-  return start+475+(a-1.25)*145;
- }
-
+ // Require both the original coastline and current elevation to exclude inland craters.
+ const openSea=(x,z,h=terrainAt(x,z))=>h<-.1&&landSdfAt(x,z)<0;
+ const waveRadius=e=>e.a*185;
+ const flooded=(x,z)=>waterDepth[fCell(x,z)]>.12;
  function waveDistance(e,x,z){
-  if(e.radial){
-   const dist=hypot(x-e.x,z-e.z),front=e.a*185;
-   return {v:0,d:front-dist,radial:true}
-  }
-  const u=x*e.dx+z*e.dz,perp=(x-e.x)*e.dz-(z-e.z)*e.dx;
-  const front=tsunamiFrontCoord(e)-.00010*perp*perp;
-  return {v:perp,d:front-u,radial:false}
+  const dx=x-e.x,dz=z-e.z,r=hypot(dx,dz);
+  return {d:waveRadius(e)-r,dx:dx/(r||1),dz:dz/(r||1)}
  }
 
  function flood(dt){
   hydroTime+=dt;if(hydroTime<.05)return;hydroTime=0;
-  const fronts=events.filter(e=>e.k===2&&e.a>.55);
+  const fronts=events.filter(e=>e.k===2);
   if(!wet&&!fronts.length){floodMesh.visible=false;return}
   nextDepth.set(waterDepth);
   const tGrid=new Float32Array(FN*FN);
@@ -1668,15 +1634,16 @@ function startCaldera(view,exit){
    const z=F_MIN+j*F_CELL;
    for(let i=0;i<FN;i++){
     const idx=j*FN+i,x=F_MIN+i*F_CELL;
-    if(tGrid[idx]>=-.25&&tGrid[idx]<15){
+    // Inject water only on a shoreline facing the incoming wave.
+    // Inland cells can receive it only through neighbour-to-neighbour flow.
+    if(tGrid[idx]>=-.25&&tGrid[idx]<9){
      for(const e of fronts){
-      const {v,d,radial}=waveDistance(e,x,z);
-      const band=radial?48:52;
-      if(d>=0&&d<band&&abs(v)<920){
-       const lat=radial?clamp(1-hypot(x-e.x,z-e.z)/1850,0,1):clamp(1-pow(v/920,4),0,1);
-       const surge=e.p*5.6*lat*permeability[idx]*clamp(1.35-max(0,tGrid[idx]-1.0)*.09,0,1.35);
-       nextDepth[idx]=max(nextDepth[idx],surge);
-      }
+      const r=hypot(x-e.x,z-e.z),d=waveRadius(e)-r;
+      if(d<0||d>=48||!r)continue;
+      const back=min(1,F_CELL/r);
+      if(!openSea(x+(e.x-x)*back,z+(e.z-z)*back))continue;
+      const surge=e.p*5.6*max(0,1-r/1850)*permeability[idx]*clamp(1.35-max(0,tGrid[idx]-1)*.09,0,1.35);
+      nextDepth[idx]=max(nextDepth[idx],surge);
      }
     }
     if(i<FN-1)flow(idx,idx+1);
@@ -1798,18 +1765,18 @@ function startCaldera(view,exit){
 
  function trigger(x,z,fromUser=false){
   if(events.length>=6){notify('동시에 여섯 개까지 발생해요');return}
-  const k=mode,angle=tsunamiDirection(x,z);
+  const k=mode,isSea=openSea(x,z);
+  if(k===2&&!isSea){notify('쓰나미는 바다에서만 발생해요. 바다를 터치하세요.',2.5);return}
   const p=level,resistance=retrofit?1.35:1;
   if(!run){since=t;run={x,z,k,p,reinforced:retrofit,multi:0}}else run.multi++;
   const phase=noise2(77+x*.08,87+z*.08)*TAU;
   const useCine=k===0&&fromUser&&cineEnabled&&!activeCine;
   const entryT=k===4?.95:(useCine?3.15:.82);
-  const isSea=landSdfAt(x,z)<0&&terrainAt(x,z)<-.1;
   const e={
    k,x,z,p,resistance,phase,a:0,entryT,
    duration:[entryT+5.4,4.8,6.8,6.8,entryT+6.2][k],
-   dx:cos(angle),dz:sin(angle),hit:new Set(),
-   craterR:0,aftershock:false,faultStep:0,volStep:0,radial:false,isOceanImpact:isSea,isSeaquake:k===1&&isSea,
+   hit:new Set(),
+   craterR:0,aftershock:false,faultStep:0,volStep:0,radial:k===2,isOceanImpact:isSea,isSeaquake:k===1&&isSea,
    doubleFlashed:false
   };
   events.push(e);used|=1<<k;
@@ -1876,7 +1843,7 @@ function startCaldera(view,exit){
    if(k===0&&a>=e.entryT&&!e.impacted){
     e.impacted=true;
     const preH=terrainAt(x,z);
-    e.isOceanImpact=landSdfAt(x,z)<0&&preH<0;
+    e.isOceanImpact=openSea(x,z,preH);
     const {R}=excavateCrater(x,z,p,false);
     e.craterR=R;
     shake=max(shake,2.4*pow(p,.65));
@@ -1929,7 +1896,7 @@ function startCaldera(view,exit){
    if(k===4&&a>=e.entryT&&!e.impacted){
     e.impacted=true;
     const preH=terrainAt(x,z);
-    e.isOceanImpact=landSdfAt(x,z)<0&&preH<0;
+    e.isOceanImpact=openSea(x,z,preH);
     const {R}=excavateCrater(x,z,p,true);
     e.craterR=R;
     shake=max(shake,2.8*pow(p,.7));
@@ -2060,18 +2027,14 @@ function startCaldera(view,exit){
        e.hit.add(b);
       }
      }
-    }else if(k===2&&a>.55){
-     const f=waveDistance(e,b.x,b.z);
-     if(f.d>=0&&abs(f.v)<920){
-      const elev=max(0,terrainAt(b.x,b.z)-1.2);
-      const lat=f.radial?clamp(1-hypot(b.x-x,b.z-z)/1850,0,1):clamp(1-pow(f.v/920,4),0,1);
-      const exposure=p*lat*max(0,1-elev*.085);
-      if(exposure>.14){
-       b.wet=true;b.fire=0;
-       damage(b,pow(exposure,1.45)*1.95/(.82+.042*b.h),e.dx,e.dz,resistance,0,false);
-       e.hit.add(b);
-       burst(b.x,terrainAt(b.x,b.z)+4,b.z,3,0xd6f7ff,false,.95);
-      }
+    }else if(k===2&&d<=waveRadius(e)&&flooded(b.x,b.z)){
+     const depth=waterDepth[fCell(b.x,b.z)];
+     const exposure=min(p,depth/4)*max(0,1-max(0,terrainAt(b.x,b.z)-1.2)*.085);
+     if(exposure>.14){
+      b.wet=true;b.fire=0;
+      damage(b,pow(exposure,1.45)*1.95/(.82+.042*b.h),dx,dz,resistance,0,false);
+      e.hit.add(b);
+      burst(b.x,terrainAt(b.x,b.z)+4,b.z,3,0xd6f7ff,false,.95);
      }
     }else if(k===3){
      const surgeR=min(132*pow(p,.78),a*48);
@@ -2084,35 +2047,25 @@ function startCaldera(view,exit){
    }
 
    // ---- TSUNAMI INTERACTION WITH SHIPS, DEBRIS, CARS, BRIDGES & LAVA ----
-   if(k===2&&a>.25){
+   if(k===2){
     for(const sh of ships){
      const f=waveDistance(e,sh.x,sh.z);
-     if(abs(f.v)<980&&f.d>-24&&f.d<60){
-      const dirX=f.radial?(sh.x-x)/(hypot(sh.x-x,sh.z-z)||1):e.dx;
-      const dirZ=f.radial?(sh.z-z)/(hypot(sh.x-x,sh.z-z)||1):e.dz;
-      sh.y=max(sh.y,e.p*8.0*clamp(1-abs(f.d-8)/34,0,1));
-      damageShip(sh,dirX,dirZ,dt*2.4*e.p,false);
+     if(f.d>-24&&f.d<60&&openSea(sh.x,sh.z)){
+      sh.y=max(sh.y,e.p*8*clamp(1-abs(f.d-8)/34,0,1));
+      damageShip(sh,f.dx,f.dz,dt*2.4*e.p,false);
      }
     }
-    if(a>.55){
-     for(const b of buildings)if(b.fall===1&&!b.vaporized){
-      const f=waveDistance(e,b.x,b.z);
-      if(abs(f.v)<920&&f.d>0&&f.d<40){b.dx=e.dx;b.dz=e.dz;b.x+=dt*e.dx*24;b.z+=dt*e.dz*24}
-     }
-     for(const sp of bridgeSpans)if(sp.fall<0){
-      const f=waveDistance(e,sp.x,sp.z);
-      if(abs(f.v)<920&&f.d>0&&f.d<30&&p>=.95)sp.fall=0;
-     }
-     for(const c of cars){
-      const {v,d}=waveDistance(e,c.x,c.z);
-      if(abs(v)<920&&d>0&&d<42){c.drift=max(c.drift,1.2);c.dx=e.dx;c.dz=e.dz}
-     }
-     for(const l of lava)if(!l.cold){
-      const {v,d}=waveDistance(e,l.x,l.z);
-      if(abs(v)<920&&d>=0&&d<48){
-       l.cold=true;burst(l.x,terrainAt(l.x,l.z)+2.5,l.z,5,0xf2ffff,true,1.3);award(2)
-      }
-     }
+    for(const b of buildings)if(b.fall===1&&!b.vaporized&&flooded(b.x,b.z)){
+     const f=waveDistance(e,b.x,b.z);
+     if(f.d>0&&f.d<40){b.dx=f.dx;b.dz=f.dz;b.x+=dt*f.dx*24;b.z+=dt*f.dz*24}
+    }
+    for(const sp of bridgeSpans)if(sp.fall<0){
+     const {d}=waveDistance(e,sp.x,sp.z);
+     if(d>0&&d<30&&p>=.95&&(openSea(sp.x,sp.z)||flooded(sp.x,sp.z)))sp.fall=0;
+    }
+    for(const c of cars)if(flooded(c.x,c.z)){
+     const f=waveDistance(e,c.x,c.z);
+     if(f.d>0&&f.d<42){c.drift=max(c.drift,1.2);c.dx=f.dx;c.dz=f.dz}
     }
    }
   }
@@ -2254,42 +2207,8 @@ function startCaldera(view,exit){
  }
 
  // ==========================================================================
- // 12. COASTAL TSUNAMI BORE, ORBITAL METEOR, NUCLEAR & VOLCANO RENDERING
+ // 12. ORBITAL METEOR, NUCLEAR & VOLCANO RENDERING
  // ==========================================================================
- const wavePaint=keep(new T.MeshStandardMaterial({
-  vertexColors:true,transparent:true,opacity:.88,side:T.DoubleSide,roughness:.2,metalness:.1
- }));
- const fronts=Array.from({length:4},()=>{
-  const geo=keep(new T.PlaneGeometry(1,1,96,14)),pos=geo.attributes.position;
-  geo.setAttribute('color',new T.BufferAttribute(new Float32Array(pos.count*3),3));
-  const mesh=new T.Mesh(geo,wavePaint);mesh.frustumCulled=false;scene.add(mesh);return mesh
- });
-
- function smoothstepC(a,b,x){const u=clamp((x-a)/(b-a),0,1);return u*u*(3-2*u)}
- function drawCoastalBore(e,mesh){
-  if(e.radial||e.a<.85)return;
-  mesh.visible=true;
-  const geo=mesh.geometry,{position,color}=geo.attributes,front0=tsunamiFrontCoord(e);
-  for(let j=0;j<=14;j++)for(let i=0;i<=96;i++){
-   const index=j*97+i,v=(i/96-.5)*660,f=j/14;
-   const crest=pow(sin(PI*pow(f,.36)),2.4);
-   const u=front0-.00018*v*v-f*48+crest*6.4;
-   const x=e.dx*u+e.dz*v+e.x*e.dz**2,z=e.dz*u-e.dx*v+e.z*e.dx**2;
-   const breakup=noise2(v*.028+e.a*1.4,f*4);
-   const baseH=max(-.3,terrainAt(x,z));
-   const landF=smoothstepC(-8,2.5,terrainAt(x,z));
-   const h=baseH+max(0,1-pow(v/340,4))*landF*(.5+crest*e.p*(12.5+breakup*3.4)+sin(v*.18+u*.12)*.35);
-   position.setXYZ(index,x,h,z);
-   tint.set(crest+breakup*.24>1.02||j===0?0xe8f5f6:crest>.5?0x1f6776:0x0e3447);
-   color.setXYZ(index,tint.r,tint.g,tint.b);
-  }
-  position.needsUpdate=color.needsUpdate=true;geo.computeVertexNormals();
-  for(let i=0;i<46;i++){
-   const n=97*2+round(i*2.05),py=position.getY(n);
-   if(py>2.6)smoke(position.getX(n),py+sin(e.a*11+i)*.8,position.getZ(n),6.5+e.p*3,0xdff2f5);
-  }
- }
-
  let domeIdx=0,ringIdx=0,fbIdx=0;
  function putDome(x,y,z,r,col,alpha){
   if(domeIdx>=shockDomes.length||alpha<=.01)return;
@@ -2588,15 +2507,12 @@ function startCaldera(view,exit){
   for(const m of shockDomes)m.visible=false;
   for(const m of shockRings)m.visible=false;
   for(const m of fireballs)m.visible=false;
-  let wi=0;for(const f of fronts)f.visible=false;
-
   let twi=0;
-  for(let i=0;i<4;i++){uWaveA[i].set(0,0,0,0);uWaveB[i].set(0,0,0,0)}
-  for(const e of events)if(e.k===2&&twi<4){
-   if(e.radial){uWaveA[twi].set(e.a*125,e.p*2.4,0,-1);uWaveB[twi].set(e.x,e.z,1,e.a)}
-   else{uWaveA[twi].set(tsunamiFrontCoord(e),e.p,e.dx,e.dz);uWaveB[twi].set(e.x,e.z,0,e.a)}
-   twi++;
+  for(const e of events)if(e.k===2&&twi<uWaveA.length){
+   uWaveA[twi].set(waveRadius(e),e.p*2.4,0,0);
+   uWaveB[twi++].set(e.x,e.z,0,0);
   }
+  for(;twi<uWaveA.length;twi++)uWaveA[twi].set(0,0,0,0);
 
   skyMat.uniforms.ash.value=ashHaze;skyMat.uniforms.flash.value=skyFlash;seaMat.uniforms.ash.value=ashHaze;
   const L=LIGHT_PRESETS[lightMode];
@@ -2767,7 +2683,7 @@ function startCaldera(view,exit){
    }
   }
 
-  for(const e of events)if(e.k===2&&wi<fronts.length)drawCoastalBore(e,fronts[wi++]);else if(e.k!==2)drawEvent(e);
+  for(const e of events)if(e.k!==2)drawEvent(e);
 
   for(const p of particles){
    if(p.smoke){smoke(p.x,p.y,p.z,p.size*(1+p.age*.85)*min(1,(p.life-p.age)*1.4)*1.75,p.color)}
@@ -3024,6 +2940,11 @@ function startCaldera(view,exit){
   if(target){trigger(target.x,target.z,true);return}
   // 2. Real 3D East Asia Terrain (Korea, Japan, China, Taiwan, Mountains!)
   const tHits=ray.intersectObject(terrain,false);
+  // A submerged terrain hit is on the seabed, behind the tapped surface.
+  if(mode===2&&ray.ray.intersectPlane(plane,point)&&(!tHits.length||tHits[0].distance>camera.position.distanceTo(point))){
+   if(max(abs(point.x),abs(point.z))<=2080){trigger(point.x,point.z,true);return}
+   notify('지도 안쪽 바다를 터치하세요');return
+  }
   if(tHits.length&&max(abs(tHits[0].point.x),abs(tHits[0].point.z))<2120){
    trigger(clamp(tHits[0].point.x,-2080,2080),clamp(tHits[0].point.z,-2080,2080),true);return
   }
