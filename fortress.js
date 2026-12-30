@@ -10,7 +10,11 @@ const fortress=(()=>{
   '<circle cx="57" cy="23" r="5.5" fill="#ff7838"/>').replace('종목 선택','게임 시작');
 
  const read=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}};
- const d={tank:0,mode:'campaign',stage:0,map:0,diff:1,team:0,wins:0,games:0,bestScore:0,stars:{},mute:false,...read()};
+ const d={tank:0,allyTank:1,pvpTeam:1,pvpTanks:[0,1,4,5],mode:'campaign',stage:0,map:0,diff:1,team:0,wins:0,games:0,bestScore:0,stars:{},mute:false,...read()};
+ if(!Array.isArray(d.pvpTanks)||d.pvpTanks.length<4)d.pvpTanks=[d.tank||0,1,4,5];
+ d.pvpTanks=d.pvpTanks.slice(0,4).map(v=>cl(Number(v)||0,0,5));
+ d.allyTank=cl(Number(d.allyTank??1)||0,0,5);
+ d.pvpTeam=d.pvpTeam===0?0:1;
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch{}};
 
  const TANKS=[
@@ -62,8 +66,31 @@ const fortress=(()=>{
  ];
 
  let el,cv,g,hudEl,dockEl,sheetEl,bannerEl,ammoCv,hangarCv,raf=0,last=0,state='closed',ac=null,run=null,hiddenPause=false;
- let W=844,H=390,dpr=1,zoomMode=1,lastAmmoKey='',solid=new Uint8Array(WORLD_W*WORLD_H),tCv,tCtx;
+ let W=844,H=390,dpr=1,zoomMode=1,draftSlot=0,lastAmmoKey='',solid=new Uint8Array(WORLD_W*WORLD_H),tCv,tCtx;
  const keys=new Set();
+
+ function lobbySlots(){
+  if(d.mode==='pvp'){
+   return d.pvpTeam===1
+    ? [
+       {label:'1P-1',team:0,tank:d.pvpTanks[0],set:v=>{d.pvpTanks[0]=v}},
+       {label:'1P-2',team:0,tank:d.pvpTanks[1],set:v=>{d.pvpTanks[1]=v}},
+       {label:'2P-1',team:1,tank:d.pvpTanks[2],set:v=>{d.pvpTanks[2]=v}},
+       {label:'2P-2',team:1,tank:d.pvpTanks[3],set:v=>{d.pvpTanks[3]=v}}
+      ]
+    : [
+       {label:'1P',team:0,tank:d.pvpTanks[0],set:v=>{d.pvpTanks[0]=v}},
+       {label:'2P',team:1,tank:d.pvpTanks[2],set:v=>{d.pvpTanks[2]=v}}
+      ];
+  }
+  if(d.mode==='skirmish'&&d.team===1){
+   return [
+    {label:'1P-1',team:0,tank:d.tank,set:v=>{d.tank=v}},
+    {label:'1P-2',team:0,tank:d.allyTank,set:v=>{d.allyTank=v}}
+   ];
+  }
+  return [{label:'내 전차',team:0,tank:d.tank,set:v=>{d.tank=v}}];
+ }
 
  function sfx(kind){
   if(d.mute||!hub.sound())return;
@@ -569,6 +596,9 @@ const fortress=(()=>{
    ctx.fillStyle=trim;ctx.fillRect(-4.5,-25.2,6,1.8);
    ctx.fillStyle='#72f6ff';ctx.fillRect(5,-21.4,3.2,1.8);
   }
+  // Glowing Team Identification Beacon (Blue Team 0 vs Red Team 1)
+  ctx.fillStyle='#0a121e';ctx.beginPath();ctx.arc(-9.5,-13.5,2.3,0,TAU);ctx.fill();
+  ctx.fillStyle=team===0?'#3cf2ff':'#ff4d6d';ctx.beginPath();ctx.arc(-9.5,-13.5,1.4,0,TAU);ctx.fill();
   ctx.restore();
  }
 
@@ -598,28 +628,29 @@ const fortress=(()=>{
   c.setTransform(r,0,0,r,0,0);
   c.clearRect(0,0,cw,ch);
 
-  const spec=TANKS[d.tank];
+  const slots=lobbySlots(),curSlot=slots[cl(draftSlot,0,slots.length-1)],spec=TANKS[curSlot.tank];
+  const isRed=curSlot.team===1;
   // Volumetric hangar spotlight cone
   const spot=c.createLinearGradient(cw*.5,0,cw*.5,ch);
-  spot.addColorStop(0,'rgba(130,225,255,0.22)');spot.addColorStop(1,'rgba(30,90,160,0)');
+  spot.addColorStop(0,isRed?'rgba(255,130,155,0.22)':'rgba(130,225,255,0.22)');spot.addColorStop(1,'rgba(30,90,160,0)');
   c.fillStyle=spot;
   c.beginPath();c.moveTo(cw*.34,0);c.lineTo(cw*.66,0);c.lineTo(cw*.84,ch);c.lineTo(cw*.16,ch);c.closePath();c.fill();
 
   // Holographic turntable platform
-  const px=cw*.48,py=ch*.82;
+  const px=cw*.5,py=ch*.82;
   c.fillStyle='#0a182d';
   c.beginPath();c.ellipse(px,py,64,12,0,0,TAU);c.fill();
-  c.strokeStyle=spec.col;c.lineWidth=1.6;
+  c.strokeStyle=slots.length>1?(isRed?'#ff637d':'#4deeff'):spec.col;c.lineWidth=1.7;
   c.beginPath();c.ellipse(px,py,64,12,0,0,TAU);c.stroke();
-  c.save();c.strokeStyle='rgba(140,240,255,0.45)';c.lineWidth=1.2;c.setLineDash([7,5]);
+  c.save();c.strokeStyle=isRed?'rgba(255,140,165,0.48)':'rgba(140,240,255,0.48)';c.lineWidth=1.2;c.setLineDash([7,5]);
   c.beginPath();c.ellipse(px,py,52,8.5,0,nowSec*.8,nowSec*.8+TAU);c.stroke();c.restore();
 
-  // Draw selected tank at 1.82x closeup scale with live aiming sweep
+  // Draw selected tank at 1.82x closeup scale with live aiming sweep & team facing
   const demoAng=cl(34+Math.sin(nowSec*1.5)*14,spec.minAng,spec.maxAng);
   c.save();
   c.translate(px,py-1);
   c.scale(1.82,1.82);
-  drawTankUnit(c,spec,{facing:1,tilt:0,ang:demoAng,recoil:0,hitFlash:0,boss:false,team:0,now:nowSec,id:0});
+  drawTankUnit(c,spec,{facing:isRed?-1:1,tilt:0,ang:demoAng,recoil:0,hitFlash:0,boss:false,team:curSlot.team,now:nowSec,id:0});
   c.restore();
  }
 
@@ -782,17 +813,23 @@ const fortress=(()=>{
  }
 
  function newMatch(cfg){
-  const isCamp=cfg.mode==='campaign',st=isCamp?STAGES[cfg.stage]:null;
+  const isCamp=cfg.mode==='campaign',isPvp=cfg.mode==='pvp',st=isCamp?STAGES[cfg.stage]:null;
   const mapIdx=isCamp?st.map:cfg.map;
   const heights=makeTerrain(mapIdx,isCamp?cfg.stage*1.37:rnd(10));
-  const teamSize=isCamp?(st.ally!=null?2:1):(cfg.team===1?2:1);
-  const enemyList=isCamp?st.enemies:(teamSize===2?[ri(0,5),ri(0,5)]:[ri(0,5)]);
+  const teamFlag=isPvp?(cfg.pvpTeam??d.pvpTeam):cfg.team;
+  const teamSize=isCamp?(st.ally!=null?2:1):(teamFlag===1?2:1);
+  const blueList=isPvp
+   ?(teamSize===2?[d.pvpTanks[0],d.pvpTanks[1]]:[d.pvpTanks[0]])
+   :(teamSize===2?[d.tank,isCamp?st.ally:d.allyTank]:[d.tank]);
+  const enemyList=isCamp?st.enemies:isPvp
+   ?(teamSize===2?[d.pvpTanks[2],d.pvpTanks[3]]:[d.pvpTanks[2]])
+   :(teamSize===2?[ri(0,5),ri(0,5)]:[ri(0,5)]);
   const tanks=[];
-  const makeTank=(team,typeIdx,x,isAi,boss=false,hpMul=1)=>{
+  const makeTank=(team,typeIdx,label,x,isAi,boss=false,hpMul=1)=>{
    const spec=TANKS[typeIdx],hp=Math.round((boss?195:spec.hp)*hpMul);
    return {
-    id:tanks.length,team,type:typeIdx,spec,isAi,boss,
-    name:(team===0?'P'+(tanks.filter(t=>t.team===0).length+1):boss?'타이탄':(isAi?'CPU ':'P2-')+(tanks.filter(t=>t.team===1).length+1))+' '+spec.name,
+    id:0,team,type:typeIdx,spec,isAi,boss,
+    name:label+' '+spec.name,
     x,y:heights[Math.round(x)]-1,vy:0,tilt:0,facing:team===0?1:-1,
     ang:48,pwr:56,prevAng:null,prevPwr:null,
     hp,maxHp:hp,alive:true,fuel:spec.move,maxFuel:spec.move,
@@ -805,15 +842,22 @@ const fortress=(()=>{
   };
 
   const leftSlots=[170,310],rightSlots=enemyList.length>=3?[930,1110,1270]:[1070,1260];
-  for(let i=0;i<teamSize;i++){
-   const tIdx=i===0?d.tank:(isCamp&&st.ally!=null?st.ally:(d.tank+2)%TANKS.length);
-   tanks.push(makeTank(0,tIdx,leftSlots[i]+ri(-25,25),false,false,1));
-  }
-  enemyList.forEach((tIdx,i)=>{
-   const isBoss=!!(isCamp&&st.boss&&i===0);
-   const isAi=cfg.mode!=='pvp';
-   tanks.push(makeTank(1,tIdx,rightSlots[i%rightSlots.length]+ri(-25,25),isAi,isBoss,isCamp?st.hpMul:1));
+  const blueTanks=blueList.map((tIdx,i)=>{
+   const lbl=teamSize===1?'1P':(isCamp&&i===1?'아군':'1P-'+(i+1));
+   return makeTank(0,tIdx,lbl,leftSlots[i]+ri(-25,25),false,false,1);
   });
+  const redTanks=enemyList.map((tIdx,i)=>{
+   const isBoss=!!(isCamp&&st.boss&&i===0);
+   const isAi=!isPvp;
+   const lbl=isBoss?'타이탄':isPvp?(teamSize===1?'2P':'2P-'+(i+1)):(enemyList.length>1?'CPU '+(i+1):'CPU');
+   return makeTank(1,tIdx,lbl,rightSlots[i%rightSlots.length]+ri(-25,25),isAi,isBoss,isCamp?st.hpMul:1);
+  });
+  // Interleave teams (1P-1 -> 2P-1 -> 1P-2 -> 2P-2) for fair alternating turns
+  const maxN=Math.max(blueTanks.length,redTanks.length);
+  for(let i=0;i<maxN;i++){
+   if(blueTanks[i]){blueTanks[i].id=tanks.length;tanks.push(blueTanks[i])}
+   if(redTanks[i]){redTanks[i].id=tanks.length;tanks.push(redTanks[i])}
+  }
 
   for(const t of tanks)updateTankTilt(t);
 
@@ -1047,7 +1091,7 @@ const fortress=(()=>{
     }
     sfx('win');
    }else{
-    sfx('lose');
+    sfx(run.cfg.mode==='pvp'?'win':'lose');
    }
    d.games++;save();
    return;
@@ -1658,13 +1702,29 @@ const fortress=(()=>{
   state='menu';
   if(hudEl)hudEl.hidden=true;
   if(dockEl)dockEl.hidden=true;
-  const sel=TANKS[d.tank];
+  const slots=lobbySlots();
+  draftSlot=cl(draftSlot,0,slots.length-1);
+  const curSlot=slots[draftSlot],sel=TANKS[curSlot.tank],multi=slots.length>1;
+  const curTm=d.mode==='pvp'?d.pvpTeam:d.team;
   const totalStars=Object.values(d.stars).reduce((a,b)=>a+b,0);
   const stageCards=STAGES.map((st,i)=>{
    const stars='★'.repeat(d.stars[i]||0)+'☆'.repeat(3-(d.stars[i]||0));
    return `<button class="ft-st ${d.stage===i?'on':''}" data-st="${i}"><b>${i+1}탄</b><span>${stars}</span></button>`;
   }).join('');
-  const tankCards=TANKS.map((t,i)=>`<button class="ft-tank ${d.tank===i?'on':''}" style="--tk:${t.col}" data-tk="${i}"><i></i><b>${t.name}</b><small>${t.role}</small></button>`).join('');
+  const tankCards=TANKS.map((t,i)=>{
+   const tags=multi?slots.filter(s=>s.tank===i).map(s=>`<span class="${s.team===1?'t1':''}">${s.label}</span>`).join(''):'';
+   return `<button class="ft-tank ${curSlot.tank===i?'on':''}" style="--tk:${t.col}" data-tk="${i}"><i></i>${tags?`<span class="ft-tk-tags">${tags}</span>`:''}<b>${t.name}</b><small>${t.role}</small></button>`;
+  }).join('');
+  let slotBar='';
+  if(multi){
+   let vsDone=false;
+   const pills=slots.map((s,idx)=>{
+    let pre='';
+    if(s.team===1&&!vsDone){vsDone=true;pre='<span class="ft-vs">VS</span>'}
+    return `${pre}<button class="ft-slot ${s.team===1?'t1':''} ${idx===draftSlot?'cur':''}" data-sl="${idx}"><em>${s.label}</em><b>${TANKS[s.tank].name}</b></button>`;
+   }).join('');
+   slotBar=`<div class="ft-slots">${pills}<button class="ft-rand" data-a="randSlots" title="랜덤 편성">🎲</button></div>`;
+  }
 
   showSheet(`
    <div class="ft-top">
@@ -1684,7 +1744,7 @@ const fortress=(()=>{
     <div class="ft-hangar">
      <div class="ft-bay">
       <canvas id="ftPreviewCv"></canvas>
-      <div class="ft-bay-tag"><em>${sel.code}</em><span>${sel.name} · ${sel.role}</span></div>
+      <div class="ft-bay-tag"><em>${multi?curSlot.label+' · ':''}${sel.code}</em><span>${sel.name} · ${sel.role}</span></div>
       <div class="ft-bay-specs"><span>HP ${sel.hp}</span><span>기동 ${sel.move}</span><span>포각 ${sel.minAng}°~${sel.maxAng}°</span></div>
      </div>
      <div class="ft-weaps">
@@ -1704,11 +1764,12 @@ const fortress=(()=>{
       <button class="${d.mode==='skirmish'?'on':''}" data-md="skirmish">AI 대전</button>
       <button class="${d.mode==='pvp'?'on':''}" data-md="pvp">2인 대전</button>
      </div>
+     ${slotBar}
      <div class="ft-tanks">${tankCards}</div>
      ${d.mode==='campaign'?`<div class="ft-stages">${stageCards}</div><p class="ft-st-desc">${STAGES[d.stage].name} — ${STAGES[d.stage].desc}</p>`:`
      <div class="ft-opts">
       <div class="ft-opt"><span>전장 테마</span><div class="ft-pills">${MAPS.map((m,i)=>`<button class="${d.map===i?'on':''}" data-map="${i}">${m.name}</button>`).join('')}</div></div>
-      <div class="ft-opt"><span>팀 구성</span><div class="ft-pills"><button class="${d.team===0?'on':''}" data-tm="0">1 vs 1</button><button class="${d.team===1?'on':''}" data-tm="1">2 vs 2</button></div></div>
+      <div class="ft-opt"><span>대진 편성</span><div class="ft-pills"><button class="${curTm===0?'on':''}" data-tm="0">${d.mode==='pvp'?'1:1 (2대)':'1 vs 1'}</button><button class="${curTm===1?'on':''}" data-tm="1">${d.mode==='pvp'?'2:2 (4대)':'2 vs 2 (아군 2대)'}</button></div></div>
       ${d.mode==='skirmish'?`<div class="ft-opt"><span>AI 난이도</span><div class="ft-pills">${['쉬움','보통','어려움','마스터'].map((s,i)=>`<button class="${d.diff===i?'on':''}" data-df="${i}">${s}</button>`).join('')}</div></div>`:''}
      </div>`}
      <button class="go" data-a="start">전투 출격 ▶</button>
@@ -1723,17 +1784,31 @@ const fortress=(()=>{
 
   sheetEl.querySelector('[data-a=exit]').onclick=close;
   sheetEl.querySelector('[data-a=mute]').onclick=()=>{d.mute=!d.mute;save();showLobby()};
-  sheetEl.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{d.mode=b.dataset.md;save();showLobby()});
-  sheetEl.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{d.tank=+b.dataset.tk;save();sfx('tick');showLobby()});
+  sheetEl.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{d.mode=b.dataset.md;draftSlot=0;save();showLobby()});
+  sheetEl.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{draftSlot=+b.dataset.sl;sfx('tick');showLobby()});
+  const randBtn=sheetEl.querySelector('[data-a=randSlots]');
+  if(randBtn)randBtn.onclick=()=>{
+   const pool=[0,1,2,3,4,5].sort(()=>Math.random()-.5);
+   slots.forEach((s,idx)=>s.set(pool[idx%pool.length]));
+   save();sfx('item');showLobby();
+  };
+  sheetEl.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{
+   curSlot.set(+b.dataset.tk);
+   if(multi)draftSlot=(draftSlot+1)%slots.length;
+   save();sfx('tick');showLobby();
+  });
   sheetEl.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{d.stage=+b.dataset.st;save();showLobby()});
   sheetEl.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{d.map=+b.dataset.map;save();showLobby()});
-  sheetEl.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{d.team=+b.dataset.tm;save();showLobby()});
+  sheetEl.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{
+   if(d.mode==='pvp')d.pvpTeam=+b.dataset.tm;else d.team=+b.dataset.tm;
+   draftSlot=0;save();showLobby();
+  });
   sheetEl.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{d.diff=+b.dataset.df;save();showLobby()});
   sheetEl.querySelector('[data-a=start]').onclick=()=>{
    if(hudEl)hudEl.hidden=false;
    if(dockEl)dockEl.hidden=false;
    resize();
-   run=newMatch({mode:d.mode,stage:d.stage,map:d.map,team:d.team,diff:d.diff});
+   run=newMatch({mode:d.mode,stage:d.stage,map:d.map,team:d.team,pvpTeam:d.pvpTeam,diff:d.diff});
    state='play';hideSheet();syncHud();syncDock();
    setBanner(`${activeTank().name}의 턴! 드래그 조준 또는 FIRE`);
    sfx('item');
@@ -1764,10 +1839,14 @@ const fortress=(()=>{
  function showResult(){
   if(state==='over')return;
   state='over';
-  const win=run.winner===0;
+  const win=run.winner===0,isPvp=run.cfg.mode==='pvp';
+  const titleTxt=isPvp?(win?'1P (청팀) 승리!':'2P (홍팀) 승리!'):(win?'전투 승리!':'아군 전멸...');
+  const descTxt=isPvp
+   ?`${win?'1P 청팀':'2P 홍팀'} 전차 부대가 전장을 완벽히 제압했습니다!`
+   :(win?(run.cfg.mode==='campaign'?STAGES[run.cfg.stage].name+' 클리어!':'완벽한 포격으로 전장을 제압했습니다!'):'바람과 지형을 다시 읽어 재도전해 보세요.');
   showSheet(`
-   <h2>${win?'전투 승리!':'아군 전멸...'}</h2>
-   <p>${win?(run.cfg.mode==='campaign'?STAGES[run.cfg.stage].name+' 클리어!':'완벽한 포격으로 전장을 제압했습니다!'):'바람과 지형을 다시 읽어 재도전해 보세요.'}</p>
+   <h2>${titleTxt}</h2>
+   <p>${descTxt}</p>
    <div class="ft-stats">
     <div><b>${run.score.toLocaleString()}</b><small>획득 점수</small></div>
     <div><b>${run.directHits}회</b><small>직격타</small></div>
