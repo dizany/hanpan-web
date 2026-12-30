@@ -116,44 +116,95 @@ const fortress=(()=>{
    heights[x]=cl(Math.round(y),215,WATER_Y-16);
   }
   // Draw stratified terrain into offscreen canvas & solid bitmap
-  const grad=tCtx.createLinearGradient(0,210,0,WORLD_H);
-  grad.addColorStop(0,m.dirt);grad.addColorStop(.55,m.rock);grad.addColorStop(1,'#141015');
+  const grad=tCtx.createLinearGradient(0,200,0,WORLD_H);
+  grad.addColorStop(0,m.dirt);grad.addColorStop(.45,m.rock);grad.addColorStop(1,'#0c0910');
   tCtx.beginPath();tCtx.moveTo(0,WORLD_H);
   for(let x=0;x<WORLD_W;x++)tCtx.lineTo(x,heights[x]);
   tCtx.lineTo(WORLD_W,WORLD_H);tCtx.closePath();
   tCtx.fillStyle=grad;tCtx.fill();
 
-  // Geological strata stripes & rocky speckles
+  // Geological strata, bevelled boulders, and theme-specific underground veins
   tCtx.save();tCtx.clip();
-  tCtx.strokeStyle='rgba(255,255,255,0.06)';tCtx.lineWidth=6;
-  for(let band=0;band<6;band++){
+  for(let band=0;band<8;band++){
+   tCtx.strokeStyle=band%2?'rgba(255,255,255,0.055)':'rgba(0,0,0,0.22)';
+   tCtx.lineWidth=band%2?4:9;
    tCtx.beginPath();
    for(let x=0;x<WORLD_W;x+=12){
-    const y=heights[x]+32+band*42+Math.sin(x*.018+band)*10;
+    const y=heights[x]+24+band*38+Math.sin(x*.016+band*1.3)*12;
     x?tCtx.lineTo(x,y):tCtx.moveTo(x,y);
    }
    tCtx.stroke();
   }
-  for(let i=0;i<260;i++){
-   const rx=rnd(WORLD_W),ry=heights[Math.floor(rx)]+14+rnd(220);
-   tCtx.fillStyle=i%2?'rgba(0,0,0,0.16)':'rgba(255,255,255,0.05)';
-   tCtx.beginPath();tCtx.ellipse(rx,ry,4+rnd(14),2+rnd(6),rnd(Math.PI),0,TAU);tCtx.fill();
+  // Bevelled rocks & pebbles embedded in earth
+  for(let i=0;i<220;i++){
+   const rx=rnd(WORLD_W),ry=heights[Math.floor(rx)]+18+rnd(250);
+   const rw=4+rnd(13),rh=2.5+rnd(6),ang=rnd(Math.PI);
+   tCtx.fillStyle='rgba(0,0,0,0.26)';
+   tCtx.beginPath();tCtx.ellipse(rx+1,ry+1.8,rw,rh,ang,0,TAU);tCtx.fill();
+   tCtx.fillStyle=i%3?'rgba(255,255,255,0.06)':'rgba(255,255,255,0.11)';
+   tCtx.beginPath();tCtx.ellipse(rx,ry,rw,rh,ang,0,TAU);tCtx.fill();
+  }
+  // Theme underground veins: Neon circuits / Volcano magma cracks / Glacier ice veins
+  if(mapIdx===1){
+   tCtx.strokeStyle='rgba(59,238,255,0.22)';tCtx.lineWidth=1.6;
+   for(let i=0;i<28;i++){
+    const cx=rnd(WORLD_W),cy=heights[Math.floor(cx)]+30+rnd(180);
+    const len=24+rnd(55);
+    tCtx.beginPath();tCtx.moveTo(cx,cy);tCtx.lineTo(cx+len,cy);tCtx.lineTo(cx+len+14,cy+14);tCtx.stroke();
+    tCtx.fillStyle='rgba(140,250,255,0.45)';tCtx.beginPath();tCtx.arc(cx,cy,2.2,0,TAU);tCtx.fill();
+   }
+  }else if(mapIdx===2){
+   tCtx.strokeStyle='rgba(255,105,35,0.34)';tCtx.lineWidth=2;
+   for(let i=0;i<24;i++){
+    let cx=rnd(WORLD_W),cy=heights[Math.floor(cx)]+35+rnd(190);
+    tCtx.beginPath();tCtx.moveTo(cx,cy);
+    for(let s=0;s<4;s++){cx+=(rnd(2)-1)*22;cy+=14+rnd(18);tCtx.lineTo(cx,cy)}
+    tCtx.stroke();
+   }
+  }else if(mapIdx===3){
+   tCtx.strokeStyle='rgba(210,248,255,0.16)';tCtx.lineWidth=3;
+   for(let i=0;i<24;i++){
+    const cx=rnd(WORLD_W),cy=heights[Math.floor(cx)]+24+rnd(190);
+    tCtx.beginPath();tCtx.moveTo(cx,cy);tCtx.lineTo(cx+28,cy+22);tCtx.stroke();
+   }
   }
   tCtx.restore();
 
-  // Top surface crust (shadow + main crust + highlight)
-  tCtx.lineWidth=11;tCtx.strokeStyle='rgba(0,0,0,0.34)';tCtx.lineCap='round';tCtx.lineJoin='round';
+  // Top surface crust (ambient occlusion shadow + main crust + crisp rim highlight)
+  tCtx.lineWidth=14;tCtx.strokeStyle='rgba(0,0,0,0.42)';tCtx.lineCap='round';tCtx.lineJoin='round';
   tCtx.beginPath();
-  for(let x=0;x<WORLD_W;x+=4){x?tCtx.lineTo(x,heights[x]+5):tCtx.moveTo(x,heights[x]+5)}
+  for(let x=0;x<WORLD_W;x+=4){x?tCtx.lineTo(x,heights[x]+6):tCtx.moveTo(x,heights[x]+6)}
   tCtx.stroke();
-  tCtx.lineWidth=8;tCtx.strokeStyle=m.top;
+  tCtx.lineWidth=8.5;tCtx.strokeStyle=m.top;
   tCtx.beginPath();
   for(let x=0;x<WORLD_W;x+=4){x?tCtx.lineTo(x,heights[x]+1.5):tCtx.moveTo(x,heights[x]+1.5)}
   tCtx.stroke();
-  tCtx.lineWidth=2.2;tCtx.strokeStyle='rgba(255,255,255,0.32)';
+  tCtx.lineWidth=2.4;tCtx.strokeStyle='rgba(255,255,255,0.42)';
   tCtx.beginPath();
-  for(let x=0;x<WORLD_W;x+=4){x?tCtx.lineTo(x,heights[x]-1.5):tCtx.moveTo(x,heights[x]-1.5)}
+  for(let x=0;x<WORLD_W;x+=4){x?tCtx.lineTo(x,heights[x]-2):tCtx.moveTo(x,heights[x]-2)}
   tCtx.stroke();
+
+  // Surface destructible props (grass tufts / neon nodes / obsidian spikes / ice crystals)
+  for(let x=14;x<WORLD_W-14;x+=12){
+   const y=heights[x];
+   if(mapIdx===0){
+    tCtx.strokeStyle='#7be874';tCtx.lineWidth=1.8;
+    for(let b=-1;b<=1;b++){
+     tCtx.beginPath();tCtx.moveTo(x+b*2.5,y);tCtx.lineTo(x+b*4.5,y-5-rnd(4));tCtx.stroke();
+    }
+    if(x%84===14){tCtx.fillStyle='#ffe875';tCtx.beginPath();tCtx.arc(x,y-6,2,0,TAU);tCtx.fill()}
+   }else if(mapIdx===1&&x%36===14){
+    tCtx.strokeStyle='#6cf5ff';tCtx.lineWidth=2;
+    tCtx.beginPath();tCtx.moveTo(x,y);tCtx.lineTo(x,y-7);tCtx.stroke();
+    tCtx.fillStyle='#c4fbff';tCtx.beginPath();tCtx.arc(x,y-8,2,0,TAU);tCtx.fill();
+   }else if(mapIdx===2&&x%36===14){
+    tCtx.fillStyle='#3b201e';
+    tCtx.beginPath();tCtx.moveTo(x-4,y+1);tCtx.lineTo(x,y-7-rnd(4));tCtx.lineTo(x+4,y+1);tCtx.closePath();tCtx.fill();
+   }else if(mapIdx===3&&x%36===14){
+    tCtx.fillStyle='rgba(220,250,255,0.75)';
+    tCtx.beginPath();tCtx.moveTo(x-3,y+1);tCtx.lineTo(x,y-8);tCtx.lineTo(x+3,y+1);tCtx.closePath();tCtx.fill();
+   }
+  }
 
   // Fill solid collision array
   for(let x=0;x<WORLD_W;x++){
@@ -723,48 +774,96 @@ const fortress=(()=>{
   const m=run?run.m:MAPS[d.map];
   const now=performance.now()*.001;
   const sky=g.createLinearGradient(0,0,0,H);
-  sky.addColorStop(0,m.sky[0]);sky.addColorStop(.58,m.sky[1]);sky.addColorStop(1,m.sky[2]);
+  sky.addColorStop(0,m.sky[0]);sky.addColorStop(.55,m.sky[1]);sky.addColorStop(1,m.sky[2]);
   g.fillStyle=sky;g.fillRect(0,0,W,H);
   if(!run)return;
 
-  // Celestial sun/moon glow & neon/glacier aurora
+  // Celestial sun/moon glow, stars (night/neon/volcano), and aurora curtains
   g.save();
-  const sunX=W*(run.mapIdx===1?.78:run.mapIdx===2?.25:.76),sunY=H*.22;
-  const sunGlow=g.createRadialGradient(sunX,sunY,4,sunX,sunY,run.mapIdx===2?135:110);
-  if(run.mapIdx===0){sunGlow.addColorStop(0,'rgba(255,248,210,0.92)');sunGlow.addColorStop(.22,'rgba(255,220,130,0.38)');sunGlow.addColorStop(1,'rgba(255,200,100,0)')}
-  else if(run.mapIdx===1){sunGlow.addColorStop(0,'rgba(170,245,255,0.85)');sunGlow.addColorStop(.25,'rgba(120,90,255,0.32)');sunGlow.addColorStop(1,'rgba(60,40,160,0)')}
-  else if(run.mapIdx===2){sunGlow.addColorStop(0,'rgba(255,140,70,0.85)');sunGlow.addColorStop(.3,'rgba(255,60,20,0.32)');sunGlow.addColorStop(1,'rgba(120,20,10,0)')}
-  else{sunGlow.addColorStop(0,'rgba(235,252,255,0.9)');sunGlow.addColorStop(.25,'rgba(120,220,255,0.3)');sunGlow.addColorStop(1,'rgba(40,120,190,0)')}
-  g.fillStyle=sunGlow;g.beginPath();g.arc(sunX,sunY,135,0,TAU);g.fill();
+  if(run.mapIdx!==0){
+   g.fillStyle='rgba(255,255,255,0.55)';
+   for(let i=0;i<36;i++){
+    const sx=((i*197)%W),sy=((i*89)%(H*.48));
+    const tw=.35+.65*Math.abs(Math.sin(now*1.4+i));
+    g.globalAlpha=tw*(run.mapIdx===2?.3:.75);
+    g.fillRect(sx,sy,i%3?1.2:2,i%3?1.2:2);
+   }
+   g.globalAlpha=1;
+  }
+  const sunX=W*(run.mapIdx===1?.78:run.mapIdx===2?.24:.76),sunY=H*.21;
+  const sunGlow=g.createRadialGradient(sunX,sunY,4,sunX,sunY,run.mapIdx===2?145:120);
+  if(run.mapIdx===0){sunGlow.addColorStop(0,'rgba(255,250,220,0.96)');sunGlow.addColorStop(.2,'rgba(255,220,130,0.42)');sunGlow.addColorStop(1,'rgba(255,200,100,0)')}
+  else if(run.mapIdx===1){sunGlow.addColorStop(0,'rgba(180,248,255,0.9)');sunGlow.addColorStop(.25,'rgba(120,90,255,0.36)');sunGlow.addColorStop(1,'rgba(60,40,160,0)')}
+  else if(run.mapIdx===2){sunGlow.addColorStop(0,'rgba(255,145,75,0.9)');sunGlow.addColorStop(.3,'rgba(255,55,20,0.36)');sunGlow.addColorStop(1,'rgba(120,20,10,0)')}
+  else{sunGlow.addColorStop(0,'rgba(235,252,255,0.92)');sunGlow.addColorStop(.25,'rgba(110,220,255,0.34)');sunGlow.addColorStop(1,'rgba(40,120,190,0)')}
+  g.fillStyle=sunGlow;g.beginPath();g.arc(sunX,sunY,145,0,TAU);g.fill();
   g.fillStyle=run.mapIdx===2?'#ffad66':run.mapIdx===1?'#dffaff':'#fffbe6';
   g.beginPath();g.arc(sunX,sunY,run.mapIdx===2?22:18,0,TAU);g.fill();
   if(run.mapIdx===1||run.mapIdx===3){
-   g.globalAlpha=.22;
-   const aur=g.createLinearGradient(0,H*.08,W,H*.42);
+   g.globalAlpha=.26;
+   const aur=g.createLinearGradient(0,H*.06,W,H*.42);
    aur.addColorStop(0,run.mapIdx===1?'#3beeff':'#5effc8');aur.addColorStop(.5,'#8d66ff');aur.addColorStop(1,'transparent');
    g.fillStyle=aur;
-   g.beginPath();g.moveTo(0,H*.26);
-   for(let x=0;x<=W;x+=36)g.lineTo(x,H*.22+Math.sin(x*.01+now*.6)*24+Math.cos(x*.023-now*.4)*12);
-   g.lineTo(W,H*.4);g.lineTo(0,H*.4);g.closePath();g.fill();
+   g.beginPath();g.moveTo(0,H*.28);
+   for(let x=0;x<=W;x+=28)g.lineTo(x,H*.21+Math.sin(x*.011+now*.65)*24+Math.cos(x*.024-now*.42)*12);
+   g.lineTo(W,H*.42);g.lineTo(0,H*.42);g.closePath();g.fill();
    g.globalAlpha=1;
   }
   g.restore();
 
-  // Dual-layer parallax mountain silhouettes
+  // Theme-specific dual-layer parallax scenery
   for(let layer=0;layer<2;layer++){
    g.save();
-   const px=-run.cam.x*(layer===0?.12:.24);
-   g.fillStyle=layer===0
-    ?(run.mapIdx===1?'rgba(20,30,72,0.52)':run.mapIdx===2?'rgba(48,14,16,0.52)':'rgba(14,38,58,0.28)')
-    :(run.mapIdx===1?'rgba(28,44,98,0.72)':run.mapIdx===2?'rgba(66,20,18,0.68)':'rgba(18,52,72,0.42)');
-   g.beginPath();g.moveTo(0,H);
-   const baseH=layer===0?H*.52:H*.63,amp1=layer===0?52:38,amp2=layer===0?24:18;
-   for(let x=0;x<=W+40;x+=32){
-    const wx=x-px;
-    const my=baseH+Math.sin(wx*(layer===0?.004:.0065)+layer*1.8)*amp1+Math.cos(wx*(layer===0?.01:.015))*amp2;
-    g.lineTo(x,my);
+   const px=-run.cam.x*(layer===0?.11:.23);
+   if(run.mapIdx===1){
+    // Neon: futuristic city skyline + lit windows
+    g.fillStyle=layer===0?'rgba(16,24,64,0.72)':'rgba(24,36,88,0.88)';
+    const bw=layer===0?42:34;
+    for(let i=-2;i<Math.ceil(W/bw)+4;i++){
+     const idx=i-Math.floor(px/bw),wx=i*bw+(px%bw);
+     const bh=H*(layer===0?.34:.25)+Math.abs(Math.sin(idx*12.7+layer*3))*H*.18;
+     const by=H-bh;
+     g.fillRect(wx,by,bw-3,bh);
+     if(layer===1&&idx%3===0){
+      g.fillStyle='rgba(80,240,255,0.28)';
+      for(let wy=by+10;wy<H-40;wy+=14)g.fillRect(wx+6,wy,bw-15,4);
+      g.fillStyle='rgba(24,36,88,0.88)';
+     }
+    }
+   }else if(run.mapIdx===3){
+    // Glacier: faceted angular icebergs
+    const step=layer===0?90:70;
+    for(let i=-2;i<Math.ceil(W/step)+4;i++){
+     const idx=i-Math.floor(px/step),wx=i*step+(px%step);
+     const pk=H*(layer===0?.44:.54)-Math.abs(Math.sin(idx*4.3+layer))*55;
+     g.fillStyle=layer===0?'rgba(145,205,235,0.28)':'rgba(185,232,250,0.34)';
+     g.beginPath();g.moveTo(wx,H);g.lineTo(wx+step*.5,pk);g.lineTo(wx+step*.5,H);g.closePath();g.fill();
+     g.fillStyle=layer===0?'rgba(45,95,140,0.35)':'rgba(65,125,175,0.44)';
+     g.beginPath();g.moveTo(wx+step*.5,H);g.lineTo(wx+step*.5,pk);g.lineTo(wx+step,H);g.closePath();g.fill();
+    }
+   }else{
+    // Canyon & Volcano: layered mountain ridges with snowcaps / lava glow
+    g.fillStyle=layer===0
+     ?(run.mapIdx===2?'rgba(48,14,16,0.56)':'rgba(20,52,78,0.32)')
+     :(run.mapIdx===2?'rgba(72,22,18,0.74)':'rgba(24,66,86,0.48)');
+    g.beginPath();g.moveTo(0,H);
+    const baseH=layer===0?H*.5:H*.62,amp1=layer===0?56:40,amp2=layer===0?26:18;
+    for(let x=0;x<=W+40;x+=28){
+     const wx=x-px;
+     const my=baseH+Math.sin(wx*(layer===0?.0042:.0068)+layer*1.8)*amp1+Math.cos(wx*(layer===0?.011:.016))*amp2;
+     g.lineTo(x,my);
+    }
+    g.lineTo(W,H);g.closePath();g.fill();
+    if(run.mapIdx===0&&layer===0){
+     g.strokeStyle='rgba(255,255,255,0.22)';g.lineWidth=3;g.beginPath();
+     for(let x=0;x<=W+40;x+=28){
+      const wx=x-px;
+      const my=baseH+Math.sin(wx*.0042)*amp1+Math.cos(wx*.011)*amp2;
+      x?g.lineTo(x,my+1.5):g.moveTo(x,my+1.5);
+     }
+     g.stroke();
+    }
    }
-   g.lineTo(W,H);g.closePath();g.fill();
    g.restore();
   }
 
@@ -774,19 +873,22 @@ const fortress=(()=>{
   g.scale(run.cam.zoom,run.cam.zoom);
   g.translate(-run.cam.x,-run.cam.y);
 
-  // Volumetric clouds
+  // Soft shaded volumetric clouds
   for(const c of run.clouds){
-   g.fillStyle=run.mapIdx===2?'rgba(255,130,80,0.16)':'rgba(255,255,255,0.22)';
+   const cg=g.createLinearGradient(0,c.y-c.w*.25,0,c.y+c.w*.22);
+   if(run.mapIdx===2){cg.addColorStop(0,'rgba(255,165,110,0.22)');cg.addColorStop(1,'rgba(70,22,18,0.12)')}
+   else{cg.addColorStop(0,'rgba(255,255,255,0.34)');cg.addColorStop(1,'rgba(170,205,235,0.12)')}
+   g.fillStyle=cg;
    g.beginPath();
-   g.ellipse(c.x,c.y,c.w,c.w*.22,0,0,TAU);
-   g.ellipse(c.x-c.w*.34,c.y+2,c.w*.55,c.w*.18,0,0,TAU);
-   g.ellipse(c.x+c.w*.3,c.y+3,c.w*.5,c.w*.17,0,0,TAU);
+   g.ellipse(c.x,c.y,c.w,c.w*.21,0,0,TAU);
+   g.ellipse(c.x-c.w*.35,c.y+2,c.w*.54,c.w*.18,0,0,TAU);
+   g.ellipse(c.x+c.w*.32,c.y+3,c.w*.48,c.w*.17,0,0,TAU);
    g.fill();
   }
 
   // Ambient wind streaks
   g.strokeStyle=m.amb;g.lineCap='round';
-  const streak=Math.abs(run.wind)*1.6;
+  const streak=Math.abs(run.wind)*1.7;
   for(const a of run.ambParticles){
    g.globalAlpha=a.a;g.lineWidth=a.s;
    g.beginPath();g.moveTo(a.x,a.y);g.lineTo(a.x+(run.wind>=0?streak:-streak)+1.5,a.y+(run.mapIdx===3?3:run.mapIdx===2?-2:1));g.stroke();
@@ -796,18 +898,23 @@ const fortress=(()=>{
   // Destructible terrain canvas
   g.drawImage(tCv,0,0);
 
-  // Water / Lava hazard sea at bottom (dual wave + shimmer)
+  // Water / Lava hazard sea at bottom (glow + dual wave + shimmer)
+  if(run.mapIdx===2){
+   const lGlow=g.createLinearGradient(0,WATER_Y-28,0,WATER_Y);
+   lGlow.addColorStop(0,'transparent');lGlow.addColorStop(1,'rgba(255,95,25,0.28)');
+   g.fillStyle=lGlow;g.fillRect(0,WATER_Y-28,WORLD_W,28);
+  }
   const wGrad=g.createLinearGradient(0,WATER_Y,0,WORLD_H);
   wGrad.addColorStop(0,m.water);wGrad.addColorStop(1,'#040a14');
-  g.fillStyle=wGrad;g.globalAlpha=.9;
+  g.fillStyle=wGrad;g.globalAlpha=.92;
   g.fillRect(0,WATER_Y,WORLD_W,WORLD_H-WATER_Y);
   g.globalAlpha=1;
   const waveT=now*3;
-  g.strokeStyle=m.foam;g.lineWidth=3.2;g.beginPath();
-  for(let x=0;x<=WORLD_W;x+=18){const wy=WATER_Y+Math.sin(x*.04+waveT)*3;x?g.lineTo(x,wy):g.moveTo(x,wy)}
+  g.strokeStyle=m.foam;g.lineWidth=3.4;g.beginPath();
+  for(let x=0;x<=WORLD_W;x+=16){const wy=WATER_Y+Math.sin(x*.04+waveT)*3.2;x?g.lineTo(x,wy):g.moveTo(x,wy)}
   g.stroke();
-  g.strokeStyle='rgba(255,255,255,0.28)';g.lineWidth=1.5;g.beginPath();
-  for(let x=0;x<=WORLD_W;x+=22){const wy=WATER_Y+7+Math.cos(x*.035-waveT*.8)*2.5;x?g.lineTo(x,wy):g.moveTo(x,wy)}
+  g.strokeStyle='rgba(255,255,255,0.32)';g.lineWidth=1.5;g.beginPath();
+  for(let x=0;x<=WORLD_W;x+=20){const wy=WATER_Y+8+Math.cos(x*.035-waveT*.8)*2.5;x?g.lineTo(x,wy):g.moveTo(x,wy)}
   g.stroke();
 
   // Tanks
@@ -816,106 +923,171 @@ const fortress=(()=>{
    if(!t.alive)continue;
    g.save();
    g.translate(t.x,t.y);
-   // Turn highlight ring (rotating tactical indicator)
+   // Turn highlight ring & aiming angle arc
    if(t===cur&&(run.phase==='aim'||run.phase==='charging')){
     g.save();g.translate(0,-13);g.rotate(now*1.1);
     g.strokeStyle=t.team===0?'rgba(104,238,255,0.75)':'rgba(255,120,120,0.75)';
     g.lineWidth=2;g.setLineDash([6,5]);
-    g.beginPath();g.arc(0,0,t.boss?36:29,0,TAU);g.stroke();
+    g.beginPath();g.arc(0,0,t.boss?37:30,0,TAU);g.stroke();
     g.setLineDash([]);g.restore();
+
+    if(!t.isAi){
+     // Subtle tactical angle sector arc (0° to current angle)
+     const ar=t.ang*Math.PI/180,arcR=34;
+     g.save();g.translate(0,-15.5);
+     g.fillStyle=t.team===0?'rgba(104,238,255,0.14)':'rgba(255,150,120,0.14)';
+     g.beginPath();g.moveTo(0,0);
+     if(t.facing===1)g.arc(0,0,arcR,0,-ar,true);
+     else g.arc(0,0,arcR,Math.PI,Math.PI+ar,false);
+     g.closePath();g.fill();
+     g.strokeStyle='rgba(255,255,255,0.28)';g.lineWidth=1;
+     g.beginPath();
+     if(t.facing===1)g.arc(0,0,arcR,0,-ar,true);
+     else g.arc(0,0,arcR,Math.PI,Math.PI+ar,false);
+     g.stroke();
+     g.restore();
+    }
     // Previous shot marker
     if(t.prevAng!=null){
      const pr=t.prevAng*Math.PI/180,plen=20+t.prevPwr*.3;
      const px2=Math.cos(pr)*t.facing*(22+plen),py2=-14-Math.sin(pr)*(22+plen);
-     g.strokeStyle='rgba(255,240,170,0.68)';g.lineWidth=1.6;g.setLineDash([3,3]);
+     g.strokeStyle='rgba(255,240,170,0.7)';g.lineWidth=1.6;g.setLineDash([3,3]);
      g.beginPath();g.moveTo(Math.cos(pr)*t.facing*22,-14-Math.sin(pr)*22);g.lineTo(px2,py2);g.stroke();
      g.setLineDash([]);
-     g.fillStyle='#ffe680';g.beginPath();g.arc(px2,py2,2.6,0,TAU);g.fill();
+     g.fillStyle='#ffe680';g.beginPath();g.arc(px2,py2,2.8,0,TAU);g.fill();
     }
    }
 
    // Ground contact shadow
-   g.fillStyle='rgba(0,0,0,0.38)';
-   g.beginPath();g.ellipse(0,0,t.boss?24:17,4.2,0,0,TAU);g.fill();
+   g.fillStyle='rgba(0,0,0,0.44)';
+   g.beginPath();g.ellipse(0,0,t.boss?26:19,4.5,0,0,TAU);g.fill();
 
    g.save();
    g.rotate(t.tilt);
    const sc=t.boss?1.38:1;
    g.scale(sc,sc);
-   // Tracks housing & wheels
-   g.fillStyle='#151b24';
-   g.beginPath();g.roundRect(-17,-9.5,34,9.5,4.8);g.fill();
-   g.strokeStyle='#39475c';g.lineWidth=1;g.stroke();
-   for(let w=-12;w<=12;w+=6){
-    g.fillStyle='#4e6078';g.beginPath();g.arc(w,-4.8,2.4,0,TAU);g.fill();
-    g.fillStyle='#90a6c2';g.beginPath();g.arc(w,-4.8,.9,0,TAU);g.fill();
+   // Rear tactical antenna
+   const antX=-11*t.facing,sway=Math.sin(now*4+t.id)*2;
+   g.strokeStyle='#8ca4c4';g.lineWidth=1.3;
+   g.beginPath();g.moveTo(antX,-16);g.lineTo(antX+sway,-28);g.stroke();
+   g.fillStyle=t.team===0?'#4ef2ff':'#ff5e78';
+   g.beginPath();g.arc(antX+sway,-28.5,1.8,0,TAU);g.fill();
+
+   // Caterpillar tracks housing + sprockets + road wheels
+   g.fillStyle='#10151d';
+   g.beginPath();g.roundRect(-18,-10,36,10,5);g.fill();
+   g.strokeStyle='#3d4e66';g.lineWidth=1.2;g.stroke();
+   for(let w=-13;w<=13;w+=6.5){
+    g.fillStyle='#4a5d75';g.beginPath();g.arc(w,-5,2.7,0,TAU);g.fill();
+    g.fillStyle='#a8bedb';g.beginPath();g.arc(w,-5,1.1,0,TAU);g.fill();
    }
-   // Hull with bevel highlight
-   const hGrad=g.createLinearGradient(0,-17,0,-8);
+   // Upper track skirt armor
+   g.fillStyle='#243142';
+   g.beginPath();g.roundRect(-16,-11.5,32,3.2,1.5);g.fill();
+
+   // Hull with metallic bevel gradient & panel rivets
+   const hGrad=g.createLinearGradient(0,-18,0,-9);
    hGrad.addColorStop(0,t.hitFlash>0?'#fff':t.spec.trim);
-   hGrad.addColorStop(.45,t.hitFlash>0?'#fff':t.spec.col);
-   hGrad.addColorStop(1,'rgba(10,18,32,0.85)');
+   hGrad.addColorStop(.4,t.hitFlash>0?'#fff':t.spec.col);
+   hGrad.addColorStop(1,'rgba(8,14,26,0.92)');
    g.fillStyle=hGrad;
-   g.beginPath();g.roundRect(-14,-16.5,28,9,4);g.fill();
-   g.strokeStyle='rgba(255,255,255,0.25)';g.lineWidth=1;g.stroke();
-   // Tank-specific hull trim
-   if(t.spec.id==='laser'){
-    g.fillStyle='#e8b8ff';g.fillRect(-4*t.facing,-14,8,3);
-   }else if(t.spec.id==='bungee'){
-    g.fillStyle='#ffd257';g.fillRect(11*t.facing-2,-15,4,6);
-   }
-   // Turret dome + hatch
-   g.fillStyle=t.hitFlash>0?'#fff':t.spec.col;
-   g.beginPath();g.arc(0,-16.5,8.8,Math.PI,0);g.fill();
-   g.fillStyle=t.hitFlash>0?'#fff':t.spec.trim;
-   g.beginPath();g.arc(-1.5*t.facing,-20,4.2,Math.PI,0);g.fill();
+   g.beginPath();g.roundRect(-15,-17.5,30,9,3.8);g.fill();
+   g.strokeStyle=t.boss?'rgba(255,215,100,0.75)':'rgba(255,255,255,0.32)';g.lineWidth=1.1;g.stroke();
    g.fillStyle='rgba(255,255,255,0.45)';
-   g.beginPath();g.arc(-2.5,-20.5,1.6,0,TAU);g.fill();
+   for(const rx of [-10,0,10]){g.beginPath();g.arc(rx,-13,0.9,0,TAU);g.fill()}
+
+   // Tank-specific hull attachments
+   if(t.spec.id==='bungee'){
+    // Heavy front drill bumper
+    g.fillStyle='#ffd257';
+    g.beginPath();g.moveTo(15*t.facing,-16.5);g.lineTo(20*t.facing,-13);g.lineTo(15*t.facing,-9.5);g.closePath();g.fill();
+   }else if(t.spec.id==='laser'){
+    g.fillStyle='#e5b8ff';g.fillRect(-5,-14.5,10,2.6);
+   }else if(t.spec.id==='meteor'){
+    g.fillStyle='#ff5e2b';g.fillRect(-6,-14.5,12,2.8);
+   }
+
+   // Turret dome + commander hatch + specular highlight
+   const tGrad=g.createRadialGradient(-2*t.facing,-22,1,0,-17.5,11);
+   tGrad.addColorStop(0,t.hitFlash>0?'#fff':t.spec.trim);
+   tGrad.addColorStop(.65,t.hitFlash>0?'#fff':t.spec.col);
+   tGrad.addColorStop(1,'rgba(12,18,30,0.9)');
+   g.fillStyle=tGrad;
+   g.beginPath();g.arc(0,-17.5,9.5,Math.PI,0);g.fill();
+   g.strokeStyle='rgba(255,255,255,0.28)';g.lineWidth=1;g.stroke();
+   g.fillStyle=t.hitFlash>0?'#fff':t.spec.trim;
+   g.beginPath();g.arc(-2*t.facing,-21.5,4.2,Math.PI,0);g.fill();
    g.restore();
 
-   // Gun barrel with recoil & tank-specific muzzle
-   const br=t.ang*Math.PI/180,rec=(t.recoil||0)*5.5;
-   const bLen=(t.boss?29:22)-rec;
-   const bx0=Math.cos(br)*t.facing*(4-rec*.4),by0=-15.5-Math.sin(br)*(4-rec*.4);
-   const bx1=Math.cos(br)*t.facing*bLen,by1=-15.5-Math.sin(br)*bLen;
-   g.strokeStyle='#151e2b';g.lineWidth=t.boss?8.2:6;g.lineCap='round';
-   g.beginPath();g.moveTo(bx0,by0);g.lineTo(bx1,by1);g.stroke();
-   g.strokeStyle=t.hitFlash>0?'#fff':t.spec.trim;g.lineWidth=t.boss?5.5:3.8;
-   g.beginPath();g.moveTo(bx0,by0);g.lineTo(bx1,by1);g.stroke();
+   // Tank-specific Gun Barrel with Recoil
+   const br=t.ang*Math.PI/180,rec=(t.recoil||0)*6;
+   const bLen=(t.boss?31:24)-rec;
+   const bx0=Math.cos(br)*t.facing*(4-rec*.3),by0=-16-Math.sin(br)*(4-rec*.3);
+   const bx1=Math.cos(br)*t.facing*bLen,by1=-16-Math.sin(br)*bLen;
+   const nx=-Math.sin(br)*t.facing,ny=-Math.cos(br);
+
    if(t.spec.id==='laser'){
-    g.fillStyle='#e9b8ff';g.beginPath();g.arc(bx1,by1,2.6,0,TAU);g.fill();
-   }else if(t.spec.id==='cannon'||t.spec.id==='bungee'){
-    g.fillStyle=t.spec.col;g.beginPath();g.arc(bx1,by1,2.4,0,TAU);g.fill();
+    // Twin railgun barrel + glowing ion tip
+    for(const off of [-2.2,2.2]){
+     g.strokeStyle='#151e2b';g.lineWidth=3.6;g.lineCap='round';
+     g.beginPath();g.moveTo(bx0+nx*off,by0+ny*off);g.lineTo(bx1+nx*off,by1+ny*off);g.stroke();
+     g.strokeStyle='#e5b8ff';g.lineWidth=1.8;
+     g.beginPath();g.moveTo(bx0+nx*off,by0+ny*off);g.lineTo(bx1+nx*off,by1+ny*off);g.stroke();
+    }
+    g.fillStyle='#f0d4ff';g.beginPath();g.arc(bx1,by1,3.2,0,TAU);g.fill();
+   }else if(t.spec.id==='missile'){
+    // Angled missile launcher pod
+    g.strokeStyle='#151e2b';g.lineWidth=9.5;g.lineCap='butt';
+    g.beginPath();g.moveTo(bx0,by0);g.lineTo(bx1,by1);g.stroke();
+    g.strokeStyle=t.hitFlash>0?'#fff':t.spec.col;g.lineWidth=6.5;
+    g.beginPath();g.moveTo(bx0,by0);g.lineTo(bx1,by1);g.stroke();
+    g.fillStyle='#ff6b6b';g.beginPath();g.arc(bx1+nx*1.8,by1+ny*1.8,2,0,TAU);g.arc(bx1-nx*1.8,by1-ny*1.8,2,0,TAU);g.fill();
+   }else if(t.spec.id==='multi'){
+    // Triple rotary barrels
+    for(const off of [-2.4,0,2.4]){
+     g.strokeStyle='#182230';g.lineWidth=3;g.lineCap='round';
+     g.beginPath();g.moveTo(bx0+nx*off,by0+ny*off);g.lineTo(bx1+nx*off,by1+ny*off);g.stroke();
+     g.strokeStyle='#ffe4a8';g.lineWidth=1.5;
+     g.beginPath();g.moveTo(bx0+nx*off,by0+ny*off);g.lineTo(bx1+nx*off,by1+ny*off);g.stroke();
+    }
+   }else{
+    // Heavy cannon / mortar barrel + muzzle brake
+    g.strokeStyle='#141d29';g.lineWidth=t.boss?8.8:6.5;g.lineCap='round';
+    g.beginPath();g.moveTo(bx0,by0);g.lineTo(bx1,by1);g.stroke();
+    g.strokeStyle=t.hitFlash>0?'#fff':t.spec.trim;g.lineWidth=t.boss?5.8:4;
+    g.beginPath();g.moveTo(bx0,by0);g.lineTo(bx1,by1);g.stroke();
+    g.fillStyle='#1f2d40';g.strokeStyle=t.spec.col;g.lineWidth=1.4;
+    g.beginPath();g.arc(bx1,by1,t.boss?4.4:3.2,0,TAU);g.fill();g.stroke();
    }
 
    // HP bar (rounded pill + numeric HP) & team tag
-   const bw=44,bh=6.5;
-   g.fillStyle='rgba(5,10,18,0.8)';
-   g.beginPath();g.roundRect(-bw/2,-39,bw,bh,3.2);g.fill();
-   g.strokeStyle='rgba(255,255,255,0.22)';g.lineWidth=1;g.stroke();
+   const bw=46,bh=7;
+   g.fillStyle='rgba(5,10,18,0.84)';
+   g.beginPath();g.roundRect(-bw/2,-41,bw,bh,3.5);g.fill();
+   g.strokeStyle='rgba(255,255,255,0.24)';g.lineWidth=1;g.stroke();
    const hpW=Math.max(0,(bw-2)*(t.hp/t.maxHp));
    if(hpW>0){
     g.fillStyle=t.team===0?'#4ef2a8':'#ff6678';
-    g.beginPath();g.roundRect(-bw/2+1,-38,hpW,bh-2,2.2);g.fill();
+    g.beginPath();g.roundRect(-bw/2+1,-40,hpW,bh-2,2.4);g.fill();
    }
    g.font='800 10px system-ui';g.textAlign='center';
-   g.strokeStyle='rgba(0,0,0,0.85)';g.lineWidth=2.6;
+   g.strokeStyle='rgba(0,0,0,0.88)';g.lineWidth=2.8;
    const tag=`${t.name} ${t.hp}`;
-   g.strokeText(tag,0,-44);
+   g.strokeText(tag,0,-46);
    g.fillStyle=t.team===0?'#d9f7ff':'#ffdce0';
-   g.fillText(tag,0,-44);
+   g.fillText(tag,0,-46);
 
    // Floating charge bar right above tank while charging
    if(t===cur&&run.phase==='charging'){
-    const cw=52,ch=7,pct=cl(run.charge,0,100);
-    g.fillStyle='rgba(6,14,28,0.88)';
-    g.beginPath();g.roundRect(-cw/2,-62,cw,ch,3.5);g.fill();
-    g.strokeStyle='#ffe28a';g.lineWidth=1;g.stroke();
+    const cw=56,ch=7.5,pct=cl(run.charge,0,100);
+    g.fillStyle='rgba(6,14,28,0.9)';
+    g.beginPath();g.roundRect(-cw/2,-64,cw,ch,3.8);g.fill();
+    g.strokeStyle='#ffe28a';g.lineWidth=1.1;g.stroke();
     g.fillStyle=pct>70?'#ff6b4a':pct>35?'#ffd65c':'#45e8ff';
-    g.beginPath();g.roundRect(-cw/2+1,-61,(cw-2)*pct/100,ch-2,2.5);g.fill();
+    g.beginPath();g.roundRect(-cw/2+1,-63,(cw-2)*pct/100,ch-2,2.6);g.fill();
     g.font='900 11px monospace';g.fillStyle='#fff6cc';
-    g.strokeText(Math.round(pct)+'%',0,-66);
-    g.fillText(Math.round(pct)+'%',0,-66);
+    g.strokeText(Math.round(pct)+'%',0,-68);
+    g.fillText(Math.round(pct)+'%',0,-68);
    }
    g.restore();
   }
@@ -927,53 +1099,62 @@ const fortress=(()=>{
    const rad=cur.ang*Math.PI/180,spd=(230+pwr*6.4)*(w.spd||1);
    let px=cur.x+Math.cos(rad)*cur.facing*22,py=(cur.y-14)-Math.sin(rad)*22;
    let vx=Math.cos(rad)*cur.facing*spd,vy=-Math.sin(rad)*spd;
-   g.fillStyle=cur.teleArm?'#7efcff':'rgba(255,235,140,0.92)';
+   g.fillStyle=cur.teleArm?'#7efcff':'rgba(255,235,140,0.94)';
    for(let i=0;i<16;i++){
     if(!w.noWind)vx+=run.wind*10.5*.032;
     vy+=GRAVITY*.032;px+=vx*.032;py+=vy*.032;
     g.globalAlpha=1-i/17;
-    g.beginPath();g.arc(px,py,3.3-i*.13,0,TAU);g.fill();
+    g.beginPath();g.arc(px,py,3.4-i*.13,0,TAU);g.fill();
    }
    g.globalAlpha=1;
   }
 
-  // Orbital beams
-  for(const b of run.beams){
-   g.save();g.globalAlpha=b.life/b.max;
-   g.strokeStyle=b.col;g.lineWidth=16*(b.life/b.max);
-   g.beginPath();g.moveTo(b.x0,b.y0);g.lineTo(b.x1,b.y1);g.stroke();
-   g.strokeStyle='#fff';g.lineWidth=4.5*(b.life/b.max);g.stroke();
+  // Orbital beams (HDR additive glow)
+  if(run.beams.length){
+   g.save();g.globalCompositeOperation='lighter';
+   for(const b of run.beams){
+    g.globalAlpha=b.life/b.max;
+    g.strokeStyle=b.col;g.lineWidth=18*(b.life/b.max);
+    g.beginPath();g.moveTo(b.x0,b.y0);g.lineTo(b.x1,b.y1);g.stroke();
+    g.strokeStyle='#fff';g.lineWidth=5*(b.life/b.max);g.stroke();
+   }
    g.restore();
   }
 
-  // Projectiles & glowing ribbon trails
+  // Projectiles & glowing ribbon trails (directional warheads + HDR core)
   for(const p of run.projs){
    if(p.delay>0)continue;
    if(p.trailPts&&p.trailPts.length>1){
+    g.save();g.globalCompositeOperation='lighter';
     for(let i=1;i<p.trailPts.length;i++){
      const a=p.trailPts[i-1],b=p.trailPts[i],frac=i/p.trailPts.length;
-     g.strokeStyle=p.trail;g.globalAlpha=frac*.65;
-     g.lineWidth=(p.isEmber?2.5:4.8)*frac;g.lineCap='round';
+     g.strokeStyle=p.trail;g.globalAlpha=frac*.75;
+     g.lineWidth=(p.isEmber?2.8:5.2)*frac;g.lineCap='round';
      g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();
     }
-    g.globalAlpha=1;
+    g.restore();
    }
+   g.save();
+   g.translate(p.x,p.y);
+   g.rotate(Math.atan2(p.vy,p.vx));
    g.fillStyle=p.col;
-   g.beginPath();g.arc(p.x,p.y,p.isEmber?3.5:5.6,0,TAU);g.fill();
+   g.beginPath();g.ellipse(0,0,p.isEmber?4.5:7.5,p.isEmber?3.2:4.5,0,0,TAU);g.fill();
    g.fillStyle='#fff';
-   g.beginPath();g.arc(p.x,p.y,2.2,0,TAU);g.fill();
+   g.beginPath();g.ellipse(1.2,0,p.isEmber?2:3.2,p.isEmber?1.4:2,0,0,TAU);g.fill();
+   g.restore();
   }
 
-  // Particles (flash, rings, smoke, sparks)
+  // Particles (additive flash/rings + smoke + sparks)
   for(const pt of run.particles){
    g.save();g.globalAlpha=cl(pt.life/pt.max,0,1);
+   if(pt.flash||pt.ring)g.globalCompositeOperation='lighter';
    if(pt.flash){
     const fg=g.createRadialGradient(pt.x,pt.y,0,pt.x,pt.y,pt.r);
-    fg.addColorStop(0,'#fff');fg.addColorStop(.4,pt.col);fg.addColorStop(1,'transparent');
+    fg.addColorStop(0,'#fff');fg.addColorStop(.38,pt.col);fg.addColorStop(1,'transparent');
     g.fillStyle=fg;g.beginPath();g.arc(pt.x,pt.y,pt.r,0,TAU);g.fill();
    }else if(pt.ring){
     const rr=pt.maxR*(1-pt.life/pt.max);
-    g.strokeStyle=pt.col;g.lineWidth=3.5;g.beginPath();g.arc(pt.x,pt.y,rr,0,TAU);g.stroke();
+    g.strokeStyle=pt.col;g.lineWidth=3.8;g.beginPath();g.arc(pt.x,pt.y,rr,0,TAU);g.stroke();
    }else{
     g.fillStyle=pt.col;g.beginPath();g.arc(pt.x,pt.y,pt.r,0,TAU);g.fill();
    }
