@@ -19,13 +19,18 @@
 #hanpanWeb button[hidden] {display:none}
 /* Logical landscape for browsers that refuse orientation.lock(). */
 @media (orientation:portrait) {
-  body #reef {
-    --reef-rotated:1;
+  body #reef, body #fortress {
     inset:0 auto auto 100%;
     width:100vh; height:100vw;
     width:100dvh; height:100dvw;
     transform-origin:0 0; transform:rotate(90deg);
+  }
+  body #reef {
+    --reef-rotated:1;
     font-size:clamp(12px,3.6vw,18px);
+  }
+  body #fortress {
+    --ft-rotated:1;
   }
   body #reef strong {font-size:clamp(30px,9.5vh,10.5vw)}
   body #reef .dash {width:clamp(68px,18vw,94px); height:clamp(68px,18vw,94px)}

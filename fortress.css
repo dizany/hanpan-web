@@ -1,77 +1,150 @@
 body:has(#fortress){overflow:hidden}
-#fortress{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(circle at 50% 0,#172b47,#091222 72%,#050912);color:#eef6ff;font:13.5px/1.3 system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#fortress{position:fixed;inset:0;z-index:9999;overflow:hidden;background:radial-gradient(circle at 50% 0,#172b47,#091222 72%,#050912);color:#eef6ff;font:13px/1.28 system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 #fortress [hidden]{display:none!important}
-#fortress button{font:inherit;color:#eef6ff;background:linear-gradient(180deg,#203758,#122139);border:1px solid #6bd4ff44;border-radius:11px;padding:6px 10px;cursor:pointer;box-shadow:inset 0 1px #ffffff1c,0 3px 8px #0006;touch-action:manipulation}
+#fortress button{font:inherit;color:#eef6ff;background:linear-gradient(180deg,#21395c,#112038);border:1px solid #6bd4ff48;border-radius:10px;padding:5px 10px;cursor:pointer;box-shadow:inset 0 1px #ffffff24,0 3px 8px #0007;touch-action:manipulation;white-space:nowrap}
 #fortress button:active{transform:translateY(1px)}
-#fortress button:disabled{opacity:.38;cursor:default}
-#fortress button.on{background:linear-gradient(180deg,#ffbd59,#d9741e);color:#231002;border-color:#ffe7a8;font-weight:900}
-#fortress button.go{width:100%;padding:12px 16px;font-size:16px;font-weight:900;color:#241102;background:linear-gradient(180deg,#ffd86f,#f28a24);border:1px solid #fff1b8;border-radius:14px;box-shadow:0 6px 18px #f28a2444,inset 0 2px #fff8}
-#fortress .ft-hud{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:max(7px,env(safe-area-inset-top)) 8px 6px;background:linear-gradient(180deg,#081224f5,#081224cc);backdrop-filter:blur(8px);border-bottom:1px solid #66d9ff33;z-index:3}
-#fortress .ft-hud-l,#fortress .ft-hud-r{display:flex;align-items:center;gap:5px;flex:0 0 auto}
-#fortress .ft-hud-c{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;min-width:0}
-#fortress .ft-pill{background:linear-gradient(180deg,#12294a,#0b1b33);border:1px solid #67d6ff44;border-radius:99px;padding:4px 10px;font-weight:800;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:inset 0 1px #ffffff1a}
-#fortress .ft-wind{display:flex;align-items:center;gap:5px;background:linear-gradient(180deg,#102544,#0a182e);border:1px solid #7be2ff55;border-radius:99px;padding:3px 11px;font-weight:800;font-size:12px;white-space:nowrap;box-shadow:inset 0 1px #ffffff18}
-#fortress .ft-wind b{color:#8beeff;font-family:monospace;font-size:12.5px}
-#fortress .ft-timer{min-width:36px;text-align:center;color:#ffe17d;border-color:#ffd76666}
-#fortress .ft-timer.low{color:#ff7e8d;border-color:#ff5e77bb;background:linear-gradient(180deg,#4a1524,#2b0b15);animation:ftPulse .6s infinite}
+#fortress button:disabled{opacity:.36;cursor:default}
+#fortress button.on{background:linear-gradient(180deg,#ffca68,#d9721c);color:#231002;border-color:#ffe9ad;font-weight:900;box-shadow:0 0 12px #ff9e3244,inset 0 1px #fff9}
+#fortress button.go{width:100%;padding:9px 16px;font-size:15px;font-weight:900;letter-spacing:.02em;color:#241102;background:linear-gradient(180deg,#ffe07d,#f0831f);border:1px solid #fff3c2;border-radius:12px;box-shadow:0 6px 18px #f28a2450,inset 0 2px #fffa}
+
+/* Full-bleed Widescreen Battlefield Stage */
+#fortress .ft-stage{position:absolute;inset:0;overflow:hidden;background:#050b16}
+#fortress .ft-stage>canvas{display:block;width:100%;height:100%;touch-action:none}
+
+/* Slim Floating Top Tactical HUD */
+#fortress .ft-hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));background:linear-gradient(180deg,#050d1ce0,#050d1c00);z-index:3;pointer-events:none}
+#fortress .ft-hud-l,#fortress .ft-hud-c,#fortress .ft-hud-r{display:flex;align-items:center;gap:6px;pointer-events:auto}
+#fortress .ft-pill{background:linear-gradient(180deg,#112747eb,#0a182eeb);backdrop-filter:blur(6px);border:1px solid #67d6ff4a;border-radius:99px;padding:4px 10px;font-weight:800;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:inset 0 1px #ffffff1c,0 3px 10px #0006}
+#fortress .ft-unit{color:#a8f0ff;border-color:#5ce1ff55}
+#fortress .ft-wind{display:flex;align-items:center;gap:6px;background:linear-gradient(180deg,#102544eb,#09162beb);backdrop-filter:blur(6px);border:1px solid #7be2ff58;border-radius:99px;padding:4px 12px;font-weight:800;font-size:12px;white-space:nowrap;box-shadow:inset 0 1px #ffffff1a,0 3px 10px #0006}
+#fortress .ft-wind b{color:#8beeff;font-family:ui-monospace,monospace;font-size:12.5px}
+#fortress .ft-timer{min-width:38px;text-align:center;color:#ffe17d;border-color:#ffd76666}
+#fortress .ft-timer.low{color:#ff8593;border-color:#ff5e77cc;background:linear-gradient(180deg,#4f1525,#2b0b15);animation:ftPulse .6s infinite}
 @keyframes ftPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-#fortress .ft-stage{flex:1;min-height:0;position:relative;overflow:hidden;background:#050b16}
-#fortress canvas{display:block;width:100%;height:100%;touch-action:none}
-#fortress .ft-banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:6px 15px;border-radius:99px;background:#071528e6;backdrop-filter:blur(6px);border:1px solid #75e5ff66;font:800 12.5px system-ui;color:#f2fbff;pointer-events:none;white-space:nowrap;box-shadow:0 6px 20px #0009,inset 0 1px #ffffff22;z-index:2;transition:opacity .25s}
+
+#fortress .ft-banner{position:absolute;left:50%;top:42px;transform:translateX(-50%);padding:4px 14px;border-radius:99px;background:#071528de;backdrop-filter:blur(6px);border:1px solid #75e5ff60;font:800 11.5px system-ui;color:#f2fbff;pointer-events:none;white-space:nowrap;box-shadow:0 6px 18px #0009,inset 0 1px #ffffff20;z-index:2;transition:opacity .25s}
 #fortress .ft-banner.warn{border-color:#ff944daa;background:#29120ae6;color:#ffd8a8}
-#fortress .ft-dock{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:linear-gradient(0deg,#060e1cf8,#0a172ce6);backdrop-filter:blur(8px);border-top:1px solid #66d9ff36;z-index:3}
-#fortress .ft-items{display:flex;align-items:center;justify-content:space-between;gap:5px}
-#fortress .ft-it-row{display:flex;gap:4px;flex:1;min-width:0}
-#fortress .ft-it{flex:1;min-width:0;padding:5px 4px;font-size:11px;font-weight:800;border-radius:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#fortress .ft-it.used{opacity:.32}
-#fortress .ft-it.armed{background:linear-gradient(180deg,#4df0c8,#159c7f);color:#03221a;border-color:#b8ffea;box-shadow:0 0 10px #4df0c855}
-#fortress .ft-meters{display:flex;gap:6px;align-items:center;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
-#fortress .ft-bar{flex:1;height:16px;background:#060f1f;border:1px solid #63d0ff44;border-radius:99px;position:relative;overflow:hidden;box-shadow:inset 0 2px 4px #0008}
+
+/* Ergonomic 3-Zone Landscape Tactical Console Dock */
+#fortress .ft-dock{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:auto minmax(170px,1fr) auto;gap:8px;align-items:end;padding:6px max(10px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:linear-gradient(0deg,#050c19f2 45%,#081528b8 82%,#08152800);z-index:3;pointer-events:none}
+#fortress .ft-dock-l,#fortress .ft-dock-c,#fortress .ft-dock-r{pointer-events:auto}
+#fortress .ft-dock-l{display:flex;flex-direction:column;gap:4px}
+#fortress .ft-pads{display:flex;gap:6px;align-items:center}
+#fortress .ft-pad{display:flex;gap:3px;align-items:center;background:#071224cc;padding:2px;border-radius:11px;border:1px solid #63d0ff2e}
+#fortress .ft-pad button{min-width:36px;height:36px;padding:0 8px;font-weight:900;font-size:13.5px;border-radius:9px}
+#fortress .ft-ang{min-width:42px;text-align:center;font:900 13px ui-monospace,monospace;color:#9df2ff;text-shadow:0 0 8px #5ce1ff55}
+
+#fortress .ft-dock-c{display:flex;flex-direction:column;gap:4px;min-width:0}
+#fortress .ft-it-row{display:flex;gap:4px}
+#fortress .ft-it{flex:1;min-width:0;height:24px;padding:0 5px;font-size:10.5px;font-weight:800;border-radius:7px;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(180deg,#1a2f4de8,#0e1b30e8)}
+#fortress .ft-it.used{opacity:.3}
+#fortress .ft-it.armed{background:linear-gradient(180deg,#4df0c8,#159c7f);color:#03221a;border-color:#b8ffea;box-shadow:0 0 10px #4df0c866}
+
+#fortress .ft-bar{height:16px;background:#050d1c;border:1px solid #63d0ff4a;border-radius:99px;position:relative;overflow:hidden;box-shadow:inset 0 2px 5px #000a}
+#fortress .ft-bar.fuel{height:13px}
 #fortress .ft-bar i{display:block;height:100%;width:0%;border-radius:99px;transition:width .03s linear}
-#fortress .ft-bar.pwr{background:repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 1px),#ffffff18 calc(25% - 1px),#ffffff18 25%),#060f1f}
-#fortress .ft-bar.pwr i{background:linear-gradient(90deg,#3ae8ff,#7cf29c 38%,#ffd65c 68%,#ff5b4d)}
-#fortress .ft-bar.fuel i{background:linear-gradient(90deg,#32d98c,#a6ff6e)}
-#fortress .ft-bar em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 10px monospace;color:#fff;text-shadow:0 1px 3px #000,0 0 4px #000}
-#fortress .ft-bar .ft-prev{position:absolute;top:0;bottom:0;width:3px;transform:translateX(-1.5px);background:#fff;box-shadow:0 0 6px #ffe678,0 0 2px #000;pointer-events:none;z-index:2}
-#fortress .ft-controls{display:grid;grid-template-columns:auto auto 1fr auto;gap:6px;align-items:center}
-#fortress .ft-pad{display:flex;gap:3px;align-items:center}
-#fortress .ft-pad button{min-width:36px;height:38px;padding:0 8px;font-weight:900;font-size:14px}
-#fortress .ft-ang{min-width:44px;text-align:center;font:800 13.5px monospace;color:#9df2ff;text-shadow:0 0 8px #5ce1ff55}
-#fortress .ft-ammo{height:38px;padding:0 10px;font-size:11.5px;font-weight:900;border-radius:10px;white-space:nowrap}
-#fortress .ft-ammo.sp{background:linear-gradient(180deg,#6b3cb0,#361963);border-color:#d49eff99;color:#f3dbff;box-shadow:0 0 12px #b66eff44}
-#fortress .ft-fire{height:40px;min-width:88px;padding:0 14px;font-size:14px;font-weight:900;color:#2a1202;background:linear-gradient(180deg,#ffe482,#f07e22);border:1px solid #fff3bd;border-radius:12px;box-shadow:0 4px 14px #f07e2255,inset 0 1px #fff9}
-#fortress .ft-fire.charging{background:linear-gradient(180deg,#ff9a52,#e03232);color:#fff;border-color:#ffd0c2;transform:scale(.97);box-shadow:0 0 18px #ff4d4d88}
-#fortress .ft-sheet{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:14px;background:radial-gradient(circle at 50% 20%,#163254cc,#050b16f0);backdrop-filter:blur(5px);overflow:auto;touch-action:pan-y}
-#fortress .ft-card{width:min(100%,440px);max-height:92vh;overflow:auto;background:linear-gradient(165deg,#132a47f8,#0b172cf9);border:1px solid #75e2ff55;border-radius:22px;padding:16px 15px;text-align:center;box-shadow:0 20px 60px #000b,inset 0 1px #ffffff1f;touch-action:pan-y}
+#fortress .ft-bar.pwr{height:18px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),#ffffff12 calc(10% - 1px),#ffffff12 10%),repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 1px),#ffffff2e calc(25% - 1px),#ffffff2e 25%),#050d1c}
+#fortress .ft-bar.pwr i{background:linear-gradient(90deg,#3ae8ff,#7cf29c 38%,#ffd65c 68%,#ff5447)}
+#fortress .ft-bar.fuel i{background:linear-gradient(90deg,#2fd88a,#a6ff6e)}
+#fortress .ft-bar em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 10px ui-monospace,monospace;color:#fff;text-shadow:0 1px 3px #000,0 0 4px #000}
+#fortress .ft-bar .ft-prev{position:absolute;top:0;bottom:0;width:3px;transform:translateX(-1.5px);background:#fff3a1;box-shadow:0 0 6px #ffd84d,0 0 2px #000;pointer-events:none;z-index:2}
+
+#fortress .ft-dock-r{display:flex;gap:6px;align-items:center}
+#fortress .ft-ammo{height:44px;padding:0 10px 0 6px;display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:900;border-radius:11px;background:linear-gradient(180deg,#1c3252,#0f1d33)}
+#fortress .ft-ammo canvas{width:36px;height:22px;display:block;flex:0 0 auto;pointer-events:none}
+#fortress .ft-ammo span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.12;text-align:left}
+#fortress .ft-ammo small{font-size:9.5px;color:#9ac6e8;font-weight:700}
+#fortress .ft-ammo.sp{background:linear-gradient(180deg,#6435a8,#33165e);border-color:#dfa8ffaa;color:#f6e3ff;box-shadow:0 0 14px #b66eff4d}
+#fortress .ft-ammo.sp small{color:#e7c2ff}
+#fortress .ft-fire{height:46px;min-width:88px;padding:0 16px;font-size:15px;font-weight:900;letter-spacing:.04em;color:#2a1102;background:linear-gradient(180deg,#ffe688,#f28220 65%,#d45911);border:1.5px solid #fff5c8;border-radius:13px;box-shadow:0 4px 16px #f07e2266,inset 0 2px #fffa}
+#fortress .ft-fire.charging{background:linear-gradient(180deg,#ff944d,#e02828);color:#fff;border-color:#ffd4c8;transform:scale(.97);box-shadow:0 0 20px #ff424299}
+
+/* Widescreen Hangar Lobby & Modal Sheets */
+#fortress .ft-sheet{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:radial-gradient(circle at 50% 25%,#163357d6,#040913f2);backdrop-filter:blur(6px);overflow:auto;touch-action:pan-y}
+#fortress .ft-card{width:min(100%,430px);max-height:95%;overflow:auto;background:linear-gradient(165deg,#112642f8,#091426fa);border:1px solid #75e2ff55;border-radius:20px;padding:14px 16px;text-align:center;box-shadow:0 20px 60px #000c,inset 0 1px #ffffff22;touch-action:pan-y}
+#fortress .ft-card.wide{width:min(100%,830px);padding:10px 14px;text-align:left}
 #fortress .ft-card *{touch-action:pan-y}
-#fortress .ft-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-#fortress .ft-crest{width:74px;height:74px;border-radius:20px;display:block;margin:2px auto 6px;border:2px solid #ffd87a99;box-shadow:0 8px 24px #f08a2444;object-fit:cover}
-#fortress .ft-card h2{margin:2px 0 4px;font:900 26px/1.15 system-ui;letter-spacing:-.03em;background:linear-gradient(180deg,#fff6d1,#ffbf5e 65%,#e86c2c);-webkit-background-clip:text;color:transparent}
-#fortress .ft-card p{margin:4px 0 10px;font-size:12.5px;color:#b8d2ec;word-break:keep-all}
-#fortress .ft-tanks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 10px}
-#fortress .ft-tank{padding:7px 5px;border-radius:12px;background:#0c1c36;border:1px solid #6bd4ff33;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
-#fortress .ft-tank.on{background:#18375c;border-color:#ffd76e;box-shadow:0 0 14px #ffb84d44}
-#fortress .ft-tank b{font-size:12px;color:#fff}
-#fortress .ft-tank small{font-size:10px;color:#99c8e8;line-height:1.2}
-#fortress .ft-tabs{display:flex;gap:5px;margin:8px 0}
-#fortress .ft-tabs button{flex:1;padding:7px 4px;font-size:12px;font-weight:800}
-#fortress .ft-stages{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0 12px}
-#fortress .ft-st{padding:7px 2px;border-radius:10px;background:#0d1e38;border:1px solid #66d4ff33;display:flex;flex-direction:column;align-items:center;gap:2px}
-#fortress .ft-st.on{background:#1c4268;border-color:#82f2ff}
-#fortress .ft-st b{font-size:12.5px;color:#fff}
-#fortress .ft-st span{font-size:10px;color:#ffd666}
-#fortress .ft-opts{display:grid;gap:6px;margin:8px 0 12px;text-align:left}
-#fortress .ft-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0b1a30;border:1px solid #67d6ff2c;border-radius:10px;padding:6px 10px;font-size:12px}
-#fortress .ft-opt select{background:#132a4a;color:#eef6ff;border:1px solid #6bd4ff44;border-radius:8px;padding:4px 8px;font:inherit}
-#fortress .ft-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 12px}
+
+#fortress .ft-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:7px;margin-bottom:8px;border-bottom:1px solid #6ad8ff29}
+#fortress .ft-brand{display:flex;align-items:center;gap:8px;min-width:0}
+#fortress .ft-brand img{width:34px;height:34px;border-radius:9px;border:1.5px solid #ffd87aa8;box-shadow:0 4px 12px #f08a2444;object-fit:cover;flex:0 0 auto}
+#fortress .ft-brand h2{margin:0;font:900 18px/1.1 system-ui;letter-spacing:-.02em;background:linear-gradient(180deg,#fff7d6,#ffc15e 65%,#eb6e2d);-webkit-background-clip:text;color:transparent;white-space:nowrap}
+#fortress .ft-kpis{display:flex;gap:5px;flex-wrap:wrap}
+#fortress .ft-kpis span{background:#0b1a30;border:1px solid #6adfff33;border-radius:99px;padding:3px 9px;font-size:11px;color:#abc8e4;font-weight:700;white-space:nowrap}
+#fortress .ft-kpis b{color:#ffe28a;margin-left:3px}
+
+#fortress .ft-body{display:grid;grid-template-columns:minmax(235px,.96fr) minmax(270px,1.22fr);gap:11px;align-items:stretch}
+#fortress .ft-hangar{display:flex;flex-direction:column;gap:6px;background:linear-gradient(180deg,#09172b,#071120);border:1px solid #6ad8ff33;border-radius:14px;padding:8px}
+#fortress .ft-bay{position:relative;flex:1;min-height:104px;border-radius:10px;background:radial-gradient(ellipse at 50% 72%,#1b3f6b 0%,#0b1a30 58%,#060d1a 100%);border:1px solid #75e2ff2b;overflow:hidden}
+#fortress .ft-bay canvas{width:100%;height:100%;display:block}
+#fortress .ft-bay-tag{position:absolute;left:8px;top:6px;display:flex;align-items:center;gap:5px;font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 4px #000}
+#fortress .ft-bay-tag em{font-style:normal;font:800 9.5px ui-monospace,monospace;padding:1px 5px;border-radius:5px;background:#ffffff1a;color:#9eeeff;border:1px solid #7be2ff44}
+#fortress .ft-bay-specs{position:absolute;right:7px;bottom:5px;display:flex;gap:4px;font:800 9.5px ui-monospace,monospace}
+#fortress .ft-bay-specs span{background:#050d1acc;border:1px solid #6bd4ff33;border-radius:5px;padding:1.5px 5px;color:#cbe6ff}
+
+#fortress .ft-weaps{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:0 0 auto}
+#fortress .ft-wcard{display:flex;flex-direction:column;gap:2px;background:#0c1d36;border:1px solid #6bd4ff2e;border-radius:9px;padding:5px 6px}
+#fortress .ft-wcard.sp{background:linear-gradient(165deg,#1d1438,#0f1930);border-color:#d49eff48}
+#fortress .ft-whead{display:flex;align-items:center;gap:4px}
+#fortress .ft-whead canvas{width:40px;height:22px;flex:0 0 auto;background:#06101fcc;border-radius:5px;border:1px solid #ffffff14}
+#fortress .ft-whead div{min-width:0;flex:1}
+#fortress .ft-whead b{display:block;font-size:11px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fortress .ft-whead small{display:block;font:700 9.5px ui-monospace,monospace;color:#ffd980}
+#fortress .ft-wcard p{margin:0;font-size:9.8px;color:#9ec0df;line-height:1.22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+#fortress .ft-mission{display:flex;flex-direction:column;justify-content:space-between;gap:5px}
+#fortress .ft-tabs{display:flex;gap:5px}
+#fortress .ft-tabs button{flex:1;padding:5px 4px;font-size:12px;font-weight:800}
+#fortress .ft-tanks{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#fortress .ft-tank{padding:5px 6px;border-radius:10px;background:#0b1b33;border:1px solid #6bd4ff30;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;position:relative;overflow:hidden}
+#fortress .ft-tank i{position:absolute;left:0;top:0;bottom:0;width:3.5px;background:var(--tk)}
+#fortress .ft-tank.on{background:linear-gradient(180deg,#1a3d66,#112947);border-color:#ffd76e;color:#fff;box-shadow:0 0 12px #ffb84d3d}
+#fortress .ft-tank b{font-size:11.5px;color:#fff;padding-left:4px}
+#fortress .ft-tank small{font-size:9.5px;color:#98c4e6;padding-left:4px;line-height:1.15}
+
+#fortress .ft-stages{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+#fortress .ft-st{padding:4px 2px;border-radius:8px;background:#0c1d36;border:1px solid #66d4ff30;display:flex;flex-direction:column;align-items:center;gap:1px}
+#fortress .ft-st.on{background:#1c4268;border-color:#82f2ff;color:#fff;box-shadow:0 0 10px #4ee6ff38}
+#fortress .ft-st b{font-size:11px;color:#fff}
+#fortress .ft-st span{font-size:9px;color:#ffd666;letter-spacing:-.5px}
+#fortress .ft-st-desc{margin:0;padding:4px 8px;border-radius:8px;background:#09172b;border:1px solid #67d6ff26;font-size:10.8px;color:#bfe0fa;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+#fortress .ft-opts{display:flex;flex-direction:column;gap:4px}
+#fortress .ft-opt{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#0a182d;border:1px solid #67d6ff29;border-radius:9px;padding:4px 8px;font-size:11px;font-weight:700;color:#b8d4ee}
+#fortress .ft-pills{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}
+#fortress .ft-pills button{padding:3px 7px;font-size:10.5px;border-radius:7px;font-weight:800}
+
+#fortress .ft-card:not(.wide) h2{margin:2px 0 5px;font:900 23px/1.15 system-ui;background:linear-gradient(180deg,#fff6d1,#ffbf5e 65%,#e86c2c);-webkit-background-clip:text;color:transparent}
+#fortress .ft-card:not(.wide) p{margin:3px 0 10px;font-size:12.5px;color:#b8d2ec}
+#fortress .ft-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 11px}
 #fortress .ft-stats div{background:#0b1a30;border:1px solid #6adfff33;border-radius:10px;padding:7px 4px}
 #fortress .ft-stats b{display:block;font-size:15px;color:#ffe28a}
 #fortress .ft-stats small{font-size:10px;color:#99b8d8}
-#fortress .ft-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
-@media(max-height:500px){
- #fortress .ft-hud{padding:4px 8px}
- #fortress .ft-dock{padding:4px 8px;gap:3px}
- #fortress .ft-pad button,#fortress .ft-ammo{height:32px}
- #fortress .ft-fire{height:34px}
+#fortress .ft-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:7px 0}
+
+@media(max-height:420px){
+ #fortress .ft-hud{padding-top:4px;padding-bottom:4px}
+ #fortress .ft-banner{top:36px;padding:3px 11px;font-size:11px}
+ #fortress .ft-dock{padding-top:4px;padding-bottom:max(4px,env(safe-area-inset-bottom));gap:6px}
+ #fortress .ft-pad button{min-width:33px;height:32px;padding:0 6px}
+ #fortress .ft-ammo{height:38px}
+ #fortress .ft-fire{height:40px;min-width:80px;font-size:14px}
+ #fortress .ft-sheet{padding-top:5px;padding-bottom:5px}
+ #fortress .ft-card.wide{padding:7px 11px;max-height:98%}
+ #fortress .ft-top{padding-bottom:4px;margin-bottom:5px}
+ #fortress .ft-brand img{width:28px;height:28px}
+ #fortress .ft-brand h2{font-size:16px}
+ #fortress .ft-hangar{padding:6px;gap:5px}
+ #fortress .ft-bay{min-height:92px}
+ #fortress .ft-mission{gap:4px}
+ #fortress .ft-tabs button{padding:4px;font-size:11.5px}
+ #fortress .ft-tank{padding:3.5px 6px}
+ #fortress .ft-st{padding:3px 2px}
+ #fortress .ft-st-desc{padding:3px 8px;font-size:10.3px}
+ #fortress button.go{padding:6px 14px;font-size:13.5px}
+}
+@media(max-width:620px){
+ #fortress .ft-body{grid-template-columns:1fr}
+ #fortress .ft-kpis{display:none}
 }
 #view.hub .illustrated[data-game="포트리스"] h2:before{background:url(fortress-icon.webp) center/cover no-repeat!important;border-radius:24%}
