@@ -57,7 +57,8 @@ const festival=(()=>{
    ['네온 지뢰찾기',mine.best(),'승',[1,10]],
    ['별빛 솔리테어',solitaire.best(),'승',[1,10]],
    ['별빛 버블',bubble.best(),'점',[800,3000]],
-   ['별빛 스도쿠',sudoku.best(),'승',[1,10]]
+   ['별빛 스도쿠',sudoku.best(),'승',[1,10]],
+   ['포트리스',fortress.wins(),'승',[1,10]]
   ]
  }
  function goals(){
@@ -315,7 +316,7 @@ const festival=(()=>{
  const snapshot=()=>Object.fromEntries(Object.keys(localStorage).filter(k=>allowed.test(k)).map(k=>[k,localStorage[k]]));
  const encode=bytes=>{let s='';for(const x of bytes)s+=String.fromCharCode(x);return btoa(s)};
  const decode=s=>Uint8Array.from(atob(s),ch=>ch.charCodeAt(0));
- const objKeys=[key,'hanpan.hub.6','cape1','hanpan.stardrop.v1','hanpan.city64','hanpan.reef1','hanpan.survivor1','hanpan.defense1','hanpan.planet1','hanpan.g2048.v1','hanpan.blast1','hanpan.mine1','hanpan.solitaire1','hanpan.bubble1','hanpan.sudoku1'];
+ const objKeys=[key,'hanpan.hub.6','cape1','hanpan.stardrop.v1','hanpan.city64','hanpan.reef1','hanpan.survivor1','hanpan.defense1','hanpan.fortress1','hanpan.planet1','hanpan.g2048.v1','hanpan.blast1','hanpan.mine1','hanpan.solitaire1','hanpan.bubble1','hanpan.sudoku1'];
  function validateBackup(incoming){
   if(!incoming||typeof incoming!=='object'||Array.isArray(incoming)||!incoming[key]||!incoming['hanpan.hub.6']||Object.entries(incoming).some(([k,v])=>!allowed.test(k)||typeof v!=='string'))throw Error();
   for(const k of objKeys){

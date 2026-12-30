@@ -42,8 +42,8 @@ const read=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'{}');return v&&t
 const key='hanpan.hub.6',d={fav:[],recent:[],stats:{},eyes:{},ears:{},dice:Array(6).fill(0),quad:0,...read(key)};
 const write=()=>{try{localStorage.setItem(key,JSON.stringify(d))}catch{}};
 let current,at,offset=0,filter=0,ctx,toastTimer,reviewTimer=0;
-const names='오목|장기|알까기|가위바위보|주사위|해적통|구슬 경주|주차 대결|활쏘기|눈대중 테스트|기록 도전|감각 도전|별빛 망토|별빛 블록'.split('|').concat(five.names,'스트레스 해소','괴수 대소동','물고기 키우기','별빛 서바이버','네온 디펜스','행성 합체','별빛 2048','블록 블라스트','네온 지뢰찾기','별빛 솔리테어','별빛 버블','별빛 스도쿠');
-const genres=['보드','보드','아케이드','파티','파티','파티','파티','파티','파티','감각','액션','감각','액션','퍼즐','아케이드','액션','퍼즐','액션','액션','액션','힐링','액션','힐링','액션','전략','퍼즐','퍼즐','퍼즐','두뇌','카드','아케이드','두뇌'];
+const names='오목|장기|알까기|가위바위보|주사위|해적통|구슬 경주|주차 대결|활쏘기|눈대중 테스트|기록 도전|감각 도전|별빛 망토|별빛 블록'.split('|').concat(five.names,'스트레스 해소','괴수 대소동','물고기 키우기','별빛 서바이버','네온 디펜스','행성 합체','별빛 2048','블록 블라스트','네온 지뢰찾기','별빛 솔리테어','별빛 버블','별빛 스도쿠','포트리스');
+const genres=['보드','보드','아케이드','파티','파티','파티','파티','파티','파티','감각','액션','감각','액션','퍼즐','아케이드','액션','퍼즐','액션','액션','액션','힐링','액션','힐링','액션','전략','퍼즐','퍼즐','퍼즐','두뇌','카드','아케이드','두뇌','전략'];
 const genre=i=>genres[i]||'게임';
 const stat=i=>d.stats[i]??={count:0,time:0,w:0,total:0,run:0,peak:0};
 const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -304,6 +304,7 @@ function report(){
  const recItems=[
   ['별빛 서바이버',survivor.best().toLocaleString()+'점'],
   ['네온 디펜스',defense.bestWave()+'W'],
+  ['포트리스',fortress.wins()+'승 · '+fortress.best().toLocaleString()+'점'],
   ['행성 합체',planet.best().toLocaleString()+'점'],
   ['물고기 키우기',reef.best().toLocaleString()+'점'],
   ['괴수 대소동',festival.monster()+'동'],
