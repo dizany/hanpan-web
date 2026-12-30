@@ -338,7 +338,7 @@ const fortress=(()=>{
   const spawnOne=(aOffset=0,spdMul=1,delay=0)=>{
    const r=(angDeg+aOffset)*Math.PI/180;
    const p={
-    x:mx,y:my,vx:Math.cos(r)*dir*spd*spdMul,vy:-Math.sin(r)*dir*spd*spdMul,
+    x:mx,y:my,vx:Math.cos(r)*dir*spd*spdMul,vy:-Math.sin(r)*spd*spdMul,
     rad:(w.rad||30)*(isTele?.1:pwrMul),dmg:(w.dmg||30)*pwrMul,
     col:isTele?'#7efcff':w.col,trail:isTele?'#b5ffff':w.trail,
     owner:t,noWind:!!w.noWind,homing:w.homing||0,pierce:w.pierce||0,
