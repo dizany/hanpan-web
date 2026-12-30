@@ -1,4 +1,4 @@
-// Caldera – East Asia 3D Natural & Nuclear Disaster Simulator (6600x6600 deformable East Asia: Korea, Japan, China, Taiwan; mountain range & city labels; thermonuclear detonation; seaquake-induced tsunami; persistent active volcanoes; ground-locked free pan & pointer-anchored zoom).
+// Caldera – East Asia 3D Natural & Nuclear Disaster Simulator (6600x6600 deformable East Asia: Korea, Japan, China, Taiwan; 6 disasters including Super Typhoon & Thermonuclear; EMP/quake city blackout; segmented building collapse & fire spread; airliners & high-speed rail; ICBM & LIVE news helicopter cam; historical scenarios).
 function startCaldera(view,exit){
  const T=window.THREE,{sin,cos,PI,hypot,abs,min,max,sqrt,exp,floor,round,atan2,pow}=Math,TAU=2*PI;
  const clamp=(x,a,b)=>min(b,max(a,x));
@@ -7,15 +7,17 @@ function startCaldera(view,exit){
  const rnd=(n=1)=>((fxSeed=Math.imul(fxSeed,1664525)+1013904223>>>0)/4294967296)*n;
 
  const modes=[
-  ['운석','#ff9b4a','동아시아 육지·산맥·바다 어디든 탭하세요 · 초강력 크레이터·2차 이젝타 폭격','M3 20 10 5l1 6L24 1l-6 12 6-2L15 23A8 8 0 0 1 3 20M7 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0'],
-  ['지진','#ffdc7a','육지 단층 파열 · 바다(동해·일본해구 등)에 발생 시 초대형 해저지진 쓰나미 자동 유발','M1 12h6l3-9 4 20 4-15 2 4h5M4 18h4m9 0h5'],
-  ['쓰나미','#5ce6ff','바다를 터치하면 그 지점에서 해일이 퍼져 해안 저지대가 침수됩니다','M2 21Q6 20 8 11C12-2 25 4 24 12Q17 6 16 14Q16 20 24 21ZM1 24h23'],
-  ['화산','#ff6b57','백두산·후지산·도심 어디든 영구 활화산 분화 · 복구 전까지 마그마·화산재·용암 지속 유지','M2 22 10 10h6l8 12ZM13 7V1M8 8 4 4m14 4 4-4M8 15l4-2 2 4 3-4'],
-  ['핵폭발','#7eff6b','ICBM 열핵탄두 기폭 · 이중섬광·초고온 화구·윌슨 구름·거대 버섯구름·낙진 (최대 50 MT)','M13 13m-2.3 0a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M10 7.8L6.8 2.4A11 11 0 0 1 19.2 2.4L16 7.8M18.2 13h6.2a11 11 0 0 1-5.5 9.5L15.8 17.2M10.2 17.2L7.1 22.5A11 11 0 0 1 1.6 13h6.2']
+  ['운석','#ff9b4a','동아시아 육지·산맥·바다 어디든 탭하세요 · 초강력 크레이터·음속 지연 폭음·2차 이젝타','M3 20 10 5l1 6L24 1l-6 12 6-2L15 23A8 8 0 0 1 3 20M7 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0'],
+  ['지진','#ffdc7a','육지 단층 파열·정전 · 바다에 발생 시 초대형 해저지진 쓰나미 자동 유발','M1 12h6l3-9 4 20 4-15 2 4h5M4 18h4m9 0h5'],
+  ['쓰나미','#5ce6ff','바다를 터치하면 해수면 후퇴 후 해일이 상륙해 흙탕물 침수·부유 잔해가 발생합니다','M2 21Q6 20 8 11C12-2 25 4 24 12Q17 6 16 14Q16 20 24 21ZM1 24h23'],
+  ['화산','#ff6b57','영구 활화산 분화 · 편서풍 화산재 구름 확산 · 복구 전까지 마그마·용암 지속 유지','M2 22 10 10h6l8 12ZM13 7V1M8 8 4 4m14 4 4-4M8 15l4-2 2 4 3-4'],
+  ['핵폭발','#7eff6b','ICBM 열핵 기폭 · 광역 EMP 대정전·이중섬광·거대 버섯구름·편서풍 방사능 낙진','M13 13m-2.3 0a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M10 7.8L6.8 2.4A11 11 0 0 1 19.2 2.4L16 7.8M18.2 13h6.2a11 11 0 0 1-5.5 9.5L15.8 17.2M10.2 17.2L7.1 22.5A11 11 0 0 1 1.6 13h6.2'],
+  ['태풍','#8be0ff','슈퍼태풍 북상 · 3D 태풍의 눈·나선 강우대·해안 폭풍해일·강풍(화재 통과 시 화염폭풍)','M13 13m-3.1 0a3.1 3.1 0 1 0 6.2 0a3.1 3.1 0 1 0-6.2 0M13 9.9C18.8 9.2 22.8 13.8 20.8 19.6M16.1 13C16.8 18.8 12.2 22.8 6.4 20.8M13 16.1C7.2 16.8 3.2 12.2 5.2 6.4M9.9 13C9.2 7.2 13.8 3.2 19.6 5.2']
  ];
 
- view.innerHTML=`<div id="caldera"><canvas aria-label="동아시아 광역 자연재해·핵폭발 3D 시뮬레이터"></canvas>
+ view.innerHTML=`<div id="caldera"><canvas aria-label="동아시아 광역 자연재해·핵폭발·슈퍼태풍 3D 시뮬레이터"></canvas>
  <div class="mapLabels" aria-hidden="true"></div>
+ <div class="heliHud" aria-hidden="true"><div class="heliLive"><i></i><b>LIVE</b><span class="heliLoc">동아시아 재난 항공 중계</span></div><div class="heliTicker"><b>긴급속보</b><span class="heliNews">동아시아 전역 기상·지질·항공·고속철도 실시간 감시 중</span></div></div>
  <div class="cineBar top"></div><div class="cineBar bot"></div>
  <div class="cineHud"><b>ORBITAL ENTRY TRACKING</b><span></span><em>화면을 탭하면 시네마틱을 건너뜁니다</em></div>
  <header><button data-a="exit">‹ 목록</button><b>동아시아 재난 시뮬레이터</b><button data-a="pause">일시정지</button></header>
@@ -29,7 +31,9 @@ function startCaldera(view,exit){
  </div>
  <aside>
   <button data-a="report">피해 분석</button>
+  <button data-a="scenario">시나리오</button>
   <button data-a="overlay" aria-pressed="false">피해 지도</button>
+  <button data-a="heli" aria-pressed="false">헬기 중계</button>
   <button data-a="labels" aria-pressed="true">산맥·지명</button>
   <button data-a="pan" aria-pressed="false">3D 회전</button>
   <button data-a="cine" aria-pressed="true">우주 시점</button>
@@ -49,7 +53,8 @@ function startCaldera(view,exit){
  <dialog><h2></h2><p></p><div></div></dialog></div>`;
 
  const root=view.firstChild,$=q=>root.querySelector(q),canvas=$('canvas'),dialog=$('dialog');
- const seismoLine=$('.seismo polyline'),cineHudSpan=$('.cineHud span'),labelLayer=$('.mapLabels');
+ const seismoLine=$('.seismo polyline'),cineHudSpan=$('.cineHud span'),cineHudTitle=$('.cineHud b'),labelLayer=$('.mapLabels');
+ const heliLocEl=$('.heliLoc'),heliNewsEl=$('.heliNews');
  const button=k=>$('[data-a="'+k+'"]');
 
  let renderer;
@@ -587,11 +592,15 @@ function startCaldera(view,exit){
 
  })();
 
- // NASA Black Marble style night city lights overlay (shines warmly in Sunset/Night mode!)
- const nightLightTex=texture(1024,1024,g=>{
+ // NASA Black Marble style night city lights overlay + Dynamic Regional Power Grid Blackout (EMP / Quake / Blast)!
+ const baseNightCv=document.createElement('canvas');baseNightCv.width=baseNightCv.height=1024;
+ const liveNightCv=document.createElement('canvas');liveNightCv.width=liveNightCv.height=1024;
+ const nightCtx=liveNightCv.getContext('2d');
+ {
+  const g=baseNightCv.getContext('2d');
   g.fillStyle='#000';g.fillRect(0,0,1024,1024);
   const tx=x=>(x+HALF)/WORLD*1024,tz=z=>(z+HALF)/WORLD*1024;
-  for(const [,cx,cz,cr,,maxH] of CITIES){
+  for(const [,cx,cz,cr] of CITIES){
    const r=cr*1.35/WORLD*1024;
    const gr=g.createRadialGradient(tx(cx),tz(cz),0,tx(cx),tz(cz),r);
    gr.addColorStop(0,'rgba(255,222,148,.92)');
@@ -604,12 +613,85 @@ function startCaldera(view,exit){
   for(const hw of HIGHWAYS){
    g.beginPath();hw.forEach(([x,z],i)=>i===0?g.moveTo(tx(x),tz(z)):g.lineTo(tx(x),tz(z)));g.stroke();
   }
- });
+  nightCtx.drawImage(baseNightCv,0,0);
+ }
+ const nightLightTex=keep(new T.CanvasTexture(liveNightCv));
+ nightLightTex.colorSpace=T.SRGBColorSpace;
+ nightLightTex.anisotropy=min(4,renderer.capabilities.getMaxAnisotropy());
  const nightLightMat=keep(new T.MeshBasicMaterial({
   map:nightLightTex,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false
  }));
  const nightLightMesh=new T.Mesh(terrainGeo,nightLightMat);
  nightLightMesh.position.y=.22;nightLightMesh.visible=false;scene.add(nightLightMesh);
+
+ // 96x96 Regional Electrical Grid Texture (drives per-building window flicker & blackout in real time!)
+ const PWR_N=96,PWR_CELL=WORLD/PWR_N;
+ const pwrOutAt=new Float32Array(PWR_N*PWR_N).fill(Infinity);
+ const pwrEmp=new Uint8Array(PWR_N*PWR_N);
+ const pwrData=new Uint8Array(PWR_N*PWR_N*4).fill(255);
+ const powerTex=keep(new T.DataTexture(pwrData,PWR_N,PWR_N,T.RGBAFormat));
+ powerTex.minFilter=powerTex.magFilter=T.LinearFilter;
+ powerTex.needsUpdate=true;
+ let pwrFlickering=false,blackoutCells=0;
+
+ function pwrCell(x,z){
+  return clamp(floor((z+HALF)/PWR_CELL),0,PWR_N-1)*PWR_N+clamp(floor((x+HALF)/PWR_CELL),0,PWR_N-1);
+ }
+ function powerAt(x,z,nowT=0){
+  const idx=pwrCell(x,z),oa=pwrOutAt[idx];
+  if(oa===Infinity)return 1;
+  const age=nowT-oa;
+  if(age<.85)return sin(nowT*46+idx*3.7)>0?.85:.08;
+  return 0;
+ }
+ function syncPowerMap(nowT=0){
+  let flick=false,outN=0;
+  for(let i=0;i<PWR_N*PWR_N;i++){
+   const oa=pwrOutAt[i];
+   let v=255;
+   if(oa!==Infinity){
+    outN++;
+    const age=nowT-oa;
+    if(age<.85){
+     flick=true;
+     v=sin(nowT*(pwrEmp[i]?62:42)+i*2.9)>.15?215:12;
+    }else v=0;
+   }
+   const k=i*4;
+   pwrData[k]=pwrData[k+1]=pwrData[k+2]=v;pwrData[k+3]=255;
+  }
+  blackoutCells=outN;
+  pwrFlickering=flick;
+  powerTex.needsUpdate=true;
+ }
+ function blackoutZone(cx,cz,rad,nowT=0,isEmp=false){
+  const i0=max(0,floor((cx-rad+HALF)/PWR_CELL)),i1=min(PWR_N-1,floor((cx+rad+HALF)/PWR_CELL));
+  const j0=max(0,floor((cz-rad+HALF)/PWR_CELL)),j1=min(PWR_N-1,floor((cz+rad+HALF)/PWR_CELL));
+  let changed=false;
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
+   const wx=-HALF+(i+.5)*PWR_CELL,wz=-HALF+(j+.5)*PWR_CELL,d=hypot(wx-cx,wz-cz);
+   if(d>rad)continue;
+   const idx=j*PWR_N+i;
+   if(pwrOutAt[idx]===Infinity){
+    pwrOutAt[idx]=nowT+(isEmp?d/1800:d/420);
+    pwrEmp[idx]=isEmp?1:0;
+    changed=true;
+   }
+  }
+  if(changed){
+   const tx=(cx+HALF)/WORLD*1024,tz=(cz+HALF)/WORLD*1024,tr=max(6,rad/WORLD*1024);
+   nightCtx.save();
+   nightCtx.globalCompositeOperation='destination-out';
+   const gr=nightCtx.createRadialGradient(tx,tz,tr*.15,tx,tz,tr);
+   gr.addColorStop(0,'rgba(0,0,0,.97)');
+   gr.addColorStop(.72,'rgba(0,0,0,.86)');
+   gr.addColorStop(1,'rgba(0,0,0,0)');
+   nightCtx.fillStyle=gr;nightCtx.beginPath();nightCtx.arc(tx,tz,tr,0,TAU);nightCtx.fill();
+   nightCtx.restore();
+   nightLightTex.needsUpdate=true;
+   syncPowerMap(nowT);
+  }
+ }
 
  const groundTex=keep(new T.CanvasTexture(liveGroundCv));
  groundTex.colorSpace=T.SRGBColorSpace;
@@ -628,9 +710,32 @@ function startCaldera(view,exit){
  function resetGroundMaps(){
   liveCtx.drawImage(baseGroundCv,0,0);
   emCtx.fillStyle='#000';emCtx.fillRect(0,0,ESIZE,ESIZE);
-  groundTex.needsUpdate=true;emissiveTex.needsUpdate=true;
+  nightCtx.clearRect(0,0,1024,1024);nightCtx.drawImage(baseNightCv,0,0);
+  pwrOutAt.fill(Infinity);pwrEmp.fill(0);syncPowerMap(0);
+  groundTex.needsUpdate=true;emissiveTex.needsUpdate=true;nightLightTex.needsUpdate=true;
  }
  resetGroundMaps();
+
+ function paintAshDeposit(cx,cz,R,isNuke=false,alpha=.12){
+  const gx=wxToG(cx),gz=wzToG(cz),gr=max(4,R/WORLD*GSIZE);
+  liveCtx.save();
+  const ag=liveCtx.createRadialGradient(gx,gz,0,gx,gz,gr);
+  ag.addColorStop(0,isNuke?`rgba(104,112,96,${alpha})`:`rgba(116,112,108,${alpha})`);
+  ag.addColorStop(.65,isNuke?`rgba(86,92,80,${alpha*.55})`:`rgba(94,90,86,${alpha*.55})`);
+  ag.addColorStop(1,'rgba(0,0,0,0)');
+  liveCtx.fillStyle=ag;liveCtx.beginPath();liveCtx.arc(gx,gz,gr,0,TAU);liveCtx.fill();
+  liveCtx.restore();
+  groundTex.needsUpdate=true;
+ }
+ function paintScorchGround(cx,cz,R){
+  const gx=wxToG(cx),gz=wzToG(cz),gr=max(2.5,R/WORLD*GSIZE);
+  liveCtx.save();
+  const sg=liveCtx.createRadialGradient(gx,gz,0,gx,gz,gr);
+  sg.addColorStop(0,'rgba(26,20,16,.52)');sg.addColorStop(.65,'rgba(44,32,22,.26)');sg.addColorStop(1,'rgba(0,0,0,0)');
+  liveCtx.fillStyle=sg;liveCtx.beginPath();liveCtx.arc(gx,gz,gr,0,TAU);liveCtx.fill();
+  liveCtx.restore();
+  groundTex.needsUpdate=true;
+ }
 
  function paintCraterGround(cx,cz,R,isNuke=false){
   const gx=wxToG(cx),gz=wzToG(cz),gr=R/WORLD*GSIZE;
@@ -744,7 +849,7 @@ function startCaldera(view,exit){
    sunCol:{value:new T.Color(0xfff0cc)},waves:{value:detail},depthMap:{value:depthTex},
    ash:{value:0},uWaveA:{value:uWaveA},uWaveB:{value:uWaveB}
   },
-  vertexShader:`varying vec3 vWorld;varying float vCrest;varying float vSlope;
+  vertexShader:`varying vec3 vWorld;varying float vCrest;varying float vSlope;varying float vDrawback;
    uniform float clock;uniform sampler2D depthMap;uniform vec4 uWaveA[6],uWaveB[6];
    void main(){
     vec4 wp=modelMatrix*vec4(position,1.);
@@ -754,7 +859,7 @@ function startCaldera(view,exit){
     float waterD=max(.2,-bedH);
     float shoal=mix(2.6,.62,smoothstep(2.,24.,waterD));
     float swell=sin(q.x*.012+clock*1.05)*.22+cos(q.y*.015-clock*.88)*.18;
-    float wY=swell,crest=0.,slp=0.;
+    float wY=swell,crest=0.,slp=0.,drawB=0.;
     for(int i=0;i<6;i++){
      float amp=uWaveA[i].y;
      if(amp<.01)continue;
@@ -766,16 +871,19 @@ function startCaldera(view,exit){
       float atten=clamp(1.-front/2400.,0.,1.);
       float ring1=exp(-pow(abs(d)/34.,2.))*amp*4.2*shoal*atten;
       float ring2=exp(-pow(abs(d+110.)/38.,2.))*amp*2.3*shoal*atten*smoothstep(120.,240.,front);
-      float trough=-1.0*exp(-pow(abs(d-52.)/32.,2.))*amp*atten;
+      // Pre-arrival coastal drawback: sea recedes sharply ahead of tsunami front!
+      float dbEnv=exp(-pow(abs(d-64.)/38.,2.))*mix(1.75,.82,smoothstep(1.5,16.,waterD))*amp*atten;
+      float trough=-2.15*dbEnv;
       wY+=ring1+ring2+trough;
       crest=max(crest,clamp((ring1+ring2)*.14,0.,1.));
       slp=max(slp,clamp((ring1*.16+ring2*.1),0.,1.));
+      drawB=max(drawB,clamp(dbEnv*.42*smoothstep(9.,1.,waterD),0.,1.));
      }
     }
-    wp.y+=wY;vWorld=wp.xyz;vCrest=crest;vSlope=slp;
+    wp.y+=wY;vWorld=wp.xyz;vCrest=crest;vSlope=slp;vDrawback=drawB;
     gl_Position=projectionMatrix*viewMatrix*wp;
    }`,
-  fragmentShader:`varying vec3 vWorld;varying float vCrest;varying float vSlope;
+  fragmentShader:`varying vec3 vWorld;varying float vCrest;varying float vSlope;varying float vDrawback;
    uniform sampler2D waves,depthMap;uniform float clock,ash;uniform vec3 deep,shore,skyCol,sunDir,sunCol;
    void main(){
     vec2 q=vWorld.xz;
@@ -797,10 +905,13 @@ function startCaldera(view,exit){
     vec3 col=mix(deep,shore,shallow*(.75+.25*a.r));
     col=mix(col,vec3(.02,.08,.18),abyss*.55);
     col=mix(col,vec3(.07,.35,.44),vCrest*.68);
-    col=mix(col,skyCol*.92,fresnel*.65);
+    // Expose wet darkened seabed silt/sand & draining foam streaks during pre-tsunami drawback!
+    float exposed=clamp(vDrawback*smoothstep(2.8,.15,waterD),0.,1.);
+    col=mix(col,vec3(.23,.20,.16)*(.75+.4*a.r),exposed*.82);
+    col=mix(col,skyCol*.92,fresnel*.65*(1.-exposed*.65));
     col+=sunCol*(.34*pow(spec,40.)+1.7*pow(spec,210.))*(1.-ash*.7);
     float surf=smoothstep(2.0,.08,waterD)*(.45+.55*sin(waterD*3.6-clock*3.2+a.r*5.));
-    float waveFoam=smoothstep(.28,.9,vSlope*(.75+.55*b.g)+vCrest*.36*a.g);
+    float waveFoam=smoothstep(.28,.9,vSlope*(.75+.55*b.g)+vCrest*.36*a.g)+exposed*smoothstep(.45,.88,b.r)*.45;
     col=mix(col,vec3(.88,.94,.96),clamp(surf*(.42+.35*b.g)+waveFoam*.9,0.,.92));
     float dist=length(q);
     vec3 fogC=mix(skyCol,vec3(.22,.19,.18),ash*.75);
@@ -819,21 +930,24 @@ function startCaldera(view,exit){
  northSkirt.rotation.x=-PI/2;northSkirt.position.set(-1400*S,1.4,-HALF-1200*S+8);
  scene.add(westSkirt,northSkirt);
 
- // East Asia wide continuous 3D flood mesh covering the populated region.
+ // East Asia wide continuous 3D flood mesh with muddy inland turbidity (aMud)!
  const FN=184,F_MIN=-920*S,F_MAX=920*S,F_SPAN=F_MAX-F_MIN,F_CELL=F_SPAN/(FN-1);
  const waterDepth=new Float32Array(FN*FN),nextDepth=new Float32Array(FN*FN);
+ const waterMud=new Float32Array(FN*FN),nextMud=new Float32Array(FN*FN);
  const permeability=new Float32Array(FN*FN).fill(1);
  const floodGeo=keep(new T.PlaneGeometry(F_SPAN,F_SPAN,FN-1,FN-1));
  floodGeo.rotateX(-PI/2);
  const fPos=floodGeo.attributes.position;
  const fDepthAttr=new T.BufferAttribute(new Float32Array(FN*FN),1);
+ const fMudAttr=new T.BufferAttribute(new Float32Array(FN*FN),1);
  floodGeo.setAttribute('aDepth',fDepthAttr);
+ floodGeo.setAttribute('aMud',fMudAttr);
  const floodMat=keep(new T.ShaderMaterial({
   transparent:true,depthWrite:false,side:T.DoubleSide,
   uniforms:{clock:{value:0},waves:{value:detail},sunDir:{value:new T.Vector3(-.52,.66,-.32).normalize()},skyCol:{value:new T.Color(0xbcd8ec)}},
-  vertexShader:`attribute float aDepth;varying float vDepth;varying vec3 vW;
-   void main(){vDepth=aDepth;vec4 wp=modelMatrix*vec4(position,1.);vW=wp.xyz;gl_Position=projectionMatrix*viewMatrix*wp;}`,
-  fragmentShader:`varying float vDepth;varying vec3 vW;
+  vertexShader:`attribute float aDepth;attribute float aMud;varying float vDepth;varying float vMud;varying vec3 vW;
+   void main(){vDepth=aDepth;vMud=aMud;vec4 wp=modelMatrix*vec4(position,1.);vW=wp.xyz;gl_Position=projectionMatrix*viewMatrix*wp;}`,
+  fragmentShader:`varying float vDepth;varying float vMud;varying vec3 vW;
    uniform sampler2D waves;uniform float clock;uniform vec3 sunDir,skyCol;
    void main(){
     if(vDepth<.06)discard;
@@ -841,22 +955,89 @@ function startCaldera(view,exit){
     vec2 uv2=vW.xz*.035-vec2(clock*.03,clock*.05);
     vec3 w1=texture2D(waves,uv1).rgb,w2=texture2D(waves,uv2).rgb;
     float edge=smoothstep(.06,.45,vDepth);
-    vec3 col=mix(vec3(.17,.28,.31),vec3(.06,.16,.24),clamp(vDepth*.3,0.,1.));
+    vec3 clearSurge=mix(vec3(.14,.30,.34),vec3(.06,.17,.25),clamp(vDepth*.3,0.,1.));
+    vec3 muddySurge=mix(vec3(.36,.28,.19),vec3(.23,.17,.12),clamp(vDepth*.32+w1.r*.25,0.,1.));
+    vec3 col=mix(clearSurge,muddySurge,clamp(vMud*(.78+.3*w2.b),0.,.94));
     vec3 eye=normalize(cameraPosition-vW);
-    vec3 n=normalize(vec3((w1.r-.5)*.28,1.,(w2.g-.5)*.28));
-    col=mix(col,skyCol*.52,pow(1.-max(0.,dot(n,eye)),3.)*.48);
-    col+=vec3(.9,.95,1.)*pow(max(0.,dot(reflect(-eye,n),sunDir)),48.)*.45;
-    float foam=(1.-edge)*.7+smoothstep(.74,.96,w1.g*w2.r*1.6)*.4;
-    col=mix(col,vec3(.82,.88,.9),clamp(foam,0.,.78));
-    gl_FragColor=vec4(col,clamp(.68+vDepth*.18,0.,.93)*edge);
+    vec3 n=normalize(vec3((w1.r-.5)*.3,1.,(w2.g-.5)*.3));
+    col=mix(col,skyCol*.52,pow(1.-max(0.,dot(n,eye)),3.)*(.48-vMud*.16));
+    col+=vec3(.9,.95,1.)*pow(max(0.,dot(reflect(-eye,n),sunDir)),48.)*(.45-vMud*.18);
+    float foam=(1.-edge)*.72+smoothstep(.70,.95,w1.g*w2.r*1.65)*.46;
+    vec3 foamCol=mix(vec3(.86,.91,.93),vec3(.76,.70,.61),vMud*.68);
+    col=mix(col,foamCol,clamp(foam,0.,.8));
+    gl_FragColor=vec4(col,clamp(.70+vDepth*.18+vMud*.08,0.,.95)*edge);
     #include <colorspace_fragment>
    }`
  }));
  const floodMesh=new T.Mesh(floodGeo,floodMat);
  floodMesh.visible=false;floodMesh.frustumCulled=false;scene.add(floodMesh);
 
+ // 3D Real-Time Synoptic Satellite Atmospheric Cloud Layer (drifts smoothly across East Asia, fades cleanly on close-up!)
+ const atmoCloudMat=keep(new T.ShaderMaterial({
+  transparent:true,depthWrite:false,side:T.DoubleSide,
+  uniforms:{clock:{value:0},noiseMap:{value:detail},alpha:{value:.38},tintCol:{value:new T.Color(0xf2f7fc)}},
+  vertexShader:`varying vec2 vUv;varying vec3 vW;void main(){vUv=uv;vec4 wp=modelMatrix*vec4(position,1.);vW=wp.xyz;gl_Position=projectionMatrix*viewMatrix*wp;}`,
+  fragmentShader:`varying vec2 vUv;varying vec3 vW;uniform float clock,alpha;uniform sampler2D noiseMap;uniform vec3 tintCol;
+   void main(){
+    if(alpha<.01)discard;
+    vec2 p=vW.xz*.00024;
+    vec3 n1=texture2D(noiseMap,p+vec2(-clock*.0032,clock*.0009)).rgb;
+    vec3 n2=texture2D(noiseMap,p*2.6+vec2(-clock*.0054,-clock*.0014)+n1.rg*.16).rgb;
+    float band=.5+.5*sin(vW.z*.0013+n1.r*3.4-clock*.04);
+    float c=smoothstep(.46,.86,n1.r*.58+n2.g*.42+band*.18-.12);
+    float rim=smoothstep(0.,.16,vUv.x)*smoothstep(1.,.84,vUv.x)*smoothstep(0.,.16,vUv.y)*smoothstep(1.,.84,vUv.y);
+    gl_FragColor=vec4(tintCol*(.84+.22*n2.r),c*rim*alpha);
+    #include <colorspace_fragment>
+   }`
+ }));
+ const atmoCloudMesh=new T.Mesh(keep(new T.PlaneGeometry(WORLD*1.28,WORLD*1.28,1,1)),atmoCloudMat);
+ atmoCloudMesh.rotation.x=-PI/2;atmoCloudMesh.position.y=152;atmoCloudMesh.renderOrder=2;
+ scene.add(atmoCloudMesh);
+
+ // 3D Super Typhoon Spiral Cloud Deck & Towering Eyewall Shader Pool
+ const tyGeo=keep(new T.PlaneGeometry(1,1,32,32));tyGeo.rotateX(-PI/2);
+ const typhoonVortices=Array.from({length:3},()=>{
+  const mat=keep(new T.ShaderMaterial({
+   transparent:true,depthWrite:false,side:T.DoubleSide,
+   uniforms:{clock:{value:0},noiseMap:{value:detail},alpha:{value:0},fire:{value:0},tintCol:{value:new T.Color(0xeaf3fa)}},
+   vertexShader:`varying vec2 vP;varying float vH;uniform float clock;
+    void main(){
+     vP=position.xz*2.;
+     float r=length(vP);
+     float wall=smoothstep(.08,.22,r)*(1.-smoothstep(.24,.95,r));
+     float dome=wall*26.+smoothstep(1.,.18,r)*9.;
+     vH=wall;
+     vec3 pos=position+vec3(0.,dome,0.);
+     gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);
+    }`,
+   fragmentShader:`varying vec2 vP;varying float vH;uniform float clock,alpha,fire;uniform sampler2D noiseMap;uniform vec3 tintCol;
+    void main(){
+     float r=length(vP);
+     if(r>1.||r<.085)discard;
+     float ang=atan(vP.y,vP.x);
+     // Counter-clockwise Northern Hemisphere Coriolis spiral arms!
+     float spin=ang+log(max(.08,r))*3.4-clock*3.1;
+     float arms=.5+.5*cos(spin*3.);
+     float arms2=.5+.5*sin(spin*5.+r*6.-clock*2.2);
+     vec2 nuv=vec2(spin*.16,r*.65-clock*.08);
+     vec3 nz=texture2D(noiseMap,nuv).rgb;
+     float eyeClear=smoothstep(.09,.20,r);
+     float outerFade=1.-smoothstep(.58,1.,r);
+     float density=clamp((.36+arms*.44+arms2*.24)*(.65+.55*nz.r),0.,1.)*eyeClear*outerFade;
+     float eyeWall=smoothstep(.12,.21,r)*(1.-smoothstep(.22,.38,r));
+     density=clamp(density+eyeWall*.52,0.,1.);
+     vec3 baseC=mix(tintCol*.68,tintCol*1.08,clamp(vH*.7+arms*.35+.15*nz.g,0.,1.));
+     vec3 fireC=mix(vec3(.32,.18,.14),vec3(1.,.44,.12),clamp(eyeWall*1.3+arms*.4,0.,1.));
+     vec3 col=mix(baseC,fireC,clamp(fire*(eyeWall*1.2+.35),0.,1.));
+     gl_FragColor=vec4(col,clamp(density*alpha*.92,0.,.94));
+     #include <colorspace_fragment>
+    }`
+  }));
+  const m=new T.Mesh(tyGeo,mat);m.visible=false;m.frustumCulled=false;m.renderOrder=3;scene.add(m);return m
+ });
+
  // ==========================================================================
- // 4. SINGLE-INSTANCE PBR BUILDING SHADERS, LANDMARKS & VOLUMETRIC EFFECTS
+ // 4. SINGLE-INSTANCE PBR BUILDING SHADERS (WITH REAL-TIME POWER BLACKOUT), LANDMARKS & EFFECTS
  // ==========================================================================
  const cube=keep(new T.BoxGeometry()),rock=keep(new T.DodecahedronGeometry(.5,0));
  const canopy=keep(new T.IcosahedronGeometry(.55,0));
@@ -929,8 +1110,11 @@ function startCaldera(view,exit){
    metalness:style===0?.3:style===1?.1:style===2?.04:.3
   }));
   mat.onBeforeCompile=sh=>{
-   sh.vertexShader=sh.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+   sh.uniforms.uPowerMap={value:powerTex};
+   sh.vertexShader='varying vec2 vPwrUv;\n'+sh.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+    vPwrUv=vec2(.5);
     #ifdef USE_INSTANCING
+     vPwrUv=clamp((instanceMatrix[3].xz+${HALF.toFixed(1)})/${WORLD.toFixed(1)},0.,1.);
      vec3 bSc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
      float isRoof=step(.5,abs(normal.y));
      float faceW=abs(normal.x)>.5?bSc.z:bSc.x;
@@ -943,9 +1127,11 @@ function startCaldera(view,exit){
       vEmissiveMapUv=uv*bTile+bOff;
      #endif
     #endif`);
+   sh.fragmentShader='varying vec2 vPwrUv;\nuniform sampler2D uPowerMap;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+    totalEmissiveRadiance*=texture2D(uPowerMap,vPwrUv).r;`);
   };
   wallMats.push(mat);
-  return batch(cube,mat,2600)
+  return batch(cube,mat,3600)
  }
 
  const staticBox=batch(cube,matte,4000);
@@ -955,11 +1141,11 @@ function startCaldera(view,exit){
 
  const walls=[0,1,2,3].map(createFacadeBatch);
  const tankBatch=batch(cyl,metal,400);
- const box=batch(cube,matte,11500);
- const metalDyn=batch(cube,metal,1400);
- const stone=batch(rock,matte,2800);
- const light=batch(cube,bright,3800,false);
- const magma=batch(rock,bright,3000,false);
+ const box=batch(cube,matte,12500);
+ const metalDyn=batch(cube,metal,2000);
+ const stone=batch(rock,matte,3000);
+ const light=batch(cube,bright,4600,false);
+ const magma=batch(rock,bright,3200,false);
 
  const glowMap=texture(128,128,g=>{
   const grad=g.createRadialGradient(64,64,0,64,64,64);
@@ -983,7 +1169,7 @@ function startCaldera(view,exit){
   })),cap,false);
   return (x,y,z,r,color)=>emit(x,y,z,r,r,1,color,camera.rotation.x,camera.rotation.y,camera.rotation.z)
  }
- const smoke=sprite(billowMap,false,1800),glow=sprite(glowMap,true,860);
+ const smoke=sprite(billowMap,false,2600),glow=sprite(glowMap,true,1200);
 
  // 3D Shockwave, Wilson Condensation & Nuclear Fireball Domes
  const domeGeo=keep(new T.SphereGeometry(1,36,18,0,TAU,0,PI*.52));
@@ -1092,6 +1278,7 @@ function startCaldera(view,exit){
  // 6. POPULATE 1,700+ EAST ASIA BUILDINGS, LANDMARKS, BRIDGES, 48 SHIPS & LABELS
  // ==========================================================================
  const buildings=[],bridgeSpans=[],cars=[],ships=[],events=[],particles=[],ejecta=[],craters=[],cracks=[],lava=[],volcanoes=[];
+ const forestGroves=[],dustSurges=[],falloutPlumes=[],delayedBooms=[],planes=[],trains=[];
  let cSeed=4721;
  const cityRnd=()=>((cSeed=cSeed*16807%2147483647)/2147483647);
 
@@ -1176,6 +1363,22 @@ function startCaldera(view,exit){
  }
  const TOTAL_BLDG=buildings.length;
 
+ // Deterministic collapse mode (0=topple, 1=mid-buckle snap, 2=vertical pancake) & O(1) spatial hash
+ const BCELL=24,bldgBuckets=new Map();
+ for(const b of buildings){
+  b.cMode=b.tank||b.namsan?0:b.h>=12?(abs(round(b.x0*7+b.z0*13))%3):(abs(round(b.x0*5+b.z0*11))%2);
+  const bk=floor(b.x0/BCELL)+','+floor(b.z0/BCELL);
+  let arr=bldgBuckets.get(bk);if(!arr){arr=[];bldgBuckets.set(bk,arr)}
+  arr.push(b);
+ }
+ function forNearBuildings(cx,cz,rad,fn){
+  const i0=floor((cx-rad)/BCELL),i1=floor((cx+rad)/BCELL),j0=floor((cz-rad)/BCELL),j1=floor((cz+rad)/BCELL);
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
+   const arr=bldgBuckets.get(i+','+j);
+   if(arr)for(let k=0;k<arr.length;k++)fn(arr[k]);
+  }
+ }
+
  // Store the first closure time for each road cell. Local traffic is drawn
  // procedurally, so sampling that time freezes it even after panning away.
  const roadStride=Math.ceil(WORLD/pitchU)+1;
@@ -1230,7 +1433,7 @@ function startCaldera(view,exit){
   staticBox(cx,6.2,cz+3.8,3.0,1.4,1.5,0x2e5e80);
  }
 
- // Foothill forest groves across Korea, Japan, China & Taiwan
+ // Foothill forest groves across Korea, Japan, China & Taiwan (recorded for Mountain Wildfires!)
  for(let i=0;i<1100;i++){
   const idx=floor(nSample()*VCOUNT);
   const y=baseY[idx];
@@ -1240,6 +1443,7 @@ function startCaldera(view,exit){
   if(CITIES.some(([,cx,cz,cr])=>hypot(gx-cx,gz-cz)<cr*1.12))continue;
   const grd=terrainGrad(gx,gz);
   if(hypot(grd.gx,grd.gz)>.38)continue;
+  forestGroves.push({x:gx,z:gz,y,fire:0,burned:false,gen:0});
   for(let k=0;k<3;k++){
    const tx=gx+(nSample()-.5)*14,tz=gz+(nSample()-.5)*14;
    const ty=terrainAt(tx,tz);
@@ -1290,6 +1494,40 @@ function startCaldera(view,exit){
    vx:0,vy:0,vz:0,roll:0,pitch:0,hp:1,sunk:false,sink:0,fire:0,
    spd:9+(i%5)*2.2,len:kind===0?26:kind===1?21:15,w:kind===0?5.6:kind===1?4.8:3.8,
    col:[0x2e4e6e,0x8f2d28,0xdce4ea][kind]
+  });
+ }
+
+ // 18 Commercial Airliners flying East Asian International Skyways (contrails, nav strobes, EMP/ash/shock crash & diversion!)
+ const AIR_ROUTES=[
+  [0,0,612,108],[612,108,0,0],[0,0,-264,376],[-264,376,0,0],[0,0,-508,-144],[-508,-144,0,0],
+  [0,0,98,146],[0,0,-24,238],[98,146,168,232],[612,108,408,168],[612,108,688,-335],[688,-335,612,108],
+  [612,108,-236,718],[-264,376,-236,718],[-508,-144,-264,376],[-264,376,-508,-144],[-508,-144,-20,-490],[408,168,-264,376]
+ ];
+ for(let i=0;i<AIR_ROUTES.length;i++){
+  const [ax0,az0,bx0,bz0]=AIR_ROUTES[i];
+  const ax=ax0*S,az=az0*S,bx=bx0*S,bz=bz0*S;
+  const u=((i*.37+.14)%1),dx=bx-ax,dz=bz-az,len=hypot(dx,dz)||1,ang=atan2(dz,dx);
+  const x=ax+dx*u,z=az+dz*u,alt=94+(i%5)*10;
+  planes.push({
+   ax,az,bx,bz,len,u,u0:u,x,z,y:alt,x0:x,z0:z,alt,ang,ang0:ang,
+   dx:dx/len,dz:dz/len,dx0:dx/len,dz0:dz/len,
+   spd:54+(i%4)*7,vy:0,bank:0,crashed:false,downed:false,diverted:false,
+   col:[0xf2f7fc,0xdcebf7,0xf7f2ea][i%3],tailCol:[0x1c68b8,0xc9322b,0x1d8a72,0x27406b][i%4]
+  });
+ }
+
+ // 12 Articulated 6-Car High-Speed Trains (KTX, Shinkansen, CRH) along East Asian rail corridors!
+ for(let i=0;i<12;i++){
+  const hwIdx=i%HIGHWAYS.length,hw=HIGHWAYS[hwIdx];
+  const seg=(floor(i/2))%(hw.length-1),u=((i*.29+.22)%.76)+.12,dir=i%2?1:-1;
+  const p1=hw[seg],p2=hw[seg+1],x=p1[0]+(p2[0]-p1[0])*u,z=p1[1]+(p2[1]-p1[1])*u;
+  const ang=atan2(p2[1]-p1[1],p2[0]-p1[0]);
+  // Livery: 0/1 KTX (blue/white), 5 Shinkansen (teal-green/white), 2/3/4 CRH (crimson/silver)
+  const bodyCol=hwIdx===5?0xeef8f6:hwIdx<=1?0xf0f5fb:0xf5f5f7;
+  const stripeCol=hwIdx===5?0x189c88:hwIdx<=1?0x1e5bb8:0xc82e2e;
+  trains.push({
+   hw,hwIdx,seg,u,dir,seg0:seg,u0:u,dir0:dir,x,z,x0:x,z0:z,ang,ang0:ang,
+   spd:34+(i%3)*4,stopped:false,derailed:false,bodyCol,stripeCol
   });
  }
 
@@ -1358,6 +1596,8 @@ function startCaldera(view,exit){
   seaMat.uniforms.skyCol.value.setHex(L.horizon);
   seaMat.uniforms.sunCol.value.setHex(L.sunCol);
   floodMat.uniforms.skyCol.value.setHex(L.horizon);
+  atmoCloudMat.uniforms.tintCol.value.setHex([0xf2f7fd,0xefb493,0x24344c][lightMode]);
+  for(const tv of typhoonVortices)tv.material.uniforms.tintCol.value.setHex([0xeaf3fa,0xeab396,0x2e4059][lightMode]);
   sun.color.setHex(L.sunCol);sun.intensity=L.sunInt;
   hemi.color.setHex(L.hemiSky);hemi.groundColor.setHex(L.hemiGnd);hemi.intensity=L.hemiInt;
   for(const m of wallMats)m.emissiveIntensity=L.emissive;
@@ -1385,6 +1625,8 @@ function startCaldera(view,exit){
  let t=0,paused=false,slow=false,mode=0,zoom=1,yaw=.51,pitch=.62,shake=0,noticeUntil=0;
  let destroyed=0,used=0,shown='',audio,noise,muted=false;
  let maxCraterDepth=0,lastEnergyText='대기',activeCine=null,camTween=null;
+ let heliMode=false,heliAngle=.4,fireSpreadAcc=0;
+ const falloutCities=new Set();
  const seismoBuf=new Float32Array(72);
 
  const smallMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1397,19 +1639,39 @@ function startCaldera(view,exit){
   ['지진 규모','',7.8],
   ['입사 파고','m',22],
   ['화산 분출 강도','%',100],
-  ['핵탄두 위력','MT',1.2]
+  ['핵탄두 위력','MT',1.2],
+  ['중심 최대풍속','m/s',65]
  ];
  let level=1,retrofit=false,overlay=false,since=0,run=null,lastReport=null;
  const runs=[];
 
- const metrics=()=>({
-  lost:destroyed,
-  hurt:buildings.filter(b=>b.hp>0&&b.hp<.999).length,
-  wet:buildings.filter(b=>b.wet).length,
-  fire:buildings.filter(b=>b.fire>0).length,
-  sunk:ships.filter(s=>s.sunk).length,
-  loss:round(buildings.reduce((n,b)=>n+1-clamp(b.hp,0,1),0)*100/TOTAL_BLDG)
- });
+ function nearestCityInfo(x,z){
+  let best='동해 공해',bestD=1e9,inMetro=false;
+  for(const [name,cx,cz,cr] of CITIES){
+   const d=hypot(x-cx,z-cz);
+   if(d<bestD){bestD=d;best=name;inMetro=d<cr*2.1}
+  }
+  return {name:best,dist:bestD,label:inMetro?best+' 일대':best+' 인근 해역·내륙'};
+ }
+
+ const metrics=()=>{
+  let boCities=0;
+  for(const [,cx,cz] of CITIES)if(pwrOutAt[pwrCell(cx,cz)]!==Infinity)boCities++;
+  return {
+   lost:destroyed,
+   hurt:buildings.filter(b=>b.hp>0&&b.hp<.999).length,
+   wet:buildings.filter(b=>b.wet).length,
+   fire:buildings.filter(b=>b.fire>0).length,
+   wildfire:forestGroves.filter(g=>g.fire>0).length,
+   sunk:ships.filter(s=>s.sunk).length,
+   blackout:boCities,
+   planesDown:planes.filter(pl=>pl.crashed||pl.downed).length,
+   trainsHalted:trains.filter(tr=>tr.stopped||tr.derailed).length,
+   trainsDerailed:trains.filter(tr=>tr.derailed).length,
+   fallout:[...falloutCities],
+   loss:round(buildings.reduce((n,b)=>n+1-clamp(b.hp,0,1),0)*100/TOTAL_BLDG)
+  };
+ };
 
  function formatEnergy(p){
   const diam=120*pow(p,1.25);
@@ -1427,7 +1689,8 @@ function startCaldera(view,exit){
   if(k===1)return 'Mw '+(v+1.5*Math.log2(p)).toFixed(1);
   if(k===2)return round(v*pow(p,1.18))+unit;
   if(k===3)return 'VEI '+clamp(round(4.2+1.7*Math.log2(p)),2,7)+' ('+round(v*p)+'%)';
-  return '열핵 '+formatNuke(p)
+  if(k===4)return '열핵 '+formatNuke(p);
+  return 'Cat.'+clamp(round(3+1.8*Math.log2(p)),1,5)+' · '+round(v*pow(p,.62))+'m/s'
  }
 
  function report(){
@@ -1443,8 +1706,8 @@ function startCaldera(view,exit){
   const p=$('dialog p');
   p.innerHTML=`<label>${modes[k][0]} · ${scaleNames[k][0]} <b id="scaleValue"></b><input type="range" min="60" max="300" step="10" value="${round(level*100)}"></label>
    <label><input type="checkbox" ${retrofit?'checked':''}> 내진·구조 보강 · 건물 내력 35% 증가</label>
-   <small>핵폭발 300%는 차르 봄바급(50 MT), 운석 300%는 대륙급(수천 MT) 충돌을 재현합니다.</small>
-   <small>동아시아 전역(${TOTAL_BLDG}동 · 선박 ${ships.length}척) · 해저 지진 시 쓰나미 자동 유발 · 화산 영구 유지</small>`;
+   <small>핵폭발 300%는 차르 봄바급(50 MT · 광역 EMP 대정전), 태풍 300%는 초강력 슈퍼태풍을 재현합니다.</small>
+   <small>동아시아 전역(${TOTAL_BLDG}동 · 선박 ${ships.length}척 · 여객기 ${planes.length}기 · 고속철 ${trains.length}편성)</small>`;
   const slider=p.querySelector('[type=range]');
   slider.oninput=()=>$('#scaleValue').textContent=setting(k,slider.value/100);
   slider.oninput();
@@ -1463,24 +1726,89 @@ function startCaldera(view,exit){
   $('dialog h2').textContent='동아시아 피해 분석';
   const rows=run?[{...run,...metrics(),crater:maxCraterDepth,active:true},...runs]:runs;
   const p=$('dialog p');
-  p.innerHTML=`<small>동아시아 28개 도시 ${TOTAL_BLDG}동 · 선박 ${ships.length}척 기준 (게임용 근사 물리 모델)</small>`;
+  p.innerHTML=`<small>동아시아 28개 도시 ${TOTAL_BLDG}동 · 선박 ${ships.length}척 · 여객기 ${planes.length}기 · 고속철 ${trains.length}편성 (게임용 근사 물리 모델)</small>`;
   for(const r of rows.slice(0,5)){
    const line=document.createElement('span');line.className='resultLine';
+   const extras=[
+    r.blackout?'정전 '+r.blackout+'개 도시':'',
+    r.planesDown?'항공기 추락 '+r.planesDown+'기':'',
+    r.trainsDerailed?'고속철 탈선 '+r.trainsDerailed+'편성':r.trainsHalted?'고속철 정지 '+r.trainsHalted+'편성':'',
+    r.wildfire?'산불 '+r.wildfire+'곳':'',
+    r.fallout?.length?'낙진·화산재 경보('+r.fallout.slice(0,4).join('·')+')':''
+   ].filter(Boolean).join(' · ');
    line.innerHTML=`<b>${modes[r.k][0]} ${setting(r.k,r.p)}${r.multi?' 외 '+r.multi+'회':''} · ${r.reinforced?'보강':'기본'}${r.active?' · 진행 중':''}</b>
    <i style="--p:${r.loss}%"></i>손실 ${r.loss}%　붕괴 ${r.lost}동　손상 ${r.hurt}동　침수 ${r.wet}동${r.sunk?'　침몰 '+r.sunk+'척':''}
-   <small>최초 지점 X ${r.x.toFixed(0)} / Z ${r.z.toFixed(0)}${r.crater>.1?' · 크레이터 깊이 '+round(r.crater*18)+'m':''}</small>`;
+   <small>최초 지점 ${nearestCityInfo(r.x,r.z).label} (X ${r.x.toFixed(0)} / Z ${r.z.toFixed(0)})${r.crater>.1?' · 크레이터 '+round(r.crater*18)+'m':''}${extras?'<br>'+extras:''}</small>`;
    p.append(line)
   }
-  if(!rows.length)p.append('한반도·일본·중국·대만 어디든 탭하면 시뮬레이션이 시작됩니다.');
+  if(!rows.length)p.append('한반도·일본·중국·대만 어디든 탭하거나 [시나리오]에서 프리셋을 선택해 시작하세요.');
   const row=$('dialog div');row.replaceChildren();
   const close=document.createElement('button');close.textContent='닫기';close.onclick=resume;row.append(close);
   const edit=document.createElement('button');edit.textContent='실험 조건';edit.onclick=setup;row.append(edit);
   dialog.showModal()
  }
- button('config').onclick=setup;button('report').onclick=results;
+
+ const SCENARIOS=[
+  {title:'백두산 VEI 7 천년 대분화',desc:'백두산 천지 초대형 칼데라 분화 + 동반 직하지진 + 편서풍 화산재 구름 동해·홋카이도 확산',
+   cam:{panX:52*S,panZ:-270*S,zoom:2.1,yaw:.36,pitch:.54},night:1,
+   acts:[[3,52*S,-270*S,2.5],[1,58*S,-262*S,1.5]]},
+  {title:'난카이·일본해구 Mw 9.2 해저 대지진',desc:'도쿄·오사카 앞바다 해구 단층 연쇄 대파열 + 태평양 연안 초대형 방사형 쓰나미 상륙',
+   cam:{panX:535*S,panZ:170*S,zoom:.75,yaw:.22,pitch:.68},night:0,
+   acts:[[1,520*S,215*S,2.3],[1,665*S,118*S,2.1]]},
+  {title:'카테고리 5 슈퍼태풍 대한해협·부산 상륙',desc:'초강력 태풍의 눈과 나선 강우대가 제주·대한해협을 거쳐 부산·울산·동해안으로 북상',
+   cam:{panX:72*S,panZ:185*S,zoom:.92,yaw:.18,pitch:.66},night:0,
+   acts:[[5,52*S,218*S,2.4]]},
+  {title:'동해 300m급 소행성 해양 대충돌',desc:'동해 한복판 초고속 소행성 충돌 · 한반도 동해안과 일본 서해안 동시 메가 쓰나미 강타',
+   cam:{panX:250*S,panZ:40*S,zoom:.68,yaw:.25,pitch:.70},night:0,
+   acts:[[0,260*S,40*S,2.2]]},
+  {title:'수도권 야간 열핵·EMP 대정전 (블랙아웃)',desc:'야간 서울 상공 고위력 열핵 기폭 · 광역 EMP 전력망 붕괴로 도시 불빛 즉시 암전 + 거대 버섯구름',
+   cam:{panX:0,panZ:0,zoom:2.2,yaw:.48,pitch:.52},night:2,
+   acts:[[4,0,0,2.2]]},
+  {title:'환태평양 불의 고리 복합 대재앙',desc:'후지산·백두산 동시 분화 + 동해 해저지진 쓰나미 + 동중국해 슈퍼태풍 상하이 북상',
+   cam:{panX:190*S,panZ:95*S,zoom:.34,yaw:.08,pitch:.86},night:1,
+   acts:[[3,562*S,128*S,2.2],[3,52*S,-270*S,2.1],[1,275*S,50*S,2.0],[5,-225*S,430*S,2.2]]}
+ ];
+
+ function openScenarios(){
+  paused=true;touches.clear();audio?.suspend().catch(()=>{});
+  $('dialog h2').textContent='동아시아 재난 시나리오';
+  const p=$('dialog p');
+  p.innerHTML='<small>실제 지형·해구·화산대와 기상 경로를 바탕으로 구성된 즉시 실행 프리셋입니다.</small><span class="scenList"></span>';
+  const list=p.querySelector('.scenList');
+  for(const sc of SCENARIOS){
+   const b=document.createElement('button');b.className='scenBtn';
+   b.innerHTML=`<b>${sc.title}</b><small>${sc.desc}</small>`;
+   b.onclick=()=>{
+    report();reset();
+    lightMode=sc.night;lighting();
+    endCinematic();
+    Object.assign({},{});
+    panX=sc.cam.panX;panZ=sc.cam.panZ;zoom=sc.cam.zoom;yaw=sc.cam.yaw;pitch=sc.cam.pitch;
+    resume();
+    const prevLv=level;
+    for(const [mk,mx,mz,mp] of sc.acts){select(mk);level=mp;trigger(mx,mz,false)}
+    level=prevLv;select(sc.acts[0][0]);
+    pose();
+    notify('시나리오 시작 · '+sc.title,3.5);
+   };
+   list.append(b);
+  }
+  const row=$('dialog div');row.replaceChildren();
+  const close=document.createElement('button');close.textContent='닫기';close.className='primary';close.onclick=resume;row.append(close);
+  if(!dialog.open)dialog.showModal();
+ }
+
+ button('config').onclick=setup;button('report').onclick=results;button('scenario').onclick=openScenarios;
  button('overlay').onclick=()=>{
   overlay=!overlay;button('overlay').setAttribute('aria-pressed',String(overlay));
-  notify(overlay?'피해 지도: 빨강 붕괴 · 주황 손상/화재 · 파랑 침수 · 녹색 정상':'일반 시점')
+  notify(overlay?'피해 지도: 빨강 붕괴 · 주황 손상/화재 · 파랑 침수 · 보라 정전 · 녹색 정상':'일반 시점')
+ };
+ button('heli').onclick=()=>{
+  heliMode=!heliMode;button('heli').setAttribute('aria-pressed',String(heliMode));
+  if(heliMode){endCinematic();camTween=null;heliAngle=yaw}
+  root.classList.toggle('heli',heliMode);
+  pose();
+  notify(heliMode?'LIVE 재난 방송 헬기 중계 ON · 최신 재난 현장을 선회 촬영합니다':'헬기 중계 OFF · 자유 시점 복귀')
  };
  button('labels').onclick=()=>{
   labelsOn=!labelsOn;button('labels').setAttribute('aria-pressed',String(labelsOn));
@@ -1494,12 +1822,12 @@ function startCaldera(view,exit){
  button('cine').onclick=()=>{
   cineEnabled=!cineEnabled;button('cine').setAttribute('aria-pressed',String(cineEnabled));
   if(!cineEnabled)endCinematic();
-  notify(cineEnabled?'우주 시점 ON · 운석 낙하 시 우주 궤도부터 추적':'우주 시점 OFF · 자유 시점 즉시 낙하')
+  notify(cineEnabled?'우주 시점 ON · 운석 및 ICBM 핵탄두 대기권 재진입 궤도 추적':'우주 시점 OFF · 자유 시점 즉시 발생')
  };
 
  function endCinematic(){
   activeCine=null;root.classList.remove('cine');
-  skyMat.uniforms.space.value=0;camera.fov=38;camera.updateProjectionMatrix();
+  skyMat.uniforms.space.value=0;camera.fov=heliMode?31:38;camera.updateProjectionMatrix();
  }
 
  function drawSeismo(){
@@ -1518,12 +1846,28 @@ function startCaldera(view,exit){
   const m=metrics(),label=m.lost+'동 붕괴 · '+m.hurt+'동 손상';
   if(label!==shown){$('.readout strong').textContent=label;shown=label}
   $('.readout i').style.setProperty('--p',m.loss+'%');
-  const status=`구조 손실 ${m.loss}%　침수 ${m.wet}동${m.fire?'　화재 '+m.fire:''}`;
+  const status=`구조 손실 ${m.loss}%　침수 ${m.wet}동${m.fire?'　화재 '+m.fire:''}${m.blackout?'　정전 '+m.blackout+'곳':''}`;
   if($('.sub').textContent!==status)$('.sub').textContent=status;
   const phys=`${lastEnergyText} · 크레이터 ${round(maxCraterDepth*18)}m · 침몰 ${m.sunk}척${volcanoes.length?' · 활화산 '+volcanoes.length:''}`;
   if($('.phys').textContent!==phys)$('.phys').textContent=phys;
   const top=events.length?'진행 '+events.length+' / 6':volcanoes.length?'활화산 '+volcanoes.length+'개':'대기';
   if($('.phase').textContent!==top)$('.phase').textContent=top;
+  if(heliMode){
+   const focusEv=events[events.length-1]||volcanoes[volcanoes.length-1];
+   const camInfo=nearestCityInfo(panX,panZ);
+   const evInfo=focusEv?nearestCityInfo(focusEv.x,focusEv.z):camInfo;
+   const locTxt=`${camInfo.label} 상공 헬기 1호기 · 손실 ${m.loss}%`;
+   if(heliLocEl.textContent!==locTxt)heliLocEl.textContent=locTxt;
+   const newsParts=[];
+   if(events.length)newsParts.push(`${evInfo.label} ${lastEnergyText} 발생`);
+   if(m.lost||m.hurt)newsParts.push(`건물 붕괴 ${m.lost}동·손상 ${m.hurt}동`);
+   if(m.blackout)newsParts.push(`대규모 정전 ${m.blackout}개 도시 암전`);
+   if(m.wet)newsParts.push(`해안·저지대 침수 ${m.wet}동`);
+   if(m.trainsHalted||m.planesDown)newsParts.push(`고속철 정지/탈선 ${m.trainsHalted}편성 · 항공기 사고 ${m.planesDown}기`);
+   if(m.fallout.length)newsParts.push(`편서풍 화산재·낙진 경보: ${m.fallout.slice(0,4).join(', ')}`);
+   const newsTxt=newsParts.length?newsParts.join('  |  '):'동아시아 28개 도시·해역 실시간 항공 정찰 중 · 지도를 탭해 재난을 발생시키세요';
+   if(heliNewsEl.textContent!==newsTxt)heliNewsEl.textContent=newsTxt;
+  }
   drawSeismo();
  }
 
@@ -1566,7 +1910,7 @@ function startCaldera(view,exit){
     const x=F_MIN+i*F_CELL,z=F_MIN+j*F_CELL;
     if(hypot(x-cx,z-cz)<R*1.5){
      const h=terrainAt(x,z);
-     if(h<0)waterDepth[j*FN+i]=max(waterDepth[j*FN+i],min(7,-h+.4));
+     if(h<0){waterDepth[j*FN+i]=max(waterDepth[j*FN+i],min(7,-h+.4));waterMud[j*FN+i]=max(waterMud[j*FN+i],.75)}
     }
    }
    wet=true;
@@ -1617,7 +1961,7 @@ function startCaldera(view,exit){
  }
 
  // ==========================================================================
- // 9. MULTI-SEA TSUNAMI KINEMATICS & CONTINUOUS 3D FLOOD
+ // 9. MULTI-SEA TSUNAMI, SUPER TYPHOON STORM SURGE & MUDDY 3D FLOOD
  // ==========================================================================
  let hydroTime=0,wet=false;
  const fCell=(x,z)=>clamp(round((z-F_MIN)/F_CELL),0,FN-1)*FN+clamp(round((x-F_MIN)/F_CELL),0,FN-1);
@@ -1634,8 +1978,10 @@ function startCaldera(view,exit){
  function flood(dt){
   hydroTime+=dt;if(hydroTime<.05)return;hydroTime=0;
   const fronts=events.filter(e=>e.k===2);
-  if(!wet&&!fronts.length){floodMesh.visible=false;return}
+  const typhoons=events.filter(e=>e.k===5);
+  if(!wet&&!fronts.length&&!typhoons.length){floodMesh.visible=false;return}
   nextDepth.set(waterDepth);
+  nextMud.set(waterMud);
   const tGrid=new Float32Array(FN*FN);
   for(let j=0;j<FN;j++){
    const z=F_MIN+j*F_CELL;
@@ -1644,14 +1990,19 @@ function startCaldera(view,exit){
   function flow(i,j){
    const diff=waterDepth[i]+tGrid[i]-waterDepth[j]-tGrid[j];
    const q=clamp(diff*.24,-waterDepth[j]*.24,waterDepth[i]*.24)*min(permeability[i],permeability[j]);
-   nextDepth[i]-=q;nextDepth[j]+=q
+   nextDepth[i]-=q;nextDepth[j]+=q;
+   if(abs(q)>.008){
+    // Flowing across urban/inland soil churns silt & mud into the floodwater!
+    if(q>0)nextMud[j]=clamp(max(nextMud[j],nextMud[i]+.16),0,1);
+    else nextMud[i]=clamp(max(nextMud[i],nextMud[j]+.16),0,1);
+   }
   }
   wet=false;
   for(let j=0;j<FN;j++){
    const z=F_MIN+j*F_CELL;
    for(let i=0;i<FN;i++){
     const idx=j*FN+i,x=F_MIN+i*F_CELL;
-    // Inject water only on a shoreline facing the incoming wave.
+    // Inject water only on a shoreline facing the incoming tsunami or typhoon storm surge.
     // Inland cells can receive it only through neighbour-to-neighbour flow.
     if(tGrid[idx]>=-.25&&tGrid[idx]<9){
      for(const e of fronts){
@@ -1660,7 +2011,17 @@ function startCaldera(view,exit){
       const back=min(1,F_CELL/r);
       if(!openSea(x+(e.x-x)*back,z+(e.z-z)*back))continue;
       const surge=e.p*5.6*max(0,1-r/1850)*permeability[idx]*clamp(1.35-max(0,tGrid[idx]-1)*.09,0,1.35);
-      nextDepth[idx]=max(nextDepth[idx],surge);
+      if(surge>nextDepth[idx]){nextDepth[idx]=surge;nextMud[idx]=max(nextMud[idx],.24)}
+     }
+     for(const ty of typhoons){
+      const r=hypot(x-ty.x,z-ty.z);
+      if(r<ty.eyeR*.85||r>ty.outerR*1.05||tGrid[idx]>5.5)continue;
+      // Check if adjacent cell toward typhoon/sea is open ocean (coastal storm surge!)
+      const ang=atan2(z-ty.z,x-ty.x),wx=-sin(ang),wz=cos(ang);
+      if(!openSea(x-wx*F_CELL,z-wz*F_CELL)&&!openSea(x+(ty.x-x)*min(1,F_CELL/(r||1)),z+(ty.z-z)*min(1,F_CELL/(r||1))))continue;
+      const wallF=clamp(1-abs(r-ty.eyeR*1.7)/(ty.outerR*.85),0,1);
+      const surge=ty.p*3.6*wallF*permeability[idx]*clamp(1.2-max(0,tGrid[idx]-.8)*.16,0,1.2);
+      if(surge>nextDepth[idx]){nextDepth[idx]=surge;nextMud[idx]=max(nextMud[idx],.38)}
      }
     }
     if(i<FN-1)flow(idx,idx+1);
@@ -1671,21 +2032,26 @@ function startCaldera(view,exit){
    const isLand=tGrid[i]>=-.25;
    const wasDry=waterDepth[i]<=.12;
    waterDepth[i]=isLand?max(0,nextDepth[i]*.97-.006):0;
+   waterMud[i]=waterDepth[i]>.02?clamp(nextMud[i]+(tGrid[i]>1.2?.025:0),0,1):0;
    if(wasDry&&waterDepth[i]>.12)closeRoads(F_MIN+(i%FN)*F_CELL,F_MIN+floor(i/FN)*F_CELL,F_CELL*.8);
    if(waterDepth[i]>.02)wet=true;
    fPos.setY(i,tGrid[i]+waterDepth[i]+.14);
    fDepthAttr.array[i]=waterDepth[i];
+   fMudAttr.array[i]=waterMud[i];
   }
-  fPos.needsUpdate=true;fDepthAttr.needsUpdate=true;
+  fPos.needsUpdate=true;fDepthAttr.needsUpdate=true;fMudAttr.needsUpdate=true;
   floodMesh.visible=wet;
   for(const b of buildings)if(waterDepth[fCell(b.x0,b.z0)]>.12){
    b.wet=true;
    if(b.fire>0){b.fire=0;burst(b.x,terrainAt(b.x,b.z)+4,b.z,4,0xe8f6ff,true)}
   }
+  for(const g of forestGroves)if(g.fire>0&&waterDepth[fCell(g.x,g.z)]>.1){
+   g.fire=0;burst(g.x,g.y+3,g.z,4,0xe8f6ff,true);
+  }
  }
 
  // ==========================================================================
- // 10. AUDIO, RESET, DAMAGE, SHIP PHYSICS & TRIGGERS
+ // 10. SPEED-OF-SOUND DELAYED SHOCK AUDIO, SIRENS, RESET, DAMAGE & TRIGGERS
  // ==========================================================================
  function notify(message,seconds=2.8){$('output').textContent=message;noticeUntil=t+seconds}
  function award(n){
@@ -1711,25 +2077,78 @@ function startCaldera(view,exit){
    osc.connect(og).connect(audio.destination);osc.start(now);osc.stop(now+d*.85);
   }
  }
+ // Procedural civil defense / earthquake-tsunami warning siren & typhoon/surf roar (0 KB assets!)
+ function playSiren(kind){
+  if(muted||!hub.sound()||!audio)return;
+  const now=audio.currentTime;
+  if(kind==='nuke'||kind==='meteor'){
+   // Eerie distant civil-defense air-raid wailing horn
+   const o1=audio.createOscillator(),o2=audio.createOscillator(),lp=audio.createBiquadFilter(),g=audio.createGain();
+   o1.type='sawtooth';o2.type='triangle';
+   lp.type='lowpass';lp.frequency.setValueAtTime(920,now);
+   for(let w=0;w<2;w++){
+    const t0=now+w*1.35;
+    o1.frequency.setValueAtTime(340,t0);o1.frequency.linearRampToValueAtTime(590,t0+.68);o1.frequency.linearRampToValueAtTime(360,t0+1.32);
+    o2.frequency.setValueAtTime(344,t0);o2.frequency.linearRampToValueAtTime(597,t0+.68);o2.frequency.linearRampToValueAtTime(364,t0+1.32);
+   }
+   g.gain.setValueAtTime(.001,now);g.gain.linearRampToValueAtTime(.085,now+.18);g.gain.setValueAtTime(.075,now+2.1);g.gain.exponentialRampToValueAtTime(.001,now+2.75);
+   o1.connect(lp);o2.connect(lp);lp.connect(g).connect(audio.destination);
+   o1.start(now);o2.start(now);o1.stop(now+2.78);o2.stop(now+2.78);
+  }else if(kind==='eew'){
+   // Urgent Earthquake / Tsunami Early Warning dual-chime alert
+   for(let c=0;c<3;c++){
+    const t0=now+c*.34,o=audio.createOscillator(),g=audio.createGain();
+    o.type='sine';o.frequency.setValueAtTime(c%2?880:698.46,t0);o.frequency.setValueAtTime(c%2?1046.5:880,t0+.14);
+    g.gain.setValueAtTime(.001,t0);g.gain.linearRampToValueAtTime(.09,t0+.02);g.gain.exponentialRampToValueAtTime(.001,t0+.31);
+    o.connect(g).connect(audio.destination);o.start(t0);o.stop(t0+.32);
+   }
+  }else if(kind==='gale'){
+   // Howling typhoon wind & crashing surf bandpass sweep
+   ensureNoise();
+   const src=audio.createBufferSource(),bp=audio.createBiquadFilter(),g=audio.createGain();
+   src.buffer=noise;src.loop=true;
+   bp.type='bandpass';bp.Q.setValueAtTime(2.4,now);
+   bp.frequency.setValueAtTime(280,now);bp.frequency.linearRampToValueAtTime(620,now+1.8);bp.frequency.linearRampToValueAtTime(310,now+3.8);
+   g.gain.setValueAtTime(.001,now);g.gain.linearRampToValueAtTime(.22,now+.4);g.gain.exponentialRampToValueAtTime(.001,now+4.0);
+   src.connect(bp).connect(g).connect(audio.destination);src.start(now);src.stop(now+4.05);
+  }
+ }
+ // Speed-of-sound acoustic shockwave delay: distant blasts flash immediately, then BOOM when the Mach wave reaches the camera!
+ function scheduleBoom(x,y,z,freq,dur,vol,subF,jolt=1.0){
+  const dist=hypot(camera.position.x-x,camera.position.y-y,camera.position.z-z);
+  if(dist<210||activeCine){
+   rumble(freq,dur,vol,subF);
+   shake=max(shake,jolt);
+  }else{
+   const delay=clamp((dist-180)/460,.14,2.35);
+   rumble(420,.45,vol*.18,24); // subtle immediate seismic ground-wave rumble
+   delayedBooms.push({at:t+delay,freq,dur,vol:vol*clamp(1.25-dist/3800,.42,1),subF,jolt:jolt*.85});
+  }
+ }
 
  function reset(){
   endCinematic();camTween=null;
-  for(const list of [particles,ejecta,events,cracks,craters,lava,volcanoes])list.length=0;
+  for(const list of [particles,ejecta,events,cracks,craters,lava,volcanoes,dustSurges,falloutPlumes,delayedBooms])list.length=0;
+  falloutCities.clear();
   curY.set(baseY);
   for(let i=0;i<VCOUNT;i++)tPos.setY(i,baseY[i]);
   tPos.needsUpdate=true;terrainGeo.computeVertexNormals();
   resetGroundMaps();refreshOceanDepthMap();
   renderer.shadowMap.needsUpdate=true;
   report();
-  simSeed=98161;carry=0;wet=false;waterDepth.fill(0);hydroTime=0;floodMesh.visible=false;
+  simSeed=98161;fxSeed=44117;carry=0;fireSpreadAcc=0;
+  wet=false;waterDepth.fill(0);waterMud.fill(0);hydroTime=0;floodMesh.visible=false;
   destroyed=used=shake=t=noticeUntil=ashHaze=skyFlash=maxCraterDepth=0;
   lastEnergyText='대기';seismoBuf.fill(0);
   for(const b of buildings)Object.assign(b,{x:b.x0,z:b.z0,hp:1,wet:false,fall:-1,sway:0,dx:0,dz:0,fire:0,vaporized:false,exploded:false});
+  for(const g of forestGroves)Object.assign(g,{fire:0,burned:false,gen:0});
   for(const sp of bridgeSpans)Object.assign(sp,{hp:1,fall:-1});
   closedAt.fill(Infinity);
   for(const c of cars)Object.assign(c,{seg:c.seg0,dir:c.dir0,u:c.u0,ang:c.ang0,stopped:false,x:c.x0,z:c.z0,drift:0,y:terrainAt(c.x0,c.z0)+.4});
   for(const sh of ships)Object.assign(sh,{x:sh.x0,z:sh.z0,y:0,dx:sh.dx0,dz:sh.dz0,vx:0,vy:0,vz:0,roll:0,pitch:0,hp:1,sunk:false,sink:0,fire:0});
-  notify('동아시아 전역 자유 이동·확대 · 한반도·일본·중국·바다 어디든 탭해 재난 발생',5)
+  for(const pl of planes)Object.assign(pl,{u:pl.u0,x:pl.x0,z:pl.z0,y:pl.alt,dx:pl.dx0,dz:pl.dz0,ang:pl.ang0,vy:0,bank:0,crashed:false,downed:false,diverted:false});
+  for(const tr of trains)Object.assign(tr,{seg:tr.seg0,u:tr.u0,dir:tr.dir0,x:tr.x0,z:tr.z0,ang:tr.ang0,stopped:false,derailed:false});
+  notify('동아시아 전역 자유 이동·확대 · 6종 재난 및 [시나리오]·[헬기 중계]를 지원합니다',5)
  }
 
  function burst(x,y,z,n,color,smoke=false,speedScale=1){
@@ -1758,6 +2177,11 @@ function startCaldera(view,exit){
   }
  }
 
+ function spawnDustSurge(x,z,h){
+  if(dustSurges.length>=140)dustSurges.shift();
+  dustSurges.push({x,z,r0:3.5,rMax:11+min(24,h*.65),age:0,life:1.9+min(1.1,h*.03)});
+ }
+
  function damage(b,amount,dx,dz,resistance=1,ignite=0,vaporize=false){
   if(b.fall>=0)return;
   const capacity=resistance*(.84+.06*b.style+.014*b.h+(b.landmark?.35:0)-(b.tank?.26:0));
@@ -1767,18 +2191,19 @@ function startCaldera(view,exit){
   if(b.hp>0)return;
   b.hp=0;b.fall=0;destroyed++;closeRoads(b.x,b.z,26);
   if(vaporize)b.vaporized=true;
+  else if(b.h>=7)spawnDustSurge(b.x,b.z,b.h);
   const length=hypot(dx,dz)||1;b.dx=dx/length;b.dz=dz/length;
   const gy=terrainAt(b.x,b.z);
   burst(b.x,gy+2.5,b.z,vaporize?7:4,vaporize?0xff9438:0xc6b5a2,true,vaporize?1.45:1);
   if(b.tank&&!b.exploded){
    b.exploded=true;shake=max(shake,.78);
    burst(b.x,gy+4,b.z,28,0xff8224,false,1.5);burst(b.x,gy+5,b.z,16,0x2a2525,true,1.3);
-   rumble(1800,1.6,.82,56);
-   for(const nb of buildings){
-    if(nb===b||nb.fall>=0)continue;
+   scheduleBoom(b.x,gy+4,b.z,1800,1.6,.82,56,.78);
+   forNearBuildings(b.x,b.z,25,nb=>{
+    if(nb===b||nb.fall>=0)return;
     const nd=hypot(nb.x-b.x,nb.z-b.z);
     if(nd<24)damage(nb,1.8/(1+nd*.12),nb.x-b.x,nb.z-b.z,resistance,4.2,false);
-   }
+   });
   }
   if(destroyed===TOTAL_BLDG){award(3);hub.buzz(45);notify('동아시아 전역 초토화 완료 · 복구를 누르면 초기화돼요',4)}
  }
@@ -1790,14 +2215,22 @@ function startCaldera(view,exit){
   const p=level,resistance=retrofit?1.35:1;
   if(!run){since=t;run={x,z,k,p,reinforced:retrofit,multi:0}}else run.multi++;
   const phase=noise2(77+x*.08,87+z*.08)*TAU;
-  const useCine=k===0&&fromUser&&cineEnabled&&!activeCine;
-  const entryT=k===4?.95:(useCine?3.15:.82);
+  const useCine=(k===0||k===4)&&fromUser&&cineEnabled&&!activeCine;
+  const entryT=k===4?(useCine?2.55:.95):k===0?(useCine?3.15:.82):0;
+  let tx=x,tz=z,tvx=0,tvz=0;
+  if(k===5){
+   // Super Typhoon track: starts slightly upwind if tapped on a target so eyewall sweeps right over it, curving NNW -> NNE!
+   const aimAng=z>140*S?-1.82:x<-120*S?-.95:-1.22;
+   tvx=cos(aimAng)*36;tvz=sin(aimAng)*36;
+   if(!isSea){tx=x-tvx*1.15;tz=z-tvz*1.15}
+  }
   const e={
-   k,x,z,p,resistance,phase,a:0,entryT,
-   duration:[entryT+5.4,4.8,6.8,6.8,entryT+6.2][k],
+   k,x:tx,z:tz,targetX:x,targetZ:z,p,resistance,phase,a:0,entryT,
+   duration:[entryT+5.4,4.8,6.8,6.8,entryT+6.2,8.6][k],
    hit:new Set(),
    craterR:0,aftershock:false,faultStep:0,volStep:0,radial:k===2,isOceanImpact:isSea,isSeaquake:k===1&&isSea,
-   doubleFlashed:false
+   doubleFlashed:false,
+   vx:tvx,vz:tvz,eyeR:18+6*sqrt(p),outerR:138*pow(p,.72),firestorm:0
   };
   events.push(e);used|=1<<k;
   lastEnergyText=modes[k][0]+' '+setting(k,p);
@@ -1805,11 +2238,24 @@ function startCaldera(view,exit){
   if((used&15)===15)award(0);
   if(events.length>=3)award(1);
   try{if(hub.sound()&&!muted){audio??=new AudioContext();audio.resume().catch(()=>{})}}catch{}
-  rumble([4800,220,1500,580,5200][k],k===0?(useCine?2.8:1.1):3.8,.58,k===1?42:k===3?48:k===4?28:0);
+  if(k===5){
+   playSiren('gale');rumble(620,3.8,.42,32);
+  }else{
+   rumble([4800,220,1500,580,5200][k],k===0?(useCine?2.8:1.1):3.8,.52,k===1?42:k===3?48:k===4?28:0);
+   if(fromUser){
+    if(k===0||k===4)playSiren('nuke');
+    else if(k===1||k===2)playSiren('eew');
+   }
+  }
 
-  if(useCine){activeCine={e};camTween=null;root.classList.add('cine')}
+  if(useCine){
+   activeCine={e};camTween=null;root.classList.add('cine');
+   cineHudTitle.textContent=k===4?'ICBM MIRV REENTRY TRACKING':'ORBITAL ENTRY TRACKING';
+  }
 
   if(k===1){
+   // Severe inland earthquakes damage regional substations & cause localized grid blackouts!
+   if(!isSea&&p>=.85)blackoutZone(x,z,135*pow(p,.75),t,false);
    e.faults=[];
    for(let j=0;j<3;j++){
     let u=x,v=z;const segs=[];
@@ -1839,14 +2285,33 @@ function startCaldera(view,exit){
  }
 
  // ==========================================================================
- // 11. PHYSICS STEP (METEOR, SEAQUAKE, TSUNAMI, PERSISTENT VOLCANO, NUKE)
+ // 11. PHYSICS STEP (METEOR, SEAQUAKE, TSUNAMI, VOLCANO, NUKE, SUPER TYPHOON, AIR & RAIL)
  // ==========================================================================
+ function igniteForests(cx,cz,rad,dur){
+  for(const g of forestGroves){
+   if(hypot(g.x-cx,g.z-cz)<rad&&waterDepth[fCell(g.x,g.z)]<.08){
+    g.fire=max(g.fire,dur);g.gen=0;
+   }
+  }
+ }
+
  function step(dt){
   t+=dt;
   shake*=exp(-dt*3.5);
   skyFlash=max(0,skyFlash-dt*2.2);
   ashHaze=max(0,ashHaze-dt*.032);
   coolGroundEmissive(dt);
+  if(pwrFlickering)syncPowerMap(t);
+
+  // Trigger speed-of-sound delayed shockwave booms when acoustic front reaches camera!
+  for(let i=delayedBooms.length-1;i>=0;i--){
+   const bm=delayedBooms[i];
+   if(t>=bm.at){
+    rumble(bm.freq,bm.dur,bm.vol,bm.subF);
+    shake=max(shake,bm.jolt);
+    delayedBooms.splice(i,1);
+   }
+  }
 
   seismoBuf.copyWithin(0,1);
   const quakeEnergy=events.some(e=>e.k===1)?1:0;
@@ -1866,12 +2331,13 @@ function startCaldera(view,exit){
     e.isOceanImpact=openSea(x,z,preH);
     const {R}=excavateCrater(x,z,p,false);
     e.craterR=R;closeRoads(x,z,R+24);
-    shake=max(shake,2.4*pow(p,.65));
+    if(!e.isOceanImpact)blackoutZone(x,z,148*pow(p,.82),t,false);
     skyMat.uniforms.flashCol.value.setHex(0xffe8be);
     skyFlash=min(1.8,1.25*p);
     ashHaze=min(.86,ashHaze+.42*p);
-    hub.buzz(55);rumble(4200,3.8,1.0,32);
+    hub.buzz(55);
     const gy=max(0,terrainAt(x,z));
+    scheduleBoom(x,gy,z,4200,3.8,1.0,32,2.4*pow(p,.65));
 
     const ejN=clamp(round(18*p),12,36);
     for(let n=0;n<ejN;n++){
@@ -1887,6 +2353,9 @@ function startCaldera(view,exit){
      const d=hypot(b.x-x,b.z-z);
      if(d<thermalR&&!b.wet)b.fire=max(b.fire,4.2*(1-d/thermalR));
     }
+    if(!e.isOceanImpact)igniteForests(x,z,thermalR*1.12,5.0);
+    for(const pl of planes)if(!pl.crashed&&!pl.downed&&hypot(pl.x-x,pl.z-z)<195*pow(p,.82)){pl.crashed=true;pl.vy=-12}
+    for(const tr of trains)if(!tr.derailed&&hypot(tr.x-x,tr.z-z)<125*p){tr.derailed=true;tr.stopped=true}
     for(const sh of ships){
      const d=hypot(sh.x-x,sh.z-z);
      if(d<175*pow(p,.82)){
@@ -1912,19 +2381,25 @@ function startCaldera(view,exit){
     for(const sp of bridgeSpans)if(sp.fall<0&&hypot(sp.x-x,sp.z-z)<90*p)sp.fall=0;
    }
 
-   // ---- MODE 4: THERMONUCLEAR DETONATION (DOUBLE FLASH, FIREBALL, WILSON CLOUD, MUSHROOM, FALLOUT) ----
+   // ---- MODE 4: THERMONUCLEAR DETONATION (EMP BLACKOUT, DOUBLE FLASH, FIREBALL, FALLOUT PLUME) ----
    if(k===4&&a>=e.entryT&&!e.impacted){
     e.impacted=true;
     const preH=terrainAt(x,z);
     e.isOceanImpact=openSea(x,z,preH);
     const {R}=excavateCrater(x,z,p,true);
     e.craterR=R;closeRoads(x,z,R+24);
-    shake=max(shake,2.8*pow(p,.7));
+    // Wide-area Electromagnetic Pulse (EMP) instantly knocks out regional urban electrical grids!
+    blackoutZone(x,z,385*pow(p,.78),t,true);
     skyMat.uniforms.flashCol.value.setHex(0xe8f9ff);
     skyFlash=2.0; // Blinding 1st nuclear flash!
     ashHaze=min(.9,ashHaze+.52*p);
-    hub.buzz(65);rumble(5400,4.5,1.0,26);
+    hub.buzz(65);
     const gy=max(0,terrainAt(x,z));
+    scheduleBoom(x,gy,z,5400,4.5,1.0,26,2.8*pow(p,.7));
+
+    // Spawn westerly jet-stream radioactive fallout cloud drifting East-Northeast!
+    if(falloutPlumes.length>=10)falloutPlumes.shift();
+    falloutPlumes.push({x,z,vx:38,vz:-8.5,r0:46*pow(p,.55),age:0,life:10.5,isNuke:true,p,nextPaint:.8});
 
     // Massive instant nuclear thermal radiation ignition!
     const thermalR=195*pow(p,.85);
@@ -1933,6 +2408,10 @@ function startCaldera(view,exit){
      const d=hypot(b.x-x,b.z-z);
      if(d<thermalR&&!b.wet)b.fire=max(b.fire,4.5*(1-d/thermalR));
     }
+    if(!e.isOceanImpact)igniteForests(x,z,thermalR*1.18,5.6);
+    // EMP + supersonic blast wave downs aircraft & derails high-speed rail!
+    for(const pl of planes)if(!pl.crashed&&!pl.downed&&hypot(pl.x-x,pl.z-z)<340*pow(p,.78)){pl.crashed=true;pl.vy=-14}
+    for(const tr of trains)if(!tr.derailed&&hypot(tr.x-x,tr.z-z)<175*p){tr.derailed=true;tr.stopped=true}
     for(const sh of ships){
      const d=hypot(sh.x-x,sh.z-z);
      if(d<220*pow(p,.85)){
@@ -1945,7 +2424,7 @@ function startCaldera(view,exit){
      burst(x,18,z,62,0xf6ffff,true,2.0*sqrt(p));
      if(events.length<6){
       events.push({k:2,x,z,p:p*1.32,resistance,phase:0,a:0,entryT:0,duration:9.0,dx:0,dz:-1,hit:new Set(),radial:true});
-      notify(`해양 열핵 기폭 (${formatNuke(p)})! 방사형 핵 쓰나미 발생!`,3.2);
+      notify(`해양 열핵 기폭 (${formatNuke(p)})! 방사형 핵 쓰나미·광역 EMP 발생!`,3.2);
      }
     }else{
      burst(x,gy+6,z,110,0xffc852,false,2.0*sqrt(p));
@@ -1962,7 +2441,7 @@ function startCaldera(view,exit){
     e.doubleFlashed=true;
     skyMat.uniforms.flashCol.value.setHex(0xfff0c2);
     skyFlash=min(2.1,1.65*pow(p,.4));
-    rumble(3600,3.2,.85,22);
+    scheduleBoom(x,max(0,terrainAt(x,z))+25,z,3600,3.2,.85,22,1.2*pow(p,.5));
    }
 
    // ---- MODE 1: EARTHQUAKE & SEAQUAKE ----
@@ -1970,6 +2449,7 @@ function startCaldera(view,exit){
     const env=a<3.0?(1-a/3.2):(.48*exp(-(a-3.0)*2.2));
     shake=max(shake,.82*p*env);
     if(a>2.75&&!e.aftershock){e.aftershock=true;shake=max(shake,.58*p);rumble(280,1.6,.62,40)}
+    for(const tr of trains)if(!tr.derailed&&a<2.6&&hypot(tr.x-x,tr.z-z)<95*sqrt(p)){tr.derailed=true;tr.stopped=true}
     for(const segs of e.faults)for(const sg of segs){
      if(!sg.deformed&&t>=sg.start){
       sg.deformed=true;closeRoads(sg.x0,sg.z0,26);
@@ -1981,7 +2461,7 @@ function startCaldera(view,exit){
     }
    }
 
-   // ---- MODE 3: PERSISTENT ACTIVE VOLCANO ----
+   // ---- MODE 3: PERSISTENT ACTIVE VOLCANO + WESTERLY ASH PLUME ----
    if(k===3){
     const targetStep=min(6,floor(a*4)+1);
     if(targetStep>e.volStep){
@@ -1992,6 +2472,11 @@ function startCaldera(view,exit){
       e.volObj={x,z,R,H,p,resistance,phase:e.phase,age:0,lastLava:-1};
       volcanoes.push(e.volObj);
       if(volcanoes.length>6)volcanoes.shift();
+      blackoutZone(x,z,R*1.65,t,false);
+      igniteForests(x,z,R*2.15,5.4);
+      scheduleBoom(x,terrainAt(x,z)+20,z,1150,2.6,.72,44,.42*p);
+      if(falloutPlumes.length>=10)falloutPlumes.shift();
+      falloutPlumes.push({x,z,vx:34,vz:-7.2,r0:36*sqrt(p),age:0,life:10.5,isNuke:false,p,nextPaint:.9});
      }else if(e.volObj){e.volObj.R=R;e.volObj.H=H}
     }
     ashHaze=min(.84,ashHaze+dt*.08*p);
@@ -2014,8 +2499,61 @@ function startCaldera(view,exit){
     }
    }
 
-   // ---- BUILDING DAMAGE PHYSICS ----
-   for(const b of buildings){
+   // ---- MODE 5: CATEGORY-5 SUPER TYPHOON (CORIOLIS TRACK, EYEWALL GALE, STORM SURGE, FIRESTORM MUTATION) ----
+   if(k===5){
+    const turn=.105*dt;
+    const nvx=e.vx*cos(turn)-e.vz*sin(turn),nvz=e.vx*sin(turn)+e.vz*cos(turn);
+    e.vx=nvx;e.vz=nvz;
+    e.x=clamp(e.x+e.vx*dt,-PAN_LIM,PAN_LIM);
+    e.z=clamp(e.z+e.vz*dt,-PAN_LIM,PAN_LIM);
+    closeRoads(e.x,e.z,e.outerR*.68);
+    if(p>=.9&&floor(a*2.5)>(e.lastBo??-1)){
+     e.lastBo=floor(a*2.5);
+     blackoutZone(e.x,e.z,e.outerR*.52,t,false);
+    }
+    let fireFuel=0;
+    for(const l of lava)if(!l.cold&&hypot(l.x-e.x,l.z-e.z)<e.outerR*.65){fireFuel+=24;break}
+    for(const v of volcanoes)if(hypot(v.x-e.x,v.z-e.z)<e.outerR*.65){fireFuel+=24;break}
+    forNearBuildings(e.x,e.z,e.outerR,b=>{
+     const dx2=b.x-e.x,dz2=b.z-e.z,d2=hypot(dx2,dz2);
+     if(d2>=e.outerR)return;
+     if(b.fire>0&&d2<e.outerR*.6)fireFuel++;
+     if(b.fall>=0)return;
+     // Calm inside the eye, ferocious rotational eyewall gale outside eyeR!
+     if(d2<e.eyeR*.72){b.sway=max(b.sway,.03*p);return}
+     const wallF=sin(PI*clamp((d2-e.eyeR*.55)/(e.outerR-e.eyeR*.55),0,1));
+     const wx=dz2/(d2||1),wz=-dx2/(d2||1); // Northern Hemisphere CCW tangential wind
+     b.sway=max(b.sway,.25*p*wallF);
+     if(e.firestorm>.48&&d2<e.eyeR*2.3&&!b.wet){
+      b.fire=max(b.fire,3.4);
+     }else if(b.fire>0&&d2>e.eyeR*1.1){
+      b.fire=max(0,b.fire-dt*3.4);b.wet=true;
+     }
+     const wDmg=dt*1.12*pow(p,1.34)*pow(wallF,1.55)*(b.style>=2?1.26:.86);
+     if(wDmg>.003)damage(b,wDmg,wx,wz,resistance,e.firestorm>.55?3.5:0,false);
+    });
+    e.firestorm=fireFuel>=24?min(1,e.firestorm+dt*1.8):max(0,e.firestorm-dt*.75);
+    for(const g of forestGroves)if(g.fire>0&&e.firestorm<.4&&hypot(g.x-e.x,g.z-e.z)<e.outerR*.92)g.fire=max(0,g.fire-dt*3.5);
+    for(const sh of ships)if(!sh.sunk){
+     const d2=hypot(sh.x-e.x,sh.z-e.z);
+     if(d2>e.eyeR*.6&&d2<e.outerR*1.12){
+      const wallF=sin(PI*clamp((d2-e.eyeR*.5)/(e.outerR*1.12-e.eyeR*.5),0,1));
+      const wx=(sh.z-e.z)/(d2||1),wz=-(sh.x-e.x)/(d2||1);
+      sh.y=max(sh.y,5.2*p*wallF);
+      damageShip(sh,wx,wz,dt*1.75*p*wallF,false);
+     }
+    }
+    for(const c of cars){
+     const d2=hypot(c.x-e.x,c.z-e.z);
+     if(d2>e.eyeR*.8&&d2<e.outerR*.65&&p>=.95){
+      c.drift=max(c.drift,.9);c.dx=(c.z-e.z)/(d2||1);c.dz=-(c.x-e.x)/(d2||1);
+     }
+    }
+    for(const tr of trains)if(!tr.stopped&&hypot(tr.x-e.x,tr.z-e.z)<e.outerR*.78)tr.stopped=true;
+   }
+
+   // ---- BUILDING DAMAGE PHYSICS (MODES 0..4) ----
+   if(k!==5)for(const b of buildings){
     if(b.fall>=0||e.hit.has(b))continue;
     const dx=b.x-x,dz=b.z-z,d=hypot(dx,dz);
     if(k===0&&a>e.entryT){
@@ -2066,7 +2604,7 @@ function startCaldera(view,exit){
     }
    }
 
-   // ---- TSUNAMI INTERACTION WITH SHIPS, DEBRIS, CARS, BRIDGES & LAVA ----
+   // ---- TSUNAMI INTERACTION WITH SHIPS, DEBRIS, CARS, TRAINS, BRIDGES & LAVA ----
    if(k===2){
     for(const sh of ships){
      const f=waveDistance(e,sh.x,sh.z);
@@ -2087,6 +2625,7 @@ function startCaldera(view,exit){
      const f=waveDistance(e,c.x,c.z);
      if(f.d>0&&f.d<42){c.drift=max(c.drift,1.2);c.dx=f.dx;c.dz=f.dz}
     }
+    for(const tr of trains)if(!tr.derailed&&flooded(tr.x,tr.z)){tr.derailed=true;tr.stopped=true}
    }
   }
 
@@ -2101,6 +2640,28 @@ function startCaldera(view,exit){
    }
   }
 
+  // Westerly Jet-Stream Drifting Volcanic Ash & Nuclear Fallout Plumes!
+  for(let j=falloutPlumes.length-1;j>=0;j--){
+   const pl=falloutPlumes[j];
+   pl.age+=dt;
+   pl.x+=pl.vx*dt;pl.z+=pl.vz*dt;
+   const rad=pl.r0+pl.age*17;
+   if(pl.age>=pl.nextPaint){
+    pl.nextPaint+=1.15;
+    if(max(abs(pl.x),abs(pl.z))<HALF)paintAshDeposit(pl.x,pl.z,rad*.72,pl.isNuke,.042);
+    for(const [name,cx,cz,cr] of CITIES){
+     if(hypot(cx-pl.x,cz-pl.z)<rad+cr*.45)falloutCities.add(name);
+    }
+   }
+   if(pl.age>pl.life||max(abs(pl.x),abs(pl.z))>HALF+400)falloutPlumes.splice(j,1);
+  }
+
+  // Expanding street-level building collapse dust surges
+  for(let j=dustSurges.length-1;j>=0;j--){
+   dustSurges[j].age+=dt;
+   if(dustSurges[j].age>dustSurges[j].life)dustSurges.splice(j,1);
+  }
+
   // Secondary Ballistic Ejecta Bombardment!
   for(let j=ejecta.length-1;j>=0;j--){
    const ej=ejecta[j];
@@ -2112,11 +2673,12 @@ function startCaldera(view,exit){
     }else{
      burst(ej.x,gy+1.5,ej.z,12,0xff8624,false,1.1);
      burst(ej.x,gy+2,ej.z,6,0x4a3f3a,true,.9);
-     for(const b of buildings){
-      if(b.fall>=0)continue;
+     forNearBuildings(ej.x,ej.z,18*sqrt(ej.p),b=>{
+      if(b.fall>=0)return;
       const d=hypot(b.x-ej.x,b.z-ej.z);
       if(d<16*sqrt(ej.p))damage(b,1.6*ej.p/(1+d*.15),b.x-ej.x,b.z-ej.z,ej.resistance,4.2,false);
-     }
+     });
+     igniteForests(ej.x,ej.z,24,4.2);
     }
     for(const sh of ships){
      if(hypot(sh.x-ej.x,sh.z-ej.z)<24)damageShip(sh,0,0,1.5,true);
@@ -2143,25 +2705,61 @@ function startCaldera(view,exit){
 
   for(const cr of craters)cr.age+=dt;
 
+  // Wind-driven urban fire spread (prevailing westerly wind + deterministic spatial hash)
+  let doSpread=false;
+  fireSpreadAcc+=dt;
+  if(fireSpreadAcc>=.48){fireSpreadAcc=0;doSpread=events.length>0}
+  const tickId=floor(t*2);
+
   for(const b of buildings){
    b.sway=max(0,b.sway-dt*1.1);
    if(b.fire>0){
     if(closedAt[roadCell(b.x,b.z)]===Infinity)closeRoads(b.x,b.z,22);
     b.fire=max(0,b.fire-dt);
     if(b.fall<0){
-     damage(b,dt*.075,b.x,b.z,1,0,false);
+     damage(b,dt*.075,b.x,b.z,retrofit?1.35:1,0,false);
      if(rnd()<dt*2.0&&events.length)burst(b.x,terrainAt(b.x,b.z)+b.h*1.3,b.z,1,0x2a2726,true,.6);
+     if(doSpread&&b.fire>1.5){
+      forNearBuildings(b.x+5,b.z-1.5,15,nb=>{
+       if(nb===b||nb.fall>=0||nb.wet||nb.fire>0)return;
+       const dx2=nb.x-b.x,dz2=nb.z-b.z,nd=hypot(dx2,dz2);
+       if(nd<15.5&&(dx2*.96-dz2*.24)>-2&&((abs(round(nb.x0*11+nb.z0*7))+tickId)%6)===0){
+        nb.fire=2.4/(retrofit?1.25:1);
+       }
+      });
+     }
     }
    }
    if(b.fall>=0){
     if(b.fall<1){
      renderer.shadowMap.needsUpdate=true;
-     b.fall=min(1,b.fall+dt*(1.5-b.h*.02));
-     if(b.fall===1){burst(b.x+2.6*b.dx,terrainAt(b.x,b.z)+1.5,b.z+2.6*b.dz,4,0xafa293,true,.9);shake=max(.12,shake)}
+     b.fall=min(1,b.fall+dt*(b.cMode===2?1.75:(1.5-b.h*.02)));
+     if(b.fall===1){
+      spawnDustSurge(b.x,b.z,b.h);
+      if(events.length)burst(b.x+2.6*b.dx,terrainAt(b.x,b.z)+1.5,b.z+2.6*b.dz,4,0xafa293,true,.9);
+      shake=max(.12,shake);
+     }
     }
    }else{
     const flow=lava.find(l=>!l.cold&&l.age<5.5&&(l.x-b.x)**2+(l.z-b.z)**2<36);
     if(flow)damage(b,dt*flow.p*1.65,b.x-flow.x,b.z-flow.z,flow.resistance,3.8,false);
+   }
+  }
+
+  // Mountain & Foothill Wildfires (wind-driven spread + terrain char!)
+  for(let i=0;i<forestGroves.length;i++){
+   const g=forestGroves[i];
+   if(g.fire<=0)continue;
+   if(!g.burned){g.burned=true;paintScorchGround(g.x,g.z,19)}
+   const prevF=g.fire;
+   g.fire=max(0,g.fire-dt);
+   if(g.gen===0&&prevF>=3.2&&g.fire<3.2&&events.length){
+    for(let k2=0;k2<forestGroves.length;k2++){
+     const ng=forestGroves[k2];
+     if(ng.fire>0||ng.burned)continue;
+     const dx2=ng.x-g.x,dz2=ng.z-g.z;
+     if(dx2>-8&&dx2<56&&abs(dz2)<34){ng.fire=3.8;ng.gen=1;break}
+    }
    }
   }
 
@@ -2187,6 +2785,66 @@ function startCaldera(view,exit){
     c.ang=atan2(p2[1]-p1[1],p2[0]-p1[0]);
     const ty=terrainAt(c.x,c.z);
     if(ty<.5){c.stopped=true;c.y=ty+.35}else c.y=ty+.35;
+   }
+  }
+
+  // 12 High-Speed Rail Consists (KTX / Shinkansen / CRH) with Emergency Braking & Derailment!
+  for(const tr of trains){
+   if(tr.derailed||tr.stopped)continue;
+   const rc=closedAt[roadCell(tr.x,tr.z)];
+   if(rc!==Infinity){
+    if(t-rc<.4||flooded(tr.x,tr.z)||shake>.65)tr.derailed=true;
+    tr.stopped=true;continue;
+   }
+   const lookX=tr.x+cos(tr.ang)*tr.dir*36,lookZ=tr.z+sin(tr.ang)*tr.dir*36;
+   if(closedAt[roadCell(lookX,lookZ)]!==Infinity||terrainAt(lookX,lookZ)<.45){
+    tr.stopped=true;continue;
+   }
+   const a=tr.hw[tr.seg],b=tr.hw[tr.seg+1],segL=hypot(b[0]-a[0],b[1]-a[1])||1;
+   tr.u+=dt*tr.dir*(tr.spd/segL);
+   if(tr.u>1){if(tr.seg===tr.hw.length-2){tr.u=1;tr.dir=-1}else{tr.u=0;tr.seg++}}
+   if(tr.u<0){if(!tr.seg){tr.u=0;tr.dir=1}else{tr.u=1;tr.seg--}}
+   const p1=tr.hw[tr.seg],p2=tr.hw[tr.seg+1];
+   tr.x=p1[0]+(p2[0]-p1[0])*tr.u;tr.z=p1[1]+(p2[1]-p1[1])*tr.u;
+   tr.ang=atan2(p2[1]-p1[1],p2[0]-p1[0]);
+  }
+
+  // 18 Commercial Airliners (contrails, ash/typhoon emergency diversion, EMP/shockwave crash!)
+  for(const pl of planes){
+   if(pl.downed)continue;
+   if(pl.crashed){
+    pl.x+=pl.dx*pl.spd*.62*dt;pl.z+=pl.dz*pl.spd*.62*dt;
+    pl.vy-=34*dt;pl.y+=pl.vy*dt;pl.bank+=dt*5.2;
+    if(events.length&&rnd()<dt*8)burst(pl.x,pl.y,pl.z,1,0x282322,true,.55);
+    const gy=max(0,terrainAt(pl.x,pl.z));
+    if(pl.y<=gy+.6){
+     pl.downed=true;pl.y=gy+.6;closeRoads(pl.x,pl.z,22);
+     if(terrainAt(pl.x,pl.z)>0)paintScorchGround(pl.x,pl.z,14);
+     if(events.length)burst(pl.x,gy+2,pl.z,12,0xff7a22,false,1.05);
+    }
+    continue;
+   }
+   pl.bank*=exp(-dt*2.6);
+   pl.x+=pl.dx*pl.spd*dt;pl.z+=pl.dz*pl.spd*dt;
+   // Reverse cleanly at destination airport
+   const along=(pl.x-pl.ax)*pl.dx0+(pl.z-pl.az)*pl.dz0;
+   if(along>pl.len||along<0){
+    const clampA=clamp(along,0,pl.len);
+    pl.x=pl.ax+pl.dx0*clampA;pl.z=pl.az+pl.dz0*clampA;
+    pl.dx=-pl.dx;pl.dz=-pl.dz;pl.ang=atan2(pl.dz,pl.dx);pl.diverted=false;pl.bank=.55;
+   }
+   // Check active volcanic ash / fallout plumes & typhoons for diversion or engine failure
+   for(const fp of falloutPlumes){
+    const r=fp.r0+fp.age*17,d=hypot(pl.x-fp.x,pl.z-fp.z);
+    if(!fp.isNuke&&d<r*.42){pl.crashed=true;pl.vy=-8;break}
+    if(d<r*1.05&&!pl.diverted){pl.diverted=true;pl.dx=-pl.dx;pl.dz=-pl.dz;pl.ang=atan2(pl.dz,pl.dx);pl.bank=.72}
+   }
+   for(const ev of events){
+    if(ev.k===5){
+     const d=hypot(pl.x-ev.x,pl.z-ev.z);
+     if(d<ev.eyeR*1.9){pl.crashed=true;pl.vy=-10;break}
+     if(d<ev.outerR*1.12&&!pl.diverted){pl.diverted=true;pl.dx=-pl.dx;pl.dz=-pl.dz;pl.ang=atan2(pl.dz,pl.dx);pl.bank=.75}
+    }
    }
   }
 
@@ -2234,9 +2892,9 @@ function startCaldera(view,exit){
  }
 
  // ==========================================================================
- // 12. ORBITAL METEOR, NUCLEAR & VOLCANO RENDERING
+ // 12. ORBITAL METEOR, ICBM NUCLEAR, VOLCANO & SUPER TYPHOON RENDERING
  // ==========================================================================
- let domeIdx=0,ringIdx=0,fbIdx=0;
+ let domeIdx=0,ringIdx=0,fbIdx=0,tyIdx=0;
  function putDome(x,y,z,r,col,alpha){
   if(domeIdx>=shockDomes.length||alpha<=.01)return;
   const m=shockDomes[domeIdx++];
@@ -2258,8 +2916,13 @@ function startCaldera(view,exit){
  }
 
  const meteorDir=new T.Vector3(-.46,-.79,.40).normalize();
+ const nukeDir=new T.Vector3(-.18,-.96,.13).normalize();
  function meteorPos(e){
   const rem=max(0,e.entryT-e.a),gy=max(0,terrainAt(e.x,e.z));
+  if(e.k===4){
+   const dist=rem*365;
+   return {x:e.x-nukeDir.x*dist,y:gy+8-nukeDir.y*dist,z:e.z-nukeDir.z*dist,rem};
+  }
   const spd=e.entryT>2?270:280,dist=rem*spd;
   return {x:e.x-meteorDir.x*dist,y:gy+3-meteorDir.y*dist,z:e.z-meteorDir.z*dist,rem}
  }
@@ -2333,16 +2996,24 @@ function startCaldera(view,exit){
     }
    }
   }else if(k===4){
-   // ---- MODE 4: THERMONUCLEAR DETONATION VISUALS ----
+   // ---- MODE 4: THERMONUCLEAR DETONATION VISUALS (WITH ICBM MIRV REENTRY CONE!) ----
    if(a<e.entryT){
-    // Steep glowing ICBM hypersonic reentry warhead streak!
-    const rem=max(0,e.entryT-a),wy=gy+8+rem*360,wx=x+rem*65,wz=z-rem*45;
-    light(wx,wy,wz,2.4,12,2.4,0xffffff,.16,0,-.22);
-    glow(wx,wy,wz,34*sqrt(p),0xbef8ff);
-    radiate(wx,wy,wz,1200*p,0xd4f4ff);
-    for(let j=1;j<18;j++){
-     const tx=wx+j*4.8,ty=wy+j*22,tz=wz-j*3.2;
-     smoke(tx,ty,tz,(4+j*1.2)*sqrt(p),j<5?0xeefaff:0xaec6d4);
+    const mp=meteorPos(e),wx=mp.x,wy=mp.y,wz=mp.z;
+    const heat=clamp(1-wy/650,.22,1);
+    tankBatch(wx,wy,wz,2.4,9.5,2.4,0x2a323b,.18,0,-.13);
+    light(wx,wy-3.5,wz,2.1,7.5,2.1,0xffffff,.18,0,-.13);
+    if(!bowShockMesh.visible){
+     bowShockMesh.visible=true;
+     bowShockMesh.position.set(wx,wy,wz);
+     bowShockMesh.scale.setScalar(4.4);
+     bowShockMesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),nukeDir);
+     bowMat.uniforms.heat.value=heat*1.65;bowMat.uniforms.clock.value=t;
+    }
+    glow(wx,wy,wz,36*sqrt(p),0xbef8ff);
+    radiate(wx,wy,wz,1400*p,0xd4f4ff);
+    for(let j=1;j<20;j++){
+     const back=j*18,tx=wx-nukeDir.x*back,ty=wy-nukeDir.y*back,tz=wz-nukeDir.z*back;
+     smoke(tx,ty,tz,(4.5+j*1.25)*sqrt(p),j<6?0xeefaff:0xaec6d4);
     }
     putRing(x,max(.6,gy+.8),z,38*pow(p,.8),0x7eff6b,.75);
     putRing(x,max(.6,gy+.8),z,115*pow(p,.82),0xffdf6e,.38);
@@ -2360,14 +3031,14 @@ function startCaldera(view,exit){
      glow(x,fbY,z,fbR*1.95,u<.5?0xffffff:0xff9636);
     }
 
-    // 2. Wilson Condensation Dome & Supersonic Mach-Stem Shockwave (175 u/s!)
+    // 2. EMPExpanding Ring + Wilson Condensation Dome & Supersonic Mach-Stem Shockwave (175 u/s!)
+    if(u<.65)putRing(x,max(2,gy+18),z,u*620*pow(p,.5),0x7ce8ff,clamp(.85*(1-u/.65),0,.85));
     const shockR=u*175;
     if(shockR<320*p){
      putDome(x,gy-1,z,shockR,u<.6?0xf2fcff:0xffe4bc,clamp(.58*(1-shockR/(320*p)),0,.58));
      putRing(x,max(.8,gy+1.5),z,shockR,0xfff2d8,clamp(.88*(1-shockR/(320*p)),0,.88));
     }
     if(u>.18&&u<2.2){
-     // Crisp white Wilson atmospheric condensation dome flashing around the stem!
      const wR=(22+u*40)*pow(p,.56),wA=sin(PI*clamp((u-.18)/2.02,0,1))*.62;
      putDome(x,gy+14,z,wR,0xf2fbff,wA);
     }
@@ -2380,7 +3051,6 @@ function startCaldera(view,exit){
      for(let j=0;j<24;j++){const ang=j*TAU/24;smoke(x+cos(ang)*sr,5+u*3.5,z+sin(ang)*sr,(17+u*7)*pow(p,.45)*fade,0xe2f5fa)}
     }else{
      const stemH=min(165*pow(p,.52),18+u*48);
-     // Ground-level radioactive dust base surge ring
      if(u<5.4){
       const surgeR=22+u*30*pow(p,.56),sf=max(0,1-u/5.4);
       for(let j=0;j<26;j++){
@@ -2388,13 +3058,11 @@ function startCaldera(view,exit){
        smoke(sx,max(1.5,terrainAt(sx,sz)+4+u*2.2),sz,(14+u*8)*sf*pow(p,.45),u<.8?0xe0bc92:0x665b53);
       }
      }
-     // Incandescent suction stem
      for(let j=0;j<16;j++){
       const f=j/16,sy=gy+6+f*stemH;
       const col=u<1.8&&f>.35?0xe8863a:f<.25?0x766a62:0x524944;
       smoke(x+sin(j*2.1+u*1.6)*3,sy,z+cos(j*2.4+u)*3,(12+f*13)*pow(p,.45)*fade,col);
      }
-     // Crisp white stratospheric condensation skirt rings around upper stem!
      if(u>.55&&u<5.8){
       for(const [hf,rf] of [[.58,1.0],[.74,.78]]){
        const skirtY=gy+stemH*hf,skirtR=(18+min(26,u*7))*pow(p,.5)*rf;
@@ -2404,7 +3072,6 @@ function startCaldera(view,exit){
        }
       }
      }
-     // Colossal Rotating Toroidal Mushroom Cap with glowing orange underside & dark billowy crown!
      const capR=(22+min(58,u*19))*pow(p,.54);
      for(let j=0;j<28;j++){
       const ang=j*TAU/28+u*.18,ringF=j%2===0?1:.58;
@@ -2414,7 +3081,6 @@ function startCaldera(view,exit){
       smoke(cx2,cy2,cz2,(24+u*5)*pow(p,.48)*fade,capCol);
       if(u<3.2&&j%4===0)glow(cx2,cy2-5,cz2,(3.2-u)*14*pow(p,.45),0xff7a22);
      }
-     // Atmospheric EMP / Nuclear Lightning inside mushroom cloud!
      if(u>.4&&u<4.2&&sin(t*31+x)>.91){
       boltLight.position.set(x,gy+stemH*.8,z);boltLight.intensity=1200;
       for(let s=0;s<6;s++)light(x+sin(s*5+t*19)*16,gy+stemH*.5+s*10,z+cos(s*4+t*15)*16,.8,11,.8,0xc4f6ff,sin(s)*.5,0,cos(s)*.5);
@@ -2431,6 +3097,43 @@ function startCaldera(view,exit){
    if(a>.5&&a<4.4){
     const pr=(a-.5)*34*sqrt(p),pf=max(0,1-(a-.5)/3.9);
     for(let j=0;j<24;j++){const ang=j*TAU/24+a*.2,px=x+cos(ang)*pr,pz=z+sin(ang)*pr;smoke(px,terrainAt(px,pz)+5,pz,(14+pr*.22)*pf,0x5c4b44)}
+   }
+  }else if(k===5){
+   // ---- MODE 5: 3D SUPER TYPHOON (SPIRAL CLOUD DECK, CLEAR EYE, TOWERING EYEWALL, RAINBANDS & FIRESTORM!) ----
+   const env=min(1,a*1.8)*clamp((e.duration-a)*.85,0,1);
+   if(tyIdx<typhoonVortices.length){
+    const tv=typhoonVortices[tyIdx++];
+    tv.visible=true;tv.position.set(x,44,z);
+    tv.scale.set(e.outerR*2.25,1,e.outerR*2.25);
+    tv.material.uniforms.clock.value=t;
+    tv.material.uniforms.alpha.value=env*.94;
+    tv.material.uniforms.fire.value=e.firestorm;
+   }
+   // Volumetric 3D Eyewall Cloud Stadium & Counter-Clockwise Spiral Rainbands!
+   const spin=-t*2.4;
+   for(let j=0;j<28;j++){
+    const ang=j*TAU/28+spin,r=e.eyeR*(1.12+.18*sin(j*3));
+    const wx=x+cos(ang)*r,wz=z+sin(ang)*r;
+    const wallCol=e.firestorm>.4?(j%2?0xd96426:0x664038):(lightMode===2?0x3a4d66:0xe8f1f8);
+    smoke(wx,36+(j%3)*11,wz,(19+8*(j%2))*sqrt(p)*env,wallCol);
+    if(e.firestorm>.35&&j%3===0)glow(wx,26+(j%2)*14,wz,24*e.firestorm*env,0xff6a1a);
+   }
+   for(let arm=0;arm<3;arm++)for(let s=1;s<=7;s++){
+    const f=s/7,r=e.eyeR*1.35+f*(e.outerR*.92-e.eyeR*1.35);
+    const ang=arm*TAU/3+spin*.78-f*2.35;
+    const bx=x+cos(ang)*r,bz=z+sin(ang)*r;
+    smoke(bx,28+f*12,bz,(22+f*16)*(1-f*.35)*sqrt(p)*env,lightMode===2?0x2e3f57:0xd4e2ee);
+    // Diagonal torrential rain curtains & sea spray beneath rainbands!
+    if(s%2===1){
+     const gy2=max(0,terrainAt(bx,bz));
+     light(bx,gy2+14,bz,.35,24,.35,e.firestorm>.5&&s<3?0xff9c48:0xa6d8f5,.28,ang,.22);
+    }
+   }
+   // Eyewall Super-Lightning!
+   if(sin(t*27+x*.1)>.92){
+    const la=t*7,lx=x+cos(la)*e.eyeR*1.3,lz=z+sin(la)*e.eyeR*1.3;
+    boltLight.position.set(lx,42,lz);boltLight.intensity=960*env;
+    for(let s=0;s<5;s++)light(lx+sin(s*3+t*17)*5,8+s*8,lz+cos(s*4+t*13)*5,.65,9,.65,0xd8f2ff,sin(s)*.4,0,cos(s)*.4);
    }
   }
  }
@@ -2504,7 +3207,7 @@ function startCaldera(view,exit){
    if(y<.85||zoom<3.7||!artery)continue;
    const X=x-dz*1.33,Z=z+dx*1.33;
    cityDetail(X,y+.96,Z,.1,1.9,.1,0x64727a);
-   if(lightMode)light(X,y+1.96,Z,.28,.16,.28,0xffd698);
+   if(lightMode&&powerAt(X,Z,t)>.25)light(X,y+1.96,Z,.28,.16,.28,0xffd698);
    if(phase>.4){
     const u=((streetTime(x,z)*3.4+phase*14)%14)-7;
     const cx=x+dx*u+dz*.6,cz=z+dz*u-dx*.6,cy=terrainAt(cx,cz);
@@ -2529,11 +3232,12 @@ function startCaldera(view,exit){
 
  function drawWorld(){
   for(let j=staticCount;j<batches.length;j++)batches[j].count=0;
-  flare.intensity=0;boltLight.intensity=0;domeIdx=0;ringIdx=0;fbIdx=0;
+  flare.intensity=0;boltLight.intensity=0;domeIdx=0;ringIdx=0;fbIdx=0;tyIdx=0;
   asteroidMesh.visible=false;bowShockMesh.visible=false;
   for(const m of shockDomes)m.visible=false;
   for(const m of shockRings)m.visible=false;
   for(const m of fireballs)m.visible=false;
+  for(const m of typhoonVortices)m.visible=false;
   let twi=0;
   for(const e of events)if(e.k===2&&twi<uWaveA.length){
    uWaveA[twi].set(waveRadius(e),e.p*2.4,0,0);
@@ -2542,6 +3246,10 @@ function startCaldera(view,exit){
   for(;twi<uWaveA.length;twi++)uWaveA[twi].set(0,0,0,0);
 
   skyMat.uniforms.ash.value=ashHaze;skyMat.uniforms.flash.value=skyFlash;seaMat.uniforms.ash.value=ashHaze;
+  atmoCloudMat.uniforms.clock.value=t;
+  const cloudAlpha=activeCine||heliMode?0:(.35*clamp(1-(zoom-1.35)/1.45,0,1));
+  atmoCloudMat.uniforms.alpha.value=cloudAlpha;
+  atmoCloudMesh.visible=cloudAlpha>.01;
   const L=LIGHT_PRESETS[lightMode];
   renderer.toneMappingExposure=L.exp+skyFlash*.72;
   scene.fog.color.setHex(L.fog).lerp(tint.setHex(0x3a322e),ashHaze*.7);
@@ -2558,17 +3266,28 @@ function startCaldera(view,exit){
    const groundY=terrainAt(x,z);
    if(v>=1){
     if(b.vaporized||max(abs(x),abs(z))>PAN_LIM)continue;
-    const rubbleN=min(floor(h*.35)+2,4);
+    const rubbleN=min(floor(h*.38)+2,5);
     for(let j=0;j<rubbleN;j++){
-     const dist=j*.55,U=x+dx*dist+sin(j*8+x)*1.5,V=z+dz*dist+cos(j*8+z)*1.5;
-     box(U,terrainAt(U,V)+.4+j*.16,V,2.1+sin(j)*.6,.5,1.8,j%3?0x57524c:0x7d7a74,j*.36,x+j,j*.55);
+     const dist=j*.62,U=x+dx*dist+sin(j*8+x)*1.6,V=z+dz*dist+cos(j*8+z)*1.6;
+     box(U,terrainAt(U,V)+.42+j*.18,V,2.2+sin(j)*.7,.55,1.9,j%3?0x57524c:0x7d7a74,j*.36,x+j,j*.55);
+    }
+    if(h>=16&&zoom>1.8&&abs(x-panX)<260&&abs(z-panZ)<260){
+     metalDyn(x+dx*1.4,groundY+.8,z+dz*1.4,.28,3.6,.28,0x646c74,.85,x,.6);
     }
     continue;
    }
-   const tilt=v*v*1.38,swayFreq=max(6.5,24-h*.5);
-   const rx=dz*tilt,rz=-dx*tilt+sin(t*swayFreq+x*.15)*b.sway*(.22+h*.01);
-   const totalH=h*1.35*(1-v*v*.65);
+   const isPancake=v>0&&b.cMode===2,isSnap=v>0&&b.cMode===1;
+   const tilt=isPancake?v*v*.22:v*v*1.38,swayFreq=max(6.5,24-h*.5);
+   const swayAng=sin(t*swayFreq+x*.15)*b.sway*(.22+h*.01);
+   const rx=dz*tilt,rz=-dx*tilt+swayAng;
+   const totalH=h*1.35*(1-v*v*(isPancake?.86:.62));
    const dmgTint=b.hp<1?(b.fire>0?0x7d4c3e:0x9b867d):col;
+   const hasPwr=powerAt(x,z,t)>.25;
+
+   // EMP electrical arc sparks during power grid flicker!
+   if(pwrFlickering&&pwrEmp[pwrCell(x,z)]&&h>=16&&sin(t*53+x*7)>.88){
+    light(x,groundY+totalH+.8,z,1.4,1.4,1.4,0x8ef2ff);
+   }
 
    if(!b.landmark&&!v&&!b.fire&&(zoom<1.25||abs(x-panX)>380||abs(z-panZ)>380)){
     skyline(x,groundY+totalH*.5,z,w,totalH,d,dmgTint);
@@ -2583,21 +3302,40 @@ function startCaldera(view,exit){
    if(b.namsan){
     tankBatch(x,groundY+totalH*.45,z,1.15,totalH*.9,1.15,dmgTint,rx,0,rz);
     tankBatch(x,groundY+totalH*.76,z,3.6,2.8,3.6,0xd6e2ec,rx,0,rz);
-    if(v===0)light(x,groundY+totalH+2.6,z,.55,.55,.55,0xff3838);
+    if(v===0&&hasPwr)light(x,groundY+totalH+2.6,z,.55,.55,.55,0xff3838);
     continue;
    }
    if(b.spire){
     const h1=totalH*.52,h2=totalH*.3,h3=totalH*.18;
+    const snap2=isSnap?1.45:1,rx2=rx*snap2,rz2=rz*snap2;
     walls[0](x-sin(rz)*h1*.5,groundY+h1*.5,z+sin(rx)*h1*.5,w,h1,d,dmgTint,rx,0,rz);
-    walls[0](x-sin(rz)*(h1+h2*.5),groundY+h1+h2*.5,z+sin(rx)*(h1+h2*.5),w*.74,h2,d*.74,dmgTint,rx,0,rz);
-    walls[0](x-sin(rz)*(h1+h2+h3*.5),groundY+h1+h2+h3*.5,z+sin(rx)*(h1+h2+h3*.5),w*.46,h3,d*.46,dmgTint,rx,0,rz);
-    if(v===0){metalDyn(x,groundY+totalH+3.5,z,.24,7,.24,0x82909c);light(x,groundY+totalH+7.2,z,.5,.5,.5,sin(t*3.8+x)>0?0xff3030:0xff9a62)}
+    walls[0](x-sin(rz)*h1-sin(rz2)*h2*.5,groundY+h1+h2*.5,z+sin(rx)*h1+sin(rx2)*h2*.5,w*.74,h2,d*.74,dmgTint,rx2,0,rz2);
+    walls[0](x-sin(rz)*h1-sin(rz2)*(h2+h3*.5),groundY+h1+h2+h3*.5,z+sin(rx)*h1+sin(rx2)*(h2+h3*.5),w*.46,h3,d*.46,dmgTint,rx2,0,rz2);
+    if(v===0){
+     metalDyn(x,groundY+totalH+3.5,z,.24,7,.24,0x82909c);
+     if(hasPwr)light(x,groundY+totalH+7.2,z,.5,.5,.5,sin(t*3.8+x)>0?0xff3030:0xff9a62);
+    }
+   }else if(isSnap&&h>=9){
+    // Segmented Mid-Tower Structural Buckle: lower stump stays upright while upper half snaps & shears off!
+    const lowH=totalH*.46,upH=totalH*.54;
+    const lrx=rx*.32,lrz=rz*.32,urx=dz*(v*v*1.78),urz=-dx*(v*v*1.78)+swayAng;
+    const jx=x-sin(lrz)*lowH,jy=groundY+lowH*cos(lrx)*cos(lrz)-v*v*lowH*.35,jz=z+sin(lrx)*lowH;
+    walls[b.style](x-sin(lrz)*lowH*.5,groundY+lowH*.5,z+sin(lrx)*lowH*.5,w,lowH,d,dmgTint,lrx,0,lrz);
+    walls[b.style](jx-sin(urz)*upH*.5,max(groundY+.5,jy+upH*.5*cos(urx)*cos(urz)),jz+sin(urx)*upH*.5,w*.96,upH,d*.96,dmgTint,urx,v*.35,urz);
+    smoke(jx,max(groundY+2,jy),jz,6.5+v*6,0xb2a495);
    }else{
     const mainH=b.landmark?totalH*.72:totalH,my=mainH*.5;
     walls[b.style](x-sin(rz)*my,groundY+my*cos(rx)*cos(rz),z+sin(rx)*my,w,mainH,d,dmgTint,rx,0,rz);
     if(b.landmark){
      const upH=totalH*.28,uy=mainH+upH*.5;
      walls[0](x-sin(rz)*uy,groundY+uy*cos(rx)*cos(rz),z+sin(rx)*uy,w*.72,upH,d*.72,dmgTint,rx,0,rz);
+    }
+    if(isPancake){
+     // Floor-pancake implosion: horizontal dust rings puffing out from compressed floor slabs!
+     for(let s=0;s<3;s++){
+      const pa=s*TAU/3+v*3;
+      smoke(x+cos(pa)*(w*.7+v*8),groundY+1.8+totalH*(s*.35),z+sin(pa)*(d*.7+v*8),7.5+v*8,0xb5a899);
+     }
     }
     if(v===0&&zoom>2.6&&abs(x-panX)<210&&abs(z-panZ)<210){
      const Y=groundY+totalH,r=b.landmark?.7:1;
@@ -2617,26 +3355,116 @@ function startCaldera(view,exit){
     if(v===0&&(b.landmark||h>=16)){
      const X=x-sin(rz)*totalH,Y=groundY+totalH*cos(rx)*cos(rz),Z=z+sin(rx)*totalH;
      metalDyn(X,Y+2.8,Z,.2,5.6,.2,0x6b747d);
-     light(X,Y+5.8,Z,.42,.42,.42,sin(t*3.8+x)>0?0xff3030:0xff9a62);
+     if(hasPwr)light(X,Y+5.8,Z,.42,.42,.42,sin(t*3.8+x)>0?0xff3030:0xff9a62);
     }
    }
-   if(v>0&&v<.7)smoke(x+sin(h)*2,groundY+3,z+cos(h)*2,8.5,0xa89b8d);
-   if(b.fire>0&&v<.7){
+   if(v>0&&v<.75)smoke(x+sin(h)*2,groundY+3,z+cos(h)*2,9.2,0xa89b8d);
+   if(b.fire>0&&v<.75){
     const Y=groundY+totalH;
-    glow(x,Y+2.5,z,8.5+sin(t*13+x)*2,0xff7426);
-    smoke(x+sin(t*2+x)*2,Y+6.5,z,7.5,0x2a2524);
+    glow(x,Y+2.5,z,9.0+sin(t*13+x)*2.4,0xff7426);
+    // Wind-tilted urban fire smoke plume
+    smoke(x+3.5+sin(t*2+x)*2,Y+7.2,z-.9,8.2,0x2a2524);
+   }
+  }
+
+  // Street-level rolling building collapse dust surges!
+  for(const ds of dustSurges){
+   if(!visibleAt(ds.x,4,ds.z,ds.rMax+10))continue;
+   const u=ds.age/ds.life,rad=ds.r0+(ds.rMax-ds.r0)*(1-pow(1-u,2.2)),fade=1-u;
+   const gy=max(0,terrainAt(ds.x,ds.z));
+   for(let k2=0;k2<8;k2++){
+    const ang=k2*TAU/8+ds.x*.2;
+    smoke(ds.x+cos(ang)*rad,gy+2.2+u*2.8,ds.z+sin(ang)*rad,(6.5+u*7.5)*fade,0xb0a292);
+   }
+  }
+
+  // Mountain & Foothill Forest Wildfires!
+  for(const g of forestGroves)if(g.fire>0&&visibleAt(g.x,g.y+8,g.z,26)){
+   const f=min(1,g.fire*.45);
+   glow(g.x,g.y+3.5,g.z,(12+sin(t*15+g.x)*3)*f,0xff6a18);
+   smoke(g.x+5+sin(t*1.8+g.z)*2,g.y+10,g.z-1.5,11*f,0x342e2c);
+   smoke(g.x+12+cos(t*1.4+g.x)*3,g.y+18,g.z-3.2,15*f,0x48423f);
+  }
+
+  // Floating Urban Debris Rafts churning on Muddy Floodwater!
+  if(wet&&zoom>1.35){
+   const i0=max(0,floor((panX-290-F_MIN)/F_CELL)),i1=min(FN-1,floor((panX+290-F_MIN)/F_CELL));
+   const j0=max(0,floor((panZ-290-F_MIN)/F_CELL)),j1=min(FN-1,floor((panZ+290-F_MIN)/F_CELL));
+   let debCount=0;
+   for(let j=j0;j<=j1&&debCount<72;j++)for(let i=i0;i<=i1&&debCount<72;i++){
+    const idx=j*FN+i,wd=waterDepth[idx];
+    if(wd<.26||((i*17+j*31)&3)!==0)continue;
+    const wx=F_MIN+i*F_CELL+sin(t*1.4+idx)*2.4,wz=F_MIN+j*F_CELL+cos(t*1.2+idx*.7)*2.4;
+    const wy=terrainAt(wx,wz)+wd+.18;
+    debCount++;
+    box(wx,wy,wz,2.4,.38,1.15,(i+j)%3===0?0x9e4b2e:(i+j)%2?0x695542:0x385e78,sin(t*2+idx)*.18,t*.55+idx,cos(t*1.7+idx)*.18);
    }
   }
 
   for(const sp of bridgeSpans){
    const f=max(0,sp.fall),y=sp.y0-f*f*12;
    box(sp.x,y,sp.z,sp.len,.8,4.2,0x586068,f*.4,-sp.ang,f*.55);
-   if(lightMode>=1&&f===0)light(sp.x,y+1.0,sp.z,.32,.32,.32,0xffe4a0);
+   if(lightMode>=1&&f===0&&powerAt(sp.x,sp.z,t)>.25)light(sp.x,y+1.0,sp.z,.32,.32,.32,0xffe4a0);
   }
 
   for(const c of cars){
    box(c.x,c.y,c.z,1.1,.7,2.2,c.col,c.drift*6,-c.ang+PI/2,c.drift*3.5);
    if(lightMode>=1&&!c.stopped)light(c.x,c.y+.2,c.z,.45,.2,.45,0xfff2c2);
+  }
+
+  // 12 Articulated 6-Car High-Speed Trains (KTX / Shinkansen / CRH)!
+  for(const tr of trains){
+   if(!visibleAt(tr.x,8,tr.z,45))continue;
+   const ca=cos(tr.ang),sa=sin(tr.ang),yawTr=-tr.ang+PI/2;
+   const hasPwr=powerAt(tr.x,tr.z,t)>.25;
+   for(let k2=0;k2<6;k2++){
+    const off=(k2-2.5)*4.6*tr.dir;
+    const jigg=tr.derailed?(k2%2===0?1:-1)*1.65:0;
+    const cx=tr.x+ca*off-sa*jigg,cz=tr.z+sa*off+ca*jigg;
+    const cy=max(.2,terrainAt(cx,cz))+.72;
+    const carYaw=yawTr+(tr.derailed?(k2%2===0?.42:-.42):0);
+    const carRoll=tr.derailed?(k2%2===0?.32:-.28):0;
+    const isEnd=k2===0||k2===5;
+    box(cx,cy,cz,1.42,1.12,isEnd?4.3:4.1,tr.bodyCol,0,carYaw,carRoll);
+    box(cx,cy+.52,cz,1.46,.22,3.9,tr.stripeCol,0,carYaw,carRoll);
+    if(lightMode>=1&&!tr.derailed&&hasPwr)light(cx,cy+.15,cz,1.48,.24,3.2,0xfff0c4,0,carYaw,0);
+    if(tr.stopped&&!tr.derailed&&isEnd)light(cx,cy+.1,cz,.9,.28,.4,0xff2e2e,0,carYaw,0);
+   }
+   if(tr.derailed){
+    smoke(tr.x,max(1,terrainAt(tr.x,tr.z))+3.5,tr.z,8.5,0x48423e);
+   }
+  }
+
+  // 18 Commercial Airliners (fuselage, swept wings, tail fin, wingtip nav strobes & twin contrails!)
+  for(const pl of planes){
+   if(!visibleAt(pl.x,pl.y,pl.z,55))continue;
+   const yawPl=-pl.ang+PI/2,pitchPl=pl.downed?.12:pl.crashed?-.52:0,rollPl=pl.downed?.65:pl.bank;
+   const bodyC=pl.downed?0x46403d:pl.col;
+   // Fuselage, swept wings & vertical stabilizer
+   metalDyn(pl.x,pl.y,pl.z,2.1,2.0,13.5,bodyC,pitchPl,yawPl,rollPl);
+   metalDyn(pl.x-pl.dx*1.1,pl.y+.1,pl.z-pl.dz*1.1,13.2,.32,3.2,bodyC,pitchPl,yawPl,rollPl);
+   box(pl.x-pl.dx*5.4,pl.y+1.8,pl.z-pl.dz*5.4,.36,2.8,2.4,pl.downed?0x383330:pl.tailCol,pitchPl,yawPl,rollPl);
+   if(!pl.downed){
+    const nx=-pl.dz,nz=pl.dx;
+    if(sin(t*7+pl.u0*20)>-.2){
+     light(pl.x+nx*6.5,pl.y+.2,pl.z+nz*6.5,.65,.65,.65,0x38ff5a);
+     light(pl.x-nx*6.5,pl.y+.2,pl.z-nz*6.5,.65,.65,.65,0xff3838);
+    }
+    if(sin(t*11+pl.u0*31)>.7)light(pl.x-pl.dx*6.6,pl.y+2.9,pl.z-pl.dz*6.6,.8,.8,.8,0xffffff);
+    if(pl.crashed){
+     glow(pl.x,pl.y,pl.z,9.5,0xff7420);
+     for(let s=1;s<=5;s++)smoke(pl.x-pl.dx*s*5,pl.y+s*2.4,pl.z-pl.dz*s*5,4.5+s*1.8,0x2a2422);
+    }else{
+     // High-altitude twin condensation trails (contrails)
+     for(let s=1;s<=6;s++){
+      const bx=pl.x-pl.dx*(7+s*6.5),bz=pl.z-pl.dz*(7+s*6.5);
+      smoke(bx+nx*2.2,pl.y-.2,bz+nz*2.2,2.4+s*1.05,lightMode===2?0x3b4d66:0xf0f7fc);
+      smoke(bx-nx*2.2,pl.y-.2,bz-nz*2.2,2.4+s*1.05,lightMode===2?0x3b4d66:0xf0f7fc);
+     }
+    }
+   }else if(events.length){
+    smoke(pl.x,pl.y+3,pl.z,8.5,0x2e2826);
+   }
   }
 
   for(const sh of ships){
@@ -2675,18 +3503,17 @@ function startCaldera(view,exit){
 
   for(const p of cracks)if(t>=p.start)box(p.x,terrainAt(p.x,p.z)+.25,p.z,11,.4,2.2,0x221719,0,-p.angle);
 
-  // PERSISTENT ACTIVE VOLCANOES: permanent glowing caldera magma lake, rising ash plume, lava fountain & lightning!
+  // PERSISTENT ACTIVE VOLCANOES: permanent glowing caldera magma lake, rising ash plume (bent by westerlies!), lava fountain & lightning!
   for(const v of volcanoes){
    const topY=terrainAt(v.x,v.z)+5.5;
    const pulse=.85+.25*sin(t*3.8+v.x);
    magma(v.x,topY-1.5,v.z,v.R*.28,2.4,v.R*.28,pulse>.95?0xffde58:0xff5814,t*.4);
    glow(v.x,topY+6,v.z,36*sqrt(v.p)*pulse,0xff7426);
    radiate(v.x,topY+24,v.z,380*v.p*pulse,0xff641e);
-   // Continuous procedural rising ash plume & glowing incandescent lava bombs (alive until Reset!)
    for(let j=0;j<28;j++){
     const u=(t*.24+j*.618+v.phase)%1;
     const alt=topY+u*135*sqrt(v.p),spread=u>.6?(u-.6)*92*sqrt(v.p):(5+u*16),ang=j*2.399+u*2;
-    smoke(v.x+cos(ang)*spread+u*24,alt,v.z+sin(ang)*spread,(17+u*42)*min(1,(1-u)*4.8)*sqrt(v.p),u<.14?0xc45824:0x363232);
+    smoke(v.x+cos(ang)*spread+u*44,alt,v.z+sin(ang)*spread-u*9,(17+u*42)*min(1,(1-u)*4.8)*sqrt(v.p),u<.14?0xc45824:0x363232);
    }
    for(let j=0;j<6;j++){
     const u=(t*1.1+j*.167+v.phase)%1;
@@ -2697,6 +3524,17 @@ function startCaldera(view,exit){
    if(sin(t*29+v.x)>.95){
     boltLight.position.set(v.x,topY+56,v.z);boltLight.intensity=860;
     for(let s=0;s<6;s++)light(v.x+sin(s*4+t*17)*10,topY+20+s*10,v.z+cos(s*3+t*13)*10,.7,10,.7,0xd8ecff,sin(s)*.4,0,cos(s)*.5);
+   }
+  }
+
+  // Westerly Jet-Stream Drifting Volcanic Ash & Radioactive Fallout Clouds!
+  for(const fp of falloutPlumes){
+   const u=fp.age/fp.life,fade=sin(PI*clamp(u,0,1))*.92;
+   const rad=fp.r0+fp.age*17,col=fp.isNuke?0x5c6352:0x4b4745;
+   for(let k2=0;k2<14;k2++){
+    const ang=k2*2.399+fp.age*.15,rr=rad*sqrt((k2+.5)/14);
+    const px=fp.x+cos(ang)*rr*1.25,pz=fp.z+sin(ang)*rr*.82;
+    smoke(px,108+(k2%3)*14,pz,(30+rad*.34)*fade,col);
    }
   }
 
@@ -2719,7 +3557,8 @@ function startCaldera(view,exit){
 
   if(overlay){
    for(const b of buildings){
-    const col=b.fall>=0?0xff3b2f:b.fire>0?0xff7a22:b.hp<.999?0xffbe2e:b.wet?0x38baff:0x4ce09a;
+    const bo=powerAt(b.x0,b.z0,t)<.25;
+    const col=b.fall>=0?0xff3b2f:b.fire>0?0xff7a22:b.hp<.999?0xffbe2e:b.wet?0x38baff:bo?0xa65cff:0x4ce09a;
     const gy=terrainAt(b.x0,b.z0);
     light(b.x0,b.fall>=0?gy+3.5:gy+b.h*1.35+3,b.z0,4.5,.45,4.5,col);
    }
@@ -2739,7 +3578,7 @@ function startCaldera(view,exit){
  }
 
  // ==========================================================================
- // 14. CONTINENT-TO-STREET ZOOM, FREE GROUND-LOCKED PAN, QUICK JUMPS & CINEMATIC
+ // 14. CONTINENT-TO-STREET ZOOM, FREE GROUND-LOCKED PAN, LIVE HELI CAM & CINEMATIC
  // ==========================================================================
  const PAN_LIM=1040*S;
  let panX=80*S,panZ=60*S,velPanX=0,velPanZ=0,carry=0;
@@ -2779,31 +3618,37 @@ function startCaldera(view,exit){
  function pose(dtCam=0){
   const offset=smallMotion?0:shake;
   if(activeCine){
-   const e=activeCine.e,a=e.a,entry=e.entryT,mp=meteorPos(e),cutT=entry-.75;
+   const e=activeCine.e,a=e.a,entry=e.entryT,mp=meteorPos(e),isNuke=e.k===4,cutT=entry-(isNuke?.62:.75);
+   const dirV=isNuke?nukeDir:meteorDir;
    if(a<cutT){
-    const frac=clamp(a/cutT,0,1),camShake=smallMotion?0:pow(frac,2.0)*3.2,sweep=frac*frac*(3-2*frac);
-    const sideDist=26+frac*16;
+    const frac=clamp(a/cutT,0,1),camShake=smallMotion?0:pow(frac,2.0)*(isNuke?2.6:3.2),sweep=frac*frac*(3-2*frac);
+    const sideDist=(isNuke?18:26)+frac*15;
     const cx=mp.x+sideDist*cos(.35+sweep*1.4)+camShake*sin(t*72);
-    const cy=mp.y+(-9+sweep*30)+camShake*cos(t*59);
+    const cy=mp.y+(-7+sweep*28)+camShake*cos(t*59);
     const cz=mp.z+sideDist*sin(.35+sweep*1.4)+(1-sweep)*14;
     camera.position.set(cx,cy,cz);
-    camera.lookAt(mp.x+meteorDir.x*(2+sweep*28),mp.y+(3-sweep*22),mp.z+meteorDir.z*(2+sweep*28));
-    camera.fov=50-frac*5;camera.updateProjectionMatrix();
+    camera.lookAt(mp.x+dirV.x*(2+sweep*26),mp.y+(3-sweep*22),mp.z+dirV.z*(2+sweep*26));
+    camera.fov=50-frac*6;camera.updateProjectionMatrix();
     const spaceMix=clamp((mp.y-180)/240,0,1);
     skyMat.uniforms.space.value=spaceMix;
     scene.fog.near=900+spaceMix*2400;scene.fog.far=4400+spaceMix*3600;
     const altKm=max(1,round(mp.y*.26));
-    cineHudSpan.textContent=`ALT ${altKm} km · VEL 20.0 km/s · ${altKm>65?'지구 저궤도 접근':altKm>28?'대기권 상층 진입':'초고온 플라즈마 돌파'}`;
+    cineHudSpan.textContent=isNuke
+     ?`ALT ${altKm} km · MACH 23.4 · ${altKm>60?'탄도 궤도 정점 하강':altKm>24?'MIRV 재진입 플라즈마 돌파':'종말 단계 기폭 카운트다운'}`
+     :`ALT ${altKm} km · VEL 20.0 km/s · ${altKm>65?'지구 저궤도 접근':altKm>28?'대기권 상층 진입':'초고온 플라즈마 돌파'}`;
    }else{
-    const u=clamp((a-cutT)/.6,0,1),sU=u*u*(3-2*u),gy=max(0,terrainAt(e.x,e.z));
-    const gx=e.x+320*sin(yaw),gyCam=gy+175,gz=e.z+320*cos(yaw);
+    const u=clamp((a-cutT)/.55,0,1),sU=u*u*(3-2*u),gy=max(0,terrainAt(e.x,e.z));
+    const distC=isNuke?365:320,hC=isNuke?195:175;
+    const gx=e.x+distC*sin(yaw),gyCam=gy+hC,gz=e.z+distC*cos(yaw);
     camera.position.set(gx+offset*2.2*sin(t*74),gyCam+offset*2.2*cos(t*51),gz);
-    camera.lookAt(e.x,a<entry?mp.y*(1-sU)+(gy+22)*sU:(gy+28),e.z);
+    camera.lookAt(e.x,a<entry?mp.y*(1-sU)+(gy+22)*sU:(gy+(isNuke?38:28)),e.z);
     camera.fov=38;camera.updateProjectionMatrix();
-    skyMat.uniforms.space.value=0;scene.fog.near=1100;scene.fog.far=5200;
-    cineHudSpan.textContent=a<entry?'충돌 임박 · IMPACT IMMINENT':`대충돌 확인 · ${setting(0,e.p)} · 다중링 크레이터 형성`;
+    skyMat.uniforms.space.value=0;scene.fog.near=1100;scene.fog.far=5400;
+    cineHudSpan.textContent=a<entry
+     ?(isNuke?'기폭 임박 · DETONATION IMMINENT':'충돌 임박 · IMPACT IMMINENT')
+     :(isNuke?`열핵 기폭 확인 · ${setting(4,e.p)} · 광역 EMP 및 성층권 버섯구름`:`대충돌 확인 · ${setting(0,e.p)} · 다중링 크레이터 형성`);
    }
-   camera.updateMatrixWorld();return;
+   camera.updateMatrixWorld();syncSunShadow(false);return;
   }
 
   if(camTween&&dtCam>0){
@@ -2836,6 +3681,27 @@ function startCaldera(view,exit){
   }
 
   skyMat.uniforms.space.value=0;
+  if(heliMode){
+   // LIVE Broadcast Helicopter Telephoto Orbit Camera!
+   const focusEv=events[events.length-1]||volcanoes[volcanoes.length-1];
+   if(focusEv&&!touches.size&&!camTween&&dtCam>0){
+    const followK=min(1,dtCam*2.6);
+    panX+=(focusEv.x-panX)*followK;
+    panZ+=(focusEv.z-panZ)*followK;
+   }
+   if(dtCam>0)heliAngle+=dtCam*.24;
+   yaw=heliAngle;
+   const gy=max(0,terrainAt(panX,panZ));
+   const hDist=clamp(235/max(.45,min(2.2,zoom*.55)),115,380);
+   const hAlt=gy+clamp(112/max(.5,min(2.0,zoom*.5)),58,185);
+   const rotorVib=smallMotion?0:(sin(t*43)*.32+offset*2.0);
+   if(camera.fov!==31){camera.fov=31;camera.updateProjectionMatrix()}
+   scene.fog.near=hDist+520;scene.fog.far=hDist+5200;
+   camera.position.set(panX+hDist*sin(heliAngle),hAlt+rotorVib,panZ+hDist*cos(heliAngle));
+   camera.lookAt(panX,gy+14,panZ);camera.updateMatrixWorld();
+   syncSunShadow(false);return;
+  }
+  if(camera.fov!==38){camera.fov=38;camera.updateProjectionMatrix()}
   // zoom=0.15 orbital East Asia; zoom=1.0 Korea & East Sea (~1150u); zoom=18.0 street close-up (~64u)!
   const distance=1150/min(1,camera.aspect*1.26)/zoom;
   scene.fog.near=distance+640;scene.fog.far=distance+5800;
@@ -2897,7 +3763,7 @@ function startCaldera(view,exit){
  function rotateAround(clientX,clientY,dYaw,dPitch){
   const hasBefore=!!screenToGround(clientX,clientY,gPt0);
   const bx=gPt0.x,bz=gPt0.z;
-  yaw+=dYaw;pitch=clamp(pitch+dPitch,.16,1.48);pose();
+  yaw+=dYaw;heliAngle=yaw;pitch=clamp(pitch+dPitch,.16,1.48);pose();
   if(hasBefore&&screenToGround(clientX,clientY,gPt1)){
    panX=clamp(panX+clamp(bx-gPt1.x,-760,760),-PAN_LIM,PAN_LIM);
    panZ=clamp(panZ+clamp(bz-gPt1.z,-760,760),-PAN_LIM,PAN_LIM);
@@ -2944,7 +3810,7 @@ function startCaldera(view,exit){
    const orbit=!panMode||p.btn===2||p.btn===1||e.shiftKey;
    if(orbit){
     velPanX=velPanZ=0;
-    yaw-=dx*.008;pitch=clamp(pitch+dy*.0055,.16,1.48);pose();
+    yaw-=dx*.008;heliAngle=yaw;pitch=clamp(pitch+dy*.0055,.16,1.48);pose();
    }else panScreen(ox,oy,p.x,p.y,dtMove);
   }
  };
@@ -2969,7 +3835,7 @@ function startCaldera(view,exit){
   // 2. Real 3D East Asia Terrain (Korea, Japan, China, Taiwan, Mountains!)
   const tHits=ray.intersectObject(terrain,false);
   // A submerged terrain hit is on the seabed, behind the tapped surface.
-  if(mode===2&&ray.ray.intersectPlane(plane,point)&&(!tHits.length||tHits[0].distance>camera.position.distanceTo(point))){
+  if((mode===2||mode===5)&&ray.ray.intersectPlane(plane,point)&&(!tHits.length||tHits[0].distance>camera.position.distanceTo(point))){
    if(max(abs(point.x),abs(point.z))<=PAN_LIM){trigger(point.x,point.z,true);return}
    notify('지도 안쪽 바다를 터치하세요');return
   }
@@ -2995,7 +3861,11 @@ function startCaldera(view,exit){
  }
  root.querySelectorAll('[data-power]').forEach((b,i)=>b.onclick=()=>select(i));
  button('light').onclick=()=>{lightMode=(lightMode+1)%3;lighting()};
- button('camera').onclick=()=>{endCinematic();camTween=null;velPanX=velPanZ=0;yaw=.51;pitch=.62;zoom=1;panX=80*S;panZ=60*S;pose()};
+ button('camera').onclick=()=>{
+  endCinematic();camTween=null;velPanX=velPanZ=0;
+  if(heliMode){heliMode=false;button('heli').setAttribute('aria-pressed','false');root.classList.remove('heli')}
+  yaw=.51;pitch=.62;zoom=1;panX=80*S;panZ=60*S;pose();
+ };
  button('slow').onclick=()=>{slow=!slow;button('slow').setAttribute('aria-pressed',String(slow));notify(slow?'슬로모션 · 0.3배':'기본 속도')};
 
  function resume(){if(disposed||document.hidden)return;dialog.close();paused=false;last=performance.now();if(!muted)audio?.resume().catch(()=>{})}
@@ -3005,8 +3875,8 @@ function startCaldera(view,exit){
   $('dialog h2').textContent=pause?'일시정지':restore?'동아시아 지도를 복구할까요?':'목록으로 돌아갈까요?';
   $('dialog p').innerHTML=pause
    ?'도전 기록 · 기기에 저장<br>'+badges.map((s,i)=>(medals&(1<<i)?'★ ':'☆ ')+s).join('<br>')
-    +'<br><br>한 손 드래그·WASD로 한반도·일본·중국 전역 자유 이동<br>두 손가락 핀치·비틀기(또는 휠·우클릭·3D 회전)로 가리킨 위치 기준 확대·회전<br>바다에 지진을 내면 해저지진 쓰나미가 자동 발생하며, 화산은 복구 전까지 유지됩니다.'
-   :'현재 지형 변형(크레이터·단층·활화산)과 동아시아 건물·선박 피해가 초기화됩니다.<br>달성한 도전 기록은 유지됩니다.';
+    +'<br><br>한 손 드래그·WASD로 한반도·일본·중국 전역 자유 이동<br>두 손가락 핀치·비틀기(또는 휠·우클릭·3D 회전)로 가리킨 위치 기준 확대·회전<br>6종 재난(슈퍼태풍·핵폭발 포함), [시나리오] 프리셋, [헬기 중계] 카메라를 지원합니다.'
+   :'현재 지형 변형(크레이터·단층·활화산)과 동아시아 건물·전력망·항공·철도 피해가 초기화됩니다.<br>달성한 도전 기록은 유지됩니다.';
   const row=$('dialog div');row.replaceChildren();
   function add(label,fn,primary=false){const b=document.createElement('button');b.textContent=label;b.onclick=fn;if(primary)b.className='primary';row.append(b);return b}
   add(pause?'계속하기':'취소',resume,true);
@@ -3026,7 +3896,7 @@ function startCaldera(view,exit){
   if(disposed)return;
   raf=requestAnimationFrame(frame);
   if(paused||document.hidden||!window.hanpanFrame(frame,now))return;
-  if(!touches.size&&!keys.size&&!camTween&&!activeCine&&abs(velPanX)<=.4&&abs(velPanZ)<=.4&&!events.length&&!volcanoes.length&&!ejecta.length&&!particles.length&&!buildings.some(b=>b.fall>=0&&b.fall<1)&&now-last<32)return;
+  if(!touches.size&&!keys.size&&!camTween&&!activeCine&&!heliMode&&abs(velPanX)<=.4&&abs(velPanZ)<=.4&&!events.length&&!volcanoes.length&&!ejecta.length&&!particles.length&&!dustSurges.length&&!falloutPlumes.length&&!delayedBooms.length&&!pwrFlickering&&!buildings.some(b=>b.fall>=0&&b.fall<1)&&now-last<32)return;
   const rawDt=min(.08,max(0,(now-last)/1000));
   const dt=rawDt*(slow?.3:1);last=now;
   carry+=dt;while(carry>=.025){step(.025);carry-=.025}
@@ -3044,7 +3914,7 @@ function startCaldera(view,exit){
  }
  dispose.back=()=>{if(paused)resume();else panel('pause');return true};
  window.addEventListener('resize',resize);window.addEventListener('hanpanPause',background);
- document.addEventListener('visibilitychange',background);
+ window.addEventListener('visibilitychange',background);
 
  lighting();
  select(0);reset();resize();
