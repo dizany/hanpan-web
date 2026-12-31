@@ -19,53 +19,69 @@ const fortress=(()=>{
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch{}};
 
  const TANKS=[
-  {id:'cannon',code:'M-80',name:'캐논',role:'고대 · 고폭포',col:'#4ca4ff',dark:'#1e4f9c',trim:'#d6ecff',hp:115,move:130,minAng:12,maxAng:80,
-   w0:{name:'고폭탄',shape:'shell',dmg:34,rad:35,col:'#ffb84d',spd:1,trail:'#ffdf8a',desc:'안정적인 대구경 표준 포탄'},
-   w1:{name:'중포탄(빨콩)',shape:'heavy_shell',dmg:50,rad:50,col:'#ff5938',spd:.94,cool:2,trail:'#ff9a5c',desc:'중장갑 파괴용 대형 철갑폭탄'}},
-  {id:'missile',code:'K-9',name:'미사일',role:'현대 · 유도탄',col:'#38dba8',dark:'#166e58',trim:'#cefff0',hp:100,move:140,minAng:15,maxAng:84,
-   w0:{name:'탄도탄',shape:'missile',dmg:29,rad:28,col:'#5ceeff',spd:1.06,windFactor:.5,rocket:true,trail:'#a6f9ff',desc:'바람의 영향을 절반만 받는 고속탄'},
-   w1:{name:'유도탄',shape:'homing',dmg:39,rad:32,col:'#ff6be2',spd:1,cool:2,homing:275,rocket:true,trail:'#ffb8f4',desc:'하강할 때 가장 가까운 적 한 대를 추적'}},
-  {id:'multi',code:'V-3',name:'멀티',role:'현대 · 3연사',col:'#ffb340',dark:'#9c5811',trim:'#ffefc7',hp:105,move:135,minAng:15,maxAng:82,
-   w0:{name:'3발 산탄',shape:'pellet',dmg:15,rad:24,col:'#ffd466',spd:1,spread:3,trail:'#ffe8a3',desc:'부채꼴 3발 날개안정 철갑탄'},
-   w1:{name:'집중 연사',shape:'ap_round',dmg:17,rad:26,col:'#ff8438',spd:1.02,burst:3,cool:2,trail:'#ffba80',desc:'동일 궤도 3연속 초음속 관통탄'}},
-  {id:'laser',code:'X-07',name:'레이저',role:'미래 · 레일건',col:'#b870ff',dark:'#542296',trim:'#f0dcff',hp:98,move:145,minAng:5,maxAng:85,
-   w0:{name:'이온 빔',shape:'ion_bolt',dmg:35,rad:26,col:'#d69eff',spd:1.36,noWind:true,pierce:18,trail:'#eed4ff',desc:'바람을 무시하고 지형을 관통하는 플라즈마 창'},
-   w1:{name:'궤도 레이저',shape:'orbital',dmg:48,rad:40,col:'#ff4db2',spd:1.25,noWind:true,orbital:true,cool:3,trail:'#ffa3d7',desc:'위성 궤도에서 수직 이온 기둥 폭격'}},
-  {id:'bungee',code:'D-99',name:'번지',role:'특수 · 굴착',col:'#ff5c6c',dark:'#8f1d2c',trim:'#ffd6db',hp:118,move:120,minAng:18,maxAng:84,
+  {id:'cannon',code:'M-80',name:'캐논',role:'고대 · 고폭포',col:'#4ca4ff',dark:'#1e4f9c',trim:'#d6ecff',hp:92,defense:89,move:96,minAng:25,maxAng:45,delay:580,
+   w0:{name:'흑철탄',shape:'black',dmg:14,rad:78,col:'#b2ccff',spd:1,trail:'#b2ccff',desc:'넓게 땅을 깎아 발판 파괴'},
+   w1:{name:'적색 고폭탄',shape:'heavy_shell',dmg:42,rad:35,col:'#ff475b',spd:.99,cool:2,trail:'#ff475b',desc:'좁은 반경에 집중하는 강한 한 방'}},
+  {id:'missile',code:'K-9',name:'미사일',role:'현대 · 유도탄',col:'#38dba8',dark:'#166e58',trim:'#cefff0',hp:110,defense:117,move:114,minAng:20,maxAng:45,delay:560,
+   w0:{name:'4단 관통탄',shape:'missile',dmg:30,rad:45,col:'#5ceeff',spd:1.06,windFactor:.5,rocket:true,chain:4,trail:'#5ceeff',desc:'바람 영향 ½ · 지면을 뚫으며 4회 폭발'},
+   w1:{name:'근접 유도탄',shape:'homing',dmg:9,rad:32,col:'#ff6be2',spd:1,homing:560,rocket:true,cool:2,trail:'#ff6be2',desc:'하강 중 150 이내 가장 가까운 전차 추적 · 아군 주의'}},
+  {id:'multi',code:'V-3',name:'멀티',role:'현대 · 다연장',col:'#ffb340',dark:'#9c5811',trim:'#ffefc7',hp:105,defense:115,move:110,minAng:25,maxAng:50,delay:570,
+   w0:{name:'3연장 로켓',shape:'missile',dmg:17.5,rad:40,col:'#ffd466',spd:1,rocket:true,spread:3,trail:'#ffd466',desc:'로켓 3발을 부채꼴로 동시 발사'},
+   w1:{name:'9연장 로켓',shape:'missile',dmg:6,rad:28,col:'#ff8438',spd:1,rocket:true,spread:9,cool:2,trail:'#ff8438',desc:'로켓 9발을 부채꼴로 동시 발사'}},
+  {id:'laser',code:'X-07',name:'레이저',role:'미래 · 레일건',col:'#b870ff',dark:'#542296',trim:'#f0dcff',hp:99,defense:95,move:160,minAng:5,maxAng:36,delay:540,
+   w0:{name:'광자포',shape:'ion_bolt',dmg:22,rad:70,col:'#d69eff',spd:1.36,noWind:true,pierce:18,trail:'#d69eff',desc:'바람을 무시하는 광역 관통 빔'},
+   w1:{name:'삼중 파동',shape:'ion_bolt',dmg:10,rad:40,col:'#ff4db2',spd:1.25,noWind:true,wave:3,cool:2,trail:'#ff4db2',desc:'서로 다른 파동을 그리는 빛줄기 3발'}},
+  {id:'bungee',code:'D-99',name:'번지',role:'특수 · 굴착',col:'#ff5c6c',dark:'#8f1d2c',trim:'#ffd6db',hp:118,defense:109,move:120,minAng:18,maxAng:84,delay:565,
    w0:{name:'드릴 굴착탄',shape:'drill',dmg:22,rad:58,col:'#ff7d54',spd:.95,rocket:true,trail:'#ffb396',desc:'회전 오거 드릴로 지형을 깊게 굴착'},
    w1:{name:'충격파탄',shape:'sonic',dmg:30,rad:48,col:'#ffe054',spd:1,knock:275,cool:2,trail:'#fff3ad',desc:'중력 음파로 적을 공중에 띄워 번지 유도'}},
-  {id:'meteor',code:'F-66',name:'메테오',role:'특수 · 유성포',col:'#ff7338',dark:'#7d2310',trim:'#ffdec7',hp:108,move:125,minAng:22,maxAng:85,
+  {id:'meteor',code:'F-66',name:'메테오',role:'특수 · 유성포',col:'#ff7338',dark:'#7d2310',trim:'#ffdec7',hp:108,defense:98,move:124,minAng:22,maxAng:85,delay:575,
    w0:{name:'화염 소이탄',shape:'napalm',dmg:32,rad:33,col:'#ff6224',spd:1,ember:4,fire:true,trail:'#ffa366',desc:'착탄 시 용암 불꽃 파편 4개 비산'},
    w1:{name:'5연발 유성우',shape:'meteor',dmg:17,rad:27,col:'#ff4772',spd:.98,meteor:5,fire:true,cool:3,trail:'#ff94ae',desc:'상공에서 5개 화염 운석으로 분열 낙하'}},
-  {id:'catapult',code:'A-01',name:'캐터펄트',role:'고대 · 투석기',col:'#c98b4b',dark:'#69401a',trim:'#ffe4bd',hp:94,move:105,minAng:20,maxAng:86,
-   w0:{name:'거석투척',shape:'rock',dmg:39,rad:42,col:'#b89d82',spd:.96,trail:'#e3ceb8',desc:'묵직한 고대 암석으로 직격 시 대폭발'},
-   w1:{name:'화염석 3연발',shape:'fire_rock',dmg:19,rad:30,col:'#ff7426',spd:.96,spread:3,ember:2,fire:true,cool:2,trail:'#ffb36b',desc:'불타는 암석 3발을 넓게 투척'}},
-  {id:'crossbow',code:'A-02',name:'크로스보우',role:'고대 · 독화살',col:'#59d468',dark:'#1b6629',trim:'#d4ffdb',hp:92,move:115,minAng:12,maxAng:85,
-   w0:{name:'독화살',shape:'poison_arrow',dmg:31,rad:21,col:'#64ff7a',spd:1.12,pierce:8,poison:2,trail:'#b5ffc0',desc:'관통력이 높고 명중 시 2턴간 맹독 지속 피해'},
-   w1:{name:'3연발 독살',shape:'fire_arrow',dmg:17,rad:22,col:'#ff8038',spd:1.08,spread:3,poison:1,cool:2,trail:'#ffd099',desc:'화살 3발을 동시에 발사해 광역 독 피해'}},
-  {id:'carrot',code:'C-01',name:'캐롯',role:'근대 · 당근탄',col:'#ff8c2b',dark:'#944108',trim:'#ffe8c4',hp:124,move:130,minAng:8,maxAng:58,
-   w0:{name:'당근 미사일',shape:'carrot',dmg:30,rad:33,col:'#ff8f26',spd:1.02,trail:'#ffc373',desc:'튼튼한 장갑과 저각 사격에 특화된 당근탄'},
-   w1:{name:'슈퍼 당근',shape:'big_carrot',dmg:48,rad:48,col:'#ff5a1f',spd:.96,cool:2,trail:'#ffae66',desc:'거대한 왕당근 폭탄으로 넓은 지형 파괴'}},
-  {id:'duke',code:'C-02',name:'듀크',role:'근대 · 맹독포',col:'#87a660',dark:'#3d5224',trim:'#e5f5c6',hp:128,move:120,minAng:10,maxAng:64,
-   w0:{name:'중박격포',shape:'shell',dmg:32,rad:37,col:'#c4d979',spd:1,trail:'#e4f2a7',desc:'높은 방어력과 안정적인 근대 중포탄'},
-   w1:{name:'맹독 가스탄',shape:'gas',dmg:28,rad:48,col:'#79ff5e',spd:.98,poison:2,cool:2,trail:'#bfffb0',desc:'넓은 범위에 2턴 지속 맹독 가스 살포'}},
-  {id:'minelander',code:'C-03',name:'마인랜더',role:'근대 · 지뢰',col:'#e6be3c',dark:'#735a0d',trim:'#fff4bf',hp:122,move:125,minAng:10,maxAng:68,
-   w0:{name:'공병 유탄',shape:'shell',dmg:29,rad:33,col:'#ffd24d',spd:1.02,trail:'#ffeba6',desc:'안정적인 표준 유탄'},
-   w1:{name:'지뢰 매설탄',shape:'mine',dmg:42,rad:40,col:'#ff4d5e',spd:.98,isMine:true,cool:2,trail:'#ff9ea8',desc:'착탄 지형에 매설되어 적 접근 시 폭발하는 지뢰'}},
-  {id:'supertank',code:'M-99',name:'슈퍼탱크',role:'현대 · 초중',col:'#d9e4f2',dark:'#4b607a',trim:'#ffffff',hp:126,move:130,minAng:14,maxAng:80,
-   w0:{name:'쌍열 강철탄',shape:'ap_round',dmg:20,rad:28,col:'#8cd9ff',spd:1.06,burst:2,trail:'#c9eeff',desc:'같은 궤도로 2발 연속 발사하는 정예 포탄'},
-   w1:{name:'하이퍼 빔',shape:'ion_bolt',dmg:47,rad:44,col:'#5ec7ff',spd:1.22,noWind:true,cool:3,trail:'#b8ebff',desc:'바람을 무시하고 고위력으로 타격하는 하이퍼 빔'}},
-  {id:'ion',code:'F-01',name:'이온어태커',role:'미래 · 번개',col:'#5ce1ff',dark:'#185f8c',trim:'#e0fbff',hp:98,move:145,minAng:20,maxAng:86,
-   w0:{name:'번개구',shape:'lightning',dmg:32,rad:36,col:'#75eaff',spd:1.04,trail:'#bdf5ff',desc:'고각 위성 조준에 강한 고압 플라즈마 구체'},
-   w1:{name:'이온 스톰',shape:'ion_storm',dmg:46,rad:55,col:'#b380ff',spd:1,cool:3,trail:'#ddc4ff',desc:'대규모 지형을 깎아내는 위성 전자기 폭풍'}},
-  {id:'poseidon',code:'F-02',name:'포세이돈',role:'미래 · 해신',col:'#3b9eff',dark:'#12437d',trim:'#c7eeff',hp:114,move:110,minAng:18,maxAng:85,
-   w0:{name:'물대포',shape:'water_orb',dmg:31,rad:35,col:'#4dc9ff',spd:1,snowBonus:true,trail:'#a8ebff',desc:'빙하 설원 전장에서 위력·범위 +25% 강화'},
-   w1:{name:'빙결 해일',shape:'tidal',dmg:43,rad:48,col:'#87f2ff',spd:.98,snowBonus:true,knock:190,cool:2,trail:'#ccfaff',desc:'강력한 수압 충격으로 적을 밀어내는 해일탄'}},
-  {id:'secwind',code:'F-03',name:'세크윈드',role:'미래 · 광풍',col:'#2ce6c8',dark:'#0d6358',trim:'#c9fff5',hp:100,move:148,minAng:8,maxAng:66,
-   w0:{name:'바람칼날',shape:'wind_blade',dmg:30,rad:30,col:'#4fffe0',spd:1.08,berserk:true,trail:'#b5fff2',desc:'HP 50% 이하 시 각성해 화력 +50% · 범위 +20%'},
-   w1:{name:'진공 회오리',shape:'cyclone',dmg:42,rad:44,col:'#ffdf66',spd:1.04,berserk:true,knock:210,cool:2,trail:'#fff2b8',desc:'각성 시 파괴적인 위력을 발휘하는 진공 회오리'}}
+  {id:'catapult',code:'A-01',name:'캐터펄트',role:'고대 · 투석기',col:'#c98b4b',dark:'#69401a',trim:'#ffe4bd',hp:95,defense:100,move:100,minAng:0,maxAng:90,delay:560,
+   w0:{name:'거석',shape:'rock',dmg:30,rad:45,col:'#b89d82',spd:.96,trail:'#b89d82',desc:'60° 이상 고각 사격 시 위력 증가'},
+   w1:{name:'화염석',shape:'fire_rock',dmg:15,rad:40,col:'#ff7426',spd:.96,fire:true,zone:'fire',cool:2,trail:'#ff7426',desc:'3턴간 지면 화염 · 설원에서는 불이 꺼짐'}},
+  {id:'crossbow',code:'A-02',name:'크로스보우',role:'고대 · 독화살',col:'#59d468',dark:'#1b6629',trim:'#d4ffdb',hp:94,defense:99,move:114,minAng:15,maxAng:80,delay:570,
+   w0:{name:'강철 화살',shape:'fire_arrow',dmg:33,rad:31,col:'#ffe59d',spd:1.12,pierce:8,trail:'#ffe59d',desc:'좁은 반경에 강한 직격 피해'},
+   w1:{name:'독화살',shape:'poison_arrow',dmg:10,rad:28,col:'#73ff7e',spd:1.08,poison:1,cool:2,trail:'#73ff7e',desc:'피아 구분 없이 중독 · HP 30% 이하 해제'}},
+  {id:'carrot',code:'C-01',name:'캐롯',role:'근대 · 삼연포',col:'#ff8c2b',dark:'#944108',trim:'#ffe8c4',hp:100,defense:118,move:120,minAng:0,maxAng:40,delay:560,
+   w0:{name:'표준탄',shape:'shell',dmg:23,rad:57,col:'#ff8f26',spd:1.02,trail:'#ff8f26',desc:'넓은 범위를 노리는 단발 포격'},
+   w1:{name:'삼연포',shape:'pellet',dmg:15,rad:38,col:'#ff5a1f',spd:1.02,burst:3,cool:2,trail:'#ff5a1f',desc:'짧은 간격으로 같은 궤도에 3발 발사'}},
+  {id:'duke',code:'C-02',name:'듀크',role:'근대 · 맹독포',col:'#87a660',dark:'#3d5224',trim:'#e5f5c6',hp:100,defense:123,move:120,minAng:0,maxAng:40,delay:560,
+   w0:{name:'중전차포',shape:'shell',dmg:24,rad:55,col:'#c4d979',spd:1,trail:'#c4d979',desc:'경사 장갑으로 간접 피해 감소'},
+   w1:{name:'독안개',shape:'gas',dmg:15,rad:43,col:'#79ff5e',spd:.98,zone:'gas',cool:2,trail:'#79ff5e',desc:'5턴 동안 바람에 흐르는 독구름'}},
+  {id:'minelander',code:'C-03',name:'마인랜더',role:'근대 · 지뢰',col:'#e6be3c',dark:'#735a0d',trim:'#fff4bf',hp:115,defense:115,move:112,minAng:5,maxAng:40,delay:560,
+   w0:{name:'공병 유탄',shape:'shell',dmg:22,rad:52,col:'#ffd24d',spd:1.02,trail:'#ffd24d',desc:'묵직한 단발 유탄'},
+   w1:{name:'쌍지뢰',shape:'mine',dmg:16,rad:30,col:'#ff4d5e',spd:.98,isMine:true,spread:2,cool:2,trail:'#ff4d5e',desc:'2개 매설 · 중장갑에 강함 · 호버 무시'}},
+  {id:'supertank',code:'M-99',name:'슈퍼탱크',role:'현대 · 초중',col:'#ffca47',dark:'#ac5518',trim:'#ffffff',hp:100,defense:125,move:120,minAng:20,maxAng:45,delay:550,
+   w0:{name:'황금 연쇄탄',shape:'missile',dmg:33.6,rad:45,col:'#ffce45',spd:1.06,rocket:true,spread:3,chain:3,trail:'#ffce45',desc:'3발이 각각 3단 연쇄 폭발'},
+   w1:{name:'황금 유도탄',shape:'homing',dmg:8,rad:28,col:'#ffb838',spd:1.03,rocket:true,spread:9,homing:420,cool:3,trail:'#ffb838',desc:'적을 추적하는 유도탄 9발'}},
+  {id:'ion',code:'F-01',name:'이온어태커',role:'미래 · 번개',col:'#5ce1ff',dark:'#185f8c',trim:'#e0fbff',hp:97,defense:91,move:140,minAng:20,maxAng:55,delay:550,
+   w0:{name:'이온탄',shape:'lightning',dmg:20,rad:48,col:'#75eaff',spd:1.04,trail:'#75eaff',desc:'전하를 모아 지면 파괴'},
+   w1:{name:'위성 신호탄',shape:'ion_storm',dmg:27,rad:66,col:'#b380ff',spd:1,orbital:true,cool:3,trail:'#b380ff',desc:'신호탄 착탄 0.7초 후 수직 빔 강타'}},
+  {id:'poseidon',code:'F-02',name:'포세이돈',role:'미래 · 해신',col:'#3b9eff',dark:'#12437d',trim:'#c7eeff',hp:100,defense:105,move:108,minAng:15,maxAng:50,delay:550,
+   w0:{name:'물대포',shape:'water_orb',dmg:23,rad:54,col:'#4dc9ff',spd:1,snowBonus:true,trail:'#4dc9ff',desc:'설원에서 위력과 반경 25% 증가'},
+   w1:{name:'보라 물감옥',shape:'tidal',dmg:19,rad:43,col:'#bc7aff',spd:.98,snowBonus:true,bind:3,cool:2,trail:'#bc7aff',desc:'3회 이동 봉쇄 · 설원에서 25% 강화'}},
+  {id:'secwind',code:'F-03',name:'세크윈드',role:'미래 · 광풍',col:'#2ce6c8',dark:'#0d6358',trim:'#c9fff5',hp:99,defense:92,move:160,minAng:0,maxAng:40,delay:530,
+   w0:{name:'회전 광륜',shape:'wind_blade',dmg:22,rad:65,col:'#4fffe0',spd:1.08,berserk:true,trail:'#4fffe0',desc:'체력 절반 이하 위력 +50% · 반경 +10%'},
+   w1:{name:'쌍성 나선',shape:'cyclone',dmg:17,rad:42,col:'#ffdf66',spd:1.04,berserk:true,wave:2,cool:2,trail:'#ffdf66',desc:'두 에너지탄이 교차하며 회전 · 폭주 적용'}}
  ];
 
+ const goldIndex=TANKS.findIndex(t=>t.id==='supertank');
+ const eras=['고대','근대','현대','미래'];
+ for(const spec of TANKS){
+  spec.era=eras.indexOf(spec.role.split(' ')[0]);
+  spec.hover=['laser','poseidon'].includes(spec.id);
+  spec.antidote=['crossbow','duke','poseidon','supertank'].includes(spec.id);
+ }
+ function affinity(a,b){
+  if(!a)return 1;
+  if(a.id==='supertank'&&b.id!=='supertank')return 1.1;
+  if(b.id==='supertank')return .8;
+  if(a.era<0||b.era<0)return 1;
+  if(a.era===b.era)return .8;
+  return (b.era+1)%4===a.era?1.1:1;
+ }
+ const countShots=w=>w.spread||w.burst||w.wave||w.meteor||1;
  const MAPS=[
   {id:'canyon',name:'녹색 협곡',sky:['#184378','#549ed1','#c4e7fa'],top:'#5dc964',dirt:'#704e36',rock:'#483328',water:'#1f7ec9',foam:'#9de8ff',amb:'#fff'},
   {id:'neon',name:'네온 요새',sky:['#090e24','#192352','#37296b'],top:'#3beeff',dirt:'#212b4a',rock:'#121830',water:'#133669',foam:'#64f5ff',amb:'#8beeff'},
@@ -161,7 +177,11 @@ const fortress=(()=>{
  function drawWarhead(ctx,shape,col='#ffb84d',trail='#ffe299',age=0,inFlight=true){
   ctx.save();
   const flk=inFlight?Math.sin(age*52)*2.2:0;
-  if(shape==='missile'||shape==='homing'){
+  if(shape==='black'){
+   const iron=ctx.createRadialGradient(-3,-3,0,0,0,8);
+   iron.addColorStop(0,'#edf4ff');iron.addColorStop(.27,'#55647f');iron.addColorStop(.86,'#090f1c');iron.addColorStop(1,'#a3caff');
+   ctx.fillStyle=iron;ctx.beginPath();ctx.arc(0,0,8,0,TAU);ctx.fill();
+  }else if(shape==='missile'||shape==='homing'){
    const guided=shape==='homing',ink='#0a1025';
    const panel=(fill,pts,width=0)=>{
     ctx.beginPath();ctx.moveTo(pts[0],pts[1]);
@@ -444,7 +464,7 @@ const fortress=(()=>{
   secwind:['질풍','강풍 6 이상 연료 절반','rotor']
  };
  function shotBoost(t,a){
-  const moved=t.maxFuel-t.fuel>1;
+  const moved=!t.held&&t.maxFuel-t.fuel>1;
   switch(t.spec.id){
    case 'cannon':return !moved?1.1:1;
    case 'missile':return moved?1.09:1;
@@ -500,10 +520,10 @@ const fortress=(()=>{
  function drawTankUnit(ctx,spec,opts){
   const {facing=1,tilt=0,ang=45,recoil=0,hitFlash=0,boss=false,team=0,now=0,id=0,ammo=0}=opts;
   const flash=hitFlash>0,col=flash?'#fff':spec.col,dark=flash?'#dce8ff':spec.dark,trim=flash?'#fff':spec.trim;
-  const sc=boss?1.42:1,hover=spec.id==='laser'?Math.sin(now*3.6+id)*2.2:0;
+  const sc=boss?1.42:1,hover=spec.hover?-2.5+Math.sin(now*3.6+id)*1.7:Math.sin(now*3+id)*.35;
 
   // Ground shadow / hover neon pool
-  if(spec.id==='laser'&&!boss){
+  if(spec.hover&&!boss){
    const hg=ctx.createRadialGradient(0,0,2,0,0,22);
    hg.addColorStop(0,'rgba(165,95,255,0.58)');hg.addColorStop(.55,'rgba(65,235,255,0.24)');hg.addColorStop(1,'transparent');
    ctx.fillStyle=hg;ctx.beginPath();ctx.ellipse(0,0,22,5.5,0,0,TAU);ctx.fill();
@@ -517,7 +537,7 @@ const fortress=(()=>{
   ctx.save();
   ctx.translate(0,(boss?-17.5:-15.5)+hover);
   ctx.scale(facing,1);
-  ctx.rotate(-br);
+  ctx.rotate(-br-(spec.id==='catapult'?Math.sin(recoil*Math.PI)*.65:0));
   if(boss){
    // Titan Dreadnought Twin-Collar Apocalypse Cannon
    ctx.fillStyle='#1a0d12';ctx.beginPath();ctx.roundRect(2-rec,-4.6,27,9.2,2.5);ctx.fill();
@@ -525,35 +545,22 @@ const fortress=(()=>{
    ctx.fillStyle='#ffd257';ctx.fillRect(12-rec,-4.8,3.2,9.6);ctx.fillRect(24-rec,-5.4,5.5,10.8);
    ctx.fillStyle='#241216';ctx.fillRect(26.5-rec,-3,3.5,6);
   }else if(spec.id==='missile'){
-   // Articulated Armored 4-Cell MLRS Missile Launcher Pod + Protruding Warheads!
-   ctx.save();ctx.translate(2-rec*.6,-2);
-   ctx.fillStyle='#13262e';ctx.beginPath();ctx.roundRect(-4,-5.6,21,10.4,2.4);ctx.fill();
-   const pg=ctx.createLinearGradient(0,-5.4,0,4.8);
-   pg.addColorStop(0,trim);pg.addColorStop(.45,col);pg.addColorStop(1,dark);
-   ctx.fillStyle=pg;ctx.beginPath();ctx.roundRect(-3,-4.6,19,8.4,1.8);ctx.fill();
-   ctx.fillStyle='#111c24';ctx.fillRect(1,-3.8,9,1.8);ctx.fillRect(1,.8,9,1.8);
-   // Hazard stripe
-   ctx.fillStyle='#ffd454';ctx.fillRect(12.5,-4.6,2.2,8.4);
-   const accent=ammo?spec.w1.col:spec.w0.col;
-   ctx.fillStyle=accent;ctx.fillRect(2,-3.4,7,1);ctx.fillRect(2,1.2,7,1);
-   for(const my of [-2.4,1.8]){
-    ctx.fillStyle=accent;
-    ctx.beginPath();ctx.moveTo(16,my-1.6);ctx.lineTo(20.8,my);ctx.lineTo(16,my+1.6);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(17.4,my-.4,.6,0,TAU);ctx.fill();
+   ctx.fillStyle='#102035';ctx.beginPath();ctx.roundRect(-4,1,26,5,2);ctx.fill();
+   ctx.fillStyle=col;ctx.fillRect(-2,2,22,2);
+   if(!recoil){
+    ctx.save();ctx.translate(11,-1);ctx.scale(.94,.81);
+    const w=ammo?spec.w1:spec.w0;
+    drawWarhead(ctx,w.shape,w.col,w.trail,now,false);ctx.restore();
+   }
+  }else if(spec.id==='multi'){
+   ctx.save();ctx.translate(-rec,0);
+   ctx.fillStyle='#122039';ctx.beginPath();ctx.roundRect(1,-7,24,14,3);ctx.fill();
+   ctx.fillStyle=col;ctx.fillRect(3,-5,11,10);
+   for(let i=0;i<9;i++){
+    ctx.fillStyle=recoil||(!ammo&&i>=3)?'#4a5267':'#ffdc69';
+    ctx.beginPath();ctx.arc(16+i%3*3.2,-3.5+Math.floor(i/3)*3.5,1.28,0,TAU);ctx.fill();
    }
    ctx.restore();
-  }else if(spec.id==='multi'){
-   // 3-Barrel Rotary Gatling Autocannon Cluster
-   ctx.fillStyle='#18202c';ctx.fillRect(4-rec,-4.2,18,8.4);
-   for(const by of [-2.6,0,2.6]){
-    ctx.strokeStyle='#141b26';ctx.lineWidth=2.6;
-    ctx.beginPath();ctx.moveTo(4-rec,by);ctx.lineTo(24-rec,by);ctx.stroke();
-    ctx.strokeStyle=by===0?trim:col;ctx.lineWidth=1.35;
-    ctx.beginPath();ctx.moveTo(4-rec,by);ctx.lineTo(23.5-rec,by);ctx.stroke();
-   }
-   // Steel barrel binding clamps
-   ctx.fillStyle='#2a3647';ctx.strokeStyle='#ffe29e';ctx.lineWidth=.9;
-   for(const cx of [13,19.5]){ctx.fillRect(cx-rec,-4.3,2.2,8.6);ctx.strokeRect(cx-rec,-4.3,2.2,8.6)}
   }else if(spec.id==='laser'){
    // Twin Prismatic Railgun Forks + Levitating Plasma Core
    for(const ry of [-3,3]){
@@ -590,22 +597,22 @@ const fortress=(()=>{
    ctx.fillStyle='#5c3818';ctx.strokeStyle='#2e1908';ctx.lineWidth=1;
    ctx.beginPath();ctx.roundRect(0,-2.4,21-rec,4.8,1.5);ctx.fill();ctx.stroke();
    ctx.fillStyle='#8c5726';ctx.beginPath();ctx.arc(20-rec,0,4.8,0,TAU);ctx.fill();ctx.stroke();
-   ctx.fillStyle='#b89d82';ctx.beginPath();ctx.arc(20-rec,-.4,2.8,0,TAU);ctx.fill();
+   if(!recoil){
+    ctx.fillStyle=ammo?'#ffae29':'#b89d82';ctx.beginPath();ctx.arc(20,-.4,3.6,0,TAU);ctx.fill();
+   }
   }else if(spec.id==='crossbow'){
    // Ancient Crossbow Prod Bow + String + Loaded Poison Bolt
    ctx.strokeStyle='#a87c3e';ctx.lineWidth=2.6;ctx.lineCap='round';
    ctx.beginPath();ctx.moveTo(13,-9);ctx.quadraticCurveTo(18,0,13,9);ctx.stroke();
    ctx.strokeStyle='#dfffe4';ctx.lineWidth=1;
-   ctx.beginPath();ctx.moveTo(13,-9);ctx.lineTo(5-rec*.5,0);ctx.lineTo(13,9);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(13,-9);ctx.lineTo(4+rec*1.55,0);ctx.lineTo(13,9);ctx.stroke();
    ctx.fillStyle='#6e4926';ctx.fillRect(2,-1.6,17,3.2);
-   ctx.fillStyle='#64ff7a';
+   ctx.fillStyle=ammo?'#64ff7a':'#ffe6a2';
    ctx.beginPath();ctx.moveTo(19-rec*.5,-2.6);ctx.lineTo(25-rec*.5,0);ctx.lineTo(19-rec*.5,2.6);ctx.closePath();ctx.fill();
   }else if(spec.id==='carrot'){
-   // Tapered Orange Carrot Barrel + Green Leaf Cuff
-   ctx.fillStyle='#3ecc59';ctx.fillRect(2-rec,-4.2,4.5,8.4);
-   ctx.fillStyle=col;
-   ctx.beginPath();ctx.moveTo(6-rec,-4);ctx.quadraticCurveTo(16-rec,-3.2,23-rec,0);ctx.quadraticCurveTo(16-rec,3.2,6-rec,4);ctx.closePath();ctx.fill();
-   ctx.strokeStyle='#ffe2a8';ctx.lineWidth=1;ctx.stroke();
+   ctx.fillStyle='#102134';ctx.fillRect(1-rec,-3,24,6);
+   ctx.fillStyle=col;ctx.fillRect(4-rec,-2.3,18,3);
+   ctx.fillStyle=trim;ctx.fillRect(19-rec,-3.5,3,7);
   }else if(spec.id==='duke'||spec.id==='minelander'){
    // Heavy Siege / Mine Mortar Tube
    ctx.fillStyle='#192026';ctx.beginPath();ctx.roundRect(2-rec,-4.4,20,8.8,2);ctx.fill();
@@ -637,17 +644,16 @@ const fortress=(()=>{
    ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(5-rec,-2.6);ctx.lineTo(25-rec,0);ctx.lineTo(5-rec,2.6);ctx.closePath();ctx.fill();
    ctx.fillStyle='#fff5a8';ctx.beginPath();ctx.arc(10-rec,0,1.8,0,TAU);ctx.fill();
   }else{
-   // M-80 Heavy Rifled Cannon + Bore Evacuator + Slotted Muzzle Brake
-   ctx.fillStyle='#121c2b';ctx.beginPath();ctx.roundRect(3-rec,-3.4,21.5,6.8,2);ctx.fill();
-   const cg=ctx.createLinearGradient(0,-2.6,0,2.6);
-   cg.addColorStop(0,'#fff');cg.addColorStop(.45,trim);cg.addColorStop(1,col);
-   ctx.fillStyle=cg;ctx.fillRect(4-rec,-2.2,19.5,4.4);
-   // Bore evacuator sleeve & recoil damper
-   ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(11-rec,-3.2,5.2,6.4,1.5);ctx.fill();
-   ctx.fillStyle='#233854';ctx.fillRect(4-rec,-4.2,6.5,1.8);
-   // Double-baffle slotted muzzle brake
-   ctx.fillStyle='#1a2b42';ctx.strokeStyle=trim;ctx.lineWidth=1.1;
-   ctx.beginPath();ctx.roundRect(22-rec,-3.8,4.2,7.6,1.3);ctx.fill();ctx.stroke();
+   // Cast barrel, brass collars and a glowing chamber for the special round.
+   const metal=ctx.createLinearGradient(0,-6,0,6);
+   ['#112237','#a2c6df','#365171','#0c1524','#587189'].forEach((v,i)=>metal.addColorStop(i/4,v));
+   ctx.fillStyle=metal;ctx.beginPath();ctx.roundRect(-3-rec,-5,25,10,4);ctx.fill();
+   for(const x of [9,18]){
+    ctx.fillStyle='#402912';ctx.fillRect(x-rec,-6,4,12);
+    ctx.fillStyle='#f6b845';ctx.fillRect(x-rec+.5,-5.5,3,11);
+    ctx.fillStyle='#fff4ae';ctx.fillRect(x-rec+.5,-4,3,1.8);
+   }
+   ctx.fillStyle=ammo?'#ff5145':'#0c182c';ctx.fillRect(22-rec,-4,2,8);
   }
   ctx.restore();
 
@@ -778,12 +784,10 @@ const fortress=(()=>{
    ctx.fillStyle=flash?'#fff':col;
    ctx.beginPath();ctx.moveTo(-8.5,-17.5);ctx.lineTo(-6,-23.5);ctx.lineTo(-1,-21.5);ctx.lineTo(3,-23.8);ctx.lineTo(7.5,-17.5);ctx.closePath();ctx.fill();
   }else if(spec.id==='multi'){
-   // V-3 High-Speed Assault SPAAG with Side Ammo Drum & Hazard Skirts
-   ctx.fillStyle='#131922';ctx.beginPath();ctx.roundRect(-17.5,-9.8,35,9.8,4.8);ctx.fill();
-   ctx.strokeStyle='#4c5a6e';ctx.lineWidth=1.1;ctx.stroke();
-   for(let w=-12;w<=12;w+=6){
-    ctx.fillStyle='#526278';ctx.beginPath();ctx.arc(w,-4.9,2.6,0,TAU);ctx.fill();
-    ctx.fillStyle='#ffe29e';ctx.beginPath();ctx.arc(w,-4.9,1,0,TAU);ctx.fill();
+   for(const w of [-12,0,12]){
+    ctx.fillStyle='#0c1324';ctx.beginPath();ctx.arc(w,-5,5.4,0,TAU);ctx.fill();
+    ctx.strokeStyle=trim;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(w,-5,3,0,TAU);ctx.stroke();
+    ctx.fillStyle=col;ctx.fillRect(w-1,-6,2,2);
    }
    const mg=ctx.createLinearGradient(0,-17.5,0,-9);
    mg.addColorStop(0,trim);mg.addColorStop(.45,col);mg.addColorStop(1,dark);
@@ -864,18 +868,25 @@ const fortress=(()=>{
    ctx.fillStyle='#132b47';ctx.beginPath();ctx.arc(0,-17.5,7.2,Math.PI,0);ctx.fill();
    ctx.fillStyle='#64f7ff';ctx.beginPath();ctx.arc(0,-13.5,3.2,0,TAU);ctx.fill();
   }else if(spec.id==='poseidon'){
-   // Hydro-Submarine Amphibious Tank with Dorsal Fin
-   ctx.fillStyle='#0c2240';ctx.beginPath();ctx.roundRect(-18,-9.5,36,9.5,4.8);ctx.fill();
-   for(let w=-12;w<=12;w+=6){ctx.fillStyle='#2b68a8';ctx.beginPath();ctx.arc(w,-4.8,2.5,0,TAU);ctx.fill()}
+   ctx.fillStyle='#0d3556';ctx.beginPath();ctx.ellipse(0,-9,18,5,0,0,TAU);ctx.fill();
+   ctx.fillStyle='#94ffed';ctx.fillRect(-13,-6,26,1.6);
+   for(let i=0;i<5;i++){
+    ctx.beginPath();ctx.arc(-12+6*i,-4+3*Math.sin(i+now*5),1,0,TAU);ctx.fill();
+   }
    const pg=ctx.createLinearGradient(0,-18,0,-9);
    pg.addColorStop(0,trim);pg.addColorStop(.45,col);pg.addColorStop(1,dark);
    ctx.fillStyle=pg;ctx.beginPath();ctx.moveTo(-17,-10);ctx.quadraticCurveTo(-15,-18,0,-18);ctx.quadraticCurveTo(16,-18,19,-11);ctx.lineTo(15,-9.5);ctx.closePath();ctx.fill();
    ctx.fillStyle='#72e4ff';ctx.beginPath();ctx.moveTo(-8,-17.5);ctx.lineTo(-14,-24);ctx.lineTo(-3,-18);ctx.closePath();ctx.fill();
    ctx.fillStyle=pg;ctx.beginPath();ctx.arc(1,-18,7.5,Math.PI,0);ctx.fill();
   }else if(spec.id==='secwind'){
-   // Sleek Aero-Turbine Spoiler Tank
-   ctx.fillStyle='#0c2120';ctx.beginPath();ctx.roundRect(-18,-9.5,36,9.5,4.8);ctx.fill();
-   for(let w=-12;w<=12;w+=6){ctx.fillStyle='#2a786e';ctx.beginPath();ctx.arc(w,-4.8,2.5,0,TAU);ctx.fill()}
+   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+   for(let i=0;i<6;i++){
+    const side=i<3?-1:1,x=side*(6+i%3*6),phase=now*4+i*Math.PI;
+    ctx.beginPath();ctx.moveTo(x*.44,-11);ctx.lineTo(x,-10+Math.sin(phase)*1.8);
+    ctx.lineTo(x+side*2+Math.cos(phase)*1.6,-1-Math.max(0,Math.sin(phase))*3);
+    ctx.strokeStyle='#051c2b';ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle=i%2?col:trim;ctx.lineWidth=1.9;ctx.stroke();
+   }
+   ctx.restore();
    const wg=ctx.createLinearGradient(0,-18,0,-9);
    wg.addColorStop(0,trim);wg.addColorStop(.45,col);wg.addColorStop(1,dark);
    ctx.fillStyle=wg;ctx.beginPath();ctx.moveTo(-17,-10);ctx.lineTo(-14,-17);ctx.lineTo(12,-17);ctx.lineTo(19,-11);ctx.lineTo(15,-10);ctx.closePath();ctx.fill();
@@ -884,30 +895,21 @@ const fortress=(()=>{
    ctx.beginPath();ctx.moveTo(-14,-17);ctx.lineTo(-18,-23);ctx.lineTo(-11,-23);ctx.stroke();
    ctx.fillStyle=wg;ctx.beginPath();ctx.arc(0,-17,8.2,Math.PI,0);ctx.fill();
   }else{
-   // M-80 Heavy Main Battle Tank (Sloped Glacis, ERA Bricks, NATO Turret)
-   ctx.fillStyle='#101620';ctx.beginPath();ctx.roundRect(-18.5,-10,37,10,5);ctx.fill();
-   ctx.strokeStyle='#3f536e';ctx.lineWidth=1.2;ctx.stroke();
-   for(let w=-13;w<=13;w+=6.5){
-    ctx.fillStyle='#4b607a';ctx.beginPath();ctx.arc(w,-5,2.7,0,TAU);ctx.fill();
-    ctx.fillStyle='#b8d0eb';ctx.beginPath();ctx.arc(w,-5,1.1,0,TAU);ctx.fill();
+   ctx.fillStyle='#653515';ctx.beginPath();ctx.roundRect(-17,-16,32,10,3);ctx.fill();
+   ctx.fillStyle=col;ctx.fillRect(-16,-15,30,4);
+   for(const x of [-10,10]){
+    ctx.save();ctx.translate(x,-7);ctx.rotate((opts.travel||0)/7);
+    for(const [r,color] of [[7.6,'#1c1925'],[6.2,'#d28337'],[4.6,'#63331b'],[2.1,'#ffdb80']]){
+     ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();
+    }
+    ctx.fillStyle='#f5ad48';
+    for(let i=0;i<6;i++){ctx.rotate(TAU/6);ctx.fillRect(1,-.6,4.5,1.2)}
+    ctx.restore();
    }
-   // Armored side skirt
-   ctx.fillStyle='#22354f';ctx.beginPath();ctx.roundRect(-17,-11.5,34,3.2,1.4);ctx.fill();
-   // Sloped Composite MBT Hull + Rear Exhaust
-   const cg=ctx.createLinearGradient(0,-18,0,-9);
-   cg.addColorStop(0,trim);cg.addColorStop(.42,col);cg.addColorStop(1,dark);
-   ctx.fillStyle=cg;
-   ctx.beginPath();ctx.moveTo(-16.5,-10);ctx.lineTo(-15,-17.2);ctx.lineTo(11,-17.2);ctx.lineTo(18,-12);ctx.lineTo(15.5,-10);ctx.closePath();ctx.fill();
-   ctx.strokeStyle='rgba(255,255,255,0.34)';ctx.lineWidth=1;ctx.stroke();
-   // White squadron stripe & front ERA reactive armor block
-   ctx.fillStyle='rgba(255,255,255,0.75)';ctx.fillRect(-4,-15.8,2.6,4.6);
-   ctx.fillStyle='#fff6bd';ctx.fillRect(15.2,-13,2,1.8);
-   // Angled NATO Composite Turret + Bustle Rack + Cyan Periscope
-   ctx.fillStyle=cg;
-   ctx.beginPath();ctx.moveTo(-10.5,-17.2);ctx.lineTo(-8.5,-23.5);ctx.lineTo(5,-23.5);ctx.lineTo(9.5,-17.2);ctx.closePath();ctx.fill();
-   ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=1;ctx.stroke();
-   ctx.fillStyle=trim;ctx.fillRect(-4.5,-25.2,6,1.8);
-   ctx.fillStyle='#72f6ff';ctx.fillRect(5,-21.4,3.2,1.8);
+  }
+  if(!boss&&!spec.hover&&!['secwind','cannon','multi','ion'].includes(spec.id)){
+   ctx.fillStyle=trim;
+   for(let i=0;i<5;i++)ctx.fillRect(-14+(i*6+Math.abs(opts.travel||0))%30,-2,2.4,1);
   }
   if(!boss)drawCrew(ctx,spec,now,id,flash,recoil);
   // Glowing Team Identification Beacon (Blue Team 0 vs Red Team 1)
@@ -940,6 +942,51 @@ const fortress=(()=>{
   }
   return MAPS[map];
  }
+ // Illustrative loop in the hangar, isolated from the live collision mask.
+ function showVolley(c,w,width,height,time){
+  const n=countShots(w),base=height*.58;
+  c.save();c.lineWidth=1.5;c.strokeStyle='#4e7095';
+  c.beginPath();c.moveTo(0,base+9);c.lineTo(width,base+9);c.stroke();
+  for(let j=0;j<n;j++){
+   const k=j-(n-1)/2,t=time-(w.burst?j*.12:0);
+   if(t<0)continue;
+   const end=width*(.78+(w.spread||w.meteor?k*.04:0));
+   const pos=u=>[width*.09+(end-width*.09)*u,base-height*.98*u*(1-u)+(w.wave?Math.sin(u*14+j*TAU/n)*height*.08:k*height*.12*u*(1-u))];
+   if(t<1){
+    const [x,y]=pos(t),[a,b]=pos(t-.07);
+    c.strokeStyle=w.col;c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke();
+    c.save();c.translate(x,y);c.rotate(Math.atan2(y-b,x-a));
+    const size=n>4?.5:n>1?.72:1.1;c.scale(size,size);
+    drawWarhead(c,w.shape,w.col,w.trail,t,true);c.restore();
+   }else{
+    c.fillStyle=w.col;c.strokeStyle=w.col;
+    if(w.isMine){c.fillRect(end-5,base+4,10,5);continue}
+    if(w.orbital)c.fillRect(end-2,0,t<1.5?1:5,base);
+    for(let h=0;h<(w.chain||1);h++){
+     const u=t-1-h*.14-(w.orbital?.5:0);
+     if(u<0||u>.58)continue;
+     c.globalAlpha=1-u/.58;c.beginPath();c.arc(end,base+h*5,3+w.rad*u,0,TAU);c.stroke();c.globalAlpha=1;
+    }
+   }
+  }
+  c.restore();
+ }
+ function pickTank(){
+  const pool=TANKS.map((_,i)=>i).filter(i=>i!==goldIndex);
+  return Math.random()<.03?goldIndex:pool[ri(0,pool.length-1)];
+ }
+ function compareTanks(sel){
+  const panel=document.createElement('section');
+  panel.className='ft-compare';
+  panel.innerHTML=`<header><b>전차 비교 · ${sel.name} 기준</b><button>닫기 ✕</button></header>
+   <p>고대 → 미래 → 현대 → 근대 → 고대　유리 ×1.1 · 같은 계열 ×0.8 · 특수 계열은 중립</p>
+   <p>지연이 낮을수록 다음 차례가 빠릅니다. 특수탄 +80 · 추가 사격 +100 · 무작위 선택 시 슈퍼탱크 3%</p>
+   <table><thead><tr><th>전차</th><th>체력</th><th>방어</th><th>기동</th><th>포각</th><th>지연</th><th>내 공격</th><th>특수탄</th></tr></thead>
+   <tbody>${TANKS.map(t=>`<tr class="${sel===t?'selected':''}"><td style="color:${t.col}">${t.name}</td><td>${t.hp}</td><td>${t.defense}</td><td>${t.move}</td><td>${t.minAng}~${t.maxAng}°</td><td>${t.delay}</td><td>×${affinity(sel,t)}</td><td>${t.w1.name}</td></tr>`).join('')}</tbody></table>`;
+  sheetEl.append(panel);
+  panel.querySelector('button').onclick=()=>panel.remove();
+ }
+ let inspectAt=0;
  function drawHangarPreview(nowSec){
   if(!hangarCv||state!=='menu')return;
   const cw=hangarCv.clientWidth||240,ch=hangarCv.clientHeight||106;
@@ -955,6 +1002,8 @@ const fortress=(()=>{
   const slots=lobbySlots(),curSlot=slots[cl(draftSlot,0,slots.length-1)],spec=TANKS[curSlot.tank];
   if(inspected>=0){
    const w=inspected?spec.w1:spec.w0;
+   const tick=(nowSec-inspectAt)%4;
+   if(tick>1.6){showVolley(c,w,cw,ch,tick-1.6);return}
    c.save();c.translate(cw*.54,ch*.45+Math.sin(nowSec*3)*2);
    const halo=c.createRadialGradient(0,0,0,0,0,cw*.44);
    halo.addColorStop(0,w.col);halo.addColorStop(1,'transparent');
@@ -1193,7 +1242,7 @@ const fortress=(()=>{
    :(teamSize===2?[d.tank,isCamp?st.ally:d.allyTank]:[d.tank]);
   const enemyList=isCamp?st.enemies:isPvp
    ?(teamSize===2?[d.pvpTanks[2],d.pvpTanks[3]]:[d.pvpTanks[2]])
-   :(teamSize===2?[ri(0,TANKS.length-1),ri(0,TANKS.length-1)]:[ri(0,TANKS.length-1)]);
+   :(teamSize===2?[pickTank(),pickTank()]:[pickTank()]);
   const tanks=[];
   const makeTank=(team,typeIdx,label,x,isAi,boss=false,hpMul=1)=>{
    const spec=TANKS[typeIdx],hp=Math.round((boss?195:spec.hp)*hpMul);
@@ -1201,7 +1250,7 @@ const fortress=(()=>{
     id:0,team,type:typeIdx,spec,isAi,boss,
     name:label+' '+spec.name,
     x,y:heights[Math.round(x)]-1,vy:0,tilt:0,facing:team===0?1:-1,
-    ang:48,pwr:56,prevAng:null,prevPwr:null,
+    ang:cl(42,spec.minAng,spec.maxAng),ready:0,extra:0,bind:0,held:false,pwr:56,prevAng:null,prevPwr:null,
     hp,maxHp:hp,alive:true,fuel:spec.move,maxFuel:spec.move,
     ammo:0,cool:[0,0],
     items:[1,1,1,1],
@@ -1243,7 +1292,7 @@ const fortress=(()=>{
    phase:'aim',
    timer:20,aiDelay:0,aiPlan:null,
    charge:0,chargeDir:1,charging:false,slingshot:null,dragCam:null,
-   projs:[],particles:[],popups:[],beams:[],mines:[],
+   projs:[],particles:[],popups:[],beams:[],mines:[],zones:[],events:[],
    cam:{x:tanks[0].x+80,y:tanks[0].y-52,zoom:zm,tx:tanks[0].x+80,ty:tanks[0].y-52,manual:0,shake:0},
    ambParticles,clouds,
    score:0,turnsPlayed:0,directHits:0,bungis:0,winner:-1,overDelay:0
@@ -1277,7 +1326,7 @@ const fortress=(()=>{
   run.cam.shake=Math.max(run.cam.shake,Math.min(18,rad*.32));
  }
 
- function explode(cx,cy,rad,dmg,knock=0,ember=0,col='#ffb84d',shooter=null,isTele=false,poison=0){
+ function explode(cx,cy,rad,dmg,knock=0,ember=0,col='#ffb84d',shooter=null,isTele=false,poison=0,bind=0){
   if(isTele&&shooter&&shooter.alive&&cy<WATER_Y-10){
    shooter.x=cl(cx,24,WORLD_W-24);shooter.y=cy-4;shooter.vy=0;shooter.teleArm=false;
    spawnPopup(shooter.x,shooter.y-28,'TELEPORT!','#7efcff',true);
@@ -1296,10 +1345,13 @@ const fortress=(()=>{
    if(dist<=hitR){
     const ratio=cl(1-(dist/(hitR*1.12)),.22,1);
     const armor=t.spec.id==='duke'&&dist>=18?.8:1;
-    const actual=Math.max(4,Math.round(dmg*ratio*armor));
+    const resist=shooter?.spec.id==='laser'&&t.spec.id==='laser'?.75:1;
+    const actual=Math.max(1,Math.round(dmg*ratio*armor*resist*100/t.spec.defense*affinity(shooter?.spec,t.spec)));
+    if(bind)t.bind=Math.max(t.bind,bind);
     t.hp=Math.max(0,t.hp-actual);
     t.hitFlash=.3;
-    if(poison>0&&t.hp>0){
+    if(t.hp<=t.maxHp*.3)t.poison=0;
+    if(poison>0&&t.hp>t.maxHp*.3){
      t.poison=Math.max(t.poison,poison);
      spawnPopup(t.x,t.y-48,'POISON!','#7dff6b',false);
     }
@@ -1336,11 +1388,65 @@ const fortress=(()=>{
   }
  }
 
+ function impact(p){
+  const {x,y,rad,dmg,col,owner}=p;
+  if(p.orbital){
+   run.events.push({x,y,rad,dmg,col,owner,time:.7,beam:true});
+   return;
+  }
+  if(p.chain){
+   const n=p.chain;
+   for(let i=0;i<n;i++){
+    const factor=(n-i)/n;
+    run.events.push({x,y:y+rad*.43*i,rad:rad*factor,dmg:dmg*factor*2/(n+1),col,owner,time:.13*i});
+   }
+   return;
+  }
+  explode(x,y,rad,dmg,p.knock,p.ember,col,owner,p.isTele,p.poison,p.bind);
+  if(p.zone&&!(p.zone==='fire'&&run.mapIdx===3)){
+   const gas=p.zone==='gas';
+   run.zones.push({x,y:surfaceY(Math.round(cl(x,0,WORLD_W-1)))-8,gas,r:gas?62:42,left:gas?5:3});
+  }
+ }
+ function resolveEvents(dt){
+  run.events=run.events.filter(e=>{
+   e.time-=dt;
+   if(e.time>0)return true;
+   if(e.beam){
+    run.beams.push({x0:e.x,y0:0,x1:e.x,y1:e.y,col:e.col,life:.48,max:.48});
+    sfx('laser');
+   }
+   explode(e.x,e.y,e.rad,e.dmg,0,0,e.col,e.owner);
+   return false;
+  });
+ }
+ function tickZones(){
+  for(const t of run.tanks){t.burning=false;t.gassed=false}
+  run.zones=run.zones.filter(z=>{
+   if(z.gas)z.x+=run.wind*3;
+   z.y=surfaceY(Math.round(cl(z.x,0,WORLD_W-1)))-8;
+   if(z.y>=WATER_Y||z.x<0||z.x>=WORLD_W)return false;
+   for(const t of run.tanks){
+    if(!t.alive||Math.hypot(t.x-z.x,t.y-8-z.y)>z.r)continue;
+    if(z.gas)t.gassed=true;else t.burning=true;
+    const loss=z.gas?(t.spec.antidote?2:4):(t.spec.id==='poseidon'?12:6);
+    t.hp=Math.max(0,t.hp-loss);
+    spawnPopup(t.x,t.y-40,(z.gas?'가스 ':'화상 ')+(-loss),z.gas?'#aeff73':'#ffa555');
+    if(!t.hp){t.alive=false;t.deadTimer=.8;spawnExplosion(t.x,t.y,36,'#ff8554')}
+   }
+   return --z.left>0;
+  });
+ }
+ function nextUnit(){
+  return run.tanks.filter(t=>t.alive).sort((a,b)=>a.ready-b.ready||a.id-b.id)[0];
+ }
+
  function fireWeapon(t,angDeg,pwrPct){
   const w=t.ammo===1?t.spec.w1:t.spec.w0;
-  if(t.ammo===1&&w.cool)t.cool[1]=w.cool;
+  if(!t.teleArm&&t.ammo===1&&w.cool)t.cool[1]=w.cool;
   t.prevAng=Math.round(angDeg);t.prevPwr=Math.round(pwrPct);
   t.recoil=1;
+  t.extra+=t.ammo&&!t.teleArm?80:0;
   const rad=angDeg*Math.PI/180;
   const dir=t.facing;
   const spd=(230+pwrPct*6.4)*(w.spd||1);
@@ -1349,7 +1455,7 @@ const fortress=(()=>{
   const my=(t.y-15)-Math.sin(rad)*barrelLen;
   const snowMul=(w.snowBonus&&run.mapIdx===3)?1.25:1;
   const berserkDmg=(w.berserk&&t.hp<=t.maxHp*.5)?1.5:1;
-  const berserkRad=(w.berserk&&t.hp<=t.maxHp*.5)?1.2:1;
+  const berserkRad=(w.berserk&&t.hp<=t.maxHp*.5)?1.1:1;
   const pwrMul=(t.pwrBuff||1)*snowMul;
   const boost=shotBoost(t,angDeg);
   const isTele=t.teleArm;
@@ -1365,30 +1471,19 @@ const fortress=(()=>{
     shape:isTele?'tele':(w.shape||'shell'),
     rocket:!!w.rocket&&!isTele,fire:!!w.fire&&!isTele,
     poison:isTele?0:(w.poison||0),isMine:!!w.isMine&&!isTele,
-    owner:t,noWind:!!w.noWind,windFactor:isTele?1:w.windFactor,homing:isTele?0:w.homing||0,pierce:w.pierce||0,
-    knock:w.knock||0,ember:w.ember||0,meteor:w.meteor||0,orbital:!!w.orbital,
+    owner:t,noWind:!!w.noWind,windFactor:isTele?1:w.windFactor,homing:isTele?0:w.homing||0,pierce:isTele?0:w.pierce||0,
+    knock:isTele?0:w.knock||0,ember:isTele?0:w.ember||0,meteor:isTele?0:w.meteor||0,
+    orbital:!isTele&&w.orbital,chain:!isTele&&w.chain,zone:!isTele&&w.zone,bind:isTele?0:w.bind,
     isTele,delay,split:false,age:0,trailPts:[{x:mx,y:my}]
    };
    run.projs.push(p);
   };
 
-  if(w.orbital&&!isTele){
-   const tx=cl(t.x+dir*(160+pwrPct*9.5),30,WORLD_W-30);
-   const ty=surfaceY(tx,0);
-   run.beams.push({x0:tx,y0:0,x1:tx,y1:ty,col:'#ff4db2',life:.48,max:.48});
-   sfx('laser');
-   explode(tx,ty,w.rad*pwrMul,w.dmg*pwrMul*boost,0,0,w.col,t,false);
-   run.phase='proj';
-   t.shotsLeft=Math.max(0,t.shotsLeft-1);
-   return;
-  }
-
-  if(w.spread){
-   spawnOne(-5,.96,0);spawnOne(0,1,0);spawnOne(5,1.04,0);
-  }else if(w.burst){
-   for(let j=0;j<w.burst;j++)spawnOne(0,1,j*.14);
-  }else{
-   spawnOne(0,1,0);
+  const n=isTele?1:w.spread||w.wave||w.burst||1;
+  for(let j=0;j<n;j++){
+   const offset=j-(n-1)/2;
+   spawnOne(w.spread?offset*(n>3?2.6:5):0,w.spread?1+.018*offset:1,w.burst?j*.14:0);
+   if(!isTele&&w.wave)run.projs[run.projs.length-1].phase=TAU*j/n;
   }
   sfx(w.noWind?'laser':w.rocket?'rocket':'fire');
   run.particles.push({flash:true,x:mx,y:my,r:18,col:w.noWind?'#e8b8ff':'#fff2b2',life:.11,max:.11});
@@ -1455,6 +1550,8 @@ const fortress=(()=>{
  }
 
  function nextTurn(){
+  const ending=activeTank();
+  if(!ending.alive||ending.shotsLeft===0)tickZones();
   const alive0=run.tanks.some(t=>t.alive&&t.team===0);
   const alive1=run.tanks.some(t=>t.alive&&t.team===1);
   if(!alive0||!alive1){
@@ -1481,7 +1578,8 @@ const fortress=(()=>{
 
   const cur=run.tanks[run.turn];
   if(cur&&cur.alive&&cur.shotsLeft>0){
-   cur.fuel=Math.min(cur.maxFuel,cur.fuel+25);
+   if(!cur.held)cur.fuel=Math.min(cur.maxFuel,cur.fuel+25);
+   cur.extra+=100;
    run.phase=cur.isAi?'ai':'aim';
    run.timer=16;
    if(cur.isAi){run.aiDelay=.65;run.aiPlan=planAiShot(cur)}
@@ -1490,18 +1588,20 @@ const fortress=(()=>{
    return;
   }
 
-  for(let step=1;step<=run.tanks.length;step++){
-   const idx=(run.turn+step)%run.tanks.length;
-   if(run.tanks[idx].alive){run.turn=idx;break}
+  cur.ready+=cur.spec.delay+cur.extra;cur.extra=0;cur.held=false;
+  const nt=nextUnit();
+  run.turn=nt.id;
+  if(nt.poison){
+   const pd=nt.spec.antidote?2:4;
+   if(nt.hp>nt.maxHp*.3){
+    nt.hp=Math.max(1,nt.hp-pd);
+    spawnPopup(nt.x,nt.y-36,'중독 -'+pd,'#7dff6b',false);
+   }
+   if(nt.hp<=nt.maxHp*.3)nt.poison=0;
   }
-  const nt=run.tanks[run.turn];
-  if(nt.poison>0){
-   nt.poison--;
-   const pd=8;
-   nt.hp=Math.max(1,nt.hp-pd);
-   spawnPopup(nt.x,nt.y-36,'POISON -'+pd,'#7dff6b',false);
-  }
-  nt.fuel=nt.maxFuel;nt.shotsLeft=1;nt.pwrBuff=1;nt.teleArm=false;
+  nt.held=nt.bind>0;
+  if(nt.held)nt.bind--;
+  nt.fuel=nt.held?0:nt.maxFuel;nt.shotsLeft=1;nt.pwrBuff=1;nt.teleArm=false;
   nt.cool=nt.cool.map(c=>Math.max(0,c-1));
   if(nt.cool[nt.ammo]>0)nt.ammo=0;
   const shift=run.mapIdx===5?ri(-8,8):ri(-4,4);
@@ -1540,7 +1640,8 @@ const fortress=(()=>{
    if(isSolid(nx,y)&&!isSolid(nx,y-1)){targetY=y;break}
   }
   if(targetY>=0){
-   t.x=nx;t.y=targetY;
+   t.x=nx;t.y=targetY;t.travel=(t.travel||0)+Math.abs(dx);
+   if(!t.spec.hover)run.particles.push({x:nx-Math.sign(dx)*13,y:targetY-2,vx:-dx*3,vy:-18,r:2,col:run.m.top,life:.21,max:.21,g:0});
    updateTankTilt(t);
    const cost=t.spec.id==='multi'?.8:t.spec.id==='minelander'?.75:t.spec.id==='secwind'&&Math.abs(run.wind)>=6?.5:1;
    t.fuel=Math.max(0,t.fuel-Math.abs(dx)*cost);
@@ -1584,19 +1685,23 @@ const fortress=(()=>{
     sfx('bungi');
     if(t.team===1){run.score+=450;run.bungis++}
    }
-   if(t.alive&&run.mines.length){
-    for(let mi=run.mines.length-1;mi>=0;mi--){
+   if(t.hp<=t.maxHp*.3)t.poison=0;
+   if(t.alive&&!t.spec.hover&&run.mines.length){
+    for(let mi=run.mines.length-1;mi>=0&&t.alive;mi--){
      const m=run.mines[mi];
      if((run.turnsPlayed>=m.armTurn||t.team!==m.owner?.team)&&Math.hypot(t.x-m.x,(t.y-8)-m.y)<25){
       run.mines.splice(mi,1);
       spawnPopup(m.x,m.y-24,'MINE BOOM!','#ff5e6c',true);
-      explode(m.x,m.y,m.rad,m.dmg,80,0,m.col,m.owner,false,0);
+      explode(m.x,m.y,m.rad,m.dmg*2*(t.spec.defense/100)**2,80,0,m.col,m.owner,false,0);
      }
     }
    }
   }
 
   const cur=activeTank();
+  if(!cur.alive&&['aim','charging','ai'].includes(run.phase)){
+   run.charging=false;run.slingshot=null;nextTurn();return;
+  }
   if(run.phase==='aim'&&cur&&!cur.isAi){
    if(keys.has('ArrowLeft')||keys.has('KeyA')){moveTank(cur,-95*dt);run.cam.manual=0;syncDock()}
    if(keys.has('ArrowRight')||keys.has('KeyD')){moveTank(cur,95*dt);run.cam.manual=0;syncDock()}
@@ -1604,7 +1709,7 @@ const fortress=(()=>{
    if(keys.has('ArrowDown')||keys.has('KeyS')){cur.ang=cl(cur.ang-44*dt,cur.spec.minAng,cur.spec.maxAng);syncDock()}
    run.timer=Math.max(0,run.timer-dt);
    if(run.timer<=5&&Math.ceil(run.timer)!==Math.ceil(run.timer+dt))sfx('tick');
-   if(run.timer<=0)nextTurn();
+   if(run.timer<=0){cur.shotsLeft=0;nextTurn()}
   }else if(run.phase==='charging'&&cur&&!cur.isAi){
    run.charge+=(run.chargeDir||1)*34*dt;
    if(run.charge>=100){run.charge=100;run.chargeDir=-1}
@@ -1619,12 +1724,14 @@ const fortress=(()=>{
    }
   }
 
+  resolveEvents(dt);
   const stillProjs=[];
   for(const p of run.projs){
    if(p.delay>0){p.delay-=dt;stillProjs.push(p);continue}
    p.age+=dt;
    if(p.homing>0&&p.vy>=0&&!p.lock){
-    const foes=run.tanks.filter(o=>o.alive&&o.team!==p.owner?.team);
+    const foes=run.tanks.filter(o=>o.alive&&(p.owner.spec.id==='missile'?
+     Math.hypot(o.x-p.x,o.y-12-p.y)<=150:o.team!==p.owner.team));
     if(foes.length){
      p.lock=foes.reduce((a,b)=>Math.hypot(b.x-p.x,b.y-p.y)<Math.hypot(a.x-p.x,a.y-p.y)?b:a);
     }
@@ -1646,10 +1753,11 @@ const fortress=(()=>{
    }
    if(!p.noWind)p.vx+=run.wind*10.5*(p.windFactor??1)*dt;
    p.vy+=GRAVITY*dt;
-   const steps=Math.max(1,Math.ceil(Math.hypot(p.vx,p.vy)*dt/4));
+   const wave=p.phase==null?0:13*(Math.sin(p.age*13+p.phase)-Math.sin((p.age-dt)*13+p.phase));
+   const steps=Math.max(1,Math.ceil((Math.hypot(p.vx,p.vy)*dt+Math.abs(wave))/4));
    let hit=false;
    for(let s=0;s<steps;s++){
-    p.x+=p.vx*dt/steps;p.y+=p.vy*dt/steps;
+    p.x+=p.vx*dt/steps;p.y+=(p.vy*dt+wave)/steps;
     if(p.x<-40||p.x>WORLD_W+40||p.y>WATER_Y+14){
      if(p.y>=WATER_Y&&p.x>=0&&p.x<=WORLD_W){
       spawnExplosion(p.x,WATER_Y,22,run.m.foam,true);sfx('bungi');
@@ -1657,8 +1765,8 @@ const fortress=(()=>{
      hit=true;break;
     }
     const hitTank=run.tanks.find(t=>t.alive&&(p.age>.14||t!==p.owner)&&Math.hypot(t.x-p.x,(t.y-12)-p.y)<(t.boss?24:15));
-    if(hitTank){
-     explode(p.x,p.y,p.rad,p.dmg,p.knock,p.ember,p.col,p.owner,p.isTele,p.poison||0);
+    if(hitTank&&!p.isMine){
+     impact(p);
      hit=true;break;
     }
     if(isSolid(p.x,p.y)){
@@ -1669,9 +1777,9 @@ const fortress=(()=>{
      }else if(p.pierce>0){
       p.pierce-=4;
       carveCrater(p.x,p.y,7);
-      if(p.pierce<=0){explode(p.x,p.y,p.rad,p.dmg,p.knock,p.ember,p.col,p.owner,p.isTele,p.poison||0);hit=true;break}
+      if(p.pierce<=0){impact(p);hit=true;break}
      }else{
-      explode(p.x,p.y,p.rad,p.dmg,p.knock,p.ember,p.col,p.owner,p.isTele,p.poison||0);
+      impact(p);
       hit=true;break;
      }
     }
@@ -1694,7 +1802,7 @@ const fortress=(()=>{
   }
   run.projs=stillProjs;
 
-  if(run.phase==='proj'&&run.projs.length===0&&run.beams.length===0){
+  if(run.phase==='proj'&&!run.events.length&&run.projs.length===0&&run.beams.length===0){
    const anyoneFalling=run.tanks.some(t=>t.alive&&t.vy>10);
    if(!anyoneFalling)nextTurn();
   }
@@ -1718,8 +1826,12 @@ const fortress=(()=>{
   if(run.cam.manual>0)run.cam.manual-=dt;
   if(run.cam.shake>0)run.cam.shake=Math.max(0,run.cam.shake-38*dt);
   if(run.projs.length){
-   const lead=run.projs.find(p=>p.delay<=0)||run.projs[0];
+   const middle=run.projs[Math.floor(run.projs.length/2)];
+   const lead=middle.delay>0?run.projs[0]:middle;
    run.cam.tx=lead.x;run.cam.ty=lead.y;
+  }else if(run.events.length||run.beams.length){
+   const marker=run.events[0]||run.beams[0];
+   run.cam.tx=marker.x??marker.x1;run.cam.ty=(marker.y??marker.y1)-40;
   }else if(run.cam.manual<=0&&cur&&cur.alive){
    run.cam.tx=cur.x+(cur.facing*80);run.cam.ty=cur.y-52;
   }
@@ -1994,6 +2106,23 @@ const fortress=(()=>{
   for(let x=0;x<=WORLD_W;x+=20){const wy=WATER_Y+8+Math.cos(x*.035-waveT*.8)*2.5;x?g.lineTo(x,wy):g.moveTo(x,wy)}
   g.stroke();
 
+  for(const z of run.zones){
+   g.save();g.translate(z.x,z.y);g.fillStyle=z.gas?'#82ee59':'#ff7b23';
+   for(let i=0;i<12;i++){
+    const x=(i/11-.5)*z.r*1.75,h=10+7*Math.sin(now*6+i*3.5);
+    g.globalAlpha=z.gas?.26:.74;
+    g.beginPath();g.ellipse(x,-h*.55,z.gas?16:5,z.gas?14:h,Math.sin(i+now)*.3,0,TAU);g.fill();
+   }
+   g.globalAlpha=1;g.font='bold 11px sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#081322';
+   const label=(z.gas?'독구름 ':'화염 ')+z.left;
+   g.strokeText(label,0,-28);g.fillText(label,0,-28);g.restore();
+  }
+  for(const e of run.events){
+   if(!e.beam)continue;
+   g.save();g.translate(e.x,e.y);g.strokeStyle='#94faff';g.lineWidth=3;
+   g.beginPath();g.ellipse(0,0,10+42*e.time,6,0,0,TAU);g.stroke();
+   g.setLineDash([8,6]);g.beginPath();g.moveTo(0,0);g.lineTo(0,-900);g.stroke();g.restore();
+  }
   // Planted proximity mines
   for(const mn of run.mines){
    g.save();g.translate(mn.x,mn.y);
@@ -2011,9 +2140,24 @@ const fortress=(()=>{
   // Tanks
   const cur=activeTank();
   for(const t of run.tanks){
-   if(!t.alive)continue;
+   if(!t.alive){
+    if(t.deadTimer>0){
+     g.save();g.globalAlpha=t.deadTimer;
+     const life=.9-t.deadTimer;
+     for(let i=0;i<7;i++){
+      g.save();g.translate(t.x+(i-3)*life*26,t.y-14-95*life+125*life*life+i*3);
+      g.rotate(life*(i-3)*6);g.fillStyle=i%2?t.spec.col:'#0f1a2a';g.fillRect(-4,-3,9,6);g.restore();
+     }
+     g.restore();
+    }
+    continue;
+   }
    g.save();
-   g.translate(t.x,t.y);
+   g.translate(t.x+Math.sin(now*96)*t.hitFlash*7,t.y);
+   if(t.bind||t.held){
+    g.strokeStyle='#d894ff';g.lineWidth=2;
+    for(let i=0;i<3;i++){g.beginPath();g.ellipse(0,-6-i*5,22,5,.14*Math.sin(now*4+i),0,TAU);g.stroke()}
+   }
    if(t.spec.id==='secwind'&&t.hp<=t.maxHp*.5){
     g.save();g.globalCompositeOperation='lighter';
     g.strokeStyle=`rgba(79,255,224,${.45+.35*Math.sin(now*9)})`;g.lineWidth=2.5;
@@ -2054,7 +2198,7 @@ const fortress=(()=>{
 
    drawTankUnit(g,t.spec,{
     facing:t.facing,tilt:t.tilt,ang:t.ang,recoil:t.recoil||0,
-    ammo:t.ammo,hitFlash:t.hitFlash,boss:t.boss,team:t.team,now,id:t.id
+    travel:t.travel,ammo:t.ammo,hitFlash:t.hitFlash,boss:t.boss,team:t.team,now,id:t.id
    });
 
    // HP bar & team nameplate
@@ -2072,7 +2216,8 @@ const fortress=(()=>{
    }
    g.font='800 10px system-ui';g.textAlign='center';
    g.strokeStyle='rgba(0,0,0,0.88)';g.lineWidth=2.8;
-   const tag=`${t.name} ${t.hp}`;
+   const status=[t.held||t.bind?'속박'+(t.bind+Number(t.held)):'',t.poison?'중독':'',t.burning?'화상':'',t.gassed?'가스':'',t.spec.id==='secwind'&&t.hp<=t.maxHp*.5?'폭주':''].filter(Boolean).join(' ');
+   const tag=t.name+' '+t.hp+(status?' · '+status:'');
    g.strokeText(tag,0,tagY-5);
    g.fillStyle=t.team===0?'#d9f7ff':'#ffdce0';
    g.fillText(tag,0,tagY-5);
@@ -2142,7 +2287,7 @@ const fortress=(()=>{
    }
    g.save();
    const size=cl(1.22/run.cam.zoom,1,2);
-   if(p.lock?.alive){
+   if(p.lock?.alive&&p.owner.spec.id!=='supertank'){
     g.save();g.translate(p.lock.x,p.lock.y-13);
     const r=24+2*Math.sin(p.age*12);
     for(let i=0;i<4;i++){
@@ -2153,11 +2298,11 @@ const fortress=(()=>{
     g.restore();
    }
    g.translate(p.x,p.y);g.scale(size,size);
-   if(p.homing){
+   if(p.homing&&p.owner.spec.id!=='supertank'){
     g.fillStyle='#180e30';g.strokeStyle=p.col;g.lineWidth=1;
     g.beginPath();g.roundRect(-17,-34,34,16,6);g.fill();g.stroke();
     g.fillStyle='#fff';g.font='bold 10px sans-serif';g.textAlign='center';
-    g.fillText(!p.lock?'상승':p.lock.alive?'추적':'해제',0,-22);
+    g.fillText(!p.lock?(p.vy>=0?'탐색':'상승'):p.lock.alive?'추적':'해제',0,-22);
    }
    g.rotate(Math.atan2(p.vy,p.vx));
    drawWarhead(g,p.shape||'shell',p.col,p.trail,p.age,true);
@@ -2201,6 +2346,13 @@ const fortress=(()=>{
   tm.classList.toggle('low',run.phase==='aim'&&run.timer<=5);
   hudEl.querySelector('.ft-score').textContent=run.score.toLocaleString()+'점';
   const cur=activeTank(),uEl=hudEl.querySelector('.ft-unit');
+  const order=hudEl.querySelector('.ft-order');
+  if(cur&&order){
+   const ready=t=>t.ready+(t===cur?t.spec.delay+t.extra+(run.phase==='aim'&&t.ammo&&!t.teleArm?80:0):0);
+   const line=run.tanks.filter(t=>t.alive).sort((a,b)=>ready(a)-ready(b)||a.id-b.id);
+   const msg='다음  '+(cur.shotsLeft>1?cur.name+' 추가 사격':line[0]?.name||'—');
+   if(order.textContent!==msg)order.textContent=msg;
+  }
   if(cur&&uEl)uEl.textContent=`${cur.name} · HP ${cur.hp}`;
   const zBtn=hudEl.querySelector('[data-a=zoom]');
   if(zBtn)zBtn.textContent='🔍 '+['광각','표준','확대'][zoomMode]+' '+Math.round(run.cam.zoom*100)+'%';
@@ -2223,7 +2375,7 @@ const fortress=(()=>{
    const w=cur.ammo===1?cur.spec.w1:cur.spec.w0;
    const aName=ammoBtn.querySelector('b'),aSub=ammoBtn.querySelector('small');
    if(aName)aName.textContent=(cur.ammo===1?'★ ':'')+w.name;
-   if(aSub)aSub.textContent=cur.teleArm?'순간이동 장전':(cur.ammo===0&&cur.cool[1]>0?`특수탄 ${cur.cool[1]}턴`:(w.homing?'하강 시 추적':w.windFactor?'바람 영향 ½':cur.ammo===1?'특수탄 장전':'탄종 전환'));
+   if(aSub)aSub.textContent=cur.teleArm?'순간이동 장전':(cur.ammo===0&&cur.cool[1]>0?`특수탄 ${cur.cool[1]}턴`:(w.homing?(cur.spec.id==='missile'?'피아 구분 없음':'적 추적'):w.windFactor?'바람 영향 ½':cur.ammo===1?'특수탄 장전':'탄종 전환'));
    ammoBtn.classList.toggle('sp',cur.ammo===1);
    ammoBtn.disabled=locked||(cur.cool[1]>0&&cur.ammo===0);
 
@@ -2279,7 +2431,7 @@ const fortress=(()=>{
   }).join('');
   const tankCards=TANKS.map((t,i)=>{
    const tags=multi?slots.filter(s=>s.tank===i).map(s=>`<span class="${s.team===1?'t1':''}">${s.label}</span>`).join(''):'';
-   return `<button class="ft-tank ${curSlot.tank===i?'on':''}" style="--tk:${t.col}" data-tk="${i}"><i></i><canvas aria-hidden="true" width="96" height="72"></canvas>${tags?`<span class="ft-tk-tags">${tags}</span>`:''}<b>${t.name}</b><small>${t.role}</small></button>`;
+   return `<button class="ft-tank ${curSlot.tank===i?'on':''}" style="--tk:${t.col}" data-tk="${i}"><i></i><canvas aria-hidden="true" width="96" height="72"></canvas>${tags?`<span class="ft-tk-tags">${tags}</span>`:''}<b>${i===goldIndex&&curSlot.tank!==i?'🎲 랜덤':t.name}</b><small>${i===goldIndex?'황금 3%':t.role}</small></button>`;
   }).join('');
   let slotBar='';
   if(multi){
@@ -2297,7 +2449,7 @@ const fortress=(()=>{
     <button data-a="exit">‹ 목록</button>
     <div class="ft-brand">
      <img src="fortress-icon.webp" alt="">
-     <h2>포트리스 캐논</h2>
+     <h2>포트리스 캐논</h2><button data-a="compare">전차 비교</button>
      <div class="ft-kpis">
       <span>승리<b>${d.wins}승</b></span>
       <span>최고<b>${bestScore().toLocaleString()}</b></span>
@@ -2321,7 +2473,7 @@ const fortress=(()=>{
        <p>${sel.w0.desc}</p>
       </div>
       <div class="ft-wcard sp" role="button" tabindex="0" aria-pressed="false">
-       <div class="ft-whead"><canvas data-wcv="1"></canvas><div><b>★ ${sel.w1.name}</b><small>위력 ${sel.w1.dmg}${sel.w1.burst||sel.w1.meteor||sel.w1.spread?'×'+(sel.w1.burst||sel.w1.meteor||sel.w1.spread):''} · 쿨 ${sel.w1.cool||2}턴</small></div></div>
+       <div class="ft-whead"><canvas data-wcv="1"></canvas><div><b>★ ${sel.w1.name}</b><small>위력 ${sel.w1.dmg}${countShots(sel.w1)>1?'×'+countShots(sel.w1):''} · 쿨 ${sel.w1.cool||2}턴</small></div></div>
        <p>${sel.w1.desc}</p>
       </div>
      </div>
@@ -2363,6 +2515,7 @@ const fortress=(()=>{
   const detail=sheetEl.querySelector('.ft-inspect'),cards=sheetEl.querySelectorAll('.ft-wcard');
   function inspect(index){
    setOverview(false);
+   inspectAt=performance.now()*.001;
    inspected=index===inspected?-1:index;
    detail.parentElement.classList.toggle('inspect',inspected>=0);
    cards.forEach((card,i)=>card.setAttribute('aria-pressed',String(i===inspected)));
@@ -2388,15 +2541,15 @@ const fortress=(()=>{
   sheetEl.querySelector('[data-a=mute]').onclick=()=>{d.mute=!d.mute;save();showLobby()};
   sheetEl.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{d.mode=b.dataset.md;draftSlot=0;save();showLobby()});
   sheetEl.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{draftSlot=+b.dataset.sl;sfx('tick');showLobby()});
+  sheetEl.querySelector('[data-a=compare]').onclick=()=>compareTanks(sel);
   const randBtn=sheetEl.querySelector('[data-a=randSlots]');
   if(randBtn)randBtn.onclick=()=>{
-   const pool=TANKS.map((_,i)=>i).sort(()=>Math.random()-.5);
-   slots.forEach((s,idx)=>s.set(pool[idx%pool.length]));
+   slots.forEach(s=>s.set(pickTank()));
    save();sfx('item');showLobby();
   };
   sheetEl.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{
    overview=false;
-   curSlot.set(+b.dataset.tk);
+   curSlot.set(+b.dataset.tk===goldIndex?pickTank():+b.dataset.tk);
    if(multi)draftSlot=(draftSlot+1)%slots.length;
    save();sfx('tick');showLobby();
   });
@@ -2645,7 +2798,7 @@ const fortress=(()=>{
   el.innerHTML=`
    <div class="ft-stage"><canvas></canvas><div class="ft-banner" style="opacity:0"></div></div>
    <div class="ft-hud" hidden>
-    <div class="ft-hud-l"><button data-a="pause">⏸</button><span class="ft-pill ft-score">0점</span><span class="ft-pill ft-unit">P1 캐논</span></div>
+    <div class="ft-order"></div><div class="ft-hud-l"><button data-a="pause">⏸</button><span class="ft-pill ft-score">0점</span><span class="ft-pill ft-unit">P1 캐논</span></div>
     <div class="ft-hud-c"><div class="ft-wind">바람 <b>0</b></div><span class="ft-pill ft-timer">20s</span></div>
     <div class="ft-hud-r"><button data-a="focus">🎯 내 전차</button><button data-a="zoom">🔍 표준 100%</button></div>
    </div>
@@ -2693,6 +2846,12 @@ const fortress=(()=>{
 
  function back(){
   if(!el)return false;
+  if(state==='menu'){
+   const panel=sheetEl.querySelector('.ft-compare');
+   if(panel){panel.remove();return true}
+   if(inspected>=0){sheetEl.querySelector('.ft-inspect').click();return true}
+   if(overview){sheetEl.querySelector('.ft-field').click();return true}
+  }
   if(state==='menu'||state==='over'){close();return true}
   if(state==='pause'){state='play';hideSheet();return true}
   showPause();return true;

@@ -244,3 +244,14 @@ body:has(#fortress){overflow:hidden}
 }
 #fortress .ft-tank b{font-size:clamp(8px,1.18vw,14px)}
 #fortress .ft-tank small{font-size:clamp(8px,1vw,12px)}
+#fortress .ft-brand [data-a=compare]{padding:4px 9px;font-size:11px;color:#90f4ff}
+#fortress .ft-compare{position:absolute;inset:3% max(4%,env(safe-area-inset-left));z-index:4;max-width:850px;margin:auto;background:#09182d;border:1px solid #437996;border-radius:16px;overflow:auto;touch-action:pan-y;box-shadow:0 0 0 100vmax #020918bb}
+#fortress .ft-compare header{position:sticky;top:0;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;background:#142f50;color:#ffd576}
+#fortress .ft-compare p{margin:6px 14px;font-size:11px;color:#b9daff}
+#fortress .ft-compare table{width:100%;font-size:12px;text-align:center;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#fortress .ft-compare :is(th,td){padding:6px 3px;border-bottom:1px solid #ffffff12}
+#fortress .ft-compare th{background:#18395c;color:#a0deff}
+#fortress .ft-compare tr.selected{background:#175064}
+#fortress .ft-order{position:absolute;top:calc(100% + 3px);left:0;color:#dbedff;background:#061222bc;padding:3px 7px;border-radius:6px;font-size:10px;pointer-events:none}
+#fortress .ft-inspect strong{white-space:normal}
+@media(max-width:730px){#fortress .ft-kpis{display:none}}
