@@ -12,30 +12,58 @@ const fortress=(()=>{
  const read=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}};
  const d={tank:0,allyTank:1,pvpTeam:1,pvpTanks:[0,1,4,5],mode:'campaign',stage:0,map:0,diff:1,team:0,wins:0,games:0,bestScore:0,stars:{},mute:false,...read()};
  if(!Array.isArray(d.pvpTanks)||d.pvpTanks.length<4)d.pvpTanks=[d.tank||0,1,4,5];
- d.pvpTanks=d.pvpTanks.slice(0,4).map(v=>cl(Number(v)||0,0,5));
- d.allyTank=cl(Number(d.allyTank??1)||0,0,5);
+ d.pvpTanks=d.pvpTanks.slice(0,4).map(v=>cl(Number(v)||0,0,14));
+ d.tank=cl(Number(d.tank)||0,0,14);
+ d.allyTank=cl(Number(d.allyTank??1)||0,0,14);
  d.pvpTeam=d.pvpTeam===0?0:1;
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch{}};
 
  const TANKS=[
-  {id:'cannon',code:'M-80',name:'캐논',role:'중전차 · 고폭포',col:'#4ca4ff',dark:'#1e4f9c',trim:'#d6ecff',hp:115,move:130,minAng:12,maxAng:80,
+  {id:'cannon',code:'M-80',name:'캐논',role:'고대 · 고폭포',col:'#4ca4ff',dark:'#1e4f9c',trim:'#d6ecff',hp:115,move:130,minAng:12,maxAng:80,
    w0:{name:'고폭탄',shape:'shell',dmg:34,rad:35,col:'#ffb84d',spd:1,trail:'#ffdf8a',desc:'안정적인 대구경 표준 포탄'},
-   w1:{name:'중포탄',shape:'heavy_shell',dmg:50,rad:50,col:'#ff5938',spd:.94,cool:2,trail:'#ff9a5c',desc:'중장갑 파괴용 대형 철갑폭탄'}},
-  {id:'missile',code:'K-9',name:'미사일',role:'다연장 · 유도탄',col:'#38dba8',dark:'#166e58',trim:'#cefff0',hp:100,move:140,minAng:15,maxAng:84,
+   w1:{name:'중포탄(빨콩)',shape:'heavy_shell',dmg:50,rad:50,col:'#ff5938',spd:.94,cool:2,trail:'#ff9a5c',desc:'중장갑 파괴용 대형 철갑폭탄'}},
+  {id:'missile',code:'K-9',name:'미사일',role:'현대 · 유도탄',col:'#38dba8',dark:'#166e58',trim:'#cefff0',hp:100,move:140,minAng:15,maxAng:84,
    w0:{name:'탄도탄',shape:'missile',dmg:29,rad:28,col:'#5ceeff',spd:1.06,rocket:true,trail:'#a6f9ff',desc:'로켓 추진 고속 정밀 미사일'},
    w1:{name:'유도탄',shape:'homing',dmg:39,rad:32,col:'#ff6be2',spd:1,cool:2,homing:275,rocket:true,trail:'#ffb8f4',desc:'정점 이후 적을 추적하는 시커 미사일'}},
-  {id:'multi',code:'V-3',name:'멀티',role:'개틀링 · 3연사',col:'#ffb340',dark:'#9c5811',trim:'#ffefc7',hp:105,move:135,minAng:15,maxAng:82,
+  {id:'multi',code:'V-3',name:'멀티',role:'현대 · 3연사',col:'#ffb340',dark:'#9c5811',trim:'#ffefc7',hp:105,move:135,minAng:15,maxAng:82,
    w0:{name:'3발 산탄',shape:'pellet',dmg:15,rad:24,col:'#ffd466',spd:1,spread:3,trail:'#ffe8a3',desc:'부채꼴 3발 날개안정 철갑탄'},
    w1:{name:'집중 연사',shape:'ap_round',dmg:17,rad:26,col:'#ff8438',spd:1.02,burst:3,cool:2,trail:'#ffba80',desc:'동일 궤도 3연속 초음속 관통탄'}},
-  {id:'laser',code:'X-07',name:'레이저',role:'호버 · 레일건',col:'#b870ff',dark:'#542296',trim:'#f0dcff',hp:98,move:145,minAng:5,maxAng:85,
+  {id:'laser',code:'X-07',name:'레이저',role:'미래 · 레일건',col:'#b870ff',dark:'#542296',trim:'#f0dcff',hp:98,move:145,minAng:5,maxAng:85,
    w0:{name:'이온 빔',shape:'ion_bolt',dmg:35,rad:26,col:'#d69eff',spd:1.36,noWind:true,pierce:18,trail:'#eed4ff',desc:'바람을 무시하고 지형을 관통하는 플라즈마 창'},
    w1:{name:'궤도 레이저',shape:'orbital',dmg:48,rad:40,col:'#ff4db2',spd:1.25,noWind:true,orbital:true,cool:3,trail:'#ffa3d7',desc:'위성 궤도에서 수직 이온 기둥 폭격'}},
-  {id:'bungee',code:'D-99',name:'번지',role:'굴착도저 · 낙사',col:'#ff5c6c',dark:'#8f1d2c',trim:'#ffd6db',hp:118,move:120,minAng:18,maxAng:84,
+  {id:'bungee',code:'D-99',name:'번지',role:'특수 · 굴착',col:'#ff5c6c',dark:'#8f1d2c',trim:'#ffd6db',hp:118,move:120,minAng:18,maxAng:84,
    w0:{name:'드릴 굴착탄',shape:'drill',dmg:22,rad:58,col:'#ff7d54',spd:.95,rocket:true,trail:'#ffb396',desc:'회전 오거 드릴로 지형을 깊게 굴착'},
    w1:{name:'충격파탄',shape:'sonic',dmg:30,rad:48,col:'#ffe054',spd:1,knock:275,cool:2,trail:'#fff3ad',desc:'중력 음파로 적을 공중에 띄워 번지 유도'}},
-  {id:'meteor',code:'F-66',name:'메테오',role:'마그마 · 유성포',col:'#ff7338',dark:'#7d2310',trim:'#ffdec7',hp:108,move:125,minAng:22,maxAng:85,
+  {id:'meteor',code:'F-66',name:'메테오',role:'특수 · 유성포',col:'#ff7338',dark:'#7d2310',trim:'#ffdec7',hp:108,move:125,minAng:22,maxAng:85,
    w0:{name:'화염 소이탄',shape:'napalm',dmg:32,rad:33,col:'#ff6224',spd:1,ember:4,fire:true,trail:'#ffa366',desc:'착탄 시 용암 불꽃 파편 4개 비산'},
-   w1:{name:'5연발 유성우',shape:'meteor',dmg:17,rad:27,col:'#ff4772',spd:.98,meteor:5,fire:true,cool:3,trail:'#ff94ae',desc:'상공에서 5개 화염 운석으로 분열 낙하'}}
+   w1:{name:'5연발 유성우',shape:'meteor',dmg:17,rad:27,col:'#ff4772',spd:.98,meteor:5,fire:true,cool:3,trail:'#ff94ae',desc:'상공에서 5개 화염 운석으로 분열 낙하'}},
+  {id:'catapult',code:'A-01',name:'캐터펄트',role:'고대 · 투석기',col:'#c98b4b',dark:'#69401a',trim:'#ffe4bd',hp:94,move:105,minAng:20,maxAng:86,
+   w0:{name:'거석투척',shape:'rock',dmg:39,rad:42,col:'#b89d82',spd:.96,trail:'#e3ceb8',desc:'묵직한 고대 암석으로 직격 시 대폭발'},
+   w1:{name:'화염석 3연발',shape:'fire_rock',dmg:19,rad:30,col:'#ff7426',spd:.96,spread:3,ember:2,fire:true,cool:2,trail:'#ffb36b',desc:'불타는 암석 3발을 넓게 투척'}},
+  {id:'crossbow',code:'A-02',name:'크로스보우',role:'고대 · 독화살',col:'#59d468',dark:'#1b6629',trim:'#d4ffdb',hp:92,move:115,minAng:12,maxAng:85,
+   w0:{name:'독화살',shape:'poison_arrow',dmg:31,rad:21,col:'#64ff7a',spd:1.12,pierce:8,poison:2,trail:'#b5ffc0',desc:'관통력이 높고 명중 시 2턴간 맹독 지속 피해'},
+   w1:{name:'3연발 독살',shape:'fire_arrow',dmg:17,rad:22,col:'#ff8038',spd:1.08,spread:3,poison:1,cool:2,trail:'#ffd099',desc:'화살 3발을 동시에 발사해 광역 독 피해'}},
+  {id:'carrot',code:'C-01',name:'캐롯',role:'근대 · 당근탄',col:'#ff8c2b',dark:'#944108',trim:'#ffe8c4',hp:124,move:130,minAng:8,maxAng:58,
+   w0:{name:'당근 미사일',shape:'carrot',dmg:30,rad:33,col:'#ff8f26',spd:1.02,trail:'#ffc373',desc:'튼튼한 장갑과 저각 사격에 특화된 당근탄'},
+   w1:{name:'슈퍼 당근',shape:'big_carrot',dmg:48,rad:48,col:'#ff5a1f',spd:.96,cool:2,trail:'#ffae66',desc:'거대한 왕당근 폭탄으로 넓은 지형 파괴'}},
+  {id:'duke',code:'C-02',name:'듀크',role:'근대 · 맹독포',col:'#87a660',dark:'#3d5224',trim:'#e5f5c6',hp:128,move:120,minAng:10,maxAng:64,
+   w0:{name:'중박격포',shape:'shell',dmg:32,rad:37,col:'#c4d979',spd:1,trail:'#e4f2a7',desc:'높은 방어력과 안정적인 근대 중포탄'},
+   w1:{name:'맹독 가스탄',shape:'gas',dmg:28,rad:48,col:'#79ff5e',spd:.98,poison:2,cool:2,trail:'#bfffb0',desc:'넓은 범위에 2턴 지속 맹독 가스 살포'}},
+  {id:'minelander',code:'C-03',name:'마인랜더',role:'근대 · 지뢰',col:'#e6be3c',dark:'#735a0d',trim:'#fff4bf',hp:122,move:125,minAng:10,maxAng:68,
+   w0:{name:'공병 유탄',shape:'shell',dmg:29,rad:33,col:'#ffd24d',spd:1.02,trail:'#ffeba6',desc:'안정적인 표준 유탄'},
+   w1:{name:'지뢰 매설탄',shape:'mine',dmg:42,rad:40,col:'#ff4d5e',spd:.98,isMine:true,cool:2,trail:'#ff9ea8',desc:'착탄 지형에 매설되어 적 접근 시 폭발하는 지뢰'}},
+  {id:'supertank',code:'M-99',name:'슈퍼탱크',role:'현대 · 초중',col:'#d9e4f2',dark:'#4b607a',trim:'#ffffff',hp:126,move:130,minAng:14,maxAng:80,
+   w0:{name:'쌍열 강철탄',shape:'ap_round',dmg:20,rad:28,col:'#8cd9ff',spd:1.06,burst:2,trail:'#c9eeff',desc:'같은 궤도로 2발 연속 발사하는 정예 포탄'},
+   w1:{name:'하이퍼 빔',shape:'ion_bolt',dmg:47,rad:44,col:'#5ec7ff',spd:1.22,noWind:true,cool:3,trail:'#b8ebff',desc:'바람을 무시하고 고위력으로 타격하는 하이퍼 빔'}},
+  {id:'ion',code:'F-01',name:'이온어태커',role:'미래 · 번개',col:'#5ce1ff',dark:'#185f8c',trim:'#e0fbff',hp:98,move:145,minAng:20,maxAng:86,
+   w0:{name:'번개구',shape:'lightning',dmg:32,rad:36,col:'#75eaff',spd:1.04,trail:'#bdf5ff',desc:'고각 위성 조준에 강한 고압 플라즈마 구체'},
+   w1:{name:'이온 스톰',shape:'ion_storm',dmg:46,rad:55,col:'#b380ff',spd:1,cool:3,trail:'#ddc4ff',desc:'대규모 지형을 깎아내는 위성 전자기 폭풍'}},
+  {id:'poseidon',code:'F-02',name:'포세이돈',role:'미래 · 해신',col:'#3b9eff',dark:'#12437d',trim:'#c7eeff',hp:114,move:110,minAng:18,maxAng:85,
+   w0:{name:'물대포',shape:'water_orb',dmg:31,rad:35,col:'#4dc9ff',spd:1,snowBonus:true,trail:'#a8ebff',desc:'빙하 설원 전장에서 위력·범위 +25% 강화'},
+   w1:{name:'빙결 해일',shape:'tidal',dmg:43,rad:48,col:'#87f2ff',spd:.98,snowBonus:true,knock:190,cool:2,trail:'#ccfaff',desc:'강력한 수압 충격으로 적을 밀어내는 해일탄'}},
+  {id:'secwind',code:'F-03',name:'세크윈드',role:'미래 · 광풍',col:'#2ce6c8',dark:'#0d6358',trim:'#c9fff5',hp:100,move:148,minAng:8,maxAng:66,
+   w0:{name:'바람칼날',shape:'wind_blade',dmg:30,rad:30,col:'#4fffe0',spd:1.08,berserk:true,trail:'#b5fff2',desc:'HP 50% 이하 시 각성해 화력 +50% · 범위 +20%'},
+   w1:{name:'진공 회오리',shape:'cyclone',dmg:42,rad:44,col:'#ffdf66',spd:1.04,berserk:true,knock:210,cool:2,trail:'#fff2b8',desc:'각성 시 파괴적인 위력을 발휘하는 진공 회오리'}}
  ];
 
  const MAPS=[
@@ -292,6 +320,87 @@ const fortress=(()=>{
    ctx.strokeStyle='#ffbe4d';ctx.lineWidth=1.4;
    ctx.beginPath();ctx.moveTo(-3,-2);ctx.lineTo(1,0);ctx.lineTo(3.5,-2.5);ctx.moveTo(1,0);ctx.lineTo(0,3.8);ctx.stroke();
    ctx.restore();
+  }else if(shape==='rock'||shape==='fire_rock'){
+   const fire=shape==='fire_rock';
+   if(fire&&inFlight){
+    ctx.fillStyle='rgba(255,115,30,0.65)';
+    ctx.beginPath();ctx.ellipse(-2,0,10.5,6.8,0,0,TAU);ctx.fill();
+   }
+   ctx.save();ctx.rotate(age*4);
+   ctx.fillStyle=fire?'#4a2820':'#6e5c4e';
+   ctx.beginPath();
+   for(let i=0;i<7;i++){
+    const a=i*TAU/7,r=i%2?4.5:6.5;
+    i?ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r):ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);
+   }
+   ctx.closePath();ctx.fill();
+   ctx.strokeStyle=fire?'#ffae42':'#c4b09b';ctx.lineWidth=1.3;ctx.stroke();
+   ctx.restore();
+  }else if(shape==='poison_arrow'||shape==='fire_arrow'){
+   const fire=shape==='fire_arrow';
+   ctx.fillStyle=fire?'#ff6a2b':'#39e65e';
+   ctx.beginPath();ctx.moveTo(-11,0);ctx.lineTo(-14,-4);ctx.lineTo(-7,-1.2);ctx.lineTo(-7,1.2);ctx.lineTo(-14,4);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#c9935b';ctx.fillRect(-9.5,-1.1,16,2.2);
+   ctx.fillStyle=fire?'#ffe075':'#9effa8';
+   ctx.beginPath();ctx.moveTo(6,-3.2);ctx.lineTo(13,0);ctx.lineTo(6,3.2);ctx.closePath();ctx.fill();
+  }else if(shape==='carrot'||shape==='big_carrot'){
+   const sc=shape==='big_carrot'?1.28:1;
+   ctx.save();ctx.scale(sc,sc);
+   // Green carrot leaves at tail
+   ctx.fillStyle='#4cd964';
+   ctx.beginPath();ctx.moveTo(-7,0);ctx.lineTo(-12,-4.5);ctx.lineTo(-9,0);ctx.lineTo(-13,0);ctx.lineTo(-9,0);ctx.lineTo(-12,4.5);ctx.closePath();ctx.fill();
+   ctx.fillRect(-11.5,-1.2,5,2.4);
+   // Orange tapered carrot body + stripes
+   const cg=ctx.createLinearGradient(0,-4.2,0,4.2);
+   cg.addColorStop(0,'#ffc66e');cg.addColorStop(.5,'#ff7e1f');cg.addColorStop(1,'#a83d07');
+   ctx.fillStyle=cg;
+   ctx.beginPath();ctx.moveTo(-7,-3.8);ctx.quadraticCurveTo(3,-3.8,11.5,0);ctx.quadraticCurveTo(3,3.8,-7,3.8);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#7a2804';ctx.lineWidth=1;
+   ctx.beginPath();ctx.moveTo(-2,-2.5);ctx.lineTo(-2,1.2);ctx.moveTo(3,-2);ctx.lineTo(3,1.5);ctx.stroke();
+   ctx.restore();
+  }else if(shape==='gas'){
+   ctx.fillStyle='rgba(110,255,90,0.32)';ctx.beginPath();ctx.arc(0,0,8.5,0,TAU);ctx.fill();
+   ctx.fillStyle='#2a3b28';ctx.beginPath();ctx.roundRect(-7,-4,14,8,3.5);ctx.fill();
+   ctx.fillStyle='#79ff5e';ctx.fillRect(-3,-4,6,8);
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,1.6,0,TAU);ctx.fill();
+  }else if(shape==='mine'){
+   ctx.save();ctx.rotate(age*3);
+   ctx.fillStyle='#2d3440';ctx.strokeStyle='#a8b8cc';ctx.lineWidth=1.2;
+   for(let i=0;i<6;i++){
+    const a=i*TAU/6;
+    ctx.beginPath();ctx.moveTo(Math.cos(a)*4,Math.sin(a)*4);ctx.lineTo(Math.cos(a)*8.2,Math.sin(a)*8.2);ctx.stroke();
+   }
+   ctx.beginPath();ctx.arc(0,0,5.2,0,TAU);ctx.fill();ctx.stroke();
+   ctx.fillStyle=Math.sin(age*16)>0?'#ff3b52':'#ff9aa6';
+   ctx.beginPath();ctx.arc(0,0,2.2,0,TAU);ctx.fill();
+   ctx.restore();
+  }else if(shape==='lightning'||shape==='ion_storm'){
+   const st=shape==='ion_storm';
+   ctx.fillStyle=st?'rgba(180,120,255,0.45)':'rgba(100,235,255,0.42)';
+   ctx.beginPath();ctx.arc(0,0,st?9.5:7.5,0,TAU);ctx.fill();
+   ctx.strokeStyle='#fff';ctx.lineWidth=1.5;
+   ctx.beginPath();
+   for(let i=0;i<4;i++){
+    const a=age*9+i*TAU/4;
+    ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*(st?9:7),Math.sin(a)*(st?9:7));
+   }
+   ctx.stroke();
+   ctx.fillStyle='#e6fbff';ctx.beginPath();ctx.arc(0,0,st?4.2:3.2,0,TAU);ctx.fill();
+  }else if(shape==='water_orb'||shape==='tidal'){
+   const td=shape==='tidal';
+   const wg=ctx.createRadialGradient(1,-1,1,0,0,td?8.5:6.8);
+   wg.addColorStop(0,'#fff');wg.addColorStop(.45,col);wg.addColorStop(1,'#0d4c8a');
+   ctx.fillStyle=wg;
+   ctx.beginPath();ctx.moveTo(-9,0);ctx.quadraticCurveTo(0,-6.5,td?9:7.5,0);ctx.quadraticCurveTo(0,6.5,-9,0);ctx.fill();
+   ctx.fillStyle='rgba(255,255,255,0.75)';ctx.beginPath();ctx.arc(2.5,-1.5,1.5,0,TAU);ctx.fill();
+  }else if(shape==='wind_blade'||shape==='cyclone'){
+   const cy=shape==='cyclone';
+   ctx.save();ctx.rotate(age*(cy?14:10));
+   ctx.strokeStyle=col;ctx.lineWidth=cy?2.4:2;
+   ctx.beginPath();ctx.arc(0,0,cy?7.5:6,0,Math.PI*1.35);ctx.stroke();
+   ctx.beginPath();ctx.arc(0,0,cy?4.5:3.5,Math.PI*.6,Math.PI*1.9);ctx.stroke();
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,2,0,TAU);ctx.fill();
+   ctx.restore();
   }else if(shape==='tele'){
    ctx.strokeStyle='#7efcff';ctx.lineWidth=1.6;
    ctx.beginPath();ctx.ellipse(0,0,8,3.4,age*7,0,TAU);ctx.stroke();
@@ -410,6 +519,57 @@ const fortress=(()=>{
    // Incandescent magma muzzle crown
    ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(19.5-rec,-4.8);ctx.lineTo(24.5-rec,-3.6);ctx.lineTo(24.5-rec,3.6);ctx.lineTo(19.5-rec,4.8);ctx.closePath();ctx.fill();
    ctx.fillStyle='#fff2a6';ctx.beginPath();ctx.arc(23.5-rec,0,2,0,TAU);ctx.fill();
+  }else if(spec.id==='catapult'){
+   // Wooden Throwing Arm + Leather Boulder Sling Cup
+   ctx.fillStyle='#5c3818';ctx.strokeStyle='#2e1908';ctx.lineWidth=1;
+   ctx.beginPath();ctx.roundRect(0,-2.4,21-rec,4.8,1.5);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#8c5726';ctx.beginPath();ctx.arc(20-rec,0,4.8,0,TAU);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#b89d82';ctx.beginPath();ctx.arc(20-rec,-.4,2.8,0,TAU);ctx.fill();
+  }else if(spec.id==='crossbow'){
+   // Ancient Crossbow Prod Bow + String + Loaded Poison Bolt
+   ctx.strokeStyle='#a87c3e';ctx.lineWidth=2.6;ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(13,-9);ctx.quadraticCurveTo(18,0,13,9);ctx.stroke();
+   ctx.strokeStyle='#dfffe4';ctx.lineWidth=1;
+   ctx.beginPath();ctx.moveTo(13,-9);ctx.lineTo(5-rec*.5,0);ctx.lineTo(13,9);ctx.stroke();
+   ctx.fillStyle='#6e4926';ctx.fillRect(2,-1.6,17,3.2);
+   ctx.fillStyle='#64ff7a';
+   ctx.beginPath();ctx.moveTo(19-rec*.5,-2.6);ctx.lineTo(25-rec*.5,0);ctx.lineTo(19-rec*.5,2.6);ctx.closePath();ctx.fill();
+  }else if(spec.id==='carrot'){
+   // Tapered Orange Carrot Barrel + Green Leaf Cuff
+   ctx.fillStyle='#3ecc59';ctx.fillRect(2-rec,-4.2,4.5,8.4);
+   ctx.fillStyle=col;
+   ctx.beginPath();ctx.moveTo(6-rec,-4);ctx.quadraticCurveTo(16-rec,-3.2,23-rec,0);ctx.quadraticCurveTo(16-rec,3.2,6-rec,4);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#ffe2a8';ctx.lineWidth=1;ctx.stroke();
+  }else if(spec.id==='duke'||spec.id==='minelander'){
+   // Heavy Siege / Mine Mortar Tube
+   ctx.fillStyle='#192026';ctx.beginPath();ctx.roundRect(2-rec,-4.4,20,8.8,2);ctx.fill();
+   ctx.fillStyle=col;ctx.fillRect(4-rec,-3.2,16.5,6.4);
+   ctx.fillStyle=spec.id==='minelander'?'#ff4d5e':'#d9eb98';
+   ctx.fillRect(16-rec,-4.4,4.2,8.8);
+  }else if(spec.id==='supertank'){
+   // Twin Platinum Rail-Cannons
+   for(const ry of [-2.4,2.4]){
+    ctx.fillStyle='#243347';ctx.fillRect(4-rec,ry-1.5,22,3);
+    ctx.fillStyle='#ffffff';ctx.fillRect(5-rec,ry-.8,20,1.6);
+   }
+   ctx.fillStyle='#6be8ff';ctx.fillRect(13-rec,-4,2.6,8);
+  }else if(spec.id==='ion'){
+   // Satellite Dish Emitter + Lightning Arc Tip
+   ctx.strokeStyle=trim;ctx.lineWidth=2.2;
+   ctx.beginPath();ctx.arc(10,-0,6.5,Math.PI*.6,Math.PI*1.4);ctx.stroke();
+   ctx.fillStyle=col;ctx.fillRect(4,-2.2,18-rec*.5,4.4);
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(23-rec*.5,0,2.8,0,TAU);ctx.fill();
+  }else if(spec.id==='poseidon'){
+   // Trident Hydro-Cannon
+   ctx.fillStyle='#10335c';ctx.fillRect(3-rec,-3.2,18,6.4);
+   ctx.fillStyle='#72e4ff';ctx.fillRect(4-rec,-1.8,19,3.6);
+   ctx.strokeStyle='#c9f6ff';ctx.lineWidth=1.8;
+   ctx.beginPath();ctx.moveTo(18-rec,-5);ctx.lineTo(24-rec,-5);ctx.moveTo(18-rec,5);ctx.lineTo(24-rec,5);ctx.moveTo(18-rec,-5);ctx.lineTo(18-rec,5);ctx.stroke();
+  }else if(spec.id==='secwind'){
+   // Aero Wind-Blade Emitter
+   ctx.fillStyle='#123836';ctx.beginPath();ctx.roundRect(3-rec,-3.4,20,6.8,2);ctx.fill();
+   ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(5-rec,-2.6);ctx.lineTo(25-rec,0);ctx.lineTo(5-rec,2.6);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#fff5a8';ctx.beginPath();ctx.arc(10-rec,0,1.8,0,TAU);ctx.fill();
   }else{
    // M-80 Heavy Rifled Cannon + Bore Evacuator + Slotted Muzzle Brake
    ctx.fillStyle='#121c2b';ctx.beginPath();ctx.roundRect(3-rec,-3.4,21.5,6.8,2);ctx.fill();
@@ -570,6 +730,93 @@ const fortress=(()=>{
    ctx.fillStyle='#2a3342';ctx.strokeStyle='#ffd466';ctx.lineWidth=1.2;
    ctx.beginPath();ctx.arc(-2,-19,4.2,0,TAU);ctx.fill();ctx.stroke();
    ctx.fillStyle='#7ef9ff';ctx.beginPath();ctx.arc(5.5,-20.2,1.8,0,TAU);ctx.fill();
+  }else if(spec.id==='catapult'){
+   // Ancient Timber Siege Cart + Crossbeam + 4 Spoked Wooden Wheels
+   ctx.fillStyle='#4a2b13';ctx.beginPath();ctx.roundRect(-16,-14,32,7.5,2);ctx.fill();
+   ctx.strokeStyle='#8c5a2b';ctx.lineWidth=1.2;ctx.stroke();
+   ctx.fillStyle='#70431d';ctx.beginPath();ctx.moveTo(-4,-14);ctx.lineTo(2,-22);ctx.lineTo(7,-14);ctx.closePath();ctx.fill();
+   for(const wx of [-12,12]){
+    ctx.fillStyle='#2b1708';ctx.beginPath();ctx.arc(wx,-5.5,5.5,0,TAU);ctx.fill();
+    ctx.strokeStyle='#b87b42';ctx.lineWidth=1.4;ctx.stroke();
+    ctx.fillStyle='#ffd49e';ctx.beginPath();ctx.arc(wx,-5.5,1.4,0,TAU);ctx.fill();
+   }
+  }else if(spec.id==='crossbow'){
+   // Ancient Bronze & Wood Ballista Carriage
+   ctx.fillStyle='#293322';ctx.beginPath();ctx.roundRect(-16.5,-15,33,7,2.5);ctx.fill();
+   ctx.strokeStyle='#59d468';ctx.lineWidth=1.1;ctx.stroke();
+   ctx.fillStyle='#47a652';ctx.beginPath();ctx.arc(0,-15,7.5,Math.PI,0);ctx.fill();
+   for(const wx of [-11.5,11.5]){
+    ctx.fillStyle='#1d241b';ctx.beginPath();ctx.arc(wx,-5,5,0,TAU);ctx.fill();
+    ctx.strokeStyle='#8ee397';ctx.lineWidth=1.3;ctx.stroke();
+    ctx.fillStyle='#d4ffdb';ctx.beginPath();ctx.arc(wx,-5,1.5,0,TAU);ctx.fill();
+   }
+  }else if(spec.id==='carrot'){
+   // Modern Carrot Tank with Leaf Plume & Rounded Orange Hull
+   ctx.fillStyle='#161e1a';ctx.beginPath();ctx.roundRect(-17.5,-9.5,35,9.5,4.8);ctx.fill();
+   for(let w=-12;w<=12;w+=6){ctx.fillStyle='#4f6659';ctx.beginPath();ctx.arc(w,-4.8,2.5,0,TAU);ctx.fill()}
+   const cg=ctx.createLinearGradient(0,-18,0,-9);
+   cg.addColorStop(0,trim);cg.addColorStop(.45,col);cg.addColorStop(1,dark);
+   ctx.fillStyle=cg;ctx.beginPath();ctx.roundRect(-15.5,-17.5,31,8.8,4);ctx.fill();
+   ctx.fillStyle='#42d65c';ctx.beginPath();ctx.ellipse(-2,-24,5,2.5,-.4,0,TAU);ctx.ellipse(2,-24,5,2.5,.4,0,TAU);ctx.fill();
+   ctx.fillStyle=col;ctx.beginPath();ctx.arc(0,-17.5,8.5,Math.PI,0);ctx.fill();
+  }else if(spec.id==='duke'){
+   // Heavy Olive-Green Modern Artillery Tank
+   ctx.fillStyle='#141a14';ctx.beginPath();ctx.roundRect(-19,-10,38,10,5);ctx.fill();
+   for(let w=-13.5;w<=13.5;w+=6.7){ctx.fillStyle='#526142';ctx.beginPath();ctx.arc(w,-5,2.7,0,TAU);ctx.fill()}
+   const dg=ctx.createLinearGradient(0,-18.5,0,-9);
+   dg.addColorStop(0,trim);dg.addColorStop(.45,col);dg.addColorStop(1,dark);
+   ctx.fillStyle=dg;ctx.beginPath();ctx.roundRect(-17,-18,34,9,3);ctx.fill();
+   ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(-10,-24,20,6.5,2.5);ctx.fill();
+   ctx.strokeStyle='#e5f5c6';ctx.lineWidth=1;ctx.stroke();
+  }else if(spec.id==='minelander'){
+   // Combat Engineer Mine-Layer Carrier with Spare Side Mines
+   ctx.fillStyle='#1c1d24';ctx.beginPath();ctx.roundRect(-18,-9.8,36,9.8,4.8);ctx.fill();
+   for(let w=-12.5;w<=12.5;w+=6.2){ctx.fillStyle='#6e6a50';ctx.beginPath();ctx.arc(w,-4.9,2.6,0,TAU);ctx.fill()}
+   ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(-16,-17.5,32,8.8,3);ctx.fill();
+   ctx.fillStyle='#222';ctx.fillRect(-13,-13,26,2.4);
+   // Visible spare red-LED mines on chassis
+   for(const mx of [-5,2,9]){
+    ctx.fillStyle='#2c3340';ctx.beginPath();ctx.arc(mx,-12,2.4,0,TAU);ctx.fill();
+    ctx.fillStyle='#ff4d5e';ctx.beginPath();ctx.arc(mx,-12,1,0,TAU);ctx.fill();
+   }
+   ctx.fillStyle=dark;ctx.beginPath();ctx.arc(-2,-17.5,8.2,Math.PI,0);ctx.fill();
+  }else if(spec.id==='supertank'){
+   // Elite Platinum/Gold Super-Heavy Tank
+   ctx.fillStyle='#101824';ctx.beginPath();ctx.roundRect(-19,-10.2,38,10.2,5);ctx.fill();
+   for(let w=-13.5;w<=13.5;w+=6.7){ctx.fillStyle='#5c7494';ctx.beginPath();ctx.arc(w,-5.1,2.7,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(w,-5.1,1,0,TAU);ctx.fill()}
+   const sg=ctx.createLinearGradient(0,-18.5,0,-9);
+   sg.addColorStop(0,'#ffffff');sg.addColorStop(.5,col);sg.addColorStop(1,dark);
+   ctx.fillStyle=sg;ctx.beginPath();ctx.moveTo(-17,-10);ctx.lineTo(-15,-18);ctx.lineTo(13,-18);ctx.lineTo(19,-12.5);ctx.lineTo(16,-10);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#6be8ff';ctx.lineWidth=1.2;ctx.stroke();
+   ctx.fillStyle=sg;ctx.beginPath();ctx.moveTo(-10,-18);ctx.lineTo(-7,-24.5);ctx.lineTo(7,-24.5);ctx.lineTo(10,-18);ctx.closePath();ctx.fill();ctx.stroke();
+  }else if(spec.id==='ion'){
+   // Floating Satellite Orb Tank
+   const ig=ctx.createRadialGradient(-2,-16,2,0,-14,14);
+   ig.addColorStop(0,'#ffffff');ig.addColorStop(.55,col);ig.addColorStop(1,dark);
+   ctx.fillStyle=ig;ctx.beginPath();ctx.ellipse(0,-13.5,16,7.5,0,0,TAU);ctx.fill();
+   ctx.strokeStyle='#b8f7ff';ctx.lineWidth=1.2;ctx.stroke();
+   ctx.fillStyle='#132b47';ctx.beginPath();ctx.arc(0,-17.5,7.2,Math.PI,0);ctx.fill();
+   ctx.fillStyle='#64f7ff';ctx.beginPath();ctx.arc(0,-13.5,3.2,0,TAU);ctx.fill();
+  }else if(spec.id==='poseidon'){
+   // Hydro-Submarine Amphibious Tank with Dorsal Fin
+   ctx.fillStyle='#0c2240';ctx.beginPath();ctx.roundRect(-18,-9.5,36,9.5,4.8);ctx.fill();
+   for(let w=-12;w<=12;w+=6){ctx.fillStyle='#2b68a8';ctx.beginPath();ctx.arc(w,-4.8,2.5,0,TAU);ctx.fill()}
+   const pg=ctx.createLinearGradient(0,-18,0,-9);
+   pg.addColorStop(0,trim);pg.addColorStop(.45,col);pg.addColorStop(1,dark);
+   ctx.fillStyle=pg;ctx.beginPath();ctx.moveTo(-17,-10);ctx.quadraticCurveTo(-15,-18,0,-18);ctx.quadraticCurveTo(16,-18,19,-11);ctx.lineTo(15,-9.5);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#72e4ff';ctx.beginPath();ctx.moveTo(-8,-17.5);ctx.lineTo(-14,-24);ctx.lineTo(-3,-18);ctx.closePath();ctx.fill();
+   ctx.fillStyle=pg;ctx.beginPath();ctx.arc(1,-18,7.5,Math.PI,0);ctx.fill();
+  }else if(spec.id==='secwind'){
+   // Sleek Aero-Turbine Spoiler Tank
+   ctx.fillStyle='#0c2120';ctx.beginPath();ctx.roundRect(-18,-9.5,36,9.5,4.8);ctx.fill();
+   for(let w=-12;w<=12;w+=6){ctx.fillStyle='#2a786e';ctx.beginPath();ctx.arc(w,-4.8,2.5,0,TAU);ctx.fill()}
+   const wg=ctx.createLinearGradient(0,-18,0,-9);
+   wg.addColorStop(0,trim);wg.addColorStop(.45,col);wg.addColorStop(1,dark);
+   ctx.fillStyle=wg;ctx.beginPath();ctx.moveTo(-17,-10);ctx.lineTo(-14,-17);ctx.lineTo(12,-17);ctx.lineTo(19,-11);ctx.lineTo(15,-10);ctx.closePath();ctx.fill();
+   // Rear aero wing spoiler
+   ctx.strokeStyle='#ffdf66';ctx.lineWidth=1.8;
+   ctx.beginPath();ctx.moveTo(-14,-17);ctx.lineTo(-18,-23);ctx.lineTo(-11,-23);ctx.stroke();
+   ctx.fillStyle=wg;ctx.beginPath();ctx.arc(0,-17,8.2,Math.PI,0);ctx.fill();
   }else{
    // M-80 Heavy Main Battle Tank (Sloped Glacis, ERA Bricks, NATO Turret)
    ctx.fillStyle='#101620';ctx.beginPath();ctx.roundRect(-18.5,-10,37,10,5);ctx.fill();
@@ -823,7 +1070,7 @@ const fortress=(()=>{
    :(teamSize===2?[d.tank,isCamp?st.ally:d.allyTank]:[d.tank]);
   const enemyList=isCamp?st.enemies:isPvp
    ?(teamSize===2?[d.pvpTanks[2],d.pvpTanks[3]]:[d.pvpTanks[2]])
-   :(teamSize===2?[ri(0,5),ri(0,5)]:[ri(0,5)]);
+   :(teamSize===2?[ri(0,TANKS.length-1),ri(0,TANKS.length-1)]:[ri(0,TANKS.length-1)]);
   const tanks=[];
   const makeTank=(team,typeIdx,label,x,isAi,boss=false,hpMul=1)=>{
    const spec=TANKS[typeIdx],hp=Math.round((boss?195:spec.hp)*hpMul);
@@ -837,7 +1084,7 @@ const fortress=(()=>{
     items:[1,1,1,1],
     activeItem:null,
     shotsLeft:1,pwrBuff:1,teleArm:false,
-    hitFlash:0,deadTimer:0,recoil:0
+    hitFlash:0,deadTimer:0,recoil:0,poison:0
    };
   };
 
@@ -873,7 +1120,7 @@ const fortress=(()=>{
    phase:'aim',
    timer:20,aiDelay:0,aiPlan:null,
    charge:0,chargeDir:1,charging:false,slingshot:null,dragCam:null,
-   projs:[],particles:[],popups:[],beams:[],
+   projs:[],particles:[],popups:[],beams:[],mines:[],
    cam:{x:tanks[0].x+80,y:tanks[0].y-52,zoom:zm,tx:tanks[0].x+80,ty:tanks[0].y-52,manual:0,shake:0},
    ambParticles,clouds,
    score:0,turnsPlayed:0,directHits:0,bungis:0,winner:-1,overDelay:0
@@ -907,7 +1154,7 @@ const fortress=(()=>{
   run.cam.shake=Math.max(run.cam.shake,Math.min(18,rad*.32));
  }
 
- function explode(cx,cy,rad,dmg,knock=0,ember=0,col='#ffb84d',shooter=null,isTele=false){
+ function explode(cx,cy,rad,dmg,knock=0,ember=0,col='#ffb84d',shooter=null,isTele=false,poison=0){
   if(isTele&&shooter&&shooter.alive&&cy<WATER_Y-10){
    shooter.x=cl(cx,24,WORLD_W-24);shooter.y=cy-4;shooter.vy=0;shooter.teleArm=false;
    spawnPopup(shooter.x,shooter.y-28,'TELEPORT!','#7efcff',true);
@@ -928,6 +1175,10 @@ const fortress=(()=>{
     const actual=Math.max(4,Math.round(dmg*ratio));
     t.hp=Math.max(0,t.hp-actual);
     t.hitFlash=.3;
+    if(poison>0&&t.hp>0){
+     t.poison=Math.max(t.poison,poison);
+     spawnPopup(t.x,t.y-48,'POISON!','#7dff6b',false);
+    }
     if(dist<18){
      spawnPopup(t.x,t.y-36,'DIRECT -'+actual,'#ffef6e',true);
      if(shooter&&t.team!==shooter.team)run.directHits++;
@@ -971,7 +1222,10 @@ const fortress=(()=>{
   const barrelLen=t.boss?30:23;
   const mx=t.x+Math.cos(rad)*dir*barrelLen;
   const my=(t.y-15)-Math.sin(rad)*barrelLen;
-  const pwrMul=t.pwrBuff||1;
+  const snowMul=(w.snowBonus&&run.mapIdx===3)?1.25:1;
+  const berserkDmg=(w.berserk&&t.hp<=t.maxHp*.5)?1.5:1;
+  const berserkRad=(w.berserk&&t.hp<=t.maxHp*.5)?1.2:1;
+  const pwrMul=(t.pwrBuff||1)*snowMul;
   const isTele=t.teleArm;
   t.teleArm=false;
 
@@ -979,10 +1233,11 @@ const fortress=(()=>{
    const r=(angDeg+aOffset)*Math.PI/180;
    const p={
     x:mx,y:my,vx:Math.cos(r)*dir*spd*spdMul,vy:-Math.sin(r)*spd*spdMul,
-    rad:(w.rad||30)*(isTele?.1:pwrMul),dmg:(w.dmg||30)*pwrMul,
+    rad:(w.rad||30)*(isTele?.1:pwrMul*berserkRad),dmg:(w.dmg||30)*pwrMul*berserkDmg,
     col:isTele?'#7efcff':w.col,trail:isTele?'#b5ffff':w.trail,
     shape:isTele?'tele':(w.shape||'shell'),
     rocket:!!w.rocket&&!isTele,fire:!!w.fire&&!isTele,
+    poison:isTele?0:(w.poison||0),isMine:!!w.isMine&&!isTele,
     owner:t,noWind:!!w.noWind,homing:w.homing||0,pierce:w.pierce||0,
     knock:w.knock||0,ember:w.ember||0,meteor:w.meteor||0,orbital:!!w.orbital,
     isTele,delay,split:false,age:0,trailPts:[{x:mx,y:my}]
@@ -1113,6 +1368,12 @@ const fortress=(()=>{
    if(run.tanks[idx].alive){run.turn=idx;break}
   }
   const nt=run.tanks[run.turn];
+  if(nt.poison>0){
+   nt.poison--;
+   const pd=8;
+   nt.hp=Math.max(1,nt.hp-pd);
+   spawnPopup(nt.x,nt.y-36,'POISON -'+pd,'#7dff6b',false);
+  }
   nt.fuel=nt.maxFuel;nt.shotsLeft=1;nt.pwrBuff=1;nt.teleArm=false;
   nt.cool=nt.cool.map(c=>Math.max(0,c-1));
   if(nt.cool[nt.ammo]>0)nt.ammo=0;
@@ -1194,6 +1455,16 @@ const fortress=(()=>{
     sfx('bungi');
     if(t.team===1){run.score+=450;run.bungis++}
    }
+   if(t.alive&&run.mines.length){
+    for(let mi=run.mines.length-1;mi>=0;mi--){
+     const m=run.mines[mi];
+     if((run.turnsPlayed>=m.armTurn||t.team!==m.owner?.team)&&Math.hypot(t.x-m.x,(t.y-8)-m.y)<25){
+      run.mines.splice(mi,1);
+      spawnPopup(m.x,m.y-24,'MINE BOOM!','#ff5e6c',true);
+      explode(m.x,m.y,m.rad,m.dmg,80,0,m.col,m.owner,false,0);
+     }
+    }
+   }
   }
 
   const cur=activeTank();
@@ -1255,16 +1526,20 @@ const fortress=(()=>{
     }
     const hitTank=run.tanks.find(t=>t.alive&&(p.age>.14||t!==p.owner)&&Math.hypot(t.x-p.x,(t.y-12)-p.y)<(t.boss?24:15));
     if(hitTank){
-     explode(p.x,p.y,p.rad,p.dmg,p.knock,p.ember,p.col,p.owner,p.isTele);
+     explode(p.x,p.y,p.rad,p.dmg,p.knock,p.ember,p.col,p.owner,p.isTele,p.poison||0);
      hit=true;break;
     }
     if(isSolid(p.x,p.y)){
-     if(p.pierce>0){
+     if(p.isMine){
+      run.mines.push({x:p.x,y:p.y,rad:p.rad,dmg:p.dmg,col:p.col,owner:p.owner,armTurn:run.turnsPlayed+1});
+      spawnPopup(p.x,p.y-20,'MINE SET!','#ffd24d',false);sfx('item');
+      hit=true;break;
+     }else if(p.pierce>0){
       p.pierce-=4;
       carveCrater(p.x,p.y,7);
-      if(p.pierce<=0){explode(p.x,p.y,p.rad,p.dmg,p.knock,p.ember,p.col,p.owner,p.isTele);hit=true;break}
+      if(p.pierce<=0){explode(p.x,p.y,p.rad,p.dmg,p.knock,p.ember,p.col,p.owner,p.isTele,p.poison||0);hit=true;break}
      }else{
-      explode(p.x,p.y,p.rad,p.dmg,p.knock,p.ember,p.col,p.owner,p.isTele);
+      explode(p.x,p.y,p.rad,p.dmg,p.knock,p.ember,p.col,p.owner,p.isTele,p.poison||0);
       hit=true;break;
      }
     }
@@ -1472,12 +1747,32 @@ const fortress=(()=>{
   for(let x=0;x<=WORLD_W;x+=20){const wy=WATER_Y+8+Math.cos(x*.035-waveT*.8)*2.5;x?g.lineTo(x,wy):g.moveTo(x,wy)}
   g.stroke();
 
+  // Planted proximity mines
+  for(const mn of run.mines){
+   g.save();g.translate(mn.x,mn.y);
+   g.fillStyle='#2b323d';g.strokeStyle='#b8c7d9';g.lineWidth=1.1;
+   for(let i=0;i<5;i++){
+    const a=-Math.PI*(.15+i*.175);
+    g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*7.5,Math.sin(a)*7.5);g.stroke();
+   }
+   g.beginPath();g.arc(0,0,5,Math.PI,0);g.fill();g.stroke();
+   g.fillStyle=Math.sin(now*8)>0?'#ff364d':'#ff9aa6';
+   g.beginPath();g.arc(0,-2.5,2.1,0,TAU);g.fill();
+   g.restore();
+  }
+
   // Tanks
   const cur=activeTank();
   for(const t of run.tanks){
    if(!t.alive)continue;
    g.save();
    g.translate(t.x,t.y);
+   if(t.spec.id==='secwind'&&t.hp<=t.maxHp*.5){
+    g.save();g.globalCompositeOperation='lighter';
+    g.strokeStyle=`rgba(79,255,224,${.45+.35*Math.sin(now*9)})`;g.lineWidth=2.5;
+    g.beginPath();g.arc(0,-14,26+Math.sin(now*7)*2,0,TAU);g.stroke();
+    g.restore();
+   }
    if(t===cur&&(run.phase==='aim'||run.phase==='charging')){
     g.save();g.translate(0,-14);g.rotate(now*1.1);
     g.strokeStyle=t.team===0?'rgba(104,238,255,0.78)':'rgba(255,120,120,0.78)';
@@ -1524,6 +1819,9 @@ const fortress=(()=>{
    if(hpW>0){
     g.fillStyle=t.team===0?'#4ef2a8':'#ff6678';
     g.beginPath();g.roundRect(-bw/2+1,tagY+1,hpW,bh-2,2.4);g.fill();
+   }
+   if(t.poison>0){
+    g.fillStyle='#7dff6b';g.beginPath();g.arc(bw/2+5,tagY+3.5,3,0,TAU);g.fill();
    }
    g.font='800 10px system-ui';g.textAlign='center';
    g.strokeStyle='rgba(0,0,0,0.88)';g.lineWidth=2.8;
@@ -1788,7 +2086,7 @@ const fortress=(()=>{
   sheetEl.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{draftSlot=+b.dataset.sl;sfx('tick');showLobby()});
   const randBtn=sheetEl.querySelector('[data-a=randSlots]');
   if(randBtn)randBtn.onclick=()=>{
-   const pool=[0,1,2,3,4,5].sort(()=>Math.random()-.5);
+   const pool=TANKS.map((_,i)=>i).sort(()=>Math.random()-.5);
    slots.forEach((s,idx)=>s.set(pool[idx%pool.length]));
    save();sfx('item');showLobby();
   };

@@ -107,14 +107,14 @@ body:has(#fortress){overflow:hidden}
 #fortress .ft-vs{font:900 10px ui-monospace,monospace;color:#ffd573;padding:0 2px;flex:0 0 auto}
 #fortress .ft-rand{flex:0 0 auto;padding:3.5px 7px;font-size:11px;border-radius:7px}
 
-#fortress .ft-tanks{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-#fortress .ft-tank{padding:5px 6px;border-radius:10px;background:#0b1b33;border:1px solid #6bd4ff30;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;position:relative;overflow:hidden}
-#fortress .ft-tank i{position:absolute;left:0;top:0;bottom:0;width:3.5px;background:var(--tk)}
+#fortress .ft-tanks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#fortress .ft-tank{padding:4px 4px 4px 6px;border-radius:9px;background:#0b1b33;border:1px solid #6bd4ff30;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;position:relative;overflow:hidden;min-width:0}
+#fortress .ft-tank i{position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--tk)}
 #fortress .ft-tank.on{background:linear-gradient(180deg,#1a3d66,#112947);border-color:#ffd76e;color:#fff;box-shadow:0 0 12px #ffb84d3d}
-#fortress .ft-tank b{font-size:11.5px;color:#fff;padding-left:4px}
-#fortress .ft-tank small{font-size:9.5px;color:#98c4e6;padding-left:4px;line-height:1.15}
-#fortress .ft-tk-tags{position:absolute;right:4px;top:3px;display:flex;gap:2px}
-#fortress .ft-tk-tags span{font:900 8.5px/1.2 ui-monospace,monospace;padding:1px 3.5px;border-radius:4px;background:#164a78;color:#9df4ff;border:1px solid #6be8ff66}
+#fortress .ft-tank b{font-size:10.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#fortress .ft-tank small{font-size:8.5px;color:#98c4e6;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#fortress .ft-tk-tags{position:absolute;right:2px;top:2px;display:flex;gap:1.5px}
+#fortress .ft-tk-tags span{font:900 7.5px/1.15 ui-monospace,monospace;padding:1px 2.5px;border-radius:3px;background:#164a78;color:#9df4ff;border:1px solid #6be8ff66}
 #fortress .ft-tk-tags span.t1{background:#631c30;color:#ffc2cc;border-color:#ff7a9366}
 
 #fortress .ft-stages{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
@@ -157,10 +157,10 @@ body:has(#fortress){overflow:hidden}
  #fortress .ft-slots{padding:2px 4px;gap:3px}
  #fortress .ft-slot{padding:2px 3px;font-size:9.8px;gap:2.5px}
  #fortress .ft-rand{padding:2px 6px;font-size:10.5px}
- #fortress .ft-tanks{gap:3.5px}
- #fortress .ft-tank{padding:2.5px 5px}
- #fortress .ft-tank b{font-size:11px}
- #fortress .ft-tank small{font-size:9px}
+ #fortress .ft-tanks{gap:3px}
+ #fortress .ft-tank{padding:2.5px 3px 2.5px 5px}
+ #fortress .ft-tank b{font-size:10px}
+ #fortress .ft-tank small{font-size:8px}
  #fortress .ft-st{padding:2.5px 2px}
  #fortress .ft-st-desc{padding:2.5px 8px;font-size:10px}
  #fortress .ft-opts{gap:2.5px}
