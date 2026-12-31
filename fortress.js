@@ -533,11 +533,11 @@ const fortress=(()=>{
   }
 
   // Gun Barrel / Launcher Pod (drawn at crisp world angle with asymmetric top-up orientation!)
-  const br=ang*Math.PI/180,rec=recoil*6;
+  const pose=gunPose(spec,boss,tilt,facing,ang),rec=recoil*6;
   ctx.save();
-  ctx.translate(0,(boss?-17.5:-15.5)+hover);
+  ctx.translate(pose.x,pose.y);
   ctx.scale(facing,1);
-  ctx.rotate(-br-(spec.id==='catapult'?Math.sin(recoil*Math.PI)*.65:0));
+  ctx.rotate(-pose.rad-(spec.id==='catapult'?Math.sin(recoil*Math.PI)*.65:0));
   if(boss){
    // Titan Dreadnought Twin-Collar Apocalypse Cannon
    ctx.fillStyle='#1a0d12';ctx.beginPath();ctx.roundRect(2-rec,-4.6,27,9.2,2.5);ctx.fill();
@@ -1218,6 +1218,10 @@ const fortress=(()=>{
   tCtx.fillStyle='#000';
   tCtx.beginPath();tCtx.arc(cx,cy,r,0,TAU);tCtx.fill();
   tCtx.restore();
+  // A crater can remove support under one track without moving the centre.
+  for(const t of run.tanks){
+   if(t.alive&&Math.abs(t.x-cx)<=r+11&&isSolid(t.x,t.y+1))updateTankTilt(t);
+  }
  }
 
  function bestScore(){return d.bestScore||0}
@@ -1250,7 +1254,7 @@ const fortress=(()=>{
     id:0,team,type:typeIdx,spec,isAi,boss,
     name:label+' '+spec.name,
     x,y:heights[Math.round(x)]-1,vy:0,tilt:0,facing:team===0?1:-1,
-    ang:cl(42,spec.minAng,spec.maxAng),ready:0,extra:0,bind:0,held:false,pwr:56,prevAng:null,prevPwr:null,
+    ang:cl(42,spec.minAng,spec.maxAng),ready:0,extra:0,bind:0,held:false,pwr:56,prevShot:null,prevPwr:null,
     hp,maxHp:hp,alive:true,fuel:spec.move,maxFuel:spec.move,
     ammo:0,cool:[0,0],
     items:[1,1,1,1],
@@ -1300,8 +1304,30 @@ const fortress=(()=>{
  }
 
  function updateTankTilt(t){
-  const yL=surfaceY(t.x-10,t.y-20),yR=surfaceY(t.x+10,t.y-20);
-  t.tilt=cl(Math.atan2(yR-yL,20),-.68,.68);
+  const left=surfaceY(t.x-10,t.y-20),right=surfaceY(t.x+10,t.y-20);
+  // A missing platform is not a surface at the bottom of the world.
+  const hasL=left<WORLD_H,hasR=right<WORLD_H;
+  const dy=hasL&&hasR?right-left:hasL?t.y-left:hasR?right-t.y:0;
+  t.tilt=cl(Math.atan2(dy,hasL&&hasR?20:10),-.68,.68);
+ }
+
+ // Canvas Y grows downward. Local elevation stays within the vehicle's limits.
+ const DEG=Math.PI/180;
+ function gunPose(spec,boss,tilt,facing,angle){
+  const height=boss?17.5:15.5,length=boss?30:23;
+  const x=height*Math.sin(tilt),y=-height*Math.cos(tilt)-(spec.hover?2.5:0);
+  const rad=angle*DEG-facing*tilt;
+  const dx=facing*Math.cos(rad),dy=-Math.sin(rad);
+  return {x,y,rad,dx,dy,mx:x+length*dx,my:y+length*dy};
+ }
+ function aim(t,angle=t.ang,dir=t.facing){
+  return gunPose(t.spec,t.boss,t.tilt,dir,angle);
+ }
+ function dragAim(t,dx,dy){
+  const c=Math.cos(t.tilt),s=Math.sin(t.tilt);
+  const along=dx*c+dy*s,up=dx*s-dy*c;
+  t.facing=along>=0?1:-1;
+  t.ang=cl(Math.round(Math.atan2(up,Math.abs(along))/DEG),t.spec.minAng,t.spec.maxAng);
  }
 
  function spawnPopup(x,y,txt,col='#fff',big=false){
@@ -1328,7 +1354,7 @@ const fortress=(()=>{
 
  function explode(cx,cy,rad,dmg,knock=0,ember=0,col='#ffb84d',shooter=null,isTele=false,poison=0,bind=0){
   if(isTele&&shooter&&shooter.alive&&cy<WATER_Y-10){
-   shooter.x=cl(cx,24,WORLD_W-24);shooter.y=cy-4;shooter.vy=0;shooter.teleArm=false;
+   shooter.x=cl(cx,24,WORLD_W-24);shooter.y=cy-4;shooter.vy=0;shooter.teleArm=false;updateTankTilt(shooter);
    spawnPopup(shooter.x,shooter.y-28,'TELEPORT!','#7efcff',true);
    spawnExplosion(shooter.x,shooter.y,26,'#7efcff');
    sfx('item');
@@ -1444,15 +1470,15 @@ const fortress=(()=>{
  function fireWeapon(t,angDeg,pwrPct){
   const w=t.ammo===1?t.spec.w1:t.spec.w0;
   if(!t.teleArm&&t.ammo===1&&w.cool)t.cool[1]=w.cool;
-  t.prevAng=Math.round(angDeg);t.prevPwr=Math.round(pwrPct);
+  t.ang=angDeg;
+  const pose=aim(t);
+  t.prevShot={dx:pose.dx,dy:pose.dy};t.prevPwr=Math.round(pwrPct);
   t.recoil=1;
   t.extra+=t.ammo&&!t.teleArm?80:0;
-  const rad=angDeg*Math.PI/180;
+  const rad=pose.rad;
   const dir=t.facing;
   const spd=(230+pwrPct*6.4)*(w.spd||1);
-  const barrelLen=t.boss?30:23;
-  const mx=t.x+Math.cos(rad)*dir*barrelLen;
-  const my=(t.y-15)-Math.sin(rad)*barrelLen;
+  const mx=t.x+pose.mx,my=t.y+pose.my;
   const snowMul=(w.snowBonus&&run.mapIdx===3)?1.25:1;
   const berserkDmg=(w.berserk&&t.hp<=t.maxHp*.5)?1.5:1;
   const berserkRad=(w.berserk&&t.hp<=t.maxHp*.5)?1.1:1;
@@ -1463,7 +1489,7 @@ const fortress=(()=>{
   t.teleArm=false;
 
   const spawnOne=(aOffset=0,spdMul=1,delay=0)=>{
-   const r=(angDeg+aOffset)*Math.PI/180;
+   const r=rad+aOffset*DEG;
    const p={
     x:mx,y:my,vx:Math.cos(r)*dir*spd*spdMul,vy:-Math.sin(r)*spd*spdMul,
     rad:(w.rad||30)*(isTele?.1:pwrMul*berserkRad*(t.spec.id==='bungee'?1.12:1)),dmg:(w.dmg||30)*pwrMul*berserkDmg*boost,
@@ -1497,10 +1523,10 @@ const fortress=(()=>{
 
  function simShot(shooter,angDeg,pwrPct,target){
   const w=shooter.ammo===1?shooter.spec.w1:shooter.spec.w0;
-  const rad=angDeg*Math.PI/180,dir=target.x>=shooter.x?1:-1;
+  const pose=aim(shooter,angDeg,target.x>=shooter.x?1:-1);
   const spd=(230+pwrPct*6.4)*(w.spd||1);
-  let x=shooter.x+Math.cos(rad)*dir*23,y=(shooter.y-15)-Math.sin(rad)*23;
-  let vx=Math.cos(rad)*dir*spd,vy=-Math.sin(rad)*spd;
+  let x=shooter.x+pose.mx,y=shooter.y+pose.my;
+  let vx=pose.dx*spd,vy=pose.dy*spd;
   const dt=.025,wAcc=w.noWind?0:run.wind*10.5*(w.windFactor??1);
   let bestD=1e9;
   for(let i=0;i<180;i++){
@@ -1676,6 +1702,7 @@ const fortress=(()=>{
      if(t.hp<=0){t.alive=false;t.deadTimer=.8;spawnExplosion(t.x,t.y-10,36,'#ff6a38')}
     }
    }else{
+    if(t.vy!==0)updateTankTilt(t);
     t.vy=0;
    }
    if(t.y>=WATER_Y&&t.alive){
@@ -1843,6 +1870,7 @@ const fortress=(()=>{
   run.cam.x+=(goalX-run.cam.x)*Math.min(1,dt*6.5);
   run.cam.y+=(goalY-run.cam.y)*Math.min(1,dt*6.5);
   if(run.phase==='aim')syncHud();
+  if(run.phase!=='over'&&run.phase!=='charging')syncAngles(activeTank());
  }
 
  // Layered silhouettes in screen space, separate from the destructible ground.
@@ -2172,25 +2200,20 @@ const fortress=(()=>{
     g.setLineDash([]);g.restore();
 
     if(!t.isAi){
-     const ar=t.ang*Math.PI/180,arcR=35;
-     g.save();g.translate(0,-15.5);
+     const pose=aim(t);
+     g.save();g.translate(pose.x,pose.y);g.scale(t.facing,1);
      g.fillStyle=t.team===0?'rgba(104,238,255,0.15)':'rgba(255,150,120,0.15)';
-     g.beginPath();g.moveTo(0,0);
-     if(t.facing===1)g.arc(0,0,arcR,0,-ar,true);
-     else g.arc(0,0,arcR,Math.PI,Math.PI+ar,false);
+     g.beginPath();g.moveTo(0,0);g.arc(0,0,35,0,-pose.rad,pose.rad>0);
      g.closePath();g.fill();
-     g.strokeStyle='rgba(255,255,255,0.3)';g.lineWidth=1;
-     g.beginPath();
-     if(t.facing===1)g.arc(0,0,arcR,0,-ar,true);
-     else g.arc(0,0,arcR,Math.PI,Math.PI+ar,false);
-     g.stroke();
+     g.strokeStyle='rgba(255,255,255,0.5)';g.lineWidth=1;g.stroke();
      g.restore();
     }
-    if(t.prevAng!=null){
-     const pr=t.prevAng*Math.PI/180,plen=20+t.prevPwr*.3;
-     const px2=Math.cos(pr)*t.facing*(23+plen),py2=-15-Math.sin(pr)*(23+plen);
+    if(t.prevShot){
+     const {dx,dy}=t.prevShot,pose=aim(t),len=(t.boss?30:23);
+     const px=pose.x+dx*len,py=pose.y+dy*len,plen=20+t.prevPwr*.3;
+     const px2=px+dx*plen,py2=py+dy*plen;
      g.strokeStyle='rgba(255,240,170,0.72)';g.lineWidth=1.6;g.setLineDash([3,3]);
-     g.beginPath();g.moveTo(Math.cos(pr)*t.facing*23,-15-Math.sin(pr)*23);g.lineTo(px2,py2);g.stroke();
+     g.beginPath();g.moveTo(px,py);g.lineTo(px2,py2);g.stroke();
      g.setLineDash([]);
      g.fillStyle='#ffe680';g.beginPath();g.arc(px2,py2,2.8,0,TAU);g.fill();
     }
@@ -2238,15 +2261,16 @@ const fortress=(()=>{
 
   // Aiming trajectory preview
   if(cur&&!cur.isAi&&(run.phase==='aim'||run.phase==='charging')&&(run.slingshot||run.charging)){
-   const pwr=run.slingshot?run.slingshot.pwr:run.charge;
+   const pwr=run.slingshot?run.slingshot.pwr:Math.max(10,run.charge);
    const w=cur.ammo===1?cur.spec.w1:cur.spec.w0;
-   const rad=cur.ang*Math.PI/180,spd=(230+pwr*6.4)*(w.spd||1);
-   let px=cur.x+Math.cos(rad)*cur.facing*23,py=(cur.y-15)-Math.sin(rad)*23;
-   let vx=Math.cos(rad)*cur.facing*spd,vy=-Math.sin(rad)*spd;
+   const pose=aim(cur),spd=(230+pwr*6.4)*(w.spd||1);
+   let px=cur.x+pose.mx,py=cur.y+pose.my;
+   let vx=pose.dx*spd,vy=pose.dy*spd;
    g.fillStyle=cur.teleArm?'#7efcff':'rgba(255,235,140,0.94)';
    for(let i=0;i<16;i++){
     if(!w.noWind)vx+=run.wind*10.5*(cur.teleArm?1:w.windFactor??1)*.032;
     vy+=GRAVITY*.032;px+=vx*.032;py+=vy*.032;
+    if(isSolid(px,py)||py>=WATER_Y)break;
     g.globalAlpha=1-i/17;
     g.beginPath();g.arc(px,py,3.4-i*.13,0,TAU);g.fill();
    }
@@ -2358,11 +2382,17 @@ const fortress=(()=>{
   if(zBtn)zBtn.textContent='🔍 '+['광각','표준','확대'][zoomMode]+' '+Math.round(run.cam.zoom*100)+'%';
  }
 
+ function syncAngles(t){
+  const el=dockEl.querySelector('.ft-ang');
+  const local='포각 '+Math.round(t.ang)+'°',actual='실제 '+Math.round(aim(t).rad/DEG)+'°';
+  if(el.firstChild.textContent!==local)el.firstChild.textContent=local;
+  if(el.lastChild.textContent!==actual)el.lastChild.textContent=actual;
+ }
  function syncDock(){
   if(!dockEl||!run)return;
   const cur=activeTank(),locked=!cur||cur.isAi||run.phase!=='aim';
   if(cur){
-   dockEl.querySelector('.ft-ang').textContent=Math.round(cur.ang)+'°';
+   syncAngles(cur);
    dockEl.querySelector('.ft-bar.fuel i').style.width=Math.round((cur.fuel/cur.maxFuel)*100)+'%';
    dockEl.querySelector('.ft-bar.fuel em').textContent='연료 '+Math.round(cur.fuel);
    const pwrVal=run.slingshot?run.slingshot.pwr:run.charging?run.charge:(cur.prevPwr||0);
@@ -2714,12 +2744,10 @@ const fortress=(()=>{
    if(run.slingshot&&run.slingshot.id===e.pointerId){
     const w=screenToWorld(e.clientX,e.clientY),t=activeTank();
     if(!t)return;
-    const dx=t.x-w.x,dy=(t.y-15)-w.y;
+    const pose=aim(t),dx=t.x+pose.x-w.x,dy=t.y+pose.y-w.y;
     const dist=Math.hypot(dx,dy);
     if(dist>10){
-     t.facing=dx>=0?1:-1;
-     const deg=Math.atan2(-dy,Math.abs(dx))*180/Math.PI;
-     t.ang=cl(Math.round(deg),t.spec.minAng,t.spec.maxAng);
+     dragAim(t,dx,dy);
      run.slingshot.pwr=cl(Math.round(dist*.82),10,100);
      syncDock();
     }
@@ -2807,7 +2835,7 @@ const fortress=(()=>{
      <div class="ft-bar fuel"><i></i><em>연료</em></div>
      <div class="ft-pads">
       <div class="ft-pad"><button data-c="left">◀</button><button data-c="right">▶</button></div>
-      <div class="ft-pad"><button data-c="down">▼</button><span class="ft-ang">48°</span><button data-c="up">▲</button></div>
+      <div class="ft-pad"><button data-c="down">▼</button><span class="ft-ang"><small></small><b></b></span><button data-c="up">▲</button></div>
      </div>
     </div>
     <div class="ft-dock-c">
