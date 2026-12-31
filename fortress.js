@@ -1202,7 +1202,7 @@ const fortress=(()=>{
    wind:ri(-Math.max(2,Math.round(windLim*.6)),Math.max(2,Math.round(windLim*.6))),windLim,
    phase:'aim',
    timer:20,aiDelay:0,aiPlan:null,
-   charge:0,chargeDir:1,charging:false,slingshot:null,dragCam:null,
+   charge:0,chargeDir:1,charging:false,aimPointer:null,firePointer:null,dragCam:null,
    projs:[],particles:[],popups:[],beams:[],mines:[],zones:[],events:[],
    cam:{x:tanks[0].x+80,y:tanks[0].y-52,zoom:zm,tx:tanks[0].x+80,ty:tanks[0].y-52,manual:0,shake:0},
    ambParticles,clouds,
@@ -1498,6 +1498,7 @@ const fortress=(()=>{
  }
 
  function nextTurn(){
+  cancelInput();
   const ending=activeTank();
   if(!ending.alive||ending.shotsLeft===0)tickZones();
   const alive0=run.tanks.some(t=>t.alive&&t.team===0);
@@ -1564,7 +1565,7 @@ const fortress=(()=>{
    setBanner(`${nt.name} 조준 중...`,true);
   }else{
    run.phase='aim';
-   setBanner(`${nt.name}의 턴! 드래그 조준 또는 FIRE`,false);
+   setBanner(`${nt.name}의 턴! 전차 드래그로 조준 · 발사 버튼을 길게 누르세요`,false);
   }
   syncHud();syncDock();
  }
@@ -1652,7 +1653,7 @@ const fortress=(()=>{
 
   const cur=activeTank();
   if(!cur.alive&&['aim','charging','ai'].includes(run.phase)){
-   run.charging=false;run.slingshot=null;nextTurn();return;
+   nextTurn();return;
   }
   if(run.phase==='aim'&&cur&&!cur.isAi){
    if(keys.has('ArrowLeft')||keys.has('KeyA')){moveTank(cur,-95*dt);run.cam.manual=0;syncDock()}
@@ -1792,8 +1793,10 @@ const fortress=(()=>{
   const minY=viewH*.5,maxY=Math.max(minY,WORLD_H-viewH*.5);
   const goalX=viewW>=WORLD_W?WORLD_W*.5:cl(run.cam.tx,minX,maxX);
   const goalY=viewH>=WORLD_H?WORLD_H*.5:cl(run.cam.ty,minY,maxY);
-  run.cam.x+=(goalX-run.cam.x)*Math.min(1,dt*6.5);
-  run.cam.y+=(goalY-run.cam.y)*Math.min(1,dt*6.5);
+  if(run.aimPointer===null){
+   run.cam.x+=(goalX-run.cam.x)*Math.min(1,dt*6.5);
+   run.cam.y+=(goalY-run.cam.y)*Math.min(1,dt*6.5);
+  }
   if(run.phase==='aim')syncHud();
   if(run.phase!=='over'&&run.phase!=='charging')syncAngles(activeTank());
  }
@@ -2228,8 +2231,8 @@ const fortress=(()=>{
   }
 
   // Aiming trajectory preview
-  if(cur&&!cur.isAi&&(run.phase==='aim'||run.phase==='charging')&&(run.slingshot||run.charging)){
-   const pwr=run.slingshot?run.slingshot.pwr:Math.max(10,run.charge);
+  if(cur&&!cur.isAi&&run.charging){
+   const pwr=Math.max(10,run.charge);
    const w=cur.ammo===1?cur.spec.w1:cur.spec.w0;
    const pose=aim(cur),spd=(230+pwr*6.4)*(w.spd||1);
    let px=cur.x+pose.mx,py=cur.y+pose.my;
@@ -2363,9 +2366,9 @@ const fortress=(()=>{
    syncAngles(cur);
    dockEl.querySelector('.ft-bar.fuel i').style.width=Math.round((cur.fuel/cur.maxFuel)*100)+'%';
    dockEl.querySelector('.ft-bar.fuel em').textContent='연료 '+Math.round(cur.fuel);
-   const pwrVal=run.slingshot?run.slingshot.pwr:run.charging?run.charge:(cur.prevPwr||0);
+   const pwrVal=run.charging?run.charge:(cur.prevPwr||0);
    dockEl.querySelector('.ft-bar.pwr i').style.width=Math.round(pwrVal)+'%';
-   dockEl.querySelector('.ft-bar.pwr em').textContent=run.charging||run.slingshot?'파워 '+Math.round(pwrVal)+'%':(cur.prevPwr!=null?`파워 (직전 ${cur.prevPwr}%)`:'파워 (길게 누름)');
+   dockEl.querySelector('.ft-bar.pwr em').textContent=run.charging?'파워 '+Math.round(pwrVal)+'%':(cur.prevPwr!=null?`파워 (직전 ${cur.prevPwr}%)`:'파워 (길게 누름)');
    const prevEl=dockEl.querySelector('.ft-prev');
    if(cur.prevPwr!=null){prevEl.hidden=false;prevEl.style.left=cur.prevPwr+'%'}else prevEl.hidden=true;
 
@@ -2564,13 +2567,14 @@ const fortress=(()=>{
    resize();
    run=newMatch({mode:d.mode,stage:d.stage,map:d.map,team:d.team,pvpTeam:d.pvpTeam,diff:d.diff});
    overview=false;state='play';hideSheet();syncHud();syncDock();
-   setBanner(run.mapIdx===5?'별빛 군도 · 강풍과 발판 추락 주의':run.mapIdx===4?'노을 풍차 · 뒤쪽 언덕에서 90°를 넘기면 빽샷!':`${activeTank().name}의 턴! 드래그 조준 또는 FIRE`);
+   setBanner(run.mapIdx===5?'별빛 군도 · 강풍과 발판 추락 주의':run.mapIdx===4?'노을 풍차 · 뒤쪽 언덕에서 90°를 넘기면 빽샷!':`${activeTank().name}의 턴! 전차 드래그로 조준 · 발사 버튼을 길게 누르세요`);
    sfx('item');
   };
  }
 
  function showPause(){
   if(state==='pause'||!run)return;
+  cancelInput();
   state='pause';
   showSheet(`
    <h2>전투 일시정지</h2>
@@ -2656,6 +2660,17 @@ const fortress=(()=>{
   };
  }
 
+ function cancelInput(){
+  if(!run)return;
+  run.aimPointer=null;run.dragCam=null;run.firePointer=null;
+  if(run.charging){
+   run.charging=false;run.charge=0;
+   if(run.phase==='charging')run.phase='aim';
+   dockEl.querySelector('.ft-fire').classList.remove('charging');
+   syncDock();
+  }
+ }
+
  function bindInput(){
   const hold=(btn,fn)=>{
    let iv=0;
@@ -2695,27 +2710,30 @@ const fortress=(()=>{
   fireBtn.addEventListener('pointerdown',e=>{
    e.preventDefault();
    const t=activeTank();
-   if(!t||t.isAi||run.phase!=='aim')return;
+   if(e.button!==0||state!=='play'||!t||t.isAi||run.phase!=='aim')return;
+   fireBtn.setPointerCapture(e.pointerId);
+   run.aimPointer=null;run.dragCam=null;run.firePointer=e.pointerId;
    run.phase='charging';run.charge=4;run.chargeDir=1;run.charging=true;
    fireBtn.classList.add('charging');syncDock();
   });
-  const releaseFire=()=>{
-   if(!run||!run.charging)return;
-   run.charging=false;fireBtn.classList.remove('charging');
+  fireBtn.addEventListener('pointerup',e=>{
+   if(!run||run.firePointer!==e.pointerId||!run.charging)return;
+   run.firePointer=null;run.charging=false;fireBtn.classList.remove('charging');
    const t=activeTank();
-   if(t&&!t.isAi)fireWeapon(t,t.ang,Math.max(10,run.charge));
+   if(state==='play'&&run.phase==='charging'&&t&&!t.isAi)fireWeapon(t,t.ang,Math.max(10,run.charge));
    syncDock();
-  };
-  window.addEventListener('pointerup',releaseFire);
-  window.addEventListener('pointercancel',releaseFire);
+  });
+  for(const event of ['pointercancel','lostpointercapture']){
+   fireBtn.addEventListener(event,e=>{if(run?.firePointer===e.pointerId)cancelInput()});
+  }
 
-  // Canvas slingshot aim (near tank) OR free widescreen camera pan
+  // Drag from the tank toward the desired heading. Only the button controls power.
   cv.addEventListener('pointerdown',e=>{
-   if(!run||state!=='play')return;
-   try{cv.setPointerCapture(e.pointerId)}catch{}
+   if(!run||state!=='play'||run.charging||run.aimPointer!==null||run.dragCam)return;
+   cv.setPointerCapture(e.pointerId);
    const w=screenToWorld(e.clientX,e.clientY),p=localPoint(e.clientX,e.clientY),t=activeTank();
-   if(run.phase==='aim'&&t&&!t.isAi&&Math.hypot(w.x-t.x,w.y-(t.y-15))<95){
-    run.slingshot={id:e.pointerId,x0:t.x,y0:t.y-15,pwr:20};
+   if(run.phase==='aim'&&t&&!t.isAi&&Math.hypot(w.x-t.x,w.y-(t.y-15))*run.cam.zoom<62){
+    run.aimPointer=e.pointerId;
    }else{
     run.dragCam={id:e.pointerId,lx:p.x,ly:p.y};
     run.cam.manual=3.5;
@@ -2723,15 +2741,13 @@ const fortress=(()=>{
   });
   cv.addEventListener('pointermove',e=>{
    if(!run||state!=='play')return;
-   if(run.slingshot&&run.slingshot.id===e.pointerId){
+   if(run.aimPointer===e.pointerId&&run.phase==='aim'){
     const w=screenToWorld(e.clientX,e.clientY),t=activeTank();
-    if(!t)return;
-    const pose=aim(t),dx=t.x+pose.x-w.x,dy=t.y+pose.y-w.y;
-    const dist=Math.hypot(dx,dy);
-    if(dist>10){
+    if(!t||t.isAi)return;
+    const pose=aim(t),dx=w.x-t.x-pose.x,dy=w.y-t.y-pose.y;
+    if(Math.hypot(dx,dy)*run.cam.zoom>10){
      dragAim(t,dx,dy);
-     run.slingshot.pwr=cl(Math.round(dist*.82),10,100);
-     syncDock();
+     syncAngles(t);
     }
    }else if(run.dragCam&&run.dragCam.id===e.pointerId){
     const p=localPoint(e.clientX,e.clientY);
@@ -2745,16 +2761,12 @@ const fortress=(()=>{
   });
   const endCv=e=>{
    if(!run)return;
-   if(run.slingshot&&run.slingshot.id===e.pointerId){
-    const t=activeTank(),pwr=run.slingshot.pwr;
-    run.slingshot=null;
-    if(t&&!t.isAi&&run.phase==='aim'&&pwr>=12)fireWeapon(t,t.ang,pwr);
-    syncDock();
-   }
+   if(run.aimPointer===e.pointerId)run.aimPointer=null;
    if(run.dragCam&&run.dragCam.id===e.pointerId)run.dragCam=null;
   };
   cv.addEventListener('pointerup',endCv);
   cv.addEventListener('pointercancel',endCv);
+  cv.addEventListener('lostpointercapture',endCv);
 
   hudEl.querySelector('[data-a=zoom]').onclick=()=>{
    if(!run)return;
@@ -2773,10 +2785,7 @@ const fortress=(()=>{
   if(state!=='play'||!run)return;
   keys.add(e.code);
   const t=activeTank();
-  if(e.code==='Space'&&t&&!t.isAi&&run.phase==='aim'){
-   e.preventDefault();run.phase='charging';run.charge=4;run.chargeDir=1;run.charging=true;
-   dockEl.querySelector('.ft-fire')?.classList.add('charging');syncDock();
-  }else if(e.code==='Tab'&&t&&!t.isAi&&run.phase==='aim'){
+  if(e.code==='Tab'&&t&&!t.isAi&&run.phase==='aim'){
    e.preventDefault();dockEl.querySelector('.ft-ammo')?.click();
   }else if(['Digit1','Digit2','Digit3','Digit4'].includes(e.code)){
    useItem(Number(e.code.slice(5))-1);
@@ -2784,11 +2793,6 @@ const fortress=(()=>{
  }
  function onKeyUp(e){
   keys.delete(e.code);
-  if(e.code==='Space'&&run?.charging){
-   run.charging=false;dockEl.querySelector('.ft-fire')?.classList.remove('charging');
-   const t=activeTank();if(t&&!t.isAi)fireWeapon(t,t.ang,Math.max(10,run.charge));
-   syncDock();
-  }
  }
 
  function loop(now){
@@ -2826,7 +2830,7 @@ const fortress=(()=>{
     </div>
     <div class="ft-dock-r">
      <button class="ft-ammo"><canvas></canvas><span><b>고폭탄</b><small>탄종 전환</small></span></button>
-     <button class="ft-fire">FIRE</button>
+     <button class="ft-fire">발사<small>길게 눌렀다 떼기</small></button>
     </div>
    </div>
    <div class="ft-sheet" hidden></div>`;
@@ -2837,6 +2841,7 @@ const fortress=(()=>{
   bindInput();resize();
   window.reefDisplay?.enter(el,resize);
   window.addEventListener('resize',resize);
+  window.addEventListener('blur',cancelInput);
   window.addEventListener('keydown',onKeyDown);
   window.addEventListener('keyup',onKeyUp);
   showLobby();
@@ -2847,6 +2852,7 @@ const fortress=(()=>{
   window.reefDisplay?.exit();
   cancelAnimationFrame(raf);raf=0;keys.clear();
   window.removeEventListener('resize',resize);
+  window.removeEventListener('blur',cancelInput);
   window.removeEventListener('keydown',onKeyDown);
   window.removeEventListener('keyup',onKeyUp);
   previewTerrain=null;overview=false;
