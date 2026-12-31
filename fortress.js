@@ -1497,14 +1497,14 @@ const fortress=(()=>{
   return {ang:bestAng,pwr:bestPwr};
  }
 
- function nextTurn(){
-  cancelInput();
-  const ending=activeTank();
-  if(!ending.alive||ending.shotsLeft===0)tickZones();
+ function finishIfDecided(){
+  if(run.phase==='over')return true;
   const alive0=run.tanks.some(t=>t.alive&&t.team===0);
   const alive1=run.tanks.some(t=>t.alive&&t.team===1);
   if(!alive0||!alive1){
-   run.phase='over';run.winner=alive0?0:1;run.overDelay=1.1;
+   cancelInput();
+   run.phase='over';run.winner=alive0?0:alive1?1:-1;run.overDelay=1.1;
+   run.aiPlan=null;
    if(run.winner===0){
     d.wins++;
     const bonus=run.tanks.filter(t=>t.alive&&t.team===0).reduce((s,t)=>s+t.hp*4,0);
@@ -1518,12 +1518,23 @@ const fortress=(()=>{
      if(run.cfg.stage>=d.stage&&run.cfg.stage<STAGES.length-1)d.stage=run.cfg.stage+1;
     }
     sfx('win');
-   }else{
+   }else if(run.winner===1){
     sfx(run.cfg.mode==='pvp'?'win':'lose');
    }
    d.games++;save();
-   return;
+   syncHud();syncDock();
+   setBanner(run.winner===-1?'동시 전멸 · 무승부':'전투 종료');
+   return true;
   }
+  return false;
+ }
+
+ function nextTurn(){
+  if(run.phase==='over')return;
+  cancelInput();
+  const ending=activeTank();
+  if(!ending.alive||ending.shotsLeft===0)tickZones();
+  if(finishIfDecided())return;
 
   const cur=run.tanks[run.turn];
   if(cur&&cur.alive&&cur.shotsLeft>0){
@@ -1602,7 +1613,7 @@ const fortress=(()=>{
  }
 
  function step(dt){
-  if(!run||state==='pause'||state==='menu')return;
+  if(!run||state==='pause'||state==='menu'||state==='over')return;
   run.millAngle+=run.wind*.28*dt;
   for(const c of run.clouds){c.x+=(c.sp+run.wind*2.8)*dt;if(c.x>WORLD_W+120)c.x=-120;if(c.x<-120)c.x=WORLD_W+120}
   for(const a of run.ambParticles){
@@ -1613,6 +1624,7 @@ const fortress=(()=>{
 
   for(const t of run.tanks){
    if(!t.alive){t.deadTimer=Math.max(0,t.deadTimer-dt);continue}
+   if(run.phase==='over')continue;
    if(t.hitFlash>0)t.hitFlash=Math.max(0,t.hitFlash-dt);
    if(t.recoil>0)t.recoil=Math.max(0,t.recoil-dt*5.5);
    if(!isSolid(t.x,t.y+1)){
@@ -1652,8 +1664,10 @@ const fortress=(()=>{
   }
 
   const cur=activeTank();
-  if(!cur.alive&&['aim','charging','ai'].includes(run.phase)){
-   nextTurn();return;
+  // Mines and falls can eliminate a non-active tank between shots.
+  if(run.phase==='aim'||run.phase==='charging'||run.phase==='ai'){
+   if(finishIfDecided())return;
+   if(!cur.alive){nextTurn();return}
   }
   if(run.phase==='aim'&&cur&&!cur.isAi){
    if(keys.has('ArrowLeft')||keys.has('KeyA')){moveTank(cur,-95*dt);run.cam.manual=0;syncDock()}
@@ -1756,7 +1770,8 @@ const fortress=(()=>{
   run.projs=stillProjs;
 
   if(run.phase==='proj'&&!run.events.length&&run.projs.length===0&&run.beams.length===0){
-   const anyoneFalling=run.tanks.some(t=>t.alive&&t.vy>10);
+   // An impact can remove support after this frame's gravity update.
+   const anyoneFalling=run.tanks.some(t=>t.alive&&!isSolid(t.x,t.y+1));
    if(!anyoneFalling)nextTurn();
   }
   if(run.phase==='over'){
@@ -2345,7 +2360,7 @@ const fortress=(()=>{
   if(cur&&order){
    const ready=t=>t.ready+(t===cur?t.spec.delay+t.extra+(run.phase==='aim'&&t.ammo&&!t.teleArm?80:0):0);
    const line=run.tanks.filter(t=>t.alive).sort((a,b)=>ready(a)-ready(b)||a.id-b.id);
-   const msg='다음  '+(cur.shotsLeft>1?cur.name+' 추가 사격':line[0]?.name||'—');
+   const msg=run.phase==='over'?'전투 종료':'다음  '+(cur.shotsLeft>1?cur.name+' 추가 사격':line[0]?.name||'—');
    if(order.textContent!==msg)order.textContent=msg;
   }
   if(cur&&uEl)uEl.textContent=`${cur.name} · HP ${cur.hp}`;
@@ -2573,7 +2588,7 @@ const fortress=(()=>{
  }
 
  function showPause(){
-  if(state==='pause'||!run)return;
+  if(state==='pause'||!run||run.phase==='over')return;
   cancelInput();
   state='pause';
   showSheet(`
@@ -2598,8 +2613,9 @@ const fortress=(()=>{
   if(state==='over')return;
   state='over';
   const win=run.winner===0,isPvp=run.cfg.mode==='pvp';
-  const titleTxt=isPvp?(win?'1P (청팀) 승리!':'2P (홍팀) 승리!'):(win?'전투 승리!':'아군 전멸...');
-  const descTxt=isPvp
+  const drawMatch=run.winner===-1;
+  const titleTxt=drawMatch?'무승부':isPvp?(win?'1P (청팀) 승리!':'2P (홍팀) 승리!'):(win?'전투 승리!':'아군 전멸...');
+  const descTxt=drawMatch?'양 팀의 전차가 모두 파괴됐습니다.':isPvp
    ?`${win?'1P 청팀':'2P 홍팀'} 전차 부대가 전장을 완벽히 제압했습니다!`
    :(win?(run.cfg.mode==='campaign'?STAGES[run.cfg.stage].name+' 클리어!':'완벽한 포격으로 전장을 제압했습니다!'):'바람과 지형을 다시 읽어 재도전해 보세요.');
   showSheet(`
