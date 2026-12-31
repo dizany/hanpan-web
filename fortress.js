@@ -447,21 +447,21 @@ const fortress=(()=>{
  // Commercial Mecha Tank Renderer (6 distinct vehicles + Titan Dreadnought Boss)
  // Each crew's equipment is visible at both battle and hangar scale.
  const crews={
-  cannon:['성벽','정지 사격 +10%','bastion'],
-  missile:['정찰','이동 후 위력 +9%','dish'],
-  multi:['속사','이동 연료 20% 절약','fan'],
-  laser:['광학','저각 30° 이하 +12%','prism'],
-  bungee:['굴착','폭발 반경 +12%','teeth'],
-  meteor:['화로','고각 65° 이상 +12%','flame'],
-  catapult:['활공','고각 60° 이상 +15%','wings'],
-  crossbow:['숲지기','이동 후 위력 +10%','leaves'],
-  carrot:['뿌리','밀림 50% 감소','sprout'],
-  duke:['철벽','간접 피해 20% 감소','shield'],
-  minelander:['탐사','이동 연료 25% 절약','lamp'],
-  supertank:['중갑','밀림 65% 감소','horns'],
-  ion:['전하','강풍 6 이상 위력 +12%','coil'],
-  poseidon:['파도','낙하 피해 면역','fins'],
-  secwind:['질풍','강풍 6 이상 연료 절반','rotor']
+  cannon:['성벽','정지 사격 +10%'],
+  missile:['정찰','이동 후 위력 +9%'],
+  multi:['속사','이동 연료 20% 절약'],
+  laser:['광학','저각 30° 이하 +12%'],
+  bungee:['굴착','폭발 반경 +12%'],
+  meteor:['화로','고각 65° 이상 +12%'],
+  catapult:['활공','고각 60° 이상 +15%'],
+  crossbow:['숲지기','이동 후 위력 +10%'],
+  carrot:['뿌리','밀림 50% 감소'],
+  duke:['철벽','간접 피해 20% 감소'],
+  minelander:['탐사','이동 연료 25% 절약'],
+  supertank:['중갑','밀림 65% 감소'],
+  ion:['전하','강풍 6 이상 위력 +12%'],
+  poseidon:['파도','낙하 피해 면역'],
+  secwind:['질풍','강풍 6 이상 연료 절반']
  };
  function shotBoost(t,a){
   const moved=!t.held&&t.maxFuel-t.fuel>1;
@@ -476,446 +476,350 @@ const fortress=(()=>{
    default:return 1;
   }
  }
- function drawCrew(c,s,now,id,flash,recoil){
-  const [, ,part]=crews[s.id],ink='#101c33',gold='#ffce59',paint=flash?'white':s.col;
-  c.save();c.lineJoin='round';c.lineCap='round';c.lineWidth=1.35;
-  c.translate(-3.6-recoil*1.6,-19+Math.sin(now*3+id)*.42);
-  const shape=(color,pts)=>{
+ // Side elevation. All attachments use the same world-space pivot as aim().
+ function drawTankUnit(c,spec,opts){
+  const {facing=1,tilt=0,ang=45,recoil=0,hitFlash=0,boss=false,team=0,now=0,id=0,ammo=0,travel=0}=opts;
+  const type=boss?'titan':spec.id;
+  const {col,dark,trim}=boss?{col:'#e43e42',dark:'#701e32',trim:'#ffa772'}:spec;
+  const ink='#080f1d',steel='#495d72',edge='#bdcfe0',black='#142335',white='#f6fbff';
+  const light=team?'#ff5263':'#38e6ff',brass='#e8a849';
+  const clock=now*3+id,pulse=.5+.5*Math.sin(clock);
+  const detail=!!opts.detail;
+  const pose=gunPose(spec,boss,tilt,facing,ang);
+  const ancient=spec.era===0&&!boss,air=spec.hover&&!boss;
+  const lift=air?-2.5+Math.sin(clock)*1.1:0;
+  const metal=(top,bottom,...colors)=>{
+   const gradient=c.createLinearGradient(0,top,0,bottom);
+   colors.forEach((v,i)=>gradient.addColorStop(i/(colors.length-1),v));
+   return gradient;
+  };
+  const path=pts=>{
    c.beginPath();c.moveTo(pts[0],pts[1]);
    for(let i=2;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);
-   c.closePath();c.fillStyle=color;c.fill();c.strokeStyle=ink;c.stroke()
   };
-  const orb=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.strokeStyle=ink;c.stroke()};
-  const fin=(color,x,y)=>shape(color,[-5,1,x,y,x+5,y+2,0,-1]);
-  switch(part){
-   case 'bastion':shape(gold,[-8,-2,-9,-10,-5,-10,-5,-7,-2,-7,-2,-11,2,-11,2,-7,5,-7,5,-10,8,-10,7,-2]);break;
-   case 'dish':orb(-8,-8,4,paint);orb(-7,-9,1.6,gold);fin(s.trim,-14,-6);break;
-   case 'fan':for(let i=0;i<3;i++)fin(i===1?gold:paint,-17+i*4,-4-i*4);break;
-   case 'prism':shape('#dcabff',[-6,-4,0,-15,5,-5,0,-1]);fin(s.trim,-15,-8);break;
-   case 'teeth':for(let j=0;j<3;j++)shape(gold,[-10+j*5,-3,-12+j*5,-11,-5+j*5,-4]);break;
-   case 'flame':shape('#ff6431',[-8,-2,-10,-11,-5,-8,-4,-16,2,-10,5,-12,5,0]);fin(gold,-6,-10);break;
-   case 'wings':fin('#fff1cd',-19,-12);fin(gold,-17,-5);break;
-   case 'leaves':fin('#72cd48',-15,-10);fin('#cefa76',-6,-14);break;
-   case 'sprout':orb(-5,-10,4,'#44aa65');orb(1,-12,3.7,'#9ae848');orb(5,-9,3,'#6ccb41');break;
-   case 'shield':shape(gold,[-11,-5,-8,-10,3,-10,7,-6,0,0]);fin(s.dark,-14,-4);break;
-   case 'lamp':shape(paint,[-11,0,-10,-8,0,-11,6,-7,6,0]);orb(3,-8,3.6,'#fff486');break;
-   case 'horns':shape(gold,[-7,0,-14,-3,-15,-13,-10,-7,-5,-6,3,-6,9,-12,8,-4,4,0]);break;
-   case 'coil':for(let j=0;j<3;j++)orb(-8+j*5,-9-Math.sin(now*4+j)*1.8,2.6,j===1?'white':'#76edff');break;
-   case 'fins':fin('#75fff6',-15,-12);fin('#4396e7',-18,-6);fin('#9af6ff',-13,0);break;
-   case 'rotor':c.save();c.translate(-10,-5);c.rotate(now*3);
-    for(let j=0;j<3;j++){shape(s.trim,[0,0,2,-9,5,-6,2,-1]);c.rotate(TAU/3)}
-    orb(0,0,2.5,gold);c.restore();break;
-  }
-  const helmet=c.createLinearGradient(0,-7,0,6);
-  helmet.addColorStop(0,s.trim);helmet.addColorStop(.45,paint);helmet.addColorStop(1,s.dark);
-  c.fillStyle=helmet;c.beginPath();c.roundRect(-8,-7,16,13,5);c.fill();c.strokeStyle=ink;c.stroke();
-  c.fillStyle=ink;c.beginPath();c.roundRect(-4,-4,12,7,3);c.fill();
-  const blink=(now+id*.63)%3.6<.11;
-  c.fillStyle='#c9ffff';
-  for(const x of [-1,4])c.fillRect(x,blink?0:-2.6,2,blink?.8:4.2);
-  orb(-6,0,2.6,s.dark);c.fillStyle=gold;c.fillRect(-7,-.8,2,1.6);
-  c.restore()
- }
-
- function drawTankUnit(ctx,spec,opts){
-  const {facing=1,tilt=0,ang=45,recoil=0,hitFlash=0,boss=false,team=0,now=0,id=0,ammo=0}=opts;
-  const flash=hitFlash>0,col=flash?'#fff':spec.col,dark=flash?'#dce8ff':spec.dark,trim=flash?'#fff':spec.trim;
-  const sc=boss?1.42:1,hover=spec.hover?-2.5+Math.sin(now*3.6+id)*1.7:Math.sin(now*3+id)*.35;
-
-  // Ground shadow / hover neon pool
-  if(spec.hover&&!boss){
-   const hg=ctx.createRadialGradient(0,0,2,0,0,22);
-   hg.addColorStop(0,'rgba(165,95,255,0.58)');hg.addColorStop(.55,'rgba(65,235,255,0.24)');hg.addColorStop(1,'transparent');
-   ctx.fillStyle=hg;ctx.beginPath();ctx.ellipse(0,0,22,5.5,0,0,TAU);ctx.fill();
-  }else{
-   ctx.fillStyle='rgba(0,0,0,0.46)';
-   ctx.beginPath();ctx.ellipse(0,0,boss?28:20,4.8,0,0,TAU);ctx.fill();
-  }
-
-  // Gun Barrel / Launcher Pod (drawn at crisp world angle with asymmetric top-up orientation!)
-  const pose=gunPose(spec,boss,tilt,facing,ang),rec=recoil*6;
-  ctx.save();
-  ctx.translate(pose.x,pose.y);
-  ctx.scale(facing,1);
-  ctx.rotate(-pose.rad-(spec.id==='catapult'?Math.sin(recoil*Math.PI)*.65:0));
-  if(boss){
-   // Titan Dreadnought Twin-Collar Apocalypse Cannon
-   ctx.fillStyle='#1a0d12';ctx.beginPath();ctx.roundRect(2-rec,-4.6,27,9.2,2.5);ctx.fill();
-   ctx.fillStyle=flash?'#fff':'#d93848';ctx.fillRect(5-rec,-3.2,21,6.4);
-   ctx.fillStyle='#ffd257';ctx.fillRect(12-rec,-4.8,3.2,9.6);ctx.fillRect(24-rec,-5.4,5.5,10.8);
-   ctx.fillStyle='#241216';ctx.fillRect(26.5-rec,-3,3.5,6);
-  }else if(spec.id==='missile'){
-   ctx.fillStyle='#102035';ctx.beginPath();ctx.roundRect(-4,1,26,5,2);ctx.fill();
-   ctx.fillStyle=col;ctx.fillRect(-2,2,22,2);
-   if(!recoil){
-    ctx.save();ctx.translate(11,-1);ctx.scale(.94,.81);
-    const w=ammo?spec.w1:spec.w0;
-    drawWarhead(ctx,w.shape,w.col,w.trail,now,false);ctx.restore();
-   }
-  }else if(spec.id==='multi'){
-   ctx.save();ctx.translate(-rec,0);
-   ctx.fillStyle='#122039';ctx.beginPath();ctx.roundRect(1,-7,24,14,3);ctx.fill();
-   ctx.fillStyle=col;ctx.fillRect(3,-5,11,10);
-   for(let i=0;i<9;i++){
-    ctx.fillStyle=recoil||(!ammo&&i>=3)?'#4a5267':'#ffdc69';
-    ctx.beginPath();ctx.arc(16+i%3*3.2,-3.5+Math.floor(i/3)*3.5,1.28,0,TAU);ctx.fill();
-   }
-   ctx.restore();
-  }else if(spec.id==='laser'){
-   // Twin Prismatic Railgun Forks + Levitating Plasma Core
-   for(const ry of [-3,3]){
-    ctx.fillStyle='#19132e';ctx.fillRect(4-rec*.5,ry-1.5,21,3);
-    ctx.fillStyle=ry<0?trim:col;ctx.fillRect(5-rec*.5,ry-.9,19.5,1.8);
-   }
-   // Glowing capacitor arcs between rails
-   ctx.fillStyle='#64f7ff';
-   for(const rx of [10,15,20])ctx.fillRect(rx-rec*.5,-1.6,1.5,3.2);
-   const orb=2.6+Math.sin(now*9)*0.6;
-   ctx.fillStyle='#ff78e8';ctx.beginPath();ctx.arc(24.5-rec*.5,0,orb+1.2,0,TAU);ctx.fill();
-   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(24.5-rec*.5,0,orb*.65,0,TAU);ctx.fill();
-  }else if(spec.id==='bungee'){
-   // Stubby Wide-Bore Bunker-Buster Siege Mortar
-   ctx.fillStyle='#1b151c';ctx.beginPath();ctx.roundRect(3-rec,-4.8,17.5,9.6,2);ctx.fill();
-   const mg=ctx.createLinearGradient(0,-4,0,4);
-   mg.addColorStop(0,trim);mg.addColorStop(.5,col);mg.addColorStop(1,dark);
-   ctx.fillStyle=mg;ctx.fillRect(4-rec,-3.7,15,7.4);
-   // Brass reinforcement bands & flared blast bell muzzle
-   ctx.fillStyle='#ffd057';ctx.fillRect(10-rec,-4.6,2.2,9.2);
-   ctx.fillStyle='#2b2229';ctx.strokeStyle='#ffd057';ctx.lineWidth=1.4;
-   ctx.beginPath();ctx.moveTo(18.5-rec,-4.2);ctx.lineTo(22.5-rec,-5.8);ctx.lineTo(22.5-rec,5.8);ctx.lineTo(18.5-rec,4.2);ctx.closePath();ctx.fill();ctx.stroke();
-  }else if(spec.id==='meteor'){
-   // Thermal Dragon-Maw Magma Howitzer with Glowing Heat Vents
-   ctx.fillStyle='#1f1212';ctx.beginPath();ctx.roundRect(3-rec,-4.4,20.5,8.8,2);ctx.fill();
-   ctx.fillStyle=dark;ctx.fillRect(4-rec,-3.3,18.5,6.6);
-   ctx.fillStyle='#ffbe47';
-   for(const vx of [8,12,16])ctx.fillRect(vx-rec,-1.3,2.2,2.6);
-   // Incandescent magma muzzle crown
-   ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(19.5-rec,-4.8);ctx.lineTo(24.5-rec,-3.6);ctx.lineTo(24.5-rec,3.6);ctx.lineTo(19.5-rec,4.8);ctx.closePath();ctx.fill();
-   ctx.fillStyle='#fff2a6';ctx.beginPath();ctx.arc(23.5-rec,0,2,0,TAU);ctx.fill();
-  }else if(spec.id==='catapult'){
-   // Wooden Throwing Arm + Leather Boulder Sling Cup
-   ctx.fillStyle='#5c3818';ctx.strokeStyle='#2e1908';ctx.lineWidth=1;
-   ctx.beginPath();ctx.roundRect(0,-2.4,21-rec,4.8,1.5);ctx.fill();ctx.stroke();
-   ctx.fillStyle='#8c5726';ctx.beginPath();ctx.arc(20-rec,0,4.8,0,TAU);ctx.fill();ctx.stroke();
-   if(!recoil){
-    ctx.fillStyle=ammo?'#ffae29':'#b89d82';ctx.beginPath();ctx.arc(20,-.4,3.6,0,TAU);ctx.fill();
-   }
-  }else if(spec.id==='crossbow'){
-   // Ancient Crossbow Prod Bow + String + Loaded Poison Bolt
-   ctx.strokeStyle='#a87c3e';ctx.lineWidth=2.6;ctx.lineCap='round';
-   ctx.beginPath();ctx.moveTo(13,-9);ctx.quadraticCurveTo(18,0,13,9);ctx.stroke();
-   ctx.strokeStyle='#dfffe4';ctx.lineWidth=1;
-   ctx.beginPath();ctx.moveTo(13,-9);ctx.lineTo(4+rec*1.55,0);ctx.lineTo(13,9);ctx.stroke();
-   ctx.fillStyle='#6e4926';ctx.fillRect(2,-1.6,17,3.2);
-   ctx.fillStyle=ammo?'#64ff7a':'#ffe6a2';
-   ctx.beginPath();ctx.moveTo(19-rec*.5,-2.6);ctx.lineTo(25-rec*.5,0);ctx.lineTo(19-rec*.5,2.6);ctx.closePath();ctx.fill();
-  }else if(spec.id==='carrot'){
-   ctx.fillStyle='#102134';ctx.fillRect(1-rec,-3,24,6);
-   ctx.fillStyle=col;ctx.fillRect(4-rec,-2.3,18,3);
-   ctx.fillStyle=trim;ctx.fillRect(19-rec,-3.5,3,7);
-  }else if(spec.id==='duke'||spec.id==='minelander'){
-   // Heavy Siege / Mine Mortar Tube
-   ctx.fillStyle='#192026';ctx.beginPath();ctx.roundRect(2-rec,-4.4,20,8.8,2);ctx.fill();
-   ctx.fillStyle=col;ctx.fillRect(4-rec,-3.2,16.5,6.4);
-   ctx.fillStyle=spec.id==='minelander'?'#ff4d5e':'#d9eb98';
-   ctx.fillRect(16-rec,-4.4,4.2,8.8);
-  }else if(spec.id==='supertank'){
-   // Twin Platinum Rail-Cannons
-   for(const ry of [-2.4,2.4]){
-    ctx.fillStyle='#243347';ctx.fillRect(4-rec,ry-1.5,22,3);
-    ctx.fillStyle='#ffffff';ctx.fillRect(5-rec,ry-.8,20,1.6);
-   }
-   ctx.fillStyle='#6be8ff';ctx.fillRect(13-rec,-4,2.6,8);
-  }else if(spec.id==='ion'){
-   // Satellite Dish Emitter + Lightning Arc Tip
-   ctx.strokeStyle=trim;ctx.lineWidth=2.2;
-   ctx.beginPath();ctx.arc(10,-0,6.5,Math.PI*.6,Math.PI*1.4);ctx.stroke();
-   ctx.fillStyle=col;ctx.fillRect(4,-2.2,18-rec*.5,4.4);
-   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(23-rec*.5,0,2.8,0,TAU);ctx.fill();
-  }else if(spec.id==='poseidon'){
-   // Trident Hydro-Cannon
-   ctx.fillStyle='#10335c';ctx.fillRect(3-rec,-3.2,18,6.4);
-   ctx.fillStyle='#72e4ff';ctx.fillRect(4-rec,-1.8,19,3.6);
-   ctx.strokeStyle='#c9f6ff';ctx.lineWidth=1.8;
-   ctx.beginPath();ctx.moveTo(18-rec,-5);ctx.lineTo(24-rec,-5);ctx.moveTo(18-rec,5);ctx.lineTo(24-rec,5);ctx.moveTo(18-rec,-5);ctx.lineTo(18-rec,5);ctx.stroke();
-  }else if(spec.id==='secwind'){
-   // Aero Wind-Blade Emitter
-   ctx.fillStyle='#123836';ctx.beginPath();ctx.roundRect(3-rec,-3.4,20,6.8,2);ctx.fill();
-   ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(5-rec,-2.6);ctx.lineTo(25-rec,0);ctx.lineTo(5-rec,2.6);ctx.closePath();ctx.fill();
-   ctx.fillStyle='#fff5a8';ctx.beginPath();ctx.arc(10-rec,0,1.8,0,TAU);ctx.fill();
-  }else{
-   // Cast barrel, brass collars and a glowing chamber for the special round.
-   const metal=ctx.createLinearGradient(0,-6,0,6);
-   ['#112237','#a2c6df','#365171','#0c1524','#587189'].forEach((v,i)=>metal.addColorStop(i/4,v));
-   ctx.fillStyle=metal;ctx.beginPath();ctx.roundRect(-3-rec,-5,25,10,4);ctx.fill();
-   for(const x of [9,18]){
-    ctx.fillStyle='#402912';ctx.fillRect(x-rec,-6,4,12);
-    ctx.fillStyle='#f6b845';ctx.fillRect(x-rec+.5,-5.5,3,11);
-    ctx.fillStyle='#fff4ae';ctx.fillRect(x-rec+.5,-4,3,1.8);
-   }
-   ctx.fillStyle=ammo?'#ff5145':'#0c182c';ctx.fillRect(22-rec,-4,2,8);
-  }
-  ctx.restore();
-
-  // Chassis, Tracks/Wheels/Hover-Pads & Turret (+X = Front, -X = Rear)
-  ctx.save();
-  ctx.translate(0,hover);
-  ctx.rotate(tilt);
-  ctx.scale(sc*facing,sc);
-
-  // Swaying rear tactical antenna
-  const sway=Math.sin(now*4.2+id)*2.2;
-  ctx.strokeStyle='#93acc9';ctx.lineWidth=1.25;
-  ctx.beginPath();ctx.moveTo(-12,-16);ctx.lineTo(-14+sway,-28.5);ctx.stroke();
-  ctx.fillStyle=team===0?'#4ef2ff':'#ff5470';
-  ctx.beginPath();ctx.arc(-14+sway,-29,1.8,0,TAU);ctx.fill();
-
-  if(boss){
-   // Super-Heavy Titan Dreadnought Chassis
-   ctx.fillStyle='#120d12';ctx.beginPath();ctx.roundRect(-20,-10.5,40,10.5,5);ctx.fill();
-   ctx.strokeStyle='#d49b38';ctx.lineWidth=1.3;ctx.stroke();
-   for(let w=-14.5;w<=14.5;w+=5.8){
-    ctx.fillStyle='#4a262c';ctx.beginPath();ctx.arc(w,-5.2,2.8,0,TAU);ctx.fill();
-    ctx.fillStyle='#ffd266';ctx.beginPath();ctx.arc(w,-5.2,1.1,0,TAU);ctx.fill();
-   }
-   const bg=ctx.createLinearGradient(0,-19,0,-9);
-   bg.addColorStop(0,'#ff6e7a');bg.addColorStop(.4,'#9e1b2a');bg.addColorStop(1,'#21090e');
-   ctx.fillStyle=bg;
-   ctx.beginPath();ctx.moveTo(-18,-10);ctx.lineTo(-15,-18.5);ctx.lineTo(14,-18.5);ctx.lineTo(20,-12);ctx.lineTo(17,-9.5);ctx.closePath();ctx.fill();
-   ctx.strokeStyle='#ffd466';ctx.lineWidth=1.3;ctx.stroke();
-   // Command Fortress Tower + Crimson Mono-Eye Visor
-   ctx.fillStyle='#2b0e16';ctx.beginPath();ctx.moveTo(-10,-18.5);ctx.lineTo(-7,-26);ctx.lineTo(6,-26);ctx.lineTo(9,-18.5);ctx.closePath();ctx.fill();
-   ctx.strokeStyle='#ffd466';ctx.lineWidth=1.1;ctx.stroke();
-   ctx.fillStyle='#ff2e4c';ctx.fillRect(1,-23.5,6.5,2.4);
-  }else if(spec.id==='missile'){
-   // K-9 6x6 Armored Wheeled MLRS Tactical Carrier
-   ctx.fillStyle='#192830';ctx.beginPath();ctx.roundRect(-17,-12,34,5.5,2);ctx.fill();
-   // Rear hydraulic stabilizer jack
-   ctx.fillStyle='#d99b26';ctx.fillRect(-18.5,-8,2.6,6.5);
-   // Forward Armored Truck Cab + Cyan Bulletproof Windshield + Rear Pedestal
-   const hg=ctx.createLinearGradient(0,-20,0,-8);
-   hg.addColorStop(0,trim);hg.addColorStop(.45,col);hg.addColorStop(1,dark);
-   ctx.fillStyle=hg;
-   ctx.beginPath();
-   ctx.moveTo(-16,-9);ctx.lineTo(-16,-14.5);ctx.lineTo(1,-14.5);ctx.lineTo(4,-20.5);ctx.lineTo(13,-20.5);ctx.lineTo(17.5,-14);ctx.lineTo(17.5,-9);
-   ctx.closePath();ctx.fill();
-   ctx.strokeStyle='rgba(255,255,255,0.32)';ctx.lineWidth=1;ctx.stroke();
-   // Armored cyan windshield visor & headlight
-   ctx.fillStyle='#7cf9ff';
-   ctx.beginPath();ctx.moveTo(9.5,-19);ctx.lineTo(13,-19);ctx.lineTo(15.6,-15);ctx.lineTo(9.5,-15);ctx.closePath();ctx.fill();
-   ctx.fillStyle='#fff6b0';ctx.fillRect(16,-12.8,1.8,2.2);
-   // Rotating radar dish on rear pedestal
-   ctx.strokeStyle='#c7ffef';ctx.lineWidth=1.4;
-   ctx.beginPath();ctx.arc(-7,-18.5,3.8,Math.PI*.8,Math.PI*1.55);ctx.stroke();
-   // 3 Large Rugged Off-Road Tactical Tires
-   for(const wx of [-11.5,0,11.5]){
-    ctx.fillStyle='#0e141b';ctx.beginPath();ctx.arc(wx,-4.8,4.8,0,TAU);ctx.fill();
-    ctx.strokeStyle='#394b5e';ctx.lineWidth=1.3;ctx.stroke();
-    ctx.fillStyle=col;ctx.beginPath();ctx.arc(wx,-4.8,2,0,TAU);ctx.fill();
-   }
-  }else if(spec.id==='laser'){
-   // X-07 Futuristic Hover-Grav Prism Tank (no mud tracks!)
-   // 3 Anti-grav glowing hover pads underneath
-   for(const hx of [-11,0,11]){
-    ctx.fillStyle='#1d1436';ctx.beginPath();ctx.roundRect(hx-4,-7.2,8,3.6,1.8);ctx.fill();
-    ctx.fillStyle='#59f6ff';ctx.fillRect(hx-2.8,-4.6,5.6,1.5);
-   }
-   // Streamlined Aero-Prism Fuselage + Swept Rear Tailfin
-   const lg=ctx.createLinearGradient(0,-19,0,-6);
-   lg.addColorStop(0,'#fff');lg.addColorStop(.38,trim);lg.addColorStop(.75,col);lg.addColorStop(1,dark);
-   ctx.fillStyle=lg;
-   ctx.beginPath();
-   ctx.moveTo(-18,-14);ctx.lineTo(-13,-17.5);ctx.lineTo(10,-16.5);ctx.lineTo(19,-10.5);ctx.lineTo(13,-7);ctx.lineTo(-14,-7);
-   ctx.closePath();ctx.fill();
-   ctx.strokeStyle='#e8c7ff';ctx.lineWidth=1.1;ctx.stroke();
-   // Pulsing Crystal Reactor Core
-   ctx.fillStyle='#64f7ff';ctx.beginPath();ctx.arc(0,-12,2.6,0,TAU);ctx.fill();
-   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-12,1.2,0,TAU);ctx.fill();
-   // Faceted Stealth Prism Turret + Neon Magenta Visor
-   ctx.fillStyle=col;
-   ctx.beginPath();ctx.moveTo(-8,-16.5);ctx.lineTo(-3,-22.5);ctx.lineTo(6,-21.5);ctx.lineTo(9,-16.5);ctx.closePath();ctx.fill();
-   ctx.fillStyle='#5efaff';ctx.fillRect(2.5,-20.2,5,2);
-  }else if(spec.id==='bungee'){
-   // D-99 Heavy Industrial Siege Drill & Dozer Tank
-   ctx.fillStyle='#141820';ctx.beginPath();ctx.roundRect(-17.5,-10.5,33,10.5,5);ctx.fill();
-   ctx.strokeStyle='#4e5869';ctx.lineWidth=1.3;ctx.stroke();
-   for(let w=-12;w<=10;w+=5.5){
-    ctx.fillStyle='#545f70';ctx.beginPath();ctx.arc(w,-5.2,2.8,0,TAU);ctx.fill();
-    ctx.fillStyle='#ffd057';ctx.beginPath();ctx.arc(w,-5.2,1.1,0,TAU);ctx.fill();
-   }
-   // Riveted Siege Boiler Hull
-   const dg=ctx.createLinearGradient(0,-18.5,0,-9);
-   dg.addColorStop(0,trim);dg.addColorStop(.42,col);dg.addColorStop(1,dark);
-   ctx.fillStyle=dg;ctx.beginPath();ctx.roundRect(-16,-18,29,9.2,3.2);ctx.fill();
-   ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=1;ctx.stroke();
-   // Hazard stripe
-   ctx.fillStyle='#ffd057';ctx.fillRect(-13,-14,8,2.4);
-   // Heavy Front Hydraulic Dozer Blade + Spinning Spiral Auger Drill Cone!
-   ctx.fillStyle='#323b4a';ctx.fillRect(12,-15,3,6);
-   ctx.fillStyle='#ffd057';
-   ctx.beginPath();ctx.moveTo(14.5,-16.5);ctx.lineTo(22.5,-11.5);ctx.lineTo(14.5,-6.5);ctx.closePath();ctx.fill();
-   ctx.strokeStyle='#231b10';ctx.lineWidth=1.2;
-   ctx.beginPath();ctx.moveTo(16.5,-15);ctx.lineTo(18,-8.5);ctx.moveTo(19,-13.6);ctx.lineTo(20.2,-10);ctx.stroke();
-   // Siege Cupola + Amber Hazard Beacon
-   ctx.fillStyle=col;ctx.beginPath();ctx.arc(-1,-18,8.5,Math.PI,0);ctx.fill();
-   const blink=.5+.5*Math.sin(now*10);
-   ctx.fillStyle=`rgba(255,215,60,${.5+blink*.5})`;ctx.beginPath();ctx.arc(-3,-27.2,2.1,0,TAU);ctx.fill();
-  }else if(spec.id==='meteor'){
-   // F-66 Volcanic Magma Siege Dreadnought
-   // Twin Rear Angled Flame-Chimney Exhausts
-   ctx.strokeStyle='#291716';ctx.lineWidth=3.4;ctx.lineCap='round';
-   ctx.beginPath();ctx.moveTo(-11,-16);ctx.lineTo(-16.5,-23.5);ctx.moveTo(-7.5,-16);ctx.lineTo(-12.5,-24.5);ctx.stroke();
-   ctx.fillStyle='#ff9a38';ctx.beginPath();ctx.arc(-16.5,-23.5,1.6,0,TAU);ctx.arc(-12.5,-24.5,1.6,0,TAU);ctx.fill();
-   // Heavy Basalt Tracks
-   ctx.fillStyle='#140d0e';ctx.beginPath();ctx.roundRect(-18,-10,36,10,4.8);ctx.fill();
-   ctx.strokeStyle='#5c2c24';ctx.lineWidth=1.2;ctx.stroke();
-   for(let w=-12.5;w<=12.5;w+=6.2){
-    ctx.fillStyle='#4a2622';ctx.beginPath();ctx.arc(w,-5,2.6,0,TAU);ctx.fill();
-    ctx.fillStyle='#ff8538';ctx.beginPath();ctx.arc(w,-5,1,0,TAU);ctx.fill();
-   }
-   // Dark Forged Basalt Armor + Glowing Molten Lava Seams + Spiked Prow
-   ctx.fillStyle=flash?'#fff':'#2b1718';
-   ctx.beginPath();ctx.moveTo(-16,-9.5);ctx.lineTo(-14,-17.5);ctx.lineTo(13,-17.5);ctx.lineTo(20,-12);ctx.lineTo(15,-9.5);ctx.closePath();ctx.fill();
-   ctx.strokeStyle=col;ctx.lineWidth=1.2;ctx.stroke();
-   // Incandescent magma vents inside hull
-   ctx.strokeStyle='#ffbe45';ctx.lineWidth=1.5;
-   ctx.beginPath();ctx.moveTo(-10,-13.5);ctx.lineTo(-3,-13.5);ctx.lineTo(0,-11.5);ctx.lineTo(8,-13.5);ctx.stroke();
-   // Crowned Magma Casemate Turret
-   ctx.fillStyle=flash?'#fff':col;
-   ctx.beginPath();ctx.moveTo(-8.5,-17.5);ctx.lineTo(-6,-23.5);ctx.lineTo(-1,-21.5);ctx.lineTo(3,-23.8);ctx.lineTo(7.5,-17.5);ctx.closePath();ctx.fill();
-  }else if(spec.id==='multi'){
-   for(const w of [-12,0,12]){
-    ctx.fillStyle='#0c1324';ctx.beginPath();ctx.arc(w,-5,5.4,0,TAU);ctx.fill();
-    ctx.strokeStyle=trim;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(w,-5,3,0,TAU);ctx.stroke();
-    ctx.fillStyle=col;ctx.fillRect(w-1,-6,2,2);
-   }
-   const mg=ctx.createLinearGradient(0,-17.5,0,-9);
-   mg.addColorStop(0,trim);mg.addColorStop(.45,col);mg.addColorStop(1,dark);
-   ctx.fillStyle=mg;ctx.beginPath();ctx.roundRect(-15.5,-17,31,8.5,3.8);ctx.fill();
-   // Black/amber skirt stripe
-   ctx.fillStyle='#1d170c';ctx.fillRect(-13,-12.2,26,2.2);
-   ctx.fillStyle='#ffd257';for(let sx=-12;sx<=10;sx+=5.5)ctx.fillRect(sx,-12.2,3,2.2);
-   // Ball Turret + Cylindrical Brass Side Ammo Drum + Optical Visor
-   ctx.fillStyle=col;ctx.beginPath();ctx.arc(0,-17,9,Math.PI,0);ctx.fill();
-   ctx.fillStyle='#2a3342';ctx.strokeStyle='#ffd466';ctx.lineWidth=1.2;
-   ctx.beginPath();ctx.arc(-2,-19,4.2,0,TAU);ctx.fill();ctx.stroke();
-   ctx.fillStyle='#7ef9ff';ctx.beginPath();ctx.arc(5.5,-20.2,1.8,0,TAU);ctx.fill();
-  }else if(spec.id==='catapult'){
-   // Ancient Timber Siege Cart + Crossbeam + 4 Spoked Wooden Wheels
-   ctx.fillStyle='#4a2b13';ctx.beginPath();ctx.roundRect(-16,-14,32,7.5,2);ctx.fill();
-   ctx.strokeStyle='#8c5a2b';ctx.lineWidth=1.2;ctx.stroke();
-   ctx.fillStyle='#70431d';ctx.beginPath();ctx.moveTo(-4,-14);ctx.lineTo(2,-22);ctx.lineTo(7,-14);ctx.closePath();ctx.fill();
-   for(const wx of [-12,12]){
-    ctx.fillStyle='#2b1708';ctx.beginPath();ctx.arc(wx,-5.5,5.5,0,TAU);ctx.fill();
-    ctx.strokeStyle='#b87b42';ctx.lineWidth=1.4;ctx.stroke();
-    ctx.fillStyle='#ffd49e';ctx.beginPath();ctx.arc(wx,-5.5,1.4,0,TAU);ctx.fill();
-   }
-  }else if(spec.id==='crossbow'){
-   // Ancient Bronze & Wood Ballista Carriage
-   ctx.fillStyle='#293322';ctx.beginPath();ctx.roundRect(-16.5,-15,33,7,2.5);ctx.fill();
-   ctx.strokeStyle='#59d468';ctx.lineWidth=1.1;ctx.stroke();
-   ctx.fillStyle='#47a652';ctx.beginPath();ctx.arc(0,-15,7.5,Math.PI,0);ctx.fill();
-   for(const wx of [-11.5,11.5]){
-    ctx.fillStyle='#1d241b';ctx.beginPath();ctx.arc(wx,-5,5,0,TAU);ctx.fill();
-    ctx.strokeStyle='#8ee397';ctx.lineWidth=1.3;ctx.stroke();
-    ctx.fillStyle='#d4ffdb';ctx.beginPath();ctx.arc(wx,-5,1.5,0,TAU);ctx.fill();
-   }
-  }else if(spec.id==='carrot'){
-   // Modern Carrot Tank with Leaf Plume & Rounded Orange Hull
-   ctx.fillStyle='#161e1a';ctx.beginPath();ctx.roundRect(-17.5,-9.5,35,9.5,4.8);ctx.fill();
-   for(let w=-12;w<=12;w+=6){ctx.fillStyle='#4f6659';ctx.beginPath();ctx.arc(w,-4.8,2.5,0,TAU);ctx.fill()}
-   const cg=ctx.createLinearGradient(0,-18,0,-9);
-   cg.addColorStop(0,trim);cg.addColorStop(.45,col);cg.addColorStop(1,dark);
-   ctx.fillStyle=cg;ctx.beginPath();ctx.roundRect(-15.5,-17.5,31,8.8,4);ctx.fill();
-   ctx.fillStyle='#42d65c';ctx.beginPath();ctx.ellipse(-2,-24,5,2.5,-.4,0,TAU);ctx.ellipse(2,-24,5,2.5,.4,0,TAU);ctx.fill();
-   ctx.fillStyle=col;ctx.beginPath();ctx.arc(0,-17.5,8.5,Math.PI,0);ctx.fill();
-  }else if(spec.id==='duke'){
-   // Heavy Olive-Green Modern Artillery Tank
-   ctx.fillStyle='#141a14';ctx.beginPath();ctx.roundRect(-19,-10,38,10,5);ctx.fill();
-   for(let w=-13.5;w<=13.5;w+=6.7){ctx.fillStyle='#526142';ctx.beginPath();ctx.arc(w,-5,2.7,0,TAU);ctx.fill()}
-   const dg=ctx.createLinearGradient(0,-18.5,0,-9);
-   dg.addColorStop(0,trim);dg.addColorStop(.45,col);dg.addColorStop(1,dark);
-   ctx.fillStyle=dg;ctx.beginPath();ctx.roundRect(-17,-18,34,9,3);ctx.fill();
-   ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(-10,-24,20,6.5,2.5);ctx.fill();
-   ctx.strokeStyle='#e5f5c6';ctx.lineWidth=1;ctx.stroke();
-  }else if(spec.id==='minelander'){
-   // Combat Engineer Mine-Layer Carrier with Spare Side Mines
-   ctx.fillStyle='#1c1d24';ctx.beginPath();ctx.roundRect(-18,-9.8,36,9.8,4.8);ctx.fill();
-   for(let w=-12.5;w<=12.5;w+=6.2){ctx.fillStyle='#6e6a50';ctx.beginPath();ctx.arc(w,-4.9,2.6,0,TAU);ctx.fill()}
-   ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(-16,-17.5,32,8.8,3);ctx.fill();
-   ctx.fillStyle='#222';ctx.fillRect(-13,-13,26,2.4);
-   // Visible spare red-LED mines on chassis
-   for(const mx of [-5,2,9]){
-    ctx.fillStyle='#2c3340';ctx.beginPath();ctx.arc(mx,-12,2.4,0,TAU);ctx.fill();
-    ctx.fillStyle='#ff4d5e';ctx.beginPath();ctx.arc(mx,-12,1,0,TAU);ctx.fill();
-   }
-   ctx.fillStyle=dark;ctx.beginPath();ctx.arc(-2,-17.5,8.2,Math.PI,0);ctx.fill();
-  }else if(spec.id==='supertank'){
-   // Elite Platinum/Gold Super-Heavy Tank
-   ctx.fillStyle='#101824';ctx.beginPath();ctx.roundRect(-19,-10.2,38,10.2,5);ctx.fill();
-   for(let w=-13.5;w<=13.5;w+=6.7){ctx.fillStyle='#5c7494';ctx.beginPath();ctx.arc(w,-5.1,2.7,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(w,-5.1,1,0,TAU);ctx.fill()}
-   const sg=ctx.createLinearGradient(0,-18.5,0,-9);
-   sg.addColorStop(0,'#ffffff');sg.addColorStop(.5,col);sg.addColorStop(1,dark);
-   ctx.fillStyle=sg;ctx.beginPath();ctx.moveTo(-17,-10);ctx.lineTo(-15,-18);ctx.lineTo(13,-18);ctx.lineTo(19,-12.5);ctx.lineTo(16,-10);ctx.closePath();ctx.fill();
-   ctx.strokeStyle='#6be8ff';ctx.lineWidth=1.2;ctx.stroke();
-   ctx.fillStyle=sg;ctx.beginPath();ctx.moveTo(-10,-18);ctx.lineTo(-7,-24.5);ctx.lineTo(7,-24.5);ctx.lineTo(10,-18);ctx.closePath();ctx.fill();ctx.stroke();
-  }else if(spec.id==='ion'){
-   // Floating Satellite Orb Tank
-   const ig=ctx.createRadialGradient(-2,-16,2,0,-14,14);
-   ig.addColorStop(0,'#ffffff');ig.addColorStop(.55,col);ig.addColorStop(1,dark);
-   ctx.fillStyle=ig;ctx.beginPath();ctx.ellipse(0,-13.5,16,7.5,0,0,TAU);ctx.fill();
-   ctx.strokeStyle='#b8f7ff';ctx.lineWidth=1.2;ctx.stroke();
-   ctx.fillStyle='#132b47';ctx.beginPath();ctx.arc(0,-17.5,7.2,Math.PI,0);ctx.fill();
-   ctx.fillStyle='#64f7ff';ctx.beginPath();ctx.arc(0,-13.5,3.2,0,TAU);ctx.fill();
-  }else if(spec.id==='poseidon'){
-   ctx.fillStyle='#0d3556';ctx.beginPath();ctx.ellipse(0,-9,18,5,0,0,TAU);ctx.fill();
-   ctx.fillStyle='#94ffed';ctx.fillRect(-13,-6,26,1.6);
-   for(let i=0;i<5;i++){
-    ctx.beginPath();ctx.arc(-12+6*i,-4+3*Math.sin(i+now*5),1,0,TAU);ctx.fill();
-   }
-   const pg=ctx.createLinearGradient(0,-18,0,-9);
-   pg.addColorStop(0,trim);pg.addColorStop(.45,col);pg.addColorStop(1,dark);
-   ctx.fillStyle=pg;ctx.beginPath();ctx.moveTo(-17,-10);ctx.quadraticCurveTo(-15,-18,0,-18);ctx.quadraticCurveTo(16,-18,19,-11);ctx.lineTo(15,-9.5);ctx.closePath();ctx.fill();
-   ctx.fillStyle='#72e4ff';ctx.beginPath();ctx.moveTo(-8,-17.5);ctx.lineTo(-14,-24);ctx.lineTo(-3,-18);ctx.closePath();ctx.fill();
-   ctx.fillStyle=pg;ctx.beginPath();ctx.arc(1,-18,7.5,Math.PI,0);ctx.fill();
-  }else if(spec.id==='secwind'){
-   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
-   for(let i=0;i<6;i++){
-    const side=i<3?-1:1,x=side*(6+i%3*6),phase=now*4+i*Math.PI;
-    ctx.beginPath();ctx.moveTo(x*.44,-11);ctx.lineTo(x,-10+Math.sin(phase)*1.8);
-    ctx.lineTo(x+side*2+Math.cos(phase)*1.6,-1-Math.max(0,Math.sin(phase))*3);
-    ctx.strokeStyle='#051c2b';ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle=i%2?col:trim;ctx.lineWidth=1.9;ctx.stroke();
-   }
-   ctx.restore();
-   const wg=ctx.createLinearGradient(0,-18,0,-9);
-   wg.addColorStop(0,trim);wg.addColorStop(.45,col);wg.addColorStop(1,dark);
-   ctx.fillStyle=wg;ctx.beginPath();ctx.moveTo(-17,-10);ctx.lineTo(-14,-17);ctx.lineTo(12,-17);ctx.lineTo(19,-11);ctx.lineTo(15,-10);ctx.closePath();ctx.fill();
-   // Rear aero wing spoiler
-   ctx.strokeStyle='#ffdf66';ctx.lineWidth=1.8;
-   ctx.beginPath();ctx.moveTo(-14,-17);ctx.lineTo(-18,-23);ctx.lineTo(-11,-23);ctx.stroke();
-   ctx.fillStyle=wg;ctx.beginPath();ctx.arc(0,-17,8.2,Math.PI,0);ctx.fill();
-  }else{
-   ctx.fillStyle='#653515';ctx.beginPath();ctx.roundRect(-17,-16,32,10,3);ctx.fill();
-   ctx.fillStyle=col;ctx.fillRect(-16,-15,30,4);
-   for(const x of [-10,10]){
-    ctx.save();ctx.translate(x,-7);ctx.rotate((opts.travel||0)/7);
-    for(const [r,color] of [[7.6,'#1c1925'],[6.2,'#d28337'],[4.6,'#63331b'],[2.1,'#ffdb80']]){
-     ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();
+  const finish=(color,border,width)=>{
+   if(color){c.fillStyle=color;c.fill()}
+   if(border){c.strokeStyle=border;c.lineWidth=detail?width*.8:width;c.stroke()}
+  };
+  const plate=(color,pts,border=ink,width=.75)=>{
+   path(pts);c.closePath();finish(color,border,width);
+  };
+  const line=(color,width,...pts)=>{path(pts);finish(null,color,width)};
+  const box=(color,x,y,w,h,r=0,border=null,width=.55)=>{
+   c.beginPath();c.roundRect(x,y,w,h,r);finish(color,border,width);
+  };
+  const disc=(color,x,y,r,border=null,width=.55)=>{
+   c.beginPath();c.arc(x,y,r,0,TAU);finish(color,border,width);
+  };
+  const lamp=(x,y,w,color)=>{
+   box(ink,x-.6,y-.5,w+1.2,2.2,.65);
+   box(color,x,y,w,1.2,.42);
+   box(white,x+.12,y+.14,w*.65,.38,.15);
+  };
+  const wheel=(x,r,spokes=false)=>{
+   c.save();c.translate(x,-r);c.rotate(travel/r);
+   disc(ink,0,0,r);
+   disc(spokes?'#59341f':black,0,0,r*.81,spokes?brass:steel,.5);
+   if(detail||spokes){
+    const n=spokes?8:6;
+    for(let i=0;i<n;i++){
+     c.rotate(TAU/n);
+     line(spokes?'#dc984b':steel,spokes?.9:.48,r*.27,0,r*.75,0);
     }
-    ctx.fillStyle='#f5ad48';
-    for(let i=0;i<6;i++){ctx.rotate(TAU/6);ctx.fillRect(1,-.6,4.5,1.2)}
-    ctx.restore();
+   }
+   disc(ink,0,0,r*.42,spokes?brass:edge,.32);
+   disc(spokes?brass:steel,0,0,r*.23);c.restore();
+  };
+  const track=(x,length,count)=>{
+   c.save();c.translate(x,0);
+   const a=length*.5;
+   plate(black,[-a,-7,-a+3,-10,a-3,-10,a,-7,a-1,-3,a-5,0,4-a,0,1-a,-3],ink,1.1);
+   line(steel,.65,1-a,-6,2-a,-3,5-a,-.5,a-5,-.5,a-2,-3,a-1,-6);
+   const step=(length-7)/count;
+   for(let i=0;i<count;i++){
+    const wx=-a+3.5+(i+.5)*step;
+    c.save();c.translate(0,-.8);wheel(wx,Math.min(3.6,step*.47));c.restore();
+   }
+   if(detail)for(let i=-a+4+travel%2.2;i<a-4;i+=2.2)box('#738494',i,-.7,1.2,.68,.12);
+   c.restore();
+  };
+  c.save();c.lineCap='round';c.lineJoin='round';
+  c.fillStyle='#03091870';c.beginPath();c.ellipse(0,.1,boss?27:19,3.3,tilt,0,TAU);c.fill();
+  c.save();c.translate(0,lift);c.rotate(tilt);
+  const sc=boss?1.42:1;c.scale(sc*facing,sc);
+  const hull=metal(-17,-6,trim,col,dark,black);
+  const gunmetal=metal(-19,-7,edge,steel,black,ink);
+  const wood=metal(-17,-6,'#ffc579','#98502a','#462222');
+  if(air||type==='ion'){
+   const glow=type==='laser'?'#ed97ff':light;
+   const wash=metal(-7,2,glow,'transparent');
+   c.globalAlpha=.4+.24*pulse;
+   plate(wash,[-14,-6,13,-6,18,2,-18,2],null);c.globalAlpha=1;
+   for(const x of [-10,6]){
+    box(ink,x-3,-9,10,5,2);lamp(x-2,-5.8,8,glow);
+   }
+  }else if(type==='secwind'){
+   for(let i=0;i<6;i++){
+    const side=i<3?-1:1,k=i%3,phase=i*Math.PI+travel*.28+clock*.5;
+    const x=side*(6+k*6),y=-9-k*.9+Math.sin(phase);
+    const foot=x+side*1.5+Math.cos(phase)*1.5;
+    const pts=[side*4,-13,x,y,foot,-1.5+Math.min(0,Math.sin(phase)*2)];
+    line(ink,4,...pts);line(k===1?steel:col,2.1,...pts);
+    disc(black,x,y,1.7,edge);disc(col,x,y,.75);line(ink,1.6,foot-1,pts[5],foot+1,pts[5]);
+   }
+  }else if(type==='multi'){
+   for(const x of [-13,-2,12])wheel(x,5.5);
+  }else if(ancient){
+   box(wood,-16,-11,32,6,1,ink);
+   for(const x of [-10,10])wheel(x,type==='cannon'?7.1:6.1,true);
+  }else if(['titan','minelander','supertank'].includes(type)){
+   track(-10,19,3);track(10,19,3);
+  }else track(0,type==='duke'?39:36,5);
+  // The silhouette is defined by the load-bearing deck, not a shared cockpit.
+  if(ancient){
+   plate(wood,[-16,-11,-11,-15,11,-15,16,-10,12,-8,-13,-8]);
+   for(const x of [-12,10])box(brass,x,-14,2,5,.3,ink);
+   if(type==='catapult'){
+    line(ink,4,-13,-11,-7,-24,5,-11);line('#df954f',2,-13,-11,-7,-24,5,-11);
+    line('#ffdfa3',.65,-7,-24,10,-11);
+    box(brass,-9,-26,4,4,1,ink);
+   }
+   if(type==='crossbow'){
+    for(let i=0;i<3;i++){
+     line('#d5bc83',.8,-13+i*2,-12,-18+i*2,-21);
+     line(col,1.5,-18+i*2,-21,-19+i*2,-24);
+    }
+    box(steel,-16,-17,8,6,1,ink);
+   }
+  }else if(air||type==='ion'||type==='secwind'){
+   if(type==='poseidon'){
+    for(let i=0;i<3;i++)plate(i===0?col:steel,[-14+i*4,-12,-21+i*4,-23+i*2,-7+i*4,-15]);
+    plate(hull,[-20,-13,-12,-17,6,-17,21,-12,15,-7,-7,-6]);
+    plate(white,[-13,-11,1,-10,18,-12,12,-8,-6,-7],null);
+   }else if(type==='ion'){
+    c.save();c.translate(-10,-20);c.rotate(Math.sin(clock)*.16);
+    for(const r of [8,5]){
+     c.strokeStyle=r===8?ink:col;c.lineWidth=2;c.beginPath();c.arc(0,0,r,0,TAU);c.stroke();
+    }
+    disc(white,0,0,2+pulse,col);c.restore();
+    plate(hull,[-18,-15,10,-16,16,-10,7,-6,-10,-7]);
+   }else{
+    plate(hull,[-20,-17,-10,-14,5,-16,21,-10,12,-6,-6,-7,-16,-10]);
+    plate(edge,[-19,-16,-8,-13,17,-10,6,-9,-12,-11],null);
+    if(type==='laser')plate(hull,[-16,-12,-19,-25,-13,-24,-5,-12]);
+   }
+   line(ink,2,-8,-8,8,-8,14,-10);line(col,.85,-8,-8,8,-8,14,-10);
+  }else{
+   const heavy=['duke','titan','supertank','minelander'].includes(type);
+   const length=heavy?20:18;
+   plate(gunmetal,[-length,-9,-length+1,-15,-8,-17,10,-16,length,-12,length-2,-7,-14,-6]);
+   plate(hull,[-length,-12,-15,-16,9,-16,length,-12,length-3,-9,-16,-9]);
+   plate(trim,[-16,-15.5,8,-15.5,length-1,-12,8,-14,-17,-14],null);
+   plate(dark,[8,-14,length-1,-12,length-3,-9,5,-9],null);
+   for(let i=-14;i<=7;i+=7){
+    plate(i===-7?gunmetal:hull,[i,-12,i+6,-12,i+5,-7.5,i-1,-7.5],ink,.45);
+    if(detail)line('#ffffff85',.32,i,-11.5,i+4.8,-11.5);
+   }
+   lamp(12,-12,3,white);
+   if(type==='missile'||type==='multi'){
+    plate(hull,[5,-14,6,-20,12,-20,18,-14]);
+    plate(black,[8,-19,12,-19,15,-15,8,-15],ink,.45);
+    line(light,.65,9,-18.6,12,-18.6,14,-16);
+    box(steel,-17,-18,11,4,1,ink);
+    for(let i=0;i<4;i++)line(ink,.9,-15+i*2,-17,-15+i*2,-15);
+   }
+   if(type==='duke'||type==='carrot'){
+    plate(hull,[-15,-15,-11,type==='duke'?-21:-18,7,-19,15,-14]);
+    for(let i=0;i<2;i++)box(steel,-18+i*3,-19-i*2,2.5,6+i*2,.5,ink);
+   }
+   if(type==='minelander'){
+    for(let i=0;i<3;i++){disc(black,-16+4*i,-17,2.7,col);disc('#ff5252',-16+4*i,-17,1)}
+   }
+   if(type==='bungee'||type==='minelander'){
+    line(ink,3,8,-9,19,-6);
+    plate(gunmetal,[15,-16,19,-16,21,-5,24,-2,17,-2,14,-7]);
+    line(col,1.6,16,-15,18,-6,21,-3);
+    for(let i=0;i<3;i++)line(ink,.9,16,-14+i*3,19,-13+i*3);
+   }
+   if(type==='meteor'||type==='titan'){
+    for(let i=0;i<3;i++){
+     box(black,-18+i*4,-24+i*2,3.8,10-i*2,.7,ink);
+     box('#ff8e42',-17+i*4,-23+i*2,1.8,4,.4);
+    }
+   }
+   if(type==='supertank')for(let i=0;i<3;i++)plate(hull,[-16+i*4,-14,-19+i*5,-26+i*2,-8+i*4,-14]);
+  }
+  if(detail){
+   if(ancient){
+    line('#ecc88d',.5,-14,-11,13,-11);
+    for(const x of [-11,-5,5,11])disc('#231520',x,-10,.44);
+   }else if(!air&&type!=='ion'&&type!=='secwind'){
+    for(const x of [-14,-7,0,7]){
+     line('#040e21',.44,x,-8,x+5,-8);
+     for(const u of [x+.5,x+4])disc('#d1dce8',u,-10.8,.31);
+    }
+    for(const x of [9,11,13])line('#101b2d',.8,x,-9.5,x+1,-11);
+    line(edge,.48,-13,-14,4,-14);
+    box('#ab3130',-17,-11,2.4,1.3,.3,ink,.32);
+   }else{
+    line(white,.4,-11,-11,-4,-9,6,-9);
+    for(const x of [-6,-3,0,3])box(ink,x,-12,1.6,1,.2);
    }
   }
-  if(!boss&&!spec.hover&&!['secwind','cannon','multi','ion'].includes(spec.id)){
-   ctx.fillStyle=trim;
-   for(let i=0;i<5;i++)ctx.fillRect(-14+(i*6+Math.abs(opts.travel||0))%30,-2,2.4,1);
+  c.restore();
+  // Articulated weapon assembly. Pivot stays fixed through recoil.
+  c.save();c.translate(pose.x,pose.y);c.scale(facing,1);
+  c.rotate(-pose.rad-(type==='catapult'?.68*Math.sin(Math.PI*recoil):0));
+  c.translate(-recoil*4,0);
+  const tube=metal(-4,4,edge,'#668198','#273547',ink);
+  const enamel=metal(-6,6,trim,col,dark);
+  const hot=ammo?'#ff765c':brass;
+  if(type==='missile'){
+   plate(tube,[-9,1,21,1,18,4,-7,4]);
+   line(col,1,-4,2.5,17,2.5);
+   if(!recoil){
+    plate(steel,[-6,-3,-8,-10,-5,-10,2,-4]);
+    plate(metal(-7,1,white,'#c5d9e5','#486585'),[-6,-6,14,-6,24,-2.5,14,1,-6,1]);
+    plate(enamel,[12,-6,16,-5.5,24,-2.5,16,.5,12,1]);
+    for(const x of [-5,6,8])box(black,x,-6,1.3,7);
+    lamp(0,-4,4,ammo?'#ff78ff':light);
+   }
+  }else if(type==='multi'||type==='supertank'||boss){
+   const l=boss?29:24;
+   plate(enamel,[-6,-6,0,-8,l-4,-8,l,-5,l,6,-4,6]);
+   box(black,1,-5,l-10,9,1,ink);
+   for(let i=0;i<3;i++)box(i===1?col:steel,2,-4+i*2.8,l-12,1.4,.4);
+   box(tube,l-10,-6,11,13,1.7,ink);
+   for(let i=0;i<9;i++){
+    const x=l-8+i%3*3.5,y=-3.3+Math.floor(i/3)*3.7;
+    disc(ink,x,y,1.52,edge,.32);disc(ammo||i%3===2?hot:steel,x,y,.84);
+   }
+  }else if(type==='catapult'){
+   line('#ffd694',.6,-7,-4,19,-4);
+   box('#98502b',-10,-2,31,4,.7,ink);line('#ffd181',.7,-8,-1,18,-1);
+   for(const x of [-8,8,15])box(brass,x,-2.5,2,5,.4,ink);
+   plate(tube,[16,-4,19,0,24,-3,23,3,17,4,14,1]);
+   if(!recoil)plate(ammo?'#ff833e':metal(-10,1,'#e6d7bb','#544944'),[14,-5,16,-10,21,-10,24,-6,22,-1,17,0]);
+  }else if(type==='crossbow'){
+   line('#fbe4b0',.65,10,-9,4+recoil*8,0,10,9);
+   box('#975332',-12,-1.6,33,3.2,.5,ink);
+   line(ink,3,9,-10,15,-5,16,0,15,5,9,10);
+   line(brass,1.6,9,-10,15,-5,16,0,15,5,9,10);
+   line(white,1,1,0,22,0);
+   plate(ammo?'#8eff71':trim,[18,-2.6,25,0,18,2.6,19,0]);
+  }else if(type==='bungee'){
+   box(tube,2,-4,10,8,1,ink);
+   for(let i=0;i<5;i++){
+    const x=7+i*3.2,h=5.5-i;
+    plate(i%2?tube:enamel,[x,-h,x+6,-h+2,x+5,h-1,x-1,h]);
+   }
+  }else if(type==='cannon'||type==='meteor'||type==='minelander'){
+   const fire=type==='meteor';
+   box(tube,-5,-5,28,10,3,ink);
+   for(const x of [6,17,21])box(fire?enamel:metal(-6,6,'#fff5b2',brass,'#774228'),x,-6,2.7,12,.7,ink);
+   for(let i=0;i<3;i++)line(fire?'#ff9c42':ink,1.2,10+i*2.4,-2,10+i*2.4,2);
+   box(ammo?'#ff5847':ink,23,-4.5,1.5,9,.4);
+  }else if(type==='laser'||type==='ion'||type==='secwind'||type==='poseidon'){
+   for(const side of [-1,1]){
+    c.save();c.scale(1,side);
+    const l=type==='poseidon'?19:type==='ion'?16:24;
+    plate(enamel,[1,1,12,2,l,4,l-5,6,3,5]);
+    line(white,.62,6,2.6,l-1,4.3);c.restore();
+   }
+   line(ink,3,3,0,19,0);line(col,1.8,3,0,19,0);
+   if(type==='secwind'||type==='ion'){
+    disc(black,17,0,6,edge,.6);disc(col,17,0,4.4);
+    disc(white,17,0,2+pulse);disc(ink,17,0,1.1);
+   }else{
+    disc(white,20,0,1.5+pulse,ammo?'#ff7bff':col,1.1);
+   }
+  }else{
+   box(tube,-3,-2.2,26,4.4,.6,ink);
+   line(white,.52,4,-1.6,22,-1.6);
+   box(enamel,8,-3,4,6,.4,ink);box(tube,19,-3,6,6,.6,ink);
+   line(ink,1,21,-1,21,1);line(ink,1,23,-1,23,1);
   }
-  if(!boss)drawCrew(ctx,spec,now,id,flash,recoil);
-  // Glowing Team Identification Beacon (Blue Team 0 vs Red Team 1)
-  ctx.fillStyle='#0a121e';ctx.beginPath();ctx.arc(-9.5,-13.5,2.3,0,TAU);ctx.fill();
-  ctx.fillStyle=team===0?'#3cf2ff':'#ff4d6d';ctx.beginPath();ctx.arc(-9.5,-13.5,1.4,0,TAU);ctx.fill();
-  ctx.restore();
+  c.restore();
+
+  c.translate(pose.x,pose.y);c.rotate(tilt);c.scale(sc*facing,sc);
+  const turret=metal(-8,5,trim,col,dark,black);
+  const armor=metal(-8,4,'#b7cada','#607c90','#2a3c52','#0a1728');
+  if(ancient){
+   if(type==='cannon'){
+    plate(tube,[-11,3,-8,-5,-2,-7,7,-3,10,4,-9,5]);
+    line(brass,.65,-10,3,-7,-4,-2,-6,6,-3);
+   }
+   disc(wood,0,0,5,ink);disc(black,0,0,4,brass,.65);
+   for(let i=0;i<6;i++)disc(brass,3*Math.cos(i*TAU/6),3*Math.sin(i*TAU/6),.38);
+   disc(brass,0,0,1.8);line(white,.45,-1,-.8,1,-.8);
+   if(detail)for(let i=-9;i<=9;i+=3)disc('#ffdfa4',i,5,.3);
+  }else if(type==='missile'||type==='multi'){
+   plate(armor,[-10,-1,-6,-5,0,-6,6,0,4,4,-10,4]);
+   disc(ink,0,0,4.3,edge,.45);disc(steel,0,0,3.1);disc(col,0,0,1.85);
+   line(white,.6,-1,-1,1,-1);
+   line(ink,2.4,-14,2,-5,-1);line(edge,1,-14,2,-5,-1);
+   lamp(-10,2,4,light);
+  }else if(type==='duke'){
+   plate(turret,[-16,3,-12,-5,4,-6,14,3]);
+   plate(dark,[-12,-4,2,-5,-1,2,-14,2],ink,.35);
+   box(black,-10,-6.6,6,1.8,.35);line(trim,.48,-12,-5,4,-6,13,2);
+   for(let i=0;i<3;i++)line(edge,.48,3+i*2,-3+i,1+i*2,2);
+   lamp(-11,-3,5,light);
+  }else if(type==='meteor'){
+   plate(armor,[-11,-4,-3,-8,6,-5,6,4,-8,4]);
+   for(let i=0;i<4;i++){
+    const x=-8+i*3;
+    plate(i===3?turret:tube,[x,-4,x+3,-5,x+4,2,x+1,3],ink,.5);
+    line('#ff8842',.8,x+1.7,-2,x+2.2,.7);
+   }
+   lamp(-6,3,5,light);
+  }else if(type==='bungee'||type==='minelander'){
+   plate(turret,[-10,2,-9,-6,-3,-9,4,-7,9,2]);
+   plate(black,[-7,-5,-3,-8,3,-6,5,-3,-6,-3]);
+   line('#a1ebff',.55,-5,-5,-2,-7,2,-6);
+   for(let i=0;i<4;i++)line(brass,1,-7+i*3,2,-5+i*3,0);
+   lamp(-4,3,4,light);
+  }else if(type==='laser'||type==='poseidon'||type==='secwind'){
+   if(type==='poseidon'){
+    c.beginPath();c.moveTo(-16,0);c.bezierCurveTo(-9,-11,4,-10,13,-1);
+    c.quadraticCurveTo(5,6,-12,3);c.closePath();finish(turret,ink,.9);
+    line(trim,1,-11,1,-4,2,9,0);
+    for(let i=0;i<3;i++)line(black,1,-9+i*2,-2,-8+i*2,0);
+   }else if(type==='laser'){
+    plate(turret,[-14,-7,-2,-6,13,1,6,4,-10,3]);
+    plate(black,[-12,-5,-4,-5,10,1,-6,0]);
+    line(trim,.8,-8,-4,0,-2,5,0);
+   }else{
+    plate(turret,[-10,2,-9,-6,-2,-10,5,-8,9,1,1,4]);
+    plate(black,[-8,-4,-3,-8,4,-6,6,-3,-5,0]);
+    for(let i=0;i<3;i++)line(col,1,-4+i*3,-4,-3+i*3,-2);
+   }
+   lamp(0,-3,5,light);
+  }else{
+   const h=type==='carrot'?6:8;
+   plate(turret,[-14,-h+1,-8,-h-1,3,-h,9,-2,7,3,-10,3]);
+   plate(armor,[-14,-h+1,-7,-h+1,-4,2,-12,2]);
+   plate(dark,[3,-h,9,-2,7,3,3,1],ink,.4);
+   line('#ffffffad',.43,-13,-h+1,-7,-h,3,-h+1,7,-3);
+   box(black,-7,-h-2.6,7,2,.4,ink);
+   lamp(-6,-h-2.1,4,light);
+   if(type==='ion'){
+    disc(black,0,-1,4.5,trim);disc(col,0,-1,3.2);disc(white,0,-1,1.6+pulse);
+   }else{
+    box(armor,3,-5,4,7,.7,ink);
+    if(detail){
+     c.save();c.translate(-2,-2.7);c.scale(facing,1);c.textAlign='center';c.textBaseline='middle';
+     c.fillStyle='#f6fafc';c.font='bold 3.5px monospace';c.fillText(spec.code.slice(-2),0,0);c.restore();
+    }
+   }
+   for(let i=0;i<3;i++)line(ink,.7,-12+i*1.6,-3,-11+i*1.6,0);
+  }
+  if(hitFlash>0){
+   c.globalAlpha=cl(hitFlash*3,0,.9);
+   line(white,2,-12,4,0,-6,9,2);
+   disc(white,1,0,4);
+  }
+  c.restore();
  }
 
  function paintWarheadBadge(canvas,w,isTele=false){
@@ -1030,21 +934,19 @@ const fortress=(()=>{
   shade.addColorStop(0,'#031328ea');shade.addColorStop(.26,'#0313281a');
   shade.addColorStop(.65,'#03132826');shade.addColorStop(1,'#031328eb');
   c.fillStyle=shade;c.fillRect(0,0,cw,ch);
-  // Holographic turntable platform
   const px=cw*.5,py=ch*.79;
-  c.fillStyle='#0a182d';
-  c.beginPath();c.ellipse(px,py,64,12,0,0,TAU);c.fill();
-  c.strokeStyle=slots.length>1?(isRed?'#ff637d':'#4deeff'):spec.col;c.lineWidth=1.7;
-  c.beginPath();c.ellipse(px,py,64,12,0,0,TAU);c.stroke();
-  c.save();c.strokeStyle=isRed?'rgba(255,140,165,0.48)':'rgba(140,240,255,0.48)';c.lineWidth=1.2;c.setLineDash([7,5]);
-  c.beginPath();c.ellipse(px,py,52,8.5,0,nowSec*.8,nowSec*.8+TAU);c.stroke();c.restore();
-
-  // Draw selected tank at responsive closeup scale with live aiming sweep & team facing
+  const scale=Math.min(5.3,cw/56,(py-21)/40);
+  c.save();c.translate(px,py);c.scale(scale,scale);
+  const floor=c.createLinearGradient(0,-4,0,6);
+  floor.addColorStop(0,'#526781');floor.addColorStop(.4,'#20354e');floor.addColorStop(1,'#081222');
+  c.fillStyle=floor;c.beginPath();c.ellipse(0,0,25,4.6,0,0,TAU);c.fill();
+  c.lineWidth=.45;c.strokeStyle=spec.col;c.beginPath();c.ellipse(0,0,25,4.6,0,.24,Math.PI-.24);c.stroke();
+  c.restore();
   const demoAng=cl(34+Math.sin(nowSec*1.5)*14,spec.minAng,spec.maxAng);
   c.save();
   c.translate(px,py-1);
-  const scale=Math.min(4,cw/68,(py-22)/36);c.scale(scale,scale);
-  drawTankUnit(c,spec,{facing:isRed?-1:1,tilt:0,ang:demoAng,recoil:0,hitFlash:0,boss:false,team:curSlot.team,now:nowSec,id:0});
+  c.scale(scale,scale);
+  drawTankUnit(c,spec,{detail:true,facing:isRed?-1:1,tilt:0,ang:demoAng,recoil:0,hitFlash:0,boss:false,team:curSlot.team,now:nowSec,id:0});
   c.restore();
  }
 
@@ -2567,7 +2469,7 @@ const fortress=(()=>{
   `,true);
 
   sheetEl.querySelectorAll('.ft-tank canvas').forEach((cv,i)=>{
-   const c=cv.getContext('2d');c.translate(43,69);c.scale(1.9,1.9);
+   const c=cv.getContext('2d');c.translate(44,68);c.scale(1.8,1.8);
    drawTankUnit(c,TANKS[i],{ang:35,now:1});
   });
   hangarCv=sheetEl.querySelector('#ftPreviewCv');
