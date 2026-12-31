@@ -28,3 +28,10 @@
  #moonwood .fw-art{max-height:27vh;width:auto;margin:auto}
  #moonwood [data-pick]{min-height:44px;margin:5px 0;padding:7px 12px;font-size:15px}
 }
+#moonwood .fw-counts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#moonwood .fw-counts span{padding:8px 0;border-radius:12px;text-align:center;background:#213742;color:#d6e7ed;font-size:14px}
+#moonwood .fw-counts b{display:block;color:#ffda95;font-size:17px}
+#moonwood .fw-reading{margin-top:20px;background:#132633;border:1px solid #95c6bd30;border-radius:19px;padding:16px}
+#moonwood .fw-reading h2{margin:8px 0}
+#moonwood .fw-reading article:last-child{padding-bottom:0}
+#moonwood .fw-reading blockquote{margin-bottom:0}
