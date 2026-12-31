@@ -964,7 +964,12 @@ const fortress=(()=>{
    let y=410-edgeBowl+valley;
    if(mapIdx===2&&Math.abs(nx-.5)<.11)y+=95*(1-Math.abs(nx-.5)/.11);
    if(mapIdx===1&&Math.abs(nx-.5)<.22)y=Math.min(y,380+Math.abs(nx-.5)*140);
-   if(mapIdx===4)y=399+12*Math.cos(nx*TAU*3)-47*Math.exp(-(((nx-.5)/.074)**2));
+   if(mapIdx===4){
+    y=399+12*Math.cos(nx*TAU*3)-47*Math.exp(-(((nx-.5)/.074)**2));
+    // Rear ramps beyond the two starting slots, with a gentle far side.
+    const rear=Math.max(140-x,x-1100);
+    y-=Math.min(cl(rear,0,34)*2.2,Math.max(0,124-rear));
+   }
    if(mapIdx===5)y=365+28*Math.cos(nx*TAU*4)-102*Math.exp(-(((nx-.5)/.10)**2));
    heights[x]=cl(Math.round(y),215,WATER_Y-16);
   }
@@ -1205,12 +1210,27 @@ const fortress=(()=>{
   };
  }
 
+ // Trace connected ground one column at a time. Never snap across a gap
+ // or treat the inside of a cliff as a drivable surface.
+ function trackHeight(x,y){
+  for(let h=Math.round(y)-10;h<=y+12;h++){
+   if(isSolid(x,h)&&!isSolid(x,h-1))return h;
+  }
+  return null;
+ }
  function updateTankTilt(t){
-  const left=surfaceY(t.x-10,t.y-20),right=surfaceY(t.x+10,t.y-20);
-  // A missing platform is not a surface at the bottom of the world.
-  const hasL=left<WORLD_H,hasR=right<WORLD_H;
-  const dy=hasL&&hasR?right-left:hasL?t.y-left:hasR?right-t.y:0;
-  t.tilt=cl(Math.atan2(dy,hasL&&hasR?20:10),-.68,.68);
+  const center=trackHeight(t.x,t.y)??t.y;
+  function contact(dir){
+   let y=center,n=0;
+   while(n<10){
+    const h=trackHeight(Math.round(t.x)+dir*(n+1),y);
+    if(h===null)break;
+    y=h;n++;
+   }
+   return {y,n};
+  }
+  const l=contact(-1),r=contact(1);
+  t.tilt=cl(Math.atan2(r.y-l.y,l.n+r.n),-70*DEG,70*DEG);
  }
 
  // Canvas Y grows downward. Local elevation stays within the vehicle's limits.
@@ -1425,7 +1445,7 @@ const fortress=(()=>{
 
  function simShot(shooter,angDeg,pwrPct,target){
   const w=shooter.ammo===1?shooter.spec.w1:shooter.spec.w0;
-  const pose=aim(shooter,angDeg,target.x>=shooter.x?1:-1);
+  const pose=aim(shooter,angDeg);
   const spd=(230+pwrPct*6.4)*(w.spd||1);
   let x=shooter.x+pose.mx,y=shooter.y+pose.my;
   let vx=pose.dx*spd,vy=pose.dy*spd;
@@ -1561,20 +1581,23 @@ const fortress=(()=>{
  function moveTank(t,dx){
   if(!t||!t.alive||t.fuel<=0)return;
   t.facing=dx>0?1:-1;
-  const nx=cl(t.x+dx,18,WORLD_W-18);
-  const curY=Math.round(t.y);
-  let targetY=-1;
-  for(let y=Math.max(10,curY-10);y<=Math.min(WORLD_H-1,curY+12);y++){
-   if(isSolid(nx,y)&&!isSolid(nx,y-1)){targetY=y;break}
+  const cost=t.spec.id==='multi'?.8:t.spec.id==='minelander'?.75:t.spec.id==='secwind'&&Math.abs(run.wind)>=6?.5:1;
+  const distance=Math.min(Math.abs(dx),t.fuel/cost),dir=t.facing;
+  const start=t.x;
+  for(let i=1;i<=Math.ceil(distance);i++){
+   const nx=cl(start+dir*Math.min(i,distance),18,WORLD_W-18);
+   const h=trackHeight(nx,t.y);
+   if(h===null)break;
+   t.x=nx;t.y=h;
   }
-  if(targetY>=0){
-   t.x=nx;t.y=targetY;t.travel=(t.travel||0)+Math.abs(dx);
-   if(!t.spec.hover)run.particles.push({x:nx-Math.sign(dx)*13,y:targetY-2,vx:-dx*3,vy:-18,r:2,col:run.m.top,life:.21,max:.21,g:0});
-   updateTankTilt(t);
-   const cost=t.spec.id==='multi'?.8:t.spec.id==='minelander'?.75:t.spec.id==='secwind'&&Math.abs(run.wind)>=6?.5:1;
-   t.fuel=Math.max(0,t.fuel-Math.abs(dx)*cost);
-   if(Math.random()<.28)sfx('move');
-  }
+  const moved=Math.abs(t.x-start);
+  if(!moved)return;
+  t.travel=(t.travel||0)+moved;
+  t.fuel=Math.max(0,t.fuel-moved*cost);
+  if(t.fuel<1e-6)t.fuel=0;
+  updateTankTilt(t);
+  if(!t.spec.hover)run.particles.push({x:t.x-dir*13,y:t.y-2,vx:-dx*3,vy:-18,r:2,col:run.m.top,life:.21,max:.21,g:0});
+  if(Math.random()<.28)sfx('move');
  }
 
  function step(dt){
@@ -1980,6 +2003,9 @@ const fortress=(()=>{
  }
 
  // The scale is in world degrees. Keep its ticks legible at every camera zoom.
+ function elevationLabel(rad){
+  return (rad>Math.PI/2+1e-9?'빽샷 ':'실제 ')+Math.round(rad/DEG)+'°';
+ }
  function drawElevation(t){
   const pose=aim(t),z=run.cam.zoom,dir=t.facing;
   const low=aim(t,t.spec.minAng).rad,high=aim(t,t.spec.maxAng).rad;
@@ -2003,6 +2029,7 @@ const fortress=(()=>{
   band(start*DEG,end*DEG,1,'#8099ae');
   band(low,high,12,'#126378');
   band(low,high,3,'#70f6ff');
+  if(high>90*DEG)band(Math.max(low,90*DEG),high,6,'#ffa437');
   g.font='bold 11px system-ui';g.textAlign='center';g.textBaseline='middle';
   g.lineJoin='round';
   for(let n=start;n<=end;n+=5){
@@ -2025,7 +2052,7 @@ const fortress=(()=>{
   g.fillStyle='#081628ed';g.strokeStyle=gold;g.lineWidth=1.5;
   g.beginPath();g.roundRect(bx-34,by-14,68,28,9);g.fill();g.stroke();
   g.fillStyle=gold;g.font='bold 13px system-ui';
-  g.fillText('실제 '+Math.round(a/DEG)+'°',bx,by);
+  g.fillText(elevationLabel(a),bx,by);
   g.restore();
   return {x:pose.x+bx/z,y:pose.y+by/z};
  }
@@ -2325,7 +2352,7 @@ const fortress=(()=>{
 
  function syncAngles(t){
   const el=dockEl.querySelector('.ft-ang');
-  const local='포각 '+Math.round(t.ang)+'°',actual='실제 '+Math.round(aim(t).rad/DEG)+'°';
+  const local='포각 '+Math.round(t.ang)+'°',actual=elevationLabel(aim(t).rad);
   if(el.firstChild.textContent!==local)el.firstChild.textContent=local;
   if(el.lastChild.textContent!==actual)el.lastChild.textContent=actual;
  }
@@ -2537,7 +2564,7 @@ const fortress=(()=>{
    resize();
    run=newMatch({mode:d.mode,stage:d.stage,map:d.map,team:d.team,pvpTeam:d.pvpTeam,diff:d.diff});
    overview=false;state='play';hideSheet();syncHud();syncDock();
-   setBanner(run.mapIdx===5?'별빛 군도 · 강풍과 발판 추락 주의':run.mapIdx===4?'노을 풍차 · 약풍과 낮은 중앙 언덕':`${activeTank().name}의 턴! 드래그 조준 또는 FIRE`);
+   setBanner(run.mapIdx===5?'별빛 군도 · 강풍과 발판 추락 주의':run.mapIdx===4?'노을 풍차 · 뒤쪽 언덕에서 90°를 넘기면 빽샷!':`${activeTank().name}의 턴! 드래그 조준 또는 FIRE`);
    sfx('item');
   };
  }
