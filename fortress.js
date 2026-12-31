@@ -930,7 +930,16 @@ const fortress=(()=>{
   c.restore();
  }
 
- let inspected=-1;
+ // Prepare terrain once per selection. The first battle uses exactly this surface.
+ let inspected=-1,previewTerrain=null,overview=false;
+ function prepareField(){
+  const stage=d.mode==='campaign'?d.stage:-1;
+  const map=stage<0?d.map:STAGES[stage].map;
+  if(previewTerrain?.map!==map||previewTerrain.stage!==stage){
+   previewTerrain={map,stage,heights:makeTerrain(map,stage<0?rnd(10):stage*1.37)};
+  }
+  return MAPS[map];
+ }
  function drawHangarPreview(nowSec){
   if(!hangarCv||state!=='menu')return;
   const cw=hangarCv.clientWidth||240,ch=hangarCv.clientHeight||106;
@@ -961,14 +970,19 @@ const fortress=(()=>{
    c.restore();return;
   }
   const isRed=curSlot.team===1;
-  // Volumetric hangar spotlight cone
-  const spot=c.createLinearGradient(cw*.5,0,cw*.5,ch);
-  spot.addColorStop(0,isRed?'rgba(255,130,155,0.22)':'rgba(130,225,255,0.22)');spot.addColorStop(1,'rgba(30,90,160,0)');
-  c.fillStyle=spot;
-  c.beginPath();c.moveTo(cw*.34,0);c.lineTo(cw*.66,0);c.lineTo(cw*.84,ch);c.lineTo(cw*.16,ch);c.closePath();c.fill();
-
+  // Keep sky features round regardless of the panel's aspect ratio.
+  c.save();
+  const unit=ch/400;
+  c.scale(unit,unit);
+  drawBackdrop(c,Math.round(cw/unit),400,previewTerrain.map,nowSec);
+  c.restore();
+  if(overview)return;
+  const shade=c.createLinearGradient(0,0,0,ch);
+  shade.addColorStop(0,'#031328ea');shade.addColorStop(.26,'#0313281a');
+  shade.addColorStop(.65,'#03132826');shade.addColorStop(1,'#031328eb');
+  c.fillStyle=shade;c.fillRect(0,0,cw,ch);
   // Holographic turntable platform
-  const px=cw*.5,py=ch*.82;
+  const px=cw*.5,py=ch*.79;
   c.fillStyle='#0a182d';
   c.beginPath();c.ellipse(px,py,64,12,0,0,TAU);c.fill();
   c.strokeStyle=slots.length>1?(isRed?'#ff637d':'#4deeff'):spec.col;c.lineWidth=1.7;
@@ -980,7 +994,7 @@ const fortress=(()=>{
   const demoAng=cl(34+Math.sin(nowSec*1.5)*14,spec.minAng,spec.maxAng);
   c.save();
   c.translate(px,py-1);
-  const scale=Math.min(3.1,(py-16)/36);c.scale(scale,scale);
+  const scale=Math.min(4,cw/68,(py-22)/36);c.scale(scale,scale);
   drawTankUnit(c,spec,{facing:isRed?-1:1,tilt:0,ang:demoAng,recoil:0,hitFlash:0,boss:false,team:curSlot.team,now:nowSec,id:0});
   c.restore();
  }
@@ -1169,7 +1183,9 @@ const fortress=(()=>{
  function newMatch(cfg){
   const isCamp=cfg.mode==='campaign',isPvp=cfg.mode==='pvp',st=isCamp?STAGES[cfg.stage]:null;
   const mapIdx=isCamp?st.map:cfg.map;
-  const heights=makeTerrain(mapIdx,isCamp?cfg.stage*1.37:rnd(10));
+  const heights=previewTerrain?.map===mapIdx&&previewTerrain.stage===(isCamp?cfg.stage:-1)
+   ?previewTerrain.heights:makeTerrain(mapIdx,isCamp?cfg.stage*1.37:rnd(10));
+  previewTerrain=null;
   const teamFlag=isPvp?(cfg.pvpTeam??d.pvpTeam):cfg.team;
   const teamSize=isCamp?(st.ally!=null?2:1):(teamFlag===1?2:1);
   const blueList=isPvp
@@ -1718,7 +1734,7 @@ const fortress=(()=>{
  }
 
  // Layered silhouettes in screen space, separate from the destructible ground.
- function drawScenery(idx,cam,now){
+ function drawScenery(g,W,H,idx,cam,now){
   g.save();
   // Foreground ridges have a different parallax rate from distant features.
   const dusk=idx===5,step=idx===1?116:idx===2?195:idx===4?78:idx===5?133:54;
@@ -1761,7 +1777,7 @@ const fortress=(()=>{
   g.restore()
  }
 
- function drawHorizon(idx,cam,now){
+ function drawHorizon(g,W,H,idx,cam,now){
   const dusk=idx===5;
   g.save();
   const horizon=H*.41;
@@ -1812,10 +1828,8 @@ const fortress=(()=>{
   g.restore()
  }
 
- function draw(){
-  if(!g)return;
-  const mIdx=state==='menu'?(d.mode==='campaign'?STAGES[d.stage].map:d.map):(run?run.mapIdx:d.map),m=MAPS[mIdx];
-  const now=performance.now()*.001;
+ function drawBackdrop(g,W,H,mIdx,now){
+  const m=MAPS[mIdx];
   const sky=g.createLinearGradient(0,0,0,H);
   sky.addColorStop(0,m.sky[0]);sky.addColorStop(.55,m.sky[1]);sky.addColorStop(1,m.sky[2]);
   g.fillStyle=sky;g.fillRect(0,0,W,H);
@@ -1861,7 +1875,7 @@ const fortress=(()=>{
 
   // Dual-layer parallax backdrop (also animates gently behind Hangar menu!)
   const camX=run?run.cam.x:(WORLD_W*.5+Math.sin(now*.25)*120);
-  if(mIdx>=4)drawHorizon(mIdx,camX,now);
+  if(mIdx>=4)drawHorizon(g,W,H,mIdx,camX,now);
   else for(let layer=0;layer<2;layer++){
    g.save();
    const px=-camX*(layer===0?.11:.23);
@@ -1913,9 +1927,22 @@ const fortress=(()=>{
    }
    g.restore();
   }
-  drawScenery(mIdx,camX,now);
-  if(!run)return;
+  drawScenery(g,W,H,mIdx,camX,now);
+  if(state==='menu'&&previewTerrain){
+    const h=H*.78,y=H-h;
+    g.drawImage(tCv,0,y,W,h);
+    const level=y+h*WATER_Y/WORLD_H;
+    g.fillStyle=m.water;g.fillRect(0,level,W,H-level);
+    g.fillStyle=m.foam;g.fillRect(0,level,W,2);
+  }
+ }
 
+ function draw(){
+  if(!g)return;
+  const mIdx=run?run.mapIdx:previewTerrain?.map??d.map,m=MAPS[mIdx];
+  const now=performance.now()*.001;
+  drawBackdrop(g,W,H,mIdx,now);
+  if(!run)return;
   g.save();
   const sx=run.cam.shake?(rnd(2)-1)*run.cam.shake:0,sy=run.cam.shake?(rnd(2)-1)*run.cam.shake:0;
   g.translate(W*.5+sx,H*.5+sy);
@@ -2228,6 +2255,7 @@ const fortress=(()=>{
  }
 
  function showSheet(html,wide=false){
+  sheetEl.classList.toggle('lobby',wide);
   sheetEl.innerHTML=`<div class="ft-card${wide?' wide':''}">${html}</div>`;
   sheetEl.hidden=false;
  }
@@ -2236,6 +2264,8 @@ const fortress=(()=>{
  function showLobby(){
   inspected=-1;
   state='menu';
+  const field=prepareField();
+  const windLimit=d.mode==='campaign'?STAGES[d.stage].wind:field.wind||9;
   if(hudEl)hudEl.hidden=true;
   if(dockEl)dockEl.hidden=true;
   const slots=lobbySlots();
@@ -2284,6 +2314,7 @@ const fortress=(()=>{
       <div class="ft-bay-tag"><em>${multi?curSlot.label+' · ':''}${sel.code}</em><span>${sel.name} · ${sel.role}</span></div>
       <div class="ft-skill">${crews[sel.id][1]}</div><div class="ft-bay-specs"><span>HP ${sel.hp}</span><span>기동 ${sel.move}</span><span>포각 ${sel.minAng}°~${sel.maxAng}°</span></div>
      </div>
+     <button class="ft-field" aria-pressed="${overview}"><b>${field.name}</b><span>최대 풍속 ${windLimit}</span><em>${overview?'전차 보기':'지형 보기'} ⤢</em></button>
      <div class="ft-weaps">
       <div class="ft-wcard" role="button" tabindex="0" aria-pressed="false">
        <div class="ft-whead"><canvas data-wcv="0"></canvas><div><b>● ${sel.w0.name}</b><small>위력 ${sel.w0.dmg}${sel.w0.spread||sel.w0.burst?'×'+(sel.w0.spread||sel.w0.burst):''} · 반경 ${sel.w0.rad}</small></div></div>
@@ -2319,8 +2350,19 @@ const fortress=(()=>{
    drawTankUnit(c,TANKS[i],{ang:35,now:1});
   });
   hangarCv=sheetEl.querySelector('#ftPreviewCv');
+  const fieldBtn=sheetEl.querySelector('.ft-field');
+  function setOverview(value){
+   overview=value;
+   hangarCv.parentElement.classList.toggle('overview',value);
+   fieldBtn.setAttribute('aria-pressed',String(value));
+   fieldBtn.querySelector('em').textContent=(value?'전차 보기':'지형 보기')+' ⤢';
+  }
+  setOverview(overview);
+  fieldBtn.onclick=()=>{if(inspected>=0)inspect(-1);setOverview(!overview);drawHangarPreview(performance.now()*.001)};
+  draw();
   const detail=sheetEl.querySelector('.ft-inspect'),cards=sheetEl.querySelectorAll('.ft-wcard');
   function inspect(index){
+   setOverview(false);
    inspected=index===inspected?-1:index;
    detail.parentElement.classList.toggle('inspect',inspected>=0);
    cards.forEach((card,i)=>card.setAttribute('aria-pressed',String(i===inspected)));
@@ -2353,6 +2395,7 @@ const fortress=(()=>{
    save();sfx('item');showLobby();
   };
   sheetEl.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{
+   overview=false;
    curSlot.set(+b.dataset.tk);
    if(multi)draftSlot=(draftSlot+1)%slots.length;
    save();sfx('tick');showLobby();
@@ -2369,7 +2412,7 @@ const fortress=(()=>{
    if(dockEl)dockEl.hidden=false;
    resize();
    run=newMatch({mode:d.mode,stage:d.stage,map:d.map,team:d.team,pvpTeam:d.pvpTeam,diff:d.diff});
-   state='play';hideSheet();syncHud();syncDock();
+   overview=false;state='play';hideSheet();syncHud();syncDock();
    setBanner(run.mapIdx===5?'별빛 군도 · 강풍과 발판 추락 주의':run.mapIdx===4?'노을 풍차 · 약풍과 낮은 중앙 언덕':`${activeTank().name}의 턴! 드래그 조준 또는 FIRE`);
    sfx('item');
   };
@@ -2437,6 +2480,7 @@ const fortress=(()=>{
   dpr=window.hanpanDpr(2,devicePixelRatio||1);
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
   g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  if(state==='menu'&&previewTerrain)draw();
   if(run){
    run.cam.zoom=calcZoom(zoomMode);
    syncHud();
@@ -2588,8 +2632,8 @@ const fortress=(()=>{
   raf=requestAnimationFrame(loop);
   if(hiddenPause||document.hidden||!window.hanpanFrame(loop,now,state==='menu'?'preview':'play'))return;
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+  if(state==='menu'){drawHangarPreview(now*.001);return}
   step(dt);draw();
-  if(state==='menu')drawHangarPreview(now*.001);
  }
 
  function open(){
@@ -2642,6 +2686,7 @@ const fortress=(()=>{
   window.removeEventListener('resize',resize);
   window.removeEventListener('keydown',onKeyDown);
   window.removeEventListener('keyup',onKeyUp);
+  previewTerrain=null;overview=false;
   el?.remove();el=cv=g=hudEl=dockEl=sheetEl=bannerEl=ammoCv=hangarCv=null;run=null;state='closed';
   home();
  }
