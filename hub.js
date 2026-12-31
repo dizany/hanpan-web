@@ -42,8 +42,8 @@ const read=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'{}');return v&&t
 const key='hanpan.hub.6',d={fav:[],recent:[],stats:{},eyes:{},ears:{},dice:Array(6).fill(0),quad:0,...read(key)};
 const write=()=>{try{localStorage.setItem(key,JSON.stringify(d))}catch{}};
 let current,at,offset=0,filter=0,ctx,toastTimer,reviewTimer=0;
-const names='오목|장기|알까기|가위바위보|주사위|해적통|구슬 경주|주차 대결|활쏘기|눈대중 테스트|기록 도전|감각 도전|별빛 망토|별빛 블록'.split('|').concat(five.names,'스트레스 해소','괴수 대소동','물고기 키우기','별빛 서바이버','네온 디펜스','행성 합체','별빛 2048','블록 블라스트','네온 지뢰찾기','별빛 솔리테어','별빛 버블','별빛 스도쿠','포트리스');
-const genres=['보드','보드','아케이드','파티','파티','파티','파티','파티','파티','감각','액션','감각','액션','퍼즐','아케이드','액션','퍼즐','액션','액션','액션','힐링','액션','힐링','액션','전략','퍼즐','퍼즐','퍼즐','두뇌','카드','아케이드','두뇌','전략'];
+const names='오목|장기|알까기|가위바위보|주사위|해적통|구슬 경주|주차 대결|활쏘기|눈대중 테스트|기록 도전|감각 도전|별빛 망토|별빛 블록'.split('|').concat(five.names,'스트레스 해소','괴수 대소동','물고기 키우기','별빛 서바이버','네온 디펜스','행성 합체','별빛 2048','블록 블라스트','네온 지뢰찾기','별빛 솔리테어','별빛 버블','별빛 스도쿠','포트리스','MBTI 성격 테스트');
+const genres=['보드','보드','아케이드','파티','파티','파티','파티','파티','파티','감각','액션','감각','액션','퍼즐','아케이드','액션','퍼즐','액션','액션','액션','힐링','액션','힐링','액션','전략','퍼즐','퍼즐','퍼즐','두뇌','카드','아케이드','두뇌','전략','심리테스트'];
 const genre=i=>genres[i]||'게임';
 const stat=i=>d.stats[i]??={count:0,time:0,w:0,total:0,run:0,peak:0};
 const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -183,7 +183,7 @@ function apply(k,fromUser=false){
  let count=0;
  for(const c of cards()){
   const i=id(c);
-  c.hidden=k>0&&![[],d.fav,d.recent,[0,1,13,24,25,26,27,28,29,31],[2,10,12,14,15,16,17,18,19,20,21,22,23,30],[3,4,5,6,7,8],[9,11,20]][k].includes(i);
+  c.hidden=k>0&&![[],d.fav,d.recent,[0,1,13,24,25,26,27,28,29,31],[2,10,12,14,15,16,17,18,19,20,21,22,23,30],[3,4,5,6,7,8],[9,11,20],[33]][k].includes(i);
   c.style.order=k===2?d.recent.indexOf(i)+1:'';
   if(!c.hidden)count++;
   let b=c.querySelector('.fav');b.textContent=d.fav.includes(i)?'★':'☆';b.setAttribute('aria-pressed',d.fav.includes(i))
@@ -214,6 +214,7 @@ function home(){
  const keep=['o','j','f'].map(k=>saved(k)&&!saved(k).end);
  const cap=read('cape1');keep[12]=cap.lastStage||cap.at>1;keep[13]=read('hanpan.stardrop.v1').run;keep[25]=!!read('hanpan.planet1').run;
  keep[26]=!!read('hanpan.g2048.v1').run;keep[27]=!!read('hanpan.blast1').run;keep[28]=!!read('hanpan.mine1').run;keep[29]=!!read('hanpan.solitaire1').run;keep[31]=!!read('hanpan.sudoku1').run;
+ keep[33]=personality.unfinished();
  const h1=view.querySelector('h1');
  const orderHint=view.querySelector('.orderHint');
  const lobbyTop=document.createElement('div');
@@ -233,7 +234,7 @@ function home(){
   '<button type="button" onclick="hall.open()" style="width:100%;margin:6px 0;color:#ffe5a0;background:linear-gradient(110deg,#322551,#1a304e);border:1px solid #a68153">🏆 명예의 전당　›</button>'+
   '<div class="heroSpot"></div>'+
   '<div class="lookup9"><svg class="findIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="find9" aria-label="게임 찾기" placeholder="'+names.length+'종 게임 빠르게 검색..."></div>'+
-  '<div class="filters">'+['전체','즐겨찾기','최근 게임','두뇌','액션','파티','감각'].map((v,i)=>'<button onclick="hub.apply('+i+',true)">'+v+'</button>').join('')+'</div>');
+  '<div class="filters">'+['전체','즐겨찾기','최근 게임','두뇌','액션','파티','감각','심리테스트'].map((v,i)=>'<button onclick="hub.apply('+i+',true)">'+v+'</button>').join('')+'</div>');
  if(orderHint){
   const filtersEl=view.querySelector('.filters');
   if(filtersEl)filtersEl.after(orderHint);
@@ -250,7 +251,8 @@ function resume(i){
  if(i===27)document.querySelector('#blast .resume')?.click();
  if(i===28)document.querySelector('#mine .resume')?.click();
  if(i===29)document.querySelector('#solitaire .resume')?.click();
- if(i===31)document.querySelector('#sudoku .resume')?.click()
+ if(i===31)document.querySelector('#sudoku .resume')?.click();
+ if(i===33)document.querySelector('#mind16 [data-go=quiz]')?.click()
 }
 function settings(){
  const items=[

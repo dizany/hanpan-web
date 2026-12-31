@@ -79,7 +79,7 @@ function home(){
     sense.stop();
     cancelThinking();stopShot();cancelPartyAnimations();screen='home';
     document.body.classList.remove('flick-active','board-active','omok-active');view.className='';
-    view.innerHTML='<h1>오늘의 한 판</h1>'+survivor.card()+defense.card()+fortress.card()+planet.card()+g2048.card()+blast.card()+mine.card()+solitaire.card()+bubble.card()+sudoku.card()+relax.monsterCard()+reef.card()+Object.keys(titles).map(k=>{
+    view.innerHTML='<h1>오늘의 한 판</h1>'+survivor.card()+defense.card()+fortress.card()+personality.card()+planet.card()+g2048.card()+blast.card()+mine.card()+solitaire.card()+bubble.card()+sudoku.card()+relax.monsterCard()+reef.card()+Object.keys(titles).map(k=>{
         const old=saved(k);
         return '<section class="card"><div class="art '+k+'" aria-hidden="true"><i>'+(k==='j'?'<span>楚</span>':'')+'</i><b>'+(k==='j'?'<span>漢</span>':'')+'</b></div><h2>'+titles[k]+'</h2><p>'+(k==='o'?'흑백의 돌로 다섯 점을 이으세요.':k==='j'?'차림을 정하고 상대 궁을 공략하세요.':'돌을 튕겨 상대 돌을 판 밖으로 밀어내세요.')+'</p><div class="row">'+button('새 대국',"settings('"+k+"')",true)+(old?button(old.end?'마지막 판 보기':'이어 두기',"resume('"+k+"')"):'')+'</div></section>';
     }).join('')+partyCardsHTML()+'<section class="card captain"><img src="barrel.svg" alt=""><h2>해적통</h2><p>잠든 해달 선장을 깨우면 패배!</p><div class="row">'+button('2~4인 대결','pirateSetup()',true)+'</div></section>'+arcadeCards()+eye.card()+recordCard()+sense.card()+cape.card()+stardrop.card()+five.cards()+relax.card();
@@ -166,7 +166,7 @@ function enter(){
 function backModule(){
     if(stardrop.active())return stardrop;
     if(cape.active())return cape;
-    return ({survivor,defense,fortress,planet,g2048,blast,mine,solitaire,bubble,sudoku,reef,relax,five})[screen];
+    return ({survivor,defense,fortress,personality,planet,g2048,blast,mine,solitaire,bubble,sudoku,reef,relax,five})[screen];
 }
 function playingNow(){
     if(document.getElementById('sheet6'))return false;

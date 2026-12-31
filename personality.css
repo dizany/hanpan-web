@@ -1,0 +1,63 @@
+#view.hub .illustrated[data-game="MBTI 성격 테스트"] h2:before{background:url(mind.svg) center/cover no-repeat!important;border-radius:24%}
+#view.mind{display:block;max-width:620px;margin:auto;padding:12px 16px calc(32px + env(safe-area-inset-bottom));background:none}
+#mind16{--mint:#7de7d6;--lilac:#c3acff;color:#f6f6ff;text-align:left;font:500 16px/1.56 system-ui,sans-serif;word-break:keep-all}
+#mind16 *{box-sizing:border-box}
+#mind16 h1,#mind16 h2,#mind16 p{color:inherit;text-align:left;margin:14px 0;letter-spacing:-.035em;line-height:1.45;text-shadow:none;outline:none}
+#mind16 h1{font-size:clamp(22px,5.6vw,28px);font-weight:800}
+#mind16 h2{font-size:18px;margin:24px 0 10px}
+#mind16 p{color:#d8deec;line-height:1.65}
+#mind16 .mi-note{color:#b4bfd4;font-size:14px}
+#mind16 button{font:inherit;color:inherit;border-radius:16px;background:#1a2640;border:1px solid #9daeed38;margin:0;padding:12px 16px;box-shadow:none;min-height:44px;cursor:pointer;touch-action:manipulation}
+#mind16 nav,#mind16 .mi-count,#mind16 .mi-axis>div,#mind16 .mi-diff{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#mind16 nav{margin-bottom:20px;font-size:14px;color:#c5cfe4}
+#mind16 nav button,#mind16 .mi-prev{background:none;border:none;font-weight:700;padding:8px;color:#e4d9ff}
+#mind16 .mi-hero{border:1px solid #ae9afa52;padding:22px 18px;border-radius:24px;background:radial-gradient(ellipse at 95% 0,#584180,#25264f 70%);overflow:hidden}
+#mind16 .mi-hero img{float:right;width:32%;max-width:132px;margin:4px -4px 0 0;border-radius:25%;transform:rotate(7deg)}
+#mind16 small,#mind16 .mi-count b{font-size:14px;color:var(--mint);font-weight:750}
+#mind16 .mi-hero h1{margin:8px 0;font-size:clamp(19px,5.1vw,27px)}
+#mind16 .mi-hero p{margin:0;font-size:14px;line-height:1.55}
+#mind16 .mi-row,#mind16 .mi-main{display:flex;width:100%;align-items:center;gap:12px;margin-top:10px;min-height:59px}
+#mind16 .mi-row span{margin-left:auto;color:#c1cce2;font-size:14px;text-align:right}
+#mind16 .mi-main{background:var(--mint);color:#102731;font-weight:800;justify-content:center}
+#mind16 .mi-count{font-size:13px;color:#b7c4da}
+#mind16 progress{display:block;width:100%;height:7px;margin:8px 0 20px;border:0;border-radius:9px;overflow:hidden;background:#293752;accent-color:var(--mint)}
+#mind16 progress::-webkit-progress-bar{background:#293752}
+#mind16 progress::-webkit-progress-value{background:var(--mint)}
+#mind16 .mi-stem{min-height:155px}
+#mind16 .mi-stem h1{margin:8px 0 16px;text-wrap:balance}
+#mind16 .mi-answers{display:grid;gap:7px}
+#mind16 .mi-answers button{display:flex;align-items:center;gap:12px;padding:9px 17px;min-height:clamp(44px,6.1vh,56px);font-weight:650;border-radius:14px}
+#mind16 .mi-answers i{width:16px;height:16px;border:2px solid var(--lilac);border-radius:50%;background:#b18cf266}
+#mind16 .mi-answers button:nth-child(n+5) i{border-color:var(--mint);background:#7de7d655}
+#mind16 .mi-answers button:nth-child(4) i{background:none;border-color:#a6b2c9}
+#mind16 .mi-answers button:is(:nth-child(3),:nth-child(5)) i{background:none}
+#mind16 .mi-answers button:first-child i{background:var(--lilac)}
+#mind16 .mi-answers button:last-child i{background:var(--mint)}
+#mind16 button:disabled{opacity:.4}
+#mind16 button:active{background:#3a4164;color:white}
+#mind16 section{background:#162239;border:1px solid #8299e133;padding:18px;border-radius:20px}
+#mind16 section>:first-child{margin-top:0}
+#mind16 section>:last-child{margin-bottom:0}
+#mind16 .mi-axis{font-size:14px;color:#c5cee2;margin-bottom:20px}
+#mind16 .mi-axis b:first-child{color:var(--mint)}
+#mind16 .mi-axis b:last-child{color:var(--lilac)}
+#mind16 .mi-line{background:var(--lilac);height:10px;border-radius:8px;overflow:hidden;margin:6px 0}
+#mind16 .mi-line i{background:var(--mint);height:100%}
+#mind16 .mi-diff{font-size:14px;padding:8px 0;border-top:1px solid #aabbcc29}
+#mind16 .mi-diff strong{color:var(--mint);min-width:56px;text-align:right}
+@media(max-height:740px){
+ #mind16 .mi-stem{min-height:124px}
+ #mind16 nav{margin-bottom:6px}
+ #mind16 .mi-answers{gap:4px}
+ #mind16 .mi-stem h1{font-size:20px}
+}
+#view.mind>#mind16{animation:none!important}
+#mind16 .mi-hero h1{font-family:system-ui,sans-serif}
+#mind16 .mi-hero small{font-size:13px}
+#mind16 .mi-stem{min-height:clamp(124px,17vh,155px)}
+@media(max-width:370px){
+ #view.mind{padding-inline:4px}
+ #mind16 .mi-row{gap:7px;padding-inline:12px}
+ #mind16 .mi-row span{font-size:12px}
+ #mind16 .mi-hero{padding:16px 12px}
+}
