@@ -217,6 +217,7 @@ const festival=(()=>{
   '무한 질주':'니트로 추월 · 경찰 추격 레이싱'
  };
  function spotIcon(idx,name){
+  if(idx===34)return '<span class="spotImg fw-spot"></span>';
   if(idx===33)return '<img class="spotImg" src="mind.svg" alt="">';
   if(idx===23)return '<img class="spotImg" src="survivor-icon.webp" alt="">';
   if(idx===24)return '<img class="spotImg" src="defense-icon.webp" alt="">';
@@ -271,7 +272,7 @@ const festival=(()=>{
     const isRecent=recent!=null&&hub.index(targetCard)===recent;
     const recVal=records.get(name);
     const hasRec=recVal&&parseFloat(recVal)>0;
-    const desc=pickIdx===33?'일상 속 선택으로 보는 네 가지 성향':TAGS[name]||(hasRec?'최고 기록 '+recVal+' · 다시 도전해 보세요':'지금 가볍게 한 판 즐겨보세요');
+    const desc=pickIdx===34?'내 마음으로 떠나는 일곱 장면의 여행':pickIdx===33?'일상 속 선택으로 보는 네 가지 성향':TAGS[name]||(hasRec?'최고 기록 '+recVal+' · 다시 도전해 보세요':'지금 가볍게 한 판 즐겨보세요');
     const theme={22:'rf',23:'sv',24:'df',25:'pl',26:'g2',27:'bl',28:'mn',29:'sl',30:'bb',31:'sk'}[pickIdx]||'df2';
     spot.innerHTML=`<div class="spotCard ${theme}">
      ${spotIcon(pickIdx,name)}
@@ -288,6 +289,7 @@ const festival=(()=>{
     el('spotPlay9').onclick=()=>{
      hub.sfx('tap');
      if(isRecent){
+      if(pickIdx===34&&forest.unfinished())return hub.resume(34);
       if(pickIdx===33&&personality.unfinished())return hub.resume(33);
       if(pickIdx<3&&saved('ojf'[pickIdx])&&!saved('ojf'[pickIdx]).end)return hub.resume(pickIdx);
       if(pickIdx===13&&read('hanpan.stardrop.v1').run||pickIdx===12&&read('cape1').lastStage||pickIdx===25&&read('hanpan.planet1').run||
