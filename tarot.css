@@ -68,4 +68,8 @@
 #tarot button.tr-gold,#tarot [aria-pressed=true]{color:#271831;background:linear-gradient(120deg,#fff1bf,#e5b873)}
 #tarot [data-again],#tarot .tr-link{width:100%}
 #tarot button:active{border-color:var(--gold)}
+#tarot .tr-mean{color:#fff2d6;font-weight:600;margin-top:6px}
+#tarot .tr-essence,#tarot .tr-advice{margin-top:10px;padding:10px 12px;border-radius:12px;background:#13162a;border:1px solid #bca8f224}
+#tarot .tr-advice{border-color:#ffd98e3a;background:#1b1930}
+#tarot .tr-essence p,#tarot .tr-advice p{margin:4px 0 0;font-size:14px}
 @media(prefers-reduced-motion:reduce){#tarot .tr-fan button{animation:none;transition:none}}

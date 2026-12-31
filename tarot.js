@@ -301,7 +301,57 @@ const tarot=(()=>{
    }else render('draw');
   },matchMedia('(prefers-reduced-motion: reduce)').matches?100:950);
  }
- const themes=['삶의 방향','행동','감정','생각','현실'];
+ const themes=['삶의 큰 전환과 인생의 흐름','행동력·열정·추진력','감정·관계·마음의 교류','생각·대화·결단과 논리','현실·일·돈과 생활 기반'];
+ const majorEssence=[
+  '아직 정해진 정답은 없지만, 두려움보다 호기심이 앞서는 ‘새로운 출발’을 뜻해요. 계산을 다 끝내기 전에 일단 첫 발을 내디딜 때 길이 열립니다.',
+  '이미 필요한 능력과 도구를 손에 쥐고 있는 상태예요. 머릿속에만 두던 생각을 눈에 보이는 행동과 결과물로 옮길 수 있는 ‘실행과 주도권’의 카드입니다.',
+  '겉으로 드러나지 않은 속내와 직관을 뜻해요. 서둘러 말하거나 움직이기보다 한 발 물러나 분위기 이면을 조용히 살필수록 진실이 보입니다.',
+  '풍요와 돌봄, 그리고 기다림 끝에 자라나는 결실을 상징해요. 지금 공들이는 일이나 관계에 따뜻한 시간과 정성을 주면 자연스럽게 커집니다.',
+  '흔들리지 않는 기준과 책임감, 질서를 뜻해요. 감정에 휘둘리지 않고 내가 맡은 영역의 규칙을 단단히 세울 때 안정감이 생깁니다.',
+  '오래 검증된 지혜와 조언, 배움의 카드예요. 혼자 끙끙대기보다 먼저 경험한 사람이나 믿을 만한 기준에서 힌트를 얻으면 실수가 줄어듭니다.',
+  '마음이 통하는 선택과 가치의 일치를 뜻해요. 남의 시선보다 내가 진짜 소중히 여기는 쪽을 고를 때 관계도 일도 깊어집니다.',
+  '망설임을 끊고 목표를 향해 힘차게 밀고 나가는 ‘전진과 돌파’의 카드예요. 방향만 분명하다면 속도를 내도 좋은 시기입니다.',
+  '억지로 밀어붙이는 힘이 아니라, 감정을 다스리며 끝까지 버티는 부드러운 용기를 상징해요. 차분하고 꾸준한 태도가 결국 상황을 이깁니다.',
+  '잠시 소음을 끄고 혼자만의 시간 속에서 답을 찾는 ‘성찰’의 카드예요. 지금 필요한 해답은 바깥이 아니라 내 안의 정리된 생각 속에 있습니다.',
+  '내 힘만으로 바꾸기 어려운 큰 흐름과 전환점을 뜻해요. 뜻밖의 변수가 찾아와도 유연하게 올라타면 새로운 기회로 바뀝니다.',
+  '감정이나 편견을 빼고 있는 그대로를 공정하게 저울질하는 카드예요. 조건과 기준을 투명하게 맞출수록 뒤탈 없는 결정을 내릴 수 있습니다.',
+  '억지로 풀려 하기보다 잠시 멈춰 시선을 180도 바꿔 보는 카드예요. 지금의 지연은 멈춤이 아니라 다른 각도에서 해법을 찾는 시간입니다.',
+  '역할을 다한 습관이나 관계를 정리하고 새 판을 여는 ‘끝과 새 출발’의 카드예요. 비워야 비로소 새로운 것이 들어올 자리가 생깁니다.',
+  '극단으로 치우치지 않고 서로 다른 요소의 균형을 맞추는 ‘조율과 회복’의 카드예요. 무리한 속도보다 오래 갈 수 있는 리듬을 찾는 게 핵심입니다.',
+  '익숙한 유혹이나 습관, 혹은 스스로 만든 틀에 얽매여 있음을 비춰 줘요. 내가 무엇 때문에 발목을 잡히고 있는지 직시할 때 풀려납니다.',
+  '오래 버텨 온 전제나 계획이 갑자기 흔들리며 진짜 중요한 것만 남는 ‘급격한 재정비’의 카드예요. 무너진 뒤에는 더 단단한 새 기초를 세울 수 있어요.',
+  '긴 어둠 끝에 조용히 떠오르는 희망과 치유의 카드예요. 당장 큰 변화가 안 보여도 방향은 옳으니 스스로를 믿고 이어 가도 좋습니다.',
+  '앞이 또렷하게 보이지 않아 불안과 상상이 커지기 쉬운 밤의 구간이에요. 막연한 추측으로 결론짓기보다 확인할 사실을 하나씩 짚어 보세요.',
+  '안개가 걷히고 진심이 드러나는 밝은 활력의 카드예요. 숨기지 않고 솔직하게 기쁨과 노력을 나눌수록 좋은 기운이 모입니다.',
+  '지나온 시간을 돌아보고 다시 부름에 응답하는 ‘재도전과 각성’의 카드예요. 과거의 경험을 발판 삼아 한 단계 올라설 때가 왔습니다.',
+  '긴 여정이 하나의 매듭을 짓고 완성으로 이어지는 카드예요. 지금까지 쌓아 온 경험이 하나로 묶여 다음 단계의 문이 열립니다.'
+ ];
+ const suitEssence=[
+  '',
+  '완드(불) 카드는 열정, 의욕, 새로운 시도를 다룹니다.',
+  '컵(물) 카드는 감정, 인간관계, 마음의 온도를 다룹니다.',
+  '소드(바람) 카드는 생각, 말, 갈등 해결과 결단을 다룹니다.',
+  '펜타클(땅) 카드는 돈, 일, 건강과 현실적인 결과를 다룹니다.'
+ ];
+ const rankEssence=[
+  '‘에이스(1)’는 새로운 씨앗과 첫 기회를 뜻해 시작하는 기운이 강합니다.',
+  '‘2’는 두 선택지나 두 사람 사이에서 균형과 방향을 맞추는 단계예요.',
+  '‘3’은 혼자 하던 일이 바깥과 연결되며 첫 반응과 확장이 일어나는 시기예요.',
+  '‘4’는 흔들리지 않도록 울타리를 치고 현재 기반을 단단히 지키는 단계예요.',
+  '‘5’는 경쟁이나 갈등, 아쉬움을 겪으며 내 기준을 시험받는 구간이에요.',
+  '‘6’은 어려움을 지나 조화와 도움, 회복의 흐름을 만나는 단계예요.',
+  '‘7’은 쉽게 결론이 나지 않는 상황에서 전략과 인내가 필요한 시기예요.',
+  '‘8’은 빠른 변화나 꾸준한 연습으로 실력이 붙고 흐름이 움직이는 단계예요.',
+  '‘9’는 거의 다 왔을 때 마주하는 마지막 점검과 자립의 구간이에요.',
+  '‘10’은 한 사이클이 꽉 차서 완결되거나, 짐이 무거워 정리가 필요한 단계예요.',
+  '‘시종’은 호기심 어린 첫 시도나 반가운 소식, 배우는 자세를 뜻해요.',
+  '‘기사’는 망설임 없이 빠르게 움직이며 변화를 밀어붙이는 행동파 에너지예요.',
+  '‘여왕’은 겉으로 드러내기보다 내면을 깊이 돌보고 성숙하게 품는 힘이에요.',
+  '‘왕’은 경험과 책임감을 바탕으로 판 전체를 안정적으로 이끄는 힘이에요.'
+ ];
+ function cardEssence(c){
+  return c.suit===0?majorEssence[c.id]:`${suitEssence[c.suit]} ${rankEssence[c.rank]}`;
+ }
  const bridges=[
  ['두 장 모두 큰 전환을 다뤄요. 바꾸려는 이유가 처음과 끝에서 같은지 살펴보세요.','중요하게 여기는 가치를 작은 행동 하나로 옮긴다면 무엇일까요?','옳다고 믿은 길과 마음이 편해지는 길이 겹치는지 보세요.','당연하게 여긴 원칙에도 확인이 필요한 전제가 있을 수 있어요.','큰 방향을 정했다면 일주일의 시간과 비용으로 바꿔 계산해 보세요.'],
  ['','추진력이 두 번 겹쳤어요. 동시에 시작하기보다 순서를 정하면 힘이 덜 흩어져요.','하고 싶은 일에 마음도 따라오는지 하루 쉬고 다시 살펴요.','움직이기 전 멈출 기준을 정해 두면 결정을 되돌리기도 쉬워져요.','열정을 오래 유지하려면 쓸 수 있는 시간의 한도를 정해요.'],
@@ -318,21 +368,36 @@ const tarot=(()=>{
  function reading(){
   const {cards,mode:m}=record,s=spreads[m],first=cards[0],last=cards[cards.length-1];
   const pairs=m===7?[[1,2],[3,4],[1,3]]:m===8?[[0,1],[2,4],[3,5],[6,7],[8,9]]:m===2?[[0,2],[1,3],[2,4]]:m===0?[]:[[0,1],[1,2]];
-  const summary=m===0?`오늘의 단어는 ‘${word(first)}’${particle(word(first),'이에요','예요')}. 오전에는 이 단어가 떠오르는 상황을 살펴보고, 저녁에는 내 반응이 어땠는지 돌아보세요.`:
-   m===7?`내 기준은 ‘${word(first)}’입니다. A는 ‘${word(cards[1])}’의 매력과 ‘${word(cards[2])}’의 부담을, B는 ‘${word(cards[3])}’의 매력과 ‘${word(last)}’의 부담을 함께 살펴보세요.`:
-   `${s.slots[0]}에 나타난 ‘${word(first)}’에서 출발해, ${s.slots[1]}의 ‘${word(cards[1])}’${particle(word(cards[1]),'을','를')} 거쳐 마지막 ‘${word(last)}’까지 이어지는 흐름이에요. ${themes[deck[first%78].suit]}에서 시작한 고민을 ${themes[deck[last%78].suit]}의 관점에서 다시 보면 무엇이 달라질까요?`;
+  const revCount=cards.filter(x=>x>=78).length;
+  const suitCounts=[0,0,0,0,0];cards.forEach(x=>suitCounts[deck[x%78].suit]++);
+  const topSuit=suitCounts.indexOf(Math.max(...suitCounts));
+  const moodLine=cards.length===1
+   ?(first>=78?'역방향으로 나와서, 서두르기보다 조심해야 할 부분을 먼저 짚어 주는 하루예요.':'정방향으로 나와서, 카드가 가진 좋은 기운이 자연스럽게 살아나는 하루예요.')
+   :(revCount===0?'뽑힌 카드가 모두 정방향이라 흐름이 비교적 순조롭고 의도가 곧게 통하는 편이에요.':
+     revCount===cards.length?'카드가 모두 역방향이라 바깥으로 밀어붙이기보다 안쪽에서 막힌 이유를 먼저 풀어내야 하는 때예요.':
+     `정방향 ${cards.length-revCount}장, 역방향 ${revCount}장이 섞여 있어요. 잘 풀리는 지점과 조심이 필요한 지점이 분명히 나뉘어 보입니다.`);
+  const c0=deck[first%78],cLast=deck[last%78];
+  const summary=m===0
+   ?`오늘 뽑힌 <b>${c0.name}</b>(${orientation(first)})의 핵심 메시지는 <b>‘${word(first)}’</b>${particle(word(first),'이에요','예요')}. ${c0.lines[Number(first>=78)]} ${moodLine}`
+   :m===7
+   ?`이번 비교의 중심 기준은 <b>‘${word(first)}’</b>입니다. A안은 <b>‘${word(cards[1])}’</b>라는 강점이 있지만 <b>‘${word(cards[2])}’</b> 부담을 함께 안고 있고, B안은 <b>‘${word(cards[3])}’</b> 매력 뒤에 <b>‘${word(last)}’</b> 과제가 따릅니다. ${moodLine}`
+   :`전체적으로 <b>${themes[topSuit]}</b>에 무게가 실린 리딩이에요. 출발점인 <b>${s.slots[0]}</b>(${c0.name})에서는 ‘${word(first)}’의 기운이 보이고, 마지막 <b>${s.slots[cards.length-1]}</b>(${cLast.name})에서는 ‘${word(last)}’으로 이어집니다. 즉, ${c0.lines[Number(first>=78)]} 그리고 결국에는 ${cLast.lines[Number(last>=78)]} ${moodLine}`;
   return `<small>${date(record)}</small><h1>${s.name}</h1>
   <div class="tr-slots ${m===8?'tr-cross':''}">${cards.map((x,i)=>`<div>${art(x)}<sup>${i+1}</sup></div>`).join('')}</div>
-  <section><small>종합 리딩</small><h2>${m===0?name(first):word(first)+' → '+word(last)}</h2><p>${summary}</p><blockquote>${s.tip}</blockquote></section>
+  <section><small>종합 리딩 · 한눈에 보기</small><h2>${m===0?name(first):word(first)+' → '+word(last)}</h2><p>${summary}</p><blockquote>💡 <b>핵심 조언</b><br>${s.tip}</blockquote></section>
   <div class="tr-row"><button data-save>이미지 저장</button><button class="tr-gold" data-share>결과 공유</button></div>
   <div role="status" id="tr-status"></div>
   ${cards.map((x,i)=>{
    const c=deck[x%78],rev=Number(x>=78);
-   return `<section><small>${String(i+1).padStart(2,'0')}　·　${s.slots[i]}</small><div class="tr-detail">${art(x)}<div><h3>${c.name}</h3><small>${orientation(x)} · ${word(x)}</small><p>${c.lines[rev]}</p></div></div>
-   <p>‘${c.symbol}’의 상징을 떠올려 보세요. 이번에 살펴볼 주제는 <b>${lenses[m][c.suit]}</b>입니다. ${prompts[m][i]}</p>
-   ${m===0?`<blockquote>다른 시선 · ${c.words[1-rev]}<br>${c.lines[1-rev]}</blockquote>`:''}</section>`;
+   const dirNote=rev
+    ?'거꾸로 놓인 <b>역방향</b>이라, 이 카드의 에너지가 과하게 치우치거나 아직 밖으로 풀리지 않고 막혀 있음을 뜻해요.'
+    :'바르게 놓인 <b>정방향</b>이라, 이 카드의 긍정적인 힘과 흐름이 자연스럽게 작동하고 있음을 뜻해요.';
+   return `<section><small>${String(i+1).padStart(2,'0')}　·　${s.slots[i]}</small><div class="tr-detail">${art(x)}<div><h3>${c.name}</h3><small>${orientation(x)} · 핵심어 ‘${word(x)}’</small><p class="tr-mean">${c.lines[rev]}</p></div></div>
+   <div class="tr-essence"><small>카드 본래 의미 · 상징 ‘${c.symbol}’</small><p>${cardEssence(c)}</p><p>${dirNote}</p></div>
+   <div class="tr-advice"><small>‘${s.slots[i]}’ 자리 풀이 · 초점: ${lenses[m][c.suit]}</small><p>${prompts[m][i]}</p></div>
+   ${m===0?`<blockquote>참고 · 반대로 나왔다면 (${c.words[1-rev]})<br>${c.lines[1-rev]}</blockquote>`:''}</section>`;
   }).join('')}
-  ${pairs.length?'<h2>함께 읽는 카드</h2>'+pairs.map(([i,j])=>pair(cards,i,j)).join(''):''}
+  ${pairs.length?'<h2>카드끼리 이어 읽기</h2>'+pairs.map(([i,j])=>pair(cards,i,j)).join(''):''}
   <p class="tr-fine">${notice}</p><button class="tr-gold" data-again>새 리딩 시작</button><button class="tr-link" data-remove>이 기록 삭제</button>`;
  }
  function book(){
@@ -342,7 +407,8 @@ const tarot=(()=>{
  function info(){
   const c=deck[selected];
   return `<div class="tr-center"><small>${suits[c.suit]} · 상징 ${c.symbol}</small><h1>${c.name}</h1>${art(selected)}</div>
-   ${c.words.map((v,i)=>`<section><small>${i?'역방향':'정방향'} · ${v}</small><p>${c.lines[i]}</p></section>`).join('')}
+   <section><small>카드 이야기</small><p>${cardEssence(c)}</p></section>
+   ${c.words.map((v,i)=>`<section><small>${i?'역방향 (주의·보완)':'정방향 (흐름·강점)'} · ${v}</small><p>${c.lines[i]}</p></section>`).join('')}
    <div class="tr-row"><button data-info="${(selected+77)%78}">‹ 이전 카드</button><button data-info="${(selected+1)%78}">다음 카드 ›</button></div>`;
  }
  function log(){
