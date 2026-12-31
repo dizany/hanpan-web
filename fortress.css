@@ -173,3 +173,12 @@ body:has(#fortress){overflow:hidden}
  #fortress .ft-kpis{display:none}
 }
 #view.hub .illustrated[data-game="포트리스"] h2:before{background:url(fortress-icon.webp) center/cover no-repeat!important;border-radius:24%}
+#fortress .ft-tank canvas{position:absolute;left:3px;top:50%;width:32%;height:auto;transform:translateY(-50%);pointer-events:none}
+#fortress .ft-tank{padding-left:calc(6px + 31%)}
+#fortress .ft-tank b{font-size:clamp(8px,1.14vw,10.5px)}
+#fortress .ft-skill{position:absolute;top:7px;right:7px;font-size:10px;color:#ffdf8c;font-weight:800}
+#fortress .ft-maps button{flex:1;padding-inline:1px;white-space:nowrap;font-size:clamp(8px,1.18vw,10px)}
+#fortress .ft-maps button.on{color:#162a44;background:#ffdf8c}
+#fortress .ft-tk-tags{top:auto;bottom:1px}
+#fortress .ft-tank:has(.ft-tk-tags) small{visibility:hidden}
+@media(max-width:765px){#fortress .ft-maps{display:grid;grid-template-columns:repeat(3,1fr)}}
