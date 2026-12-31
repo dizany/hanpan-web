@@ -217,6 +217,7 @@ const festival=(()=>{
   '무한 질주':'니트로 추월 · 경찰 추격 레이싱'
  };
  function spotIcon(idx,name){
+  if(idx===36)return '<img class="spotImg" src="answers.svg" alt="">';
   if(idx===35)return '<img class="spotImg" src="tarot.svg" alt="">';
   if(idx===34)return '<span class="spotImg fw-spot"></span>';
   if(idx===33)return '<img class="spotImg" src="mind.svg" alt="">';
@@ -306,7 +307,7 @@ const festival=(()=>{
   el('file9').onclick=backup;
   el('find9').oninput=e=>{
    const text=e.target.value;hub.apply(0,false);e.target.value=text;
-   for(const c of cards)c.hidden=!(c.dataset.game+hub.genre(hub.index(c))).replaceAll(' ','').toLowerCase().includes(text.replaceAll(' ','').toLowerCase());
+   if(text)for(const c of cards)c.hidden=!(c.dataset.game+hub.genre(hub.index(c))).replaceAll(' ','').toLowerCase().includes(text.replaceAll(' ','').toLowerCase());
    if(!cards.some(c=>!c.hidden))view.querySelector('.orderHint').textContent='일치하는 게임이 없어요.'
   };
   const pickBtn=el('pick9');

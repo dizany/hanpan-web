@@ -42,8 +42,8 @@ const read=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'{}');return v&&t
 const key='hanpan.hub.6',d={fav:[],recent:[],stats:{},eyes:{},ears:{},dice:Array(6).fill(0),quad:0,...read(key)};
 const write=()=>{try{localStorage.setItem(key,JSON.stringify(d))}catch{}};
 let current,at,offset=0,filter=0,ctx,toastTimer,reviewTimer=0;
-const names='오목|장기|알까기|가위바위보|주사위|해적통|구슬 경주|주차 대결|활쏘기|눈대중 테스트|기록 도전|감각 도전|별빛 망토|별빛 블록'.split('|').concat(five.names,'스트레스 해소','괴수 대소동','물고기 키우기','별빛 서바이버','네온 디펜스','행성 합체','별빛 2048','블록 블라스트','네온 지뢰찾기','별빛 솔리테어','별빛 버블','별빛 스도쿠','포트리스','MBTI 성격 테스트','무의식의 숲','별빛 타로');
-const genres=['보드','보드','아케이드','파티','파티','파티','파티','파티','파티','감각','액션','감각','액션','퍼즐','아케이드','액션','퍼즐','액션','액션','액션','힐링','액션','힐링','액션','전략','퍼즐','퍼즐','퍼즐','두뇌','카드','아케이드','두뇌','전략','심리테스트','심리테스트','심리테스트'];
+const names='오목|장기|알까기|가위바위보|주사위|해적통|구슬 경주|주차 대결|활쏘기|눈대중 테스트|기록 도전|감각 도전|별빛 망토|별빛 블록'.split('|').concat(five.names,'스트레스 해소','괴수 대소동','물고기 키우기','별빛 서바이버','네온 디펜스','행성 합체','별빛 2048','블록 블라스트','네온 지뢰찾기','별빛 솔리테어','별빛 버블','별빛 스도쿠','포트리스','MBTI 성격 테스트','무의식의 숲','별빛 타로','결정의 책');
+const genres=['보드','보드','아케이드','파티','파티','파티','파티','파티','파티','감각','액션','감각','액션','퍼즐','아케이드','액션','퍼즐','액션','액션','액션','힐링','액션','힐링','액션','전략','퍼즐','퍼즐','퍼즐','두뇌','카드','아케이드','두뇌','전략','심리테스트','심리테스트','심리테스트','심리테스트'];
 const genre=i=>genres[i]||'게임';
 const stat=i=>d.stats[i]??={count:0,time:0,w:0,total:0,run:0,peak:0};
 const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -175,21 +175,61 @@ function sheet(title,body){
 }
 const cards=()=>[...view.querySelectorAll(':scope>.card')];
 const id=c=>names.indexOf(c.dataset.game);
+const mindIds=[33,34,35,36];
+const mindChapters={
+ 36:'제1장 · 결단의 서',
+ 35:'제2장 · 별빛의 점괘',
+ 34:'제3장 · 숲의 우화',
+ 33:'제4장 · 기질의 지도'
+};
+function mindGreeting(){
+ const h=new Date().getHours();
+ if(h<6)return '고요한 새벽의 서재';
+ if(h<12)return '맑은 아침의 서재';
+ if(h<18)return '빛이 머무는 오후의 서재';
+ return '달빛이 내린 밤의 서재';
+}
+function syncMindHero(active){
+ let hero=view.querySelector('.mindHero');
+ if(!active){hero?.remove();return}
+ const ansCount=typeof answers!=='undefined'&&answers.count?answers.count():0;
+ const tarCount=(read('tarot.v1').journal||[]).length;
+ const forDone=read('moonwood:v1').last?1:0;
+ const mbtiCount=(read('mind16:v1').history||[]).length;
+ if(!hero){
+  hero=document.createElement('section');
+  hero.className='mindHero';
+  const hint=view.querySelector('.orderHint');
+  if(hint)hint.after(hero);
+  else view.querySelector('.filters')?.after(hero);
+ }
+ hero.innerHTML=`<div class="mhTop"><span class="mhTag">✦ ${mindGreeting()}</span><strong>내면을 비추는 네 개의 거울</strong></div>
+  <p class="mhStory">잠시 게임의 속도를 멈추고 내 마음의 문장을 읽어 보세요. 망설임에는 <b>결정의 책</b>이, 흐름에는 <b>별빛 타로</b>가, 감정의 풍경에는 <b>무의식의 숲</b>이, 나의 기질에는 <b>MBTI 지도</b>가 조용히 답을 건넵니다.</p>
+  <div class="mhJourney">
+   <span class="${ansCount?'on':''}">책갈피 ${ansCount}</span>
+   <span class="${tarCount?'on':''}">타로 ${tarCount}</span>
+   <span class="${forDone?'on':''}">숲 ${forDone?'완주':'미방문'}</span>
+   <span class="${mbtiCount?'on':''}">성격 ${mbtiCount}</span>
+  </div>`;
+}
 function apply(k,fromUser=false){
  filter=k;
  const query=view.querySelector('#find9');
  if(query)query.value='';view.classList.toggle('filtered',!!k);
+ view.classList.toggle('mind-tab',k===7);
  view.querySelectorAll('.filters button').forEach((b,i)=>b.setAttribute('aria-pressed',i===k));
  let count=0;
  for(const c of cards()){
   const i=id(c);
-  c.hidden=k>0&&![[],d.fav,d.recent,[0,1,13,24,25,26,27,28,29,31],[2,10,12,14,15,16,17,18,19,20,21,22,23,30],[3,4,5,6,7,8],[9,11,20],[33,34,35]][k].includes(i);
+  if(mindChapters[i])c.dataset.chapter=mindChapters[i];
+  c.hidden=(k===0&&mindIds.includes(i))||(k>0&&![[],d.fav,d.recent,[0,1,13,24,25,26,27,28,29,31],[2,10,12,14,15,16,17,18,19,20,21,22,23,30],[3,4,5,6,7,8],[9,11,20],mindIds][k].includes(i));
   c.style.order=k===2?d.recent.indexOf(i)+1:'';
   if(!c.hidden)count++;
   let b=c.querySelector('.fav');b.textContent=d.fav.includes(i)?'★':'☆';b.setAttribute('aria-pressed',d.fav.includes(i))
  }
+ syncMindHero(k===7);
  const hint=view.querySelector('.orderHint');
- if(hint)hint.textContent=count?k?'전체 탭에서 카드를 길게 눌러 순서를 바꿀 수 있어요.':'카드를 꾹 눌러 순서 변경 · ☆ 즐겨찾기':k===1?'게임 옆 ☆을 누르면 여기에 모여요.':'최근에 연 게임이 여기에 표시돼요.';
+ if(hint)hint.textContent=count?(k===7?'이야기 순서대로 천천히 마음을 들여다보세요.':k?'전체 탭에서 카드를 길게 눌러 순서를 바꿀 수 있어요.':'카드를 꾹 눌러 순서 변경 · ☆ 즐겨찾기'):k===1?'게임 옆 ☆을 누르면 여기에 모여요.':'최근에 연 게임이 여기에 표시돼요.';
  if(fromUser)sfx('tab');
 }
 function refreshRankChip(){
