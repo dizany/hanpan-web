@@ -23,8 +23,8 @@ const fortress=(()=>{
    w0:{name:'고폭탄',shape:'shell',dmg:34,rad:35,col:'#ffb84d',spd:1,trail:'#ffdf8a',desc:'안정적인 대구경 표준 포탄'},
    w1:{name:'중포탄(빨콩)',shape:'heavy_shell',dmg:50,rad:50,col:'#ff5938',spd:.94,cool:2,trail:'#ff9a5c',desc:'중장갑 파괴용 대형 철갑폭탄'}},
   {id:'missile',code:'K-9',name:'미사일',role:'현대 · 유도탄',col:'#38dba8',dark:'#166e58',trim:'#cefff0',hp:100,move:140,minAng:15,maxAng:84,
-   w0:{name:'탄도탄',shape:'missile',dmg:29,rad:28,col:'#5ceeff',spd:1.06,rocket:true,trail:'#a6f9ff',desc:'로켓 추진 고속 정밀 미사일'},
-   w1:{name:'유도탄',shape:'homing',dmg:39,rad:32,col:'#ff6be2',spd:1,cool:2,homing:275,rocket:true,trail:'#ffb8f4',desc:'정점 이후 적을 추적하는 시커 미사일'}},
+   w0:{name:'탄도탄',shape:'missile',dmg:29,rad:28,col:'#5ceeff',spd:1.06,windFactor:.5,rocket:true,trail:'#a6f9ff',desc:'바람의 영향을 절반만 받는 고속탄'},
+   w1:{name:'유도탄',shape:'homing',dmg:39,rad:32,col:'#ff6be2',spd:1,cool:2,homing:275,rocket:true,trail:'#ffb8f4',desc:'하강할 때 가장 가까운 적 한 대를 추적'}},
   {id:'multi',code:'V-3',name:'멀티',role:'현대 · 3연사',col:'#ffb340',dark:'#9c5811',trim:'#ffefc7',hp:105,move:135,minAng:15,maxAng:82,
    w0:{name:'3발 산탄',shape:'pellet',dmg:15,rad:24,col:'#ffd466',spd:1,spread:3,trail:'#ffe8a3',desc:'부채꼴 3발 날개안정 철갑탄'},
    w1:{name:'집중 연사',shape:'ap_round',dmg:17,rad:26,col:'#ff8438',spd:1.02,burst:3,cool:2,trail:'#ffba80',desc:'동일 궤도 3연속 초음속 관통탄'}},
@@ -161,58 +161,49 @@ const fortress=(()=>{
  function drawWarhead(ctx,shape,col='#ffb84d',trail='#ffe299',age=0,inFlight=true){
   ctx.save();
   const flk=inFlight?Math.sin(age*52)*2.2:0;
-  if(shape==='missile'){
-   // Dual-stage rocket exhaust flame
-   if(inFlight){
-    ctx.fillStyle='rgba(255,140,45,0.88)';
-    ctx.beginPath();ctx.moveTo(-10,-2.6);ctx.lineTo(-22-flk,0);ctx.lineTo(-10,2.6);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#e6ffff';
-    ctx.beginPath();ctx.moveTo(-10,-1.3);ctx.lineTo(-16-flk*.5,0);ctx.lineTo(-10,1.3);ctx.closePath();ctx.fill();
+  if(shape==='missile'||shape==='homing'){
+   const guided=shape==='homing',ink='#0a1025';
+   const panel=(fill,pts,width=0)=>{
+    ctx.beginPath();ctx.moveTo(pts[0],pts[1]);
+    for(let i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);
+    ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+    if(width){ctx.lineWidth=width;ctx.strokeStyle=ink;ctx.stroke()}
+   };
+   ctx.lineJoin='round';
+   const hull=ctx.createLinearGradient(0,-4,0,4);
+   (guided?['#f4cfff','#ac87fa','#533886','#211944','#805bd4']:['#fff','#edfaff','#9eddf5','#2a609a','#83d6fb']).forEach((v,i)=>hull.addColorStop(i/4,v));
+   for(const y of guided?[-3,3]:[0]){
+    ctx.save();ctx.translate(0,y);
+    if(inFlight){
+     const flame=ctx.createLinearGradient(-10,0,-29,0);
+     flame.addColorStop(0,'#fff');flame.addColorStop(.28,col);flame.addColorStop(1,'transparent');
+     panel(flame,[-10,-2.3,-20,-1.7,-29+flk,0,-19,1.8,-10,2.3]);
+     panel('#fff',[-10,-1.1,-21+flk,0,-10,1.1]);
+    }
+    panel(ink,[-8,-1.8,-12,-2.3,-12,2.3,-8,1.8]);
+    ctx.fillStyle=col;ctx.fillRect(-12,-1.6,1,3.2);ctx.restore();
    }
-   // Tail cruciform fins
-   ctx.fillStyle='#1d3347';
-   ctx.beginPath();ctx.moveTo(-10,-2.5);ctx.lineTo(-11.5,-7);ctx.lineTo(-5,-3);ctx.closePath();ctx.fill();
-   ctx.beginPath();ctx.moveTo(-10,2.5);ctx.lineTo(-11.5,7);ctx.lineTo(-5,3);ctx.closePath();ctx.fill();
-   // Mid strakes
-   ctx.fillStyle='#2c5d78';
-   ctx.beginPath();ctx.moveTo(-1,-3);ctx.lineTo(-2,-5.2);ctx.lineTo(3,-3);ctx.closePath();ctx.fill();
-   ctx.beginPath();ctx.moveTo(-1,3);ctx.lineTo(-2,5.2);ctx.lineTo(3,3);ctx.closePath();ctx.fill();
-   // Rocket fuselage (metallic gradient)
-   const bg=ctx.createLinearGradient(0,-3.4,0,3.4);
-   bg.addColorStop(0,'#f4fcff');bg.addColorStop(.5,'#b9d8e8');bg.addColorStop(1,'#4d6d82');
-   ctx.fillStyle=bg;ctx.fillRect(-10,-3.1,15,6.2);
-   // Tactical stripe & venturi nozzle
-   ctx.fillStyle='#182635';ctx.fillRect(-11.2,-2.3,1.5,4.6);ctx.fillRect(-2,-3.1,2.4,6.2);
-   ctx.fillStyle=col;ctx.fillRect(1.5,-3.1,2,6.2);
-   // Supersonic ogive nosecone
-   ctx.fillStyle=col;
-   ctx.beginPath();ctx.moveTo(5,-3.1);ctx.quadraticCurveTo(10.5,-2.4,13.5,0);ctx.quadraticCurveTo(10.5,2.4,5,3.1);ctx.closePath();ctx.fill();
-   ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(7.5,-1,2.4,.7,-.15,0,TAU);ctx.fill();
-  }else if(shape==='homing'){
-   // Twin plasma thruster plumes
-   if(inFlight){
-    ctx.fillStyle='rgba(255,85,220,0.86)';
-    ctx.beginPath();ctx.moveTo(-10,-2.8);ctx.lineTo(-21-flk,-1.4);ctx.lineTo(-12,0);ctx.lineTo(-21-flk,1.4);ctx.lineTo(-10,2.8);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#fff';
-    ctx.beginPath();ctx.moveTo(-10,-1.4);ctx.lineTo(-15.5,0);ctx.lineTo(-10,1.4);ctx.closePath();ctx.fill();
+   for(const side of [-1,1]){
+    ctx.save();ctx.scale(1,side);
+    panel(hull,guided?[-9,2,-14,9,-5,7,3,2]:[-9,1,-11,7,-7,7,0,2],1.1);
+    panel(col,guided?[-12.6,8,-6,6.4,-9,5]:[-10,6.3,-7,6.3,-9,4]);
+    ctx.restore();
    }
-   // Delta tail wings & forward canard fins
-   ctx.fillStyle='#4a1c63';
-   ctx.beginPath();ctx.moveTo(-9.5,-2.8);ctx.lineTo(-11.5,-7.6);ctx.lineTo(-3.5,-3);ctx.closePath();ctx.fill();
-   ctx.beginPath();ctx.moveTo(-9.5,2.8);ctx.lineTo(-11.5,7.6);ctx.lineTo(-3.5,3);ctx.closePath();ctx.fill();
-   ctx.fillStyle='#ff7ae8';
-   ctx.beginPath();ctx.moveTo(1.5,-2.8);ctx.lineTo(.5,-5.8);ctx.lineTo(4.8,-2.8);ctx.closePath();ctx.fill();
-   ctx.beginPath();ctx.moveTo(1.5,2.8);ctx.lineTo(.5,5.8);ctx.lineTo(4.8,2.8);ctx.closePath();ctx.fill();
-   // Stealth carbon-violet fuselage
-   const hg=ctx.createLinearGradient(0,-3.2,0,3.2);
-   hg.addColorStop(0,'#f9e6ff');hg.addColorStop(.45,'#8347a8');hg.addColorStop(1,'#29123d');
-   ctx.fillStyle=hg;ctx.fillRect(-9.8,-3,15,6);
-   // Glowing radar seeker glass dome
-   ctx.fillStyle='#ff3db8';
-   ctx.beginPath();ctx.moveTo(5.2,-3);ctx.quadraticCurveTo(11.5,-2.6,13,0);ctx.quadraticCurveTo(11.5,2.6,5.2,3);ctx.closePath();ctx.fill();
-   const lockPulse=.55+.45*Math.sin(age*26);
-   ctx.fillStyle=`rgba(255,255,255,${lockPulse})`;
-   ctx.beginPath();ctx.arc(9.2,-.5,1.8,0,TAU);ctx.fill();
+   panel(hull,[-10,-2.7,-5,-3.9,6,-3.9,11,-2.5,15,0,11,2.5,6,3.9,-5,3.9,-10,2.7],1.2);
+   for(const x of [-7,-4]){
+    ctx.fillStyle=ink;ctx.fillRect(x,-3.4,2,6.8);
+    ctx.fillStyle=col;ctx.fillRect(x+.4,-2.9,1.2,4.6);
+   }
+   if(guided){
+    ctx.shadowColor=col;ctx.shadowBlur=6;
+    for(const [radius,color] of [[5,ink],[4,col],[3,'#9d146f'],[2+.6*Math.sin(age*10),'#fff']]){
+     ctx.beginPath();ctx.arc(7,0,radius,0,TAU);ctx.fillStyle=color;ctx.fill();
+    }
+   }else{
+    panel('#ffac39',[8,-3.5,15,0,8,3.5],.9);
+    panel('#fff6ba',[8.6,-2.5,13,0,8.6,-.7]);
+    panel('#18518b',[0,-1.3,4,-1.3,6,0,4,1.3,0,1.3,2,0]);
+   }
   }else if(shape==='heavy_shell'){
    if(inFlight){
     ctx.fillStyle='rgba(255,115,35,0.85)';
@@ -507,7 +498,7 @@ const fortress=(()=>{
  }
 
  function drawTankUnit(ctx,spec,opts){
-  const {facing=1,tilt=0,ang=45,recoil=0,hitFlash=0,boss=false,team=0,now=0,id=0}=opts;
+  const {facing=1,tilt=0,ang=45,recoil=0,hitFlash=0,boss=false,team=0,now=0,id=0,ammo=0}=opts;
   const flash=hitFlash>0,col=flash?'#fff':spec.col,dark=flash?'#dce8ff':spec.dark,trim=flash?'#fff':spec.trim;
   const sc=boss?1.42:1,hover=spec.id==='laser'?Math.sin(now*3.6+id)*2.2:0;
 
@@ -543,9 +534,10 @@ const fortress=(()=>{
    ctx.fillStyle='#111c24';ctx.fillRect(1,-3.8,9,1.8);ctx.fillRect(1,.8,9,1.8);
    // Hazard stripe
    ctx.fillStyle='#ffd454';ctx.fillRect(12.5,-4.6,2.2,8.4);
-   // Visible red/cyan missile nosecones inside tubes!
+   const accent=ammo?spec.w1.col:spec.w0.col;
+   ctx.fillStyle=accent;ctx.fillRect(2,-3.4,7,1);ctx.fillRect(2,1.2,7,1);
    for(const my of [-2.4,1.8]){
-    ctx.fillStyle='#ff4f6d';
+    ctx.fillStyle=accent;
     ctx.beginPath();ctx.moveTo(16,my-1.6);ctx.lineTo(20.8,my);ctx.lineTo(16,my+1.6);ctx.closePath();ctx.fill();
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(17.4,my-.4,.6,0,TAU);ctx.fill();
    }
@@ -938,6 +930,7 @@ const fortress=(()=>{
   c.restore();
  }
 
+ let inspected=-1;
  function drawHangarPreview(nowSec){
   if(!hangarCv||state!=='menu')return;
   const cw=hangarCv.clientWidth||240,ch=hangarCv.clientHeight||106;
@@ -951,6 +944,22 @@ const fortress=(()=>{
   c.clearRect(0,0,cw,ch);
 
   const slots=lobbySlots(),curSlot=slots[cl(draftSlot,0,slots.length-1)],spec=TANKS[curSlot.tank];
+  if(inspected>=0){
+   const w=inspected?spec.w1:spec.w0;
+   c.save();c.translate(cw*.54,ch*.45+Math.sin(nowSec*3)*2);
+   const halo=c.createRadialGradient(0,0,0,0,0,cw*.44);
+   halo.addColorStop(0,w.col);halo.addColorStop(1,'transparent');
+   c.fillStyle=halo;c.globalAlpha=.38;c.fillRect(-cw,-ch,cw*2,ch*2);
+   c.rotate(-.16);
+   for(let i=0;i<14;i++){
+    c.globalAlpha=.13+i%4*.05;c.fillStyle=w.trail;
+    c.fillRect(cw*(.5-((nowSec*.58+i*.381)%1)),ch*(i-7)*.032,10+i*2,1);
+   }
+   c.globalAlpha=1;
+   const scale=Math.min(cw/54,ch/38);
+   c.scale(scale,scale);drawWarhead(c,w.shape,w.col,w.trail,nowSec,true);
+   c.restore();return;
+  }
   const isRed=curSlot.team===1;
   // Volumetric hangar spotlight cone
   const spot=c.createLinearGradient(cw*.5,0,cw*.5,ch);
@@ -1340,7 +1349,7 @@ const fortress=(()=>{
     shape:isTele?'tele':(w.shape||'shell'),
     rocket:!!w.rocket&&!isTele,fire:!!w.fire&&!isTele,
     poison:isTele?0:(w.poison||0),isMine:!!w.isMine&&!isTele,
-    owner:t,noWind:!!w.noWind,homing:w.homing||0,pierce:w.pierce||0,
+    owner:t,noWind:!!w.noWind,windFactor:isTele?1:w.windFactor,homing:isTele?0:w.homing||0,pierce:w.pierce||0,
     knock:w.knock||0,ember:w.ember||0,meteor:w.meteor||0,orbital:!!w.orbital,
     isTele,delay,split:false,age:0,trailPts:[{x:mx,y:my}]
    };
@@ -1381,7 +1390,7 @@ const fortress=(()=>{
   const spd=(230+pwrPct*6.4)*(w.spd||1);
   let x=shooter.x+Math.cos(rad)*dir*23,y=(shooter.y-15)-Math.sin(rad)*23;
   let vx=Math.cos(rad)*dir*spd,vy=-Math.sin(rad)*spd;
-  const dt=.025,wAcc=w.noWind?0:run.wind*10.5;
+  const dt=.025,wAcc=w.noWind?0:run.wind*10.5*(w.windFactor??1);
   let bestD=1e9;
   for(let i=0;i<180;i++){
    vx+=wAcc*dt;vy+=GRAVITY*dt;
@@ -1598,13 +1607,16 @@ const fortress=(()=>{
   for(const p of run.projs){
    if(p.delay>0){p.delay-=dt;stillProjs.push(p);continue}
    p.age+=dt;
-   if(p.homing>0&&p.vy>-35){
+   if(p.homing>0&&p.vy>=0&&!p.lock){
     const foes=run.tanks.filter(o=>o.alive&&o.team!==p.owner?.team);
     if(foes.length){
-     const tgt=foes.reduce((a,b)=>Math.hypot(b.x-p.x,b.y-p.y)<Math.hypot(a.x-p.x,a.y-p.y)?b:a);
+     p.lock=foes.reduce((a,b)=>Math.hypot(b.x-p.x,b.y-p.y)<Math.hypot(a.x-p.x,a.y-p.y)?b:a);
+    }
+   }
+   if(p.lock?.alive){
+     const tgt=p.lock;
      const dx=tgt.x-p.x,dy=(tgt.y-12)-p.y,len=Math.hypot(dx,dy)||1;
      p.vx+=dx/len*p.homing*dt;p.vy+=dy/len*p.homing*dt;
-    }
    }
    if(p.meteor>0&&!p.split&&p.vy>18){
     p.split=true;
@@ -1616,7 +1628,7 @@ const fortress=(()=>{
      });
     }
    }
-   if(!p.noWind)p.vx+=run.wind*10.5*dt;
+   if(!p.noWind)p.vx+=run.wind*10.5*(p.windFactor??1)*dt;
    p.vy+=GRAVITY*dt;
    const steps=Math.max(1,Math.ceil(Math.hypot(p.vx,p.vy)*dt/4));
    let hit=false;
@@ -2015,7 +2027,7 @@ const fortress=(()=>{
 
    drawTankUnit(g,t.spec,{
     facing:t.facing,tilt:t.tilt,ang:t.ang,recoil:t.recoil||0,
-    hitFlash:t.hitFlash,boss:t.boss,team:t.team,now,id:t.id
+    ammo:t.ammo,hitFlash:t.hitFlash,boss:t.boss,team:t.team,now,id:t.id
    });
 
    // HP bar & team nameplate
@@ -2061,7 +2073,7 @@ const fortress=(()=>{
    let vx=Math.cos(rad)*cur.facing*spd,vy=-Math.sin(rad)*spd;
    g.fillStyle=cur.teleArm?'#7efcff':'rgba(255,235,140,0.94)';
    for(let i=0;i<16;i++){
-    if(!w.noWind)vx+=run.wind*10.5*.032;
+    if(!w.noWind)vx+=run.wind*10.5*(cur.teleArm?1:w.windFactor??1)*.032;
     vy+=GRAVITY*.032;px+=vx*.032;py+=vy*.032;
     g.globalAlpha=1-i/17;
     g.beginPath();g.arc(px,py,3.4-i*.13,0,TAU);g.fill();
@@ -2095,14 +2107,31 @@ const fortress=(()=>{
     g.save();g.globalCompositeOperation='lighter';
     for(let i=1;i<p.trailPts.length;i++){
      const a=p.trailPts[i-1],b=p.trailPts[i],frac=i/p.trailPts.length;
-     g.strokeStyle=p.trail;g.globalAlpha=frac*.76;
-     g.lineWidth=(p.isEmber?2.6:5.2)*frac;g.lineCap='round';
+     g.strokeStyle=p.rocket?p.col:p.trail;g.globalAlpha=frac*.76;
+     g.lineWidth=(p.rocket?8:p.isEmber?2.6:5.2)*frac;g.lineCap='round';
      g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();
     }
     g.restore();
    }
    g.save();
-   g.translate(p.x,p.y);
+   const size=cl(1.22/run.cam.zoom,1,2);
+   if(p.lock?.alive){
+    g.save();g.translate(p.lock.x,p.lock.y-13);
+    const r=24+2*Math.sin(p.age*12);
+    for(let i=0;i<4;i++){
+     g.rotate(Math.PI/2);g.beginPath();g.moveTo(r-10,r);g.lineTo(r,r);g.lineTo(r,r-10);
+     g.strokeStyle='#301137';g.lineWidth=5;g.stroke();
+     g.strokeStyle=p.col;g.lineWidth=2.6;g.stroke();
+    }
+    g.restore();
+   }
+   g.translate(p.x,p.y);g.scale(size,size);
+   if(p.homing){
+    g.fillStyle='#180e30';g.strokeStyle=p.col;g.lineWidth=1;
+    g.beginPath();g.roundRect(-17,-34,34,16,6);g.fill();g.stroke();
+    g.fillStyle='#fff';g.font='bold 10px sans-serif';g.textAlign='center';
+    g.fillText(!p.lock?'상승':p.lock.alive?'추적':'해제',0,-22);
+   }
    g.rotate(Math.atan2(p.vy,p.vx));
    drawWarhead(g,p.shape||'shell',p.col,p.trail,p.age,true);
    g.restore();
@@ -2167,7 +2196,7 @@ const fortress=(()=>{
    const w=cur.ammo===1?cur.spec.w1:cur.spec.w0;
    const aName=ammoBtn.querySelector('b'),aSub=ammoBtn.querySelector('small');
    if(aName)aName.textContent=(cur.ammo===1?'★ ':'')+w.name;
-   if(aSub)aSub.textContent=cur.teleArm?'순간이동 장전':(cur.ammo===0&&cur.cool[1]>0?`특수탄 ${cur.cool[1]}턴`:(cur.ammo===1?'특수탄 장전':'탄종 전환'));
+   if(aSub)aSub.textContent=cur.teleArm?'순간이동 장전':(cur.ammo===0&&cur.cool[1]>0?`특수탄 ${cur.cool[1]}턴`:(w.homing?'하강 시 추적':w.windFactor?'바람 영향 ½':cur.ammo===1?'특수탄 장전':'탄종 전환'));
    ammoBtn.classList.toggle('sp',cur.ammo===1);
    ammoBtn.disabled=locked||(cur.cool[1]>0&&cur.ammo===0);
 
@@ -2205,6 +2234,7 @@ const fortress=(()=>{
  function hideSheet(){sheetEl.hidden=true;hangarCv=null}
 
  function showLobby(){
+  inspected=-1;
   state='menu';
   if(hudEl)hudEl.hidden=true;
   if(dockEl)dockEl.hidden=true;
@@ -2250,15 +2280,16 @@ const fortress=(()=>{
     <div class="ft-hangar">
      <div class="ft-bay">
       <canvas id="ftPreviewCv"></canvas>
+      <button class="ft-inspect" type="button" aria-label="전차로 돌아가기"><b></b><span>전차 보기 ↩</span><small></small><strong></strong></button>
       <div class="ft-bay-tag"><em>${multi?curSlot.label+' · ':''}${sel.code}</em><span>${sel.name} · ${sel.role}</span></div>
       <div class="ft-skill">${crews[sel.id][1]}</div><div class="ft-bay-specs"><span>HP ${sel.hp}</span><span>기동 ${sel.move}</span><span>포각 ${sel.minAng}°~${sel.maxAng}°</span></div>
      </div>
      <div class="ft-weaps">
-      <div class="ft-wcard">
+      <div class="ft-wcard" role="button" tabindex="0" aria-pressed="false">
        <div class="ft-whead"><canvas data-wcv="0"></canvas><div><b>● ${sel.w0.name}</b><small>위력 ${sel.w0.dmg}${sel.w0.spread||sel.w0.burst?'×'+(sel.w0.spread||sel.w0.burst):''} · 반경 ${sel.w0.rad}</small></div></div>
        <p>${sel.w0.desc}</p>
       </div>
-      <div class="ft-wcard sp">
+      <div class="ft-wcard sp" role="button" tabindex="0" aria-pressed="false">
        <div class="ft-whead"><canvas data-wcv="1"></canvas><div><b>★ ${sel.w1.name}</b><small>위력 ${sel.w1.dmg}${sel.w1.burst||sel.w1.meteor||sel.w1.spread?'×'+(sel.w1.burst||sel.w1.meteor||sel.w1.spread):''} · 쿨 ${sel.w1.cool||2}턴</small></div></div>
        <p>${sel.w1.desc}</p>
       </div>
@@ -2288,6 +2319,25 @@ const fortress=(()=>{
    drawTankUnit(c,TANKS[i],{ang:35,now:1});
   });
   hangarCv=sheetEl.querySelector('#ftPreviewCv');
+  const detail=sheetEl.querySelector('.ft-inspect'),cards=sheetEl.querySelectorAll('.ft-wcard');
+  function inspect(index){
+   inspected=index===inspected?-1:index;
+   detail.parentElement.classList.toggle('inspect',inspected>=0);
+   cards.forEach((card,i)=>card.setAttribute('aria-pressed',String(i===inspected)));
+   if(inspected>=0){
+    const w=inspected?sel.w1:sel.w0;
+    detail.style.color=w.col;
+    detail.querySelector('b').textContent=w.name;
+    detail.querySelector('small').textContent=cards[index].querySelector('small').textContent+(index?' · 반경 '+w.rad:'');
+    detail.querySelector('strong').textContent=w.desc;
+   }
+   drawHangarPreview(performance.now()*.001);
+  }
+  detail.onclick=()=>inspect(-1);
+  cards.forEach((card,i)=>{
+   card.onclick=()=>inspect(i);
+   card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click()}};
+  });
   paintWarheadBadge(sheetEl.querySelector('[data-wcv="0"]'),sel.w0,false);
   paintWarheadBadge(sheetEl.querySelector('[data-wcv="1"]'),sel.w1,false);
   drawHangarPreview(performance.now()*.001);

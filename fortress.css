@@ -182,3 +182,14 @@ body:has(#fortress){overflow:hidden}
 #fortress .ft-tk-tags{top:auto;bottom:1px}
 #fortress .ft-tank:has(.ft-tk-tags) small{visibility:hidden}
 @media(max-width:765px){#fortress .ft-maps{display:grid;grid-template-columns:repeat(3,1fr)}}
+
+#fortress .ft-wcard{position:relative;cursor:pointer}
+#fortress .ft-wcard::after{content:'⤢';position:absolute;right:4px;top:2px;color:#9bbede;font-size:12px}
+#fortress .ft-wcard[aria-pressed=true]{border-color:#79eaff;background:#11304a}
+#fortress .ft-wcard.sp[aria-pressed=true]{border-color:#f8a6ff;background:#331c49}
+#fortress .ft-bay .ft-inspect,#fortress .ft-bay.inspect :is(.ft-bay-tag,.ft-skill,.ft-bay-specs){display:none}
+#fortress .ft-bay.inspect .ft-inspect{display:grid;position:absolute;inset:0;width:100%;height:100%;grid-template-columns:1fr auto;grid-template-rows:1fr auto auto;align-items:start;text-align:left;background:none;border:0;box-shadow:none;padding:6px 9px;cursor:pointer;text-shadow:0 1px 3px #000}
+#fortress .ft-inspect b{font-size:14px}
+#fortress .ft-inspect span{font-size:11px;color:#bddafa}
+#fortress .ft-inspect :is(small,strong){grid-column:1/-1;text-align:center;font-size:11px;line-height:1.4}
+#fortress .ft-inspect strong{color:white}
