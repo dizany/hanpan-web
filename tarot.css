@@ -1,0 +1,71 @@
+#view.hub .illustrated[data-game="별빛 타로"] h2:before,.tarotSpot{background:url(tarot.svg) center/cover no-repeat!important;border-radius:24%}
+#view.tarot-view{display:block;max-width:590px;padding:0 0 38px;margin:auto}
+#view.tarot-view>#tarot{animation:none;color:#fbf2e3;word-break:keep-all;text-align:left;font:500 16px/1.55 system-ui;--gold:#ffda90}
+#tarot h1,#tarot h2,#tarot h3{font:700 26px/1.4 serif;margin:9px 0;color:#fff0cd;letter-spacing:-.04em;text-align:inherit}
+#tarot h2{font-size:21px;margin:22px 0 12px}
+#tarot h3{font-size:19px}
+#tarot p,#tarot blockquote{font-size:15px;color:#d9d8ed;line-height:1.68;margin:8px 0;text-align:inherit}
+#tarot blockquote{border-left:2px solid var(--gold);padding-left:12px;color:#ffdfac}
+#tarot small,#tarot #tr-status{font-size:13px;color:var(--gold);font-weight:700}
+#tarot nav,#tarot .tr-row,#tarot .tr-tabs,#tarot .tr-detail{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+#tarot button{font:650 15px/1.4 system-ui;color:inherit;background:linear-gradient(130deg,#332b52,#21213b);padding:12px;border:1px solid #ac99ed45;border-radius:14px;min-height:46px;box-shadow:none;margin:0;cursor:pointer;touch-action:manipulation;white-space:normal}
+#tarot nav button,#tarot .tr-link{background:none;border:none;font-size:14px;color:#d8c5fb;padding:7px}
+#tarot nav{margin-bottom:6px}
+#tarot .tr-banner{position:relative;isolation:isolate;overflow:hidden;padding:22px 14px;border:1px solid #e5bb754d;border-radius:22px;background:radial-gradient(circle at 79% 60%,#8c60aa,#322454 43%,#171630)}
+#tarot .tr-banner h1{font-size:clamp(26px,6vw,36px)}
+#tarot .tr-banner p{font-size:13px;max-width:56%}
+#tarot .tr-banner small{font-size:10px;letter-spacing:1px}
+#tarot .tr-cover{position:absolute;right:0;top:0;width:45%;height:100%;z-index:-1}
+#tarot .tr-face{display:block;width:100%;height:auto;border-radius:6%;box-shadow:0 5px 13px #07061370}
+#tarot .tr-rev{transform:rotate(180deg)}
+#tarot .tr-cover canvas{position:absolute;width:45%;max-width:84px;left:24%;top:19%;transform:rotate(-18deg) translateX(-38%)}
+#tarot .tr-cover canvas:nth-child(2){transform:translateY(-9%)}
+#tarot .tr-cover canvas:last-child{transform:rotate(16deg) translateX(36%)}
+#tarot .tr-row{margin-top:12px}
+#tarot .tr-row button{flex:1}
+#tarot .tr-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#tarot .tr-modes button{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;text-align:left;align-items:center;padding:12px 9px}
+#tarot .tr-modes span{grid-row:span 2;color:var(--gold);font:23px serif}
+#tarot .tr-modes button:first-child{grid-column:span 2;background:linear-gradient(115deg,#533857,#312741);border-color:#dcab6790}
+#tarot .tr-fine{font-size:13px;text-align:center;margin-top:18px}
+#tarot .tr-center{text-align:center}
+#tarot .tr-center canvas{width:46%;max-width:225px;margin:16px auto}
+#tarot .tr-slots{display:flex;align-items:center;justify-content:center;gap:5px;margin:16px auto}
+#tarot .tr-slots>div{position:relative;width:min(18%,78px);aspect-ratio:3/5;display:grid;place-items:center;border:1px dashed #f8d69555;background:#17162f;border-radius:7px;color:#9989b2}
+#tarot .tr-slots>div:only-child{width:90px}
+#tarot .tr-slots .tr-next{border:1px solid var(--gold);color:var(--gold)}
+#tarot sup{position:absolute;bottom:-4px;right:-3px;background:#ffdf99;color:#1a1535;font-size:10px;padding:0 4px;border-radius:10px}
+#tarot .tr-cross{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);width:min(78%,258px);gap:3px}
+#tarot .tr-cross>div{width:74%;justify-self:center}
+#tarot .tr-cross>div:nth-child(1){grid-area:2/2/4/3}
+#tarot .tr-cross>div:nth-child(2){grid-area:2/2/4/3;transform:rotate(90deg) scale(.82)}
+#tarot .tr-cross>div:nth-child(3){grid-area:4/2}
+#tarot .tr-cross>div:nth-child(4){grid-area:2/1/4/2}
+#tarot .tr-cross>div:nth-child(5){grid-area:1/2}
+#tarot .tr-cross>div:nth-child(6){grid-area:2/3/4/4}
+#tarot .tr-cross>div:nth-child(7){grid-area:4/4}
+#tarot .tr-cross>div:nth-child(8){grid-area:3/4}
+#tarot .tr-cross>div:nth-child(9){grid-area:2/4}
+#tarot .tr-cross>div:nth-child(10){grid-area:1/4}
+#tarot .tr-fan{position:relative;height:clamp(158px,43vw,240px);margin:16px auto;perspective:950px}
+#tarot .tr-fan button{position:absolute;top:4%;padding:0;left:calc(40% + var(--i)*12.2%);width:20%;border:none;aspect-ratio:3/5;transform:rotate(calc(var(--i)*6deg)) translateY(calc(var(--i)*var(--i)*3px));transform-style:preserve-3d;animation:trDeal .45s ease-out;transition:transform .55s,left .55s}
+@keyframes trDeal{from{left:40%;transform:rotate(-20deg) scale(.84)}}
+#tarot .tr-fan canvas{position:absolute;inset:0;backface-visibility:hidden}
+#tarot .tr-fan button.tr-turn{z-index:5;left:40%;transform:translateY(-12%) rotateY(180deg) scale(1.42);box-shadow:0 0 30px #fdda8b}
+#tarot .tr-front{transform:rotateY(180deg)}
+#tarot .tr-front.tr-rev{transform:rotateY(180deg) rotate(180deg)}
+#tarot .tr-tabs{gap:4px}
+#tarot .tr-tabs button{padding:4px;font-size:13px;flex:1}
+#tarot .tr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#tarot .tr-grid button{padding:5px;font-size:13px}
+#tarot .tr-grid canvas{margin-bottom:6px}
+#tarot section{padding:16px;margin:14px 0;border:1px solid #bca8f231;border-radius:18px;background:#1b2038}
+#tarot section h2{margin:6px 0}
+#tarot .tr-detail{gap:14px;margin-top:8px}
+#tarot .tr-detail canvas{width:32%;flex:none}
+#tarot [data-record]{width:100%;display:flex;text-align:left;align-items:center;margin:9px 0;gap:14px}
+#tarot [data-record] canvas{width:46px}
+#tarot button.tr-gold,#tarot [aria-pressed=true]{color:#271831;background:linear-gradient(120deg,#fff1bf,#e5b873)}
+#tarot [data-again],#tarot .tr-link{width:100%}
+#tarot button:active{border-color:var(--gold)}
+@media(prefers-reduced-motion:reduce){#tarot .tr-fan button{animation:none;transition:none}}
