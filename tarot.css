@@ -72,4 +72,5 @@
 #tarot .tr-essence,#tarot .tr-advice{margin-top:10px;padding:10px 12px;border-radius:12px;background:#13162a;border:1px solid #bca8f224}
 #tarot .tr-advice{border-color:#ffd98e3a;background:#1b1930}
 #tarot .tr-essence p,#tarot .tr-advice p{margin:4px 0 0;font-size:14px}
+#tarot .tr-tipLine{display:block;margin-top:6px;color:#ffe6b3;font-weight:600}
 @media(prefers-reduced-motion:reduce){#tarot .tr-fan button{animation:none;transition:none}}
