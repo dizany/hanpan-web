@@ -217,6 +217,7 @@ const festival=(()=>{
   '무한 질주':'니트로 추월 · 경찰 추격 레이싱'
  };
  function spotIcon(idx,name){
+  if(idx===37)return '<img class="spotImg" src="mind.svg" alt="">';
   if(idx===36)return '<img class="spotImg" src="answers.svg" alt="">';
   if(idx===35)return '<img class="spotImg" src="tarot.svg" alt="">';
   if(idx===34)return '<span class="spotImg fw-spot"></span>';
