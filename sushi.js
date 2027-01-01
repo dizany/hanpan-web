@@ -3,7 +3,8 @@ const sushi=(()=>{
  const key='hanpan.sushi.v2';
  const ITEMS=[
   '계란초밥','유부초밥','새우초밥','연어초밥','참치초밥','광어지느러미','문어초밥',
-  '장어초밥','연어알 군함','성게알 군함','참다랑어 대뱃살','와규 트러플','황금 전복·캐비어','오마카세 황제 모듬'
+  '장어초밥','연어알 군함','성게알 군함','참다랑어 대뱃살','와규 트러플','황금 전복·캐비어','오마카세 황제 모듬',
+  '방어 뱃살 초밥','대게 다리살 초밥','도화새우 캐비어','트러플 랍스터','진주 전복 스페셜','천상의 용신 오마카세'
  ];
  const GUEST_TYPES=[
   {name:'회사원',col:'#60a5fa',hair:'#1e293b'},
@@ -14,18 +15,22 @@ const sushi=(()=>{
   {name:'VIP',col:'#fde047',hair:'#991b1b'}
  ];
 
- function sushiName(lv){return ITEMS[Math.min(13,lv-1)]}
+ function sushiName(lv){
+  if(lv<=20)return ITEMS[lv-1]||ITEMS[ITEMS.length-1];
+  return `신화 ${ITEMS[13+(lv-21)%7]}`;
+ }
 
  function sushiSvg(lv){
-  const b=Math.min(14,lv),gid=`su_${lv}`;
-  const h=lv<=14?[45,32,20,16,352,48,325,28,14,42,345,15,50,280][b-1]:(40+(lv-14)*55)%360;
+  const idx=lv<=20?lv-1:13+(lv-21)%7,gid=`su_${lv}`;
+  const h=lv<=20?[45,32,20,16,352,48,325,28,14,42,345,15,50,280,195,8,350,25,165,265][idx]:(40+(lv-21)*53)%360;
   const c1=`hsl(${h},88%,66%)`,c2=`hsl(${(h+24)%360},78%,40%)`;
   const defs=`<defs>
    <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".45"/><stop offset="45%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient>
    <linearGradient id="${gid}_r" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#f3efe6"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient>
    <linearGradient id="${gid}_g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient>
   </defs>`;
-  const aura=lv>=14?`<circle cx="24" cy="24" r="22" fill="none" stroke="${c1}" stroke-width="1.6" stroke-dasharray="4 2"/><path d="M9 10l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1zM39 10l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" fill="#fef08a"/>`:'';
+  const aura=lv>=21?`<circle cx="24" cy="24" r="22.5" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 3" opacity=".9"><animateTransform attributeName="transform" type="rotate" from="0 24 24" to="360 24 24" dur="7s" repeatCount="indefinite"/></circle><circle cx="24" cy="24" r="19.8" fill="none" stroke="${c1}" stroke-width="1.5" opacity=".9"/><path d="M9 10l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1zM39 10l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1zM39 37l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z" fill="#fff"/>`:
+             lv>=14?`<circle cx="24" cy="24" r="22" fill="none" stroke="${c1}" stroke-width="1.6" stroke-dasharray="4 2"/><path d="M9 10l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1zM39 10l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" fill="#fef08a"/>`:'';
   const rice=`<ellipse cx="24" cy="36" rx="14" ry="3.5" fill="#0006"/><path d="M11 31c0-6 26-6 26 0 0 5-5 7-13 7s-13-2-13-7z" fill="url(#${gid}_r)" stroke="#94a3b8" stroke-width=".9"/><path d="M16 33q2 1 4 0M23 34q2 1 4 0M29 33q2 1 3 0" stroke="#cbd5e1" stroke-width="1" stroke-linecap="round"/>`;
   const nori=`<rect x="20.5" y="18" width="7" height="20" rx="1.6" fill="#0f172a" stroke="#334155" stroke-width=".7"/><line x1="22.5" y1="19" x2="22.5" y2="37" stroke="#1e293b" stroke-width="1"/>`;
   const gunkan=`<ellipse cx="24" cy="37" rx="13" ry="3" fill="#0006"/><path d="M11 22c4-2 22-2 26 0l-2 14c-4 3-18 3-22 0z" fill="#0f172a" stroke="#334155" stroke-width="1"/><ellipse cx="24" cy="22" rx="12.5" ry="4.5" fill="#1e293b"/>`;
@@ -56,10 +61,22 @@ const sushi=(()=>{
    `${rice}<path d="M7 27c5-12 29-12 34 0-6 6-28 6-34 0z" fill="#7f1d1d" stroke="#fca5a5" stroke-width="1.1"/><path d="M13 21l4 5M29 21l4 5" stroke="#fca5a588" stroke-width="1.6" stroke-linecap="round"/><circle cx="24" cy="19.5" r="4.5" fill="#18181b" stroke="#fde047" stroke-width="1.1"/><path d="M22 19.5q2-2 4 0" stroke="#52525b" stroke-width="1"/><circle cx="16" cy="21" r="1.2" fill="#fde047"/><circle cx="32" cy="21" r="1.2" fill="#fde047"/>`,
    // 13. 황금 전복·캐비어 (결이 살아있는 전복 + 캐비어 진주)
    `${rice}<ellipse cx="24" cy="22" rx="15" ry="7.5" fill="url(#${gid}_g)" stroke="#fef08a" stroke-width="1.3"/><path d="M13 22q11-5 22 0" fill="none" stroke="#78350f88" stroke-width="1.5"/><circle cx="24" cy="19.5" r="4.8" fill="#0f172a" stroke="#fde047" stroke-width="1.2"/><circle cx="22.5" cy="18" r="1.3" fill="#fffb"/><circle cx="25.5" cy="20.5" r=".9" fill="#fff8"/>`,
-   // 14+. 오마카세 황제 모듬 (오케 나무 통 + 왕관 + 보석 네타)
-   `<ellipse cx="24" cy="36" rx="17" ry="4" fill="#0007"/><path d="M8 27h32l-3 9c-4 3-22 3-26 0z" fill="#78350f" stroke="#fde047" stroke-width="1.3"/><ellipse cx="24" cy="27" rx="16" ry="5" fill="url(#${gid})"/><path d="M14 23l4-9 6 5 6-5 4 9z" fill="url(#${gid}_g)" stroke="#fff" stroke-width="1.1"/><circle cx="24" cy="13" r="2.5" fill="#fb7185" stroke="#fff" stroke-width=".8"/>`
+   // 14. 오마카세 황제 모듬 (오케 나무 통 + 왕관 + 보석 네타)
+   `<ellipse cx="24" cy="36" rx="17" ry="4" fill="#0007"/><path d="M8 27h32l-3 9c-4 3-22 3-26 0z" fill="#78350f" stroke="#fde047" stroke-width="1.3"/><ellipse cx="24" cy="27" rx="16" ry="5" fill="url(#${gid})"/><path d="M14 23l4-9 6 5 6-5 4 9z" fill="url(#${gid}_g)" stroke="#fff" stroke-width="1.1"/><circle cx="24" cy="13" r="2.5" fill="#fb7185" stroke="#fff" stroke-width=".8"/>`,
+   // 15. 방어 뱃살 초밥 (은빛 테두리 + 진주빛 뱃살 + 무순 포인트)
+   `${rice}<path d="M7 27c5-13 29-13 34 0-6 6-28 6-34 0z" fill="#fbcfe8" stroke="#94a3b8" stroke-width="1.3"/><path d="M10 25c6-7 22-7 28 0" fill="#fff5"/><path d="M23 18l-2-5M25 18l3-5" stroke="#22c55e" stroke-width="1.5" stroke-linecap="round"/><circle cx="21" cy="13" r="1.2" fill="#86efac"/><circle cx="28" cy="13" r="1.2" fill="#86efac"/>`,
+   // 16. 대게 다리살 초밥 (선홍빛 대게살 + 게 내장 카니미소)
+   `${rice}<path d="M8 27c3-11 28-11 32 0-6 5-26 5-32 0z" fill="#ef4444" stroke="#fecaca" stroke-width="1.1"/><path d="M12 24h24" stroke="#fff7edbb" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="24" cy="18.5" rx="5.5" ry="2.6" fill="#854d0e" stroke="#fde047" stroke-width=".9"/>`,
+   // 17. 도화새우 캐비어 (투명 붉은 단새우 + 머리 뿔 + 캐비어)
+   `${rice}<path d="M8 27c4-12 23-12 29-2-7 7-22 7-29 2z" fill="#f43f5e" stroke="#ffe4e6" stroke-width="1.1"/><path d="M35 24l7-6c1 3 0 7-2 9z" fill="#e11d48"/><circle cx="22" cy="19" r="3.6" fill="#0f172a" stroke="#fde047" stroke-width="1"/><circle cx="21" cy="18" r="1" fill="#fff"/>`,
+   // 18. 트러플 랍스터 (큼직한 랍스터 꼬리살 + 버터 글레이즈 + 트러플)
+   `${rice}<path d="M7 27c4-12 29-13 34-1-6 7-27 7-34 1z" fill="#ea580c" stroke="#fed7aa" stroke-width="1.2"/><path d="M13 21l3 6M20 19l3 7M27 19l3 7" stroke="#fef08acc" stroke-width="1.8" stroke-linecap="round"/><circle cx="24" cy="18" r="3.8" fill="#18181b" stroke="#fde047" stroke-width="1"/>`,
+   // 19. 진주 전복 스페셜 (에메랄드 전복 + 진주알 + 황금 김띠)
+   `${rice}<ellipse cx="24" cy="22" rx="15" ry="7" fill="#10b981" stroke="#a7f3d0" stroke-width="1.3"/><path d="M13 22q11-4 22 0" fill="none" stroke="#065f46" stroke-width="1.5"/><circle cx="24" cy="18.5" r="4" fill="#f8fafc" stroke="#fde047" stroke-width="1.2"/><circle cx="22.5" cy="17.2" r="1.2" fill="#fff"/>${nori}`,
+   // 20. 천상의 용신 오마카세 (황금 용선 + 삼색 보석 네타 + 용뿔 장식)
+   `<ellipse cx="24" cy="37" rx="17" ry="3.5" fill="#0007"/><path d="M6 26c6 9 30 9 36 0l-4 9H10z" fill="url(#${gid}_g)" stroke="#fff" stroke-width="1.2"/><circle cx="16" cy="23" r="4" fill="#fb7185" stroke="#fff" stroke-width=".9"/><circle cx="24" cy="21" r="4.5" fill="#c084fc" stroke="#fef08a" stroke-width="1"/><circle cx="32" cy="23" r="4" fill="#38bdf8" stroke="#fff" stroke-width=".9"/><polygon points="24,8 27,15 21,15" fill="#fef08a" stroke="#fff" stroke-width=".8"/>`
   ];
-  return `<svg viewBox="0 0 48 48" aria-hidden="true">${defs}${aura}${shapes[b-1]}</svg>`;
+  return `<svg viewBox="0 0 48 48" aria-hidden="true">${defs}${aura}${shapes[idx]}</svg>`;
  }
 
  const init=()=>{
@@ -77,10 +94,12 @@ const sushi=(()=>{
   if(raw&&Array.isArray(raw.board)&&(raw.board.length===20||raw.board.length===12)){
    const def=init();
    const board=Array(20).fill(null);
-   raw.board.forEach((c,i)=>{if(i<20&&c&&Number.isInteger(c.lv)&&c.lv>=1&&c.lv<=99)board[i]={lv:c.lv}});
+   raw.board.forEach((c,i)=>{if(i<20&&c&&Number.isInteger(c.lv)&&c.lv>=1)board[i]={lv:c.lv}});
    const curMax=Math.max(1,...board.filter(Boolean).map(c=>c.lv));
    const belt=Array.isArray(raw.belt)?raw.belt.filter(p=>p&&Number.isInteger(p.lv)&&Number.isFinite(p.t)).map(p=>({id:p.id||1,lv:p.lv,t:p.t%1})):[];
-   s={...def,...raw,board,belt,roundMaxLv:Math.max(raw.roundMaxLv||1,curMax),seen:Array.isArray(raw.seen)&&raw.seen.length?raw.seen:[1],up:{...def.up,...(raw.up||{})}};
+   const seen=Array.isArray(raw.seen)&&raw.seen.length?[...raw.seen]:[1];
+   board.forEach(c=>{if(c&&!seen.includes(c.lv))seen.push(c.lv)});
+   s={...def,...raw,board,belt,roundMaxLv:Math.max(raw.roundMaxLv||1,curMax),seen,up:{...def.up,...(raw.up||{})}};
   }
  }catch{}
 
@@ -112,11 +131,11 @@ const sushi=(()=>{
  let seats=[];      // {wantLv, type, plates, tip, cooldown, moodTimer}
  let floats=[];     // {x, y, text, life, col}
  let nextPlateId=Math.max(1,...beltPlates.map(p=>(p.id||0)+1));
- let modal=null,sel=null,toastText='',raf=0,lastFrame=0,secAccum=0,autoAccum=0,regenAccum=0,audioCtx=null,isDragging=false;
+ let modal=null,sel=null,toastText='',raf=0,lastFrame=0,secAccum=0,autoAccum=0,regenAccum=0,rerollAt=0,audioCtx=null,isDragging=false;
 
  function makeSeat(idx){
   const curMax=Math.max(1,...s.board.filter(Boolean).map(c=>c.lv));
-  const top=Math.min(99,Math.max(2,s.roundMaxLv||1,curMax));
+  const top=Math.max(2,s.roundMaxLv||1,curMax);
   const base=maxSpawnLv();
   const minLv=Math.max(base,top-Math.max(3,seatCount()));
   const used=new Set(seats.filter((_,si)=>si!==idx).map(st=>st.wantLv));
@@ -211,9 +230,9 @@ const sushi=(()=>{
   const a=s.board[from],b=s.board[to];
   if(!a)return false;
   if(!b){s.board[to]=a;s.board[from]=null;tone(360,.05,.025);save();return true}
-  if(b.lv===a.lv&&a.lv<99){
+  if(b.lv===a.lv){
    const crit=Math.random()<Math.min(0.4,s.up.luck*0.055);
-   const nextLv=Math.min(99,a.lv+(crit?2:1));
+   const nextLv=a.lv+(crit?2:1);
    s.board[to]={lv:nextLv};s.board[from]=null;
    s.totalMerges++;s.roundMaxLv=Math.max(s.roundMaxLv||1,nextLv);
    if(!feverOn()){
@@ -223,9 +242,10 @@ const sushi=(()=>{
      toastText='✦ 오마카세 러시! 재료 무료 + 손님 식사 2배!';tone(988,.2,.06);
     }
    }
-   if(nextLv<=14&&!s.seen.includes(nextLv)){
-    s.seen.push(nextLv);s.pearls+=1;
-    toastText=`NEW! 「${sushiName(nextLv)}」 개발! 진주 +1 (레일에 올려보세요!)`;tone(784,.16,.05);
+   const pearlReward=nextLv>=21?3:nextLv>14?2:1;
+   if(!s.seen.includes(nextLv)){
+    s.seen.push(nextLv);s.pearls+=pearlReward;
+    toastText=`NEW! 「${sushiName(nextLv)}」 (Lv.${nextLv}) 개발! 진주 +${pearlReward}`;tone(nextLv>=21?988:784,.16,.05);
    }else if(crit){
     toastText=`신의 손놀림! Lv.${nextLv} 대성공!`;tone(740,.14,.05);
    }else{
@@ -239,16 +259,16 @@ const sushi=(()=>{
  function spawn(free=false){
   if(free&&isDragging)return false;
   const empty=s.board.map((c,i)=>c?-1:i).filter(i=>i>=0);
-  if(!empty.length){if(!free){toastText='도마가 꽉 찼어요! 합치거나 초밥을 레일에 올리세요.';render()}return false}
+  if(!empty.length){if(!free){toastText='도마가 꽉 찼어요! 합치거나 초밥을 레일에 올리세요.';refreshBoardDom()}return false}
   if(!free&&!feverOn()){
-   if(s.energy<=0){toastText='밥통 충전 중이에요. 진주(🦪)로 즉시 채우거나 기다려 보세요!';render();return false}
+   if(s.energy<=0){toastText='밥통 충전 중이에요. 진주(🦪)로 즉시 채우거나 기다려 보세요!';refreshBoardDom();return false}
    s.energy--;
   }
   const slot=empty[Math.floor(Math.random()*empty.length)];
   const bonus=Math.min(0.35,(s.up.mat%3)*0.1+s.up.mat*0.015);
   const lv=Math.random()<bonus?Math.min(11,maxSpawnLv()+1):maxSpawnLv();
   s.board[slot]={lv};s.roundMaxLv=Math.max(s.roundMaxLv||1,lv);
-  if(lv<=14&&!s.seen.includes(lv))s.seen.push(lv);
+  if(!s.seen.includes(lv))s.seen.push(lv);
   if(!free){tone(520,.06,.035);hub.buzz?.(8);save();refreshBoardDom();return true}
   save();
   if(!modal)updateBoardSlotDom(slot);
@@ -259,7 +279,7 @@ const sushi=(()=>{
   const cell=view.querySelector(`.su-board .su-cell[data-i="${slot}"]`);
   if(!cell)return;
   const c=s.board[slot],selItem=sel!=null?s.board[sel]:null;
-  const match=c&&selItem&&c.lv===selItem.lv&&sel!==slot&&c.lv<99;
+  const match=c&&selItem&&c.lv===selItem.lv&&sel!==slot;
   cell.className=`su-cell ${c?'has '+tierCls(c.lv):''} ${sel===slot?'sel':''} ${match?'match':''}`;
   cell.setAttribute('aria-label',c?`${sushiName(c.lv)} 레벨 ${c.lv}`:'빈 도마');
   cell.innerHTML=c?`${sushiSvg(c.lv)}<sup>${c.lv}</sup>`:'';
@@ -277,11 +297,12 @@ const sushi=(()=>{
   if(screen!=='sushi'||modal||!view.querySelector('.su-board')){render();return}
   for(let idx=0;idx<20;idx++)updateBoardSlotDom(idx);
   updateHudDom();
+  const maxBook=Math.max(20,...s.seen);
   const hudBoxes=view.querySelectorAll('.su-hud>div');
   if(hudBoxes[1]){
    const pb=hudBoxes[1].querySelector('b'),pe=hudBoxes[1].querySelector('em');
    if(pb)pb.textContent=`🦪 ${s.pearls}`;
-   if(pe)pe.textContent=`도감 ${s.seen.length}/14 · 서빙 ${s.totalServed}`;
+   if(pe)pe.textContent=`도감 ${s.seen.length}/${maxBook} · 서빙 ${s.totalServed}`;
   }
   const toast=view.querySelector('.su-toast');
   if(toast){toast.className=`su-toast ${toastText?'on':''}`;toast.textContent=toastText||''}
@@ -301,7 +322,7 @@ const sushi=(()=>{
    if(fs)fs.textContent=fev?'오마카세 피버! 식사 2배속 · 매출 2배':'피버 게이지 '+s.feverMeter+'% (도마 합체로 충전)';
   }
   const bookBtn=view.querySelector('[data-modal="book"]');
-  if(bookBtn)bookBtn.textContent=`초밥 도감 (${s.seen.length}/14)`;
+  if(bookBtn)bookBtn.textContent=`초밥 도감 (${s.seen.length}/${maxBook})`;
  }
 
  function collectTips(){
@@ -314,16 +335,35 @@ const sushi=(()=>{
   }
  }
 
+ function rerollOrders(){
+  const now=Date.now(),rem=Math.ceil((5000-(now-rerollAt))/1000);
+  if(rerollAt&&now-rerollAt<5000){
+   toastText=`🔄 ${rem}초 후에 손님 주문을 다시 바꿀 수 있어요.`;refreshBoardDom();return;
+  }
+  rerollAt=now;
+  const have=[...new Set([...s.board.filter(Boolean).map(c=>c.lv),...beltPlates.map(p=>p.lv)])];
+  const used=new Set();
+  seats.forEach((st,idx)=>{
+   const cand=have.filter(lv=>!used.has(lv));
+   let nextLv=cand.length?cand[Math.floor(Math.random()*cand.length)]:0;
+   if(!nextLv&&have.length)nextLv=have[Math.floor(Math.random()*have.length)];
+   if(!nextLv)nextLv=makeSeat(idx).wantLv;
+   st.wantLv=nextLv;used.add(nextLv);
+  });
+  toastText='🔄 손님 주문을 현재 초밥에 맞춰 바꿨어요!';
+  tone(640,.1,.04);hub.buzz?.(10);refreshBoardDom();
+ }
+
  function splitSelected(){
   if(sel==null)return;
   const item=s.board[sel];if(!item||item.lv<2)return;
   const empty=s.board.findIndex(c=>!c);
-  if(empty<0){toastText='반으로 쪼개려면 도마에 빈 칸이 1개 필요해요!';render();return}
+  if(empty<0){toastText='반으로 쪼개려면 도마에 빈 칸이 1개 필요해요!';refreshBoardDom();return}
   const low=item.lv-1;
   s.board[sel]={lv:low};s.board[empty]={lv:low};
-  if(low<=14&&!s.seen.includes(low))s.seen.push(low);
+  if(!s.seen.includes(low))s.seen.push(low);
   toastText=`✂ ${sushiName(item.lv)}를 Lv.${low} 2개로 쪼갰어요!`;
-  tone(500,.08,.035);hub.buzz?.(10);sel=null;save();render();
+  tone(500,.08,.035);hub.buzz?.(10);sel=null;save();refreshBoardDom();
  }
 
  function discardSelected(){
@@ -509,16 +549,21 @@ const sushi=(()=>{
   ctx.fillStyle=beltPlates.length?'#fde047':'#fed7aa';ctx.font='700 10.5px system-ui';ctx.textAlign='center';
   ctx.fillText(beltPlates.length?`${feverOn()?'✦ 피버! ':''}회전 레일 ${beltPlates.length}/${beltCapacity()}`:'초밥을 두 번 누르거나 위로 드래그!',cx,cy+24);
 
-  const plateCols=['#facc15','#d97706','#fb923c','#fb7185','#dc2626','#fef3c7','#be185d','#78350f','#f97316','#f59e0b','#fda4af','#7f1d1d','#eab308','#c084fc'];
+  const plateCols=['#facc15','#d97706','#fb923c','#fb7185','#dc2626','#fef3c7','#be185d','#78350f','#f97316','#f59e0b','#fda4af','#7f1d1d','#eab308','#c084fc','#fbcfe8','#ef4444','#f43f5e','#ea580c','#10b981','#a855f7'];
   const drawMiniSushi=(x,y,lv,sc=1)=>{
    const col=plateCols[(lv-1)%plateCols.length];
    if(lv===9||lv===10){
     ctx.fillStyle='#0f172a';ctx.beginPath();ctx.roundRect(x-5*sc,y-3*sc,10*sc,6.5*sc,2*sc);ctx.fill();
     ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y-2*sc,4.5*sc,2.2*sc,0,0,Math.PI*2);ctx.fill();
+   }else if(lv===14||lv>=20){
+    ctx.fillStyle='#78350f';ctx.beginPath();ctx.ellipse(x,y+1.4*sc,6.2*sc,3*sc,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y-1.2*sc,5.4*sc,2.6*sc,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fef08a';ctx.beginPath();ctx.arc(x,y-2.5*sc,1.6*sc,0,Math.PI*2);ctx.fill();
    }else{
     ctx.fillStyle='#fff7ed';ctx.beginPath();ctx.ellipse(x,y+1.8*sc,5.5*sc,2.8*sc,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y-1.2*sc,6*sc,2.8*sc,0,0,Math.PI*2);ctx.fill();
-    if(lv===1||lv===7||lv===8){ctx.fillStyle='#0f172a';ctx.fillRect(x-1.2*sc,y-3.8*sc,2.4*sc,7.2*sc)}
+    if(lv===1||lv===7||lv===8||lv===19){ctx.fillStyle='#0f172a';ctx.fillRect(x-1.2*sc,y-3.8*sc,2.4*sc,7.2*sc)}
+    if(lv>=15){ctx.fillStyle='#fde047';ctx.beginPath();ctx.arc(x+2.6*sc,y-1.8*sc,1.1*sc,0,Math.PI*2);ctx.fill()}
    }
   };
 
@@ -633,7 +678,7 @@ const sushi=(()=>{
   }
  }
 
- function tierCls(lv){return lv>=14?'t5':lv>=11?'t4':lv>=8?'t3':lv>=5?'t2':'t1'}
+ function tierCls(lv){return lv>=21?'t6':lv>=14?'t5':lv>=11?'t4':lv>=8?'t3':lv>=5?'t2':'t1'}
 
  function modalHtml(){
   if(!modal)return '';
@@ -645,9 +690,13 @@ const sushi=(()=>{
     return `<div class="su-uprow"><div><b>${name} <small>Lv.${lv}${cap<99?'/'+cap:' · ∞'}</small></b><span>${info}</span></div><button type="button" data-buy="${k}" ${done||s.gold<cost?'disabled':''}>${done?'최대':cost.toLocaleString()+'엔'}</button></div>`;
    }).join('')}
    <div class="su-awaken"><div><b>★ 미슐랭 승급 (현재 ${s.awaken}성)</b><span>승급 보너스: <b>매출 ×${(1+s.awaken).toFixed(1)}</b>${s.awaken?` (+${s.awaken*100}%)`:''}<br>다음 승급 시: +100% 영구 배율 · 진주 +12</span></div><button type="button" data-awaken ${(s.roundMaxLv||1)>=12?'':'disabled'}>${(s.roundMaxLv||1)>=12?'승급하기':'Lv.'+(s.roundMaxLv||1)+'/12'}</button></div></div></div>`;
-  if(modal==='book')return `<div class="su-overlay" data-backdrop><div class="su-modal" role="dialog" aria-modal="true" aria-label="초밥 도감"><div class="su-mhead"><b>📖 초밥 도감 (${s.seen.length}/14)</b><button type="button" data-close>닫기</button></div>
-   <p style="margin:0 0 10px;font-size:12px;color:#fed7aa">도마에서 합친 초밥을 <b>두 번 누르거나 위 회전 레일로 드래그</b>해 손님께 서빙하세요!</p>
-   <div class="su-book">${ITEMS.map((name,idx)=>{const lv=idx+1,has=s.seen.includes(lv);return `<div class="su-bitem ${has?'on':''}">${has?sushiSvg(lv):'<span>?</span>'}<small>Lv.${lv}</small><b>${has?name:'미개발'}</b></div>`}).join('')}</div></div></div>`;
+  if(modal==='book'){
+   const maxBook=Math.max(20,...s.seen);
+   const list=Array.from({length:maxBook},(_,idx)=>idx+1);
+   return `<div class="su-overlay" data-backdrop><div class="su-modal" role="dialog" aria-modal="true" aria-label="초밥 도감"><div class="su-mhead"><b>📖 초밥 도감 (${s.seen.length}/${maxBook})</b><button type="button" data-close>닫기</button></div>
+   <p style="margin:0 0 10px;font-size:12px;color:#fed7aa">1~20단계 고유 초밥과 <b>21단계+ 신화 초밥</b>을 개발해 도감을 채워보세요! (두 번 누르거나 레일로 드래그해 서빙)</p>
+   <div class="su-book">${list.map(lv=>{const has=s.seen.includes(lv);return `<div class="su-bitem ${has?'on '+tierCls(lv):''}">${has?sushiSvg(lv):'<span>?</span>'}<small>Lv.${lv}</small><b>${has?sushiName(lv):'미개발'}</b></div>`}).join('')}</div></div></div>`;
+  }
   if(modal==='reset')return `<div class="su-overlay" data-backdrop><div class="su-modal" role="dialog" aria-modal="true" aria-label="초기화"><div class="su-mhead"><b>⚠ 처음부터 다시 시작</b><button type="button" data-close>닫기</button></div>
    <p style="margin:0 0 10px;font-size:13px;color:#ffedd5">매출, 진주, 좌석, 업그레이드, 도감, 미슐랭 등급이 모두 초기화되고 <b>Lv.1</b>부터 새로 시작합니다.</p>
    <div class="su-resetActs"><button type="button" class="su-danger" data-reset>네, 처음부터 초기화할게요</button><button type="button" data-close>취소</button></div></div></div>`;
@@ -658,21 +707,23 @@ const sushi=(()=>{
   if(screen!=='sushi')return;
   const fev=feverOn(),selItem=sel!=null?s.board[sel]:null;
   const tipSum=seats.reduce((a,st)=>a+st.tip,0);
+  const maxBook=Math.max(20,...s.seen);
   const body=`<div id="sushi">
    <nav><button type="button" data-back>‹ 한판</button><strong>🍣 스시 마스터</strong><span class="su-rank">${s.awaken?`★${s.awaken}성 · `:''}Lv.${s.lv}</span></nav>
    ${saved?'':'<p style="color:#fda4af;font-size:12px">저장 공간 부족으로 진행이 남지 않을 수 있어요.</p>'}
    <div class="su-hud">
     <div><small>가게 매출 (총 ×${multAll().toFixed(1)})</small><b>${Math.floor(s.gold).toLocaleString()}엔</b><em class="su-beltInfo">+${idlePps().toFixed(1)}/초 · 레일 ${beltPlates.length}/${beltCapacity()} · ${seatCount()}석</em></div>
-    <div><small>진주</small><b>🦪 ${s.pearls}</b><em>도감 ${s.seen.length}/14 · 서빙 ${s.totalServed}</em></div>
+    <div><small>진주</small><b>🦪 ${s.pearls}</b><em>도감 ${s.seen.length}/${maxBook} · 서빙 ${s.totalServed}</em></div>
    </div>
    ${s.awaken?`<div class="su-reborn"><span>★ <b>미슐랭 ${s.awaken}성</b> 매장</span><b>승급 보너스 +${s.awaken*100}% (×${(1+s.awaken).toFixed(1)})</b></div>`:''}
    <div class="su-toast ${toastText?'on':''}" role="status">${toastText||''}</div>
    <div class="su-stage">
     <canvas id="suCanvas"></canvas>
+    <button type="button" class="su-rerollBtn" data-reroll title="손님 주문을 현재 초밥에 맞춰 새로고침">🔄 주문 변경</button>
     ${tipSum>0?`<button type="button" class="su-tipBtn" data-tip>💰 팁 수거 +${tipSum.toLocaleString()}엔</button>`:''}
    </div>
    <div class="su-board">${s.board.map((c,i)=>{
-    const isSel=sel===i,match=selItem&&c&&c.lv===selItem.lv&&!isSel&&c.lv<99;
+    const isSel=sel===i,match=selItem&&c&&c.lv===selItem.lv&&!isSel;
     return `<button type="button" class="su-cell ${c?'has '+tierCls(c.lv):''} ${isSel?'sel':''} ${match?'match':''}" data-slot data-i="${i}" aria-label="${c?sushiName(c.lv)+' 레벨 '+c.lv:'빈 도마'}">
      ${c?`${sushiSvg(c.lv)}<sup>${c.lv}</sup>`:''}
     </button>`;
@@ -687,7 +738,7 @@ const sushi=(()=>{
    <div class="su-fever"><i style="width:${fev?100:s.feverMeter}%"></i><span>${fev?'오마카세 피버! 식사 2배속 · 매출 2배':'피버 게이지 '+s.feverMeter+'% (도마 합체로 충전)'}</span></div>
    <div class="su-foot">
     <button type="button" data-modal="up">매장 업글</button>
-    <button type="button" data-modal="book">초밥 도감 (${s.seen.length}/14)</button>
+    <button type="button" data-modal="book">초밥 도감 (${s.seen.length}/${maxBook})</button>
     <button type="button" class="su-resetBtn" data-modal="reset">초기화</button>
    </div>
    ${modalHtml()}
@@ -722,6 +773,7 @@ const sushi=(()=>{
   if('spawn' in d){toastText='';spawn();return}
   if('discard' in d){discardSelected();return}
   if('split' in d){splitSelected();return}
+  if('reroll' in d){rerollOrders();return}
   if('tip' in d){collectTips();return}
   if('refill' in d){refillEnergy();return}
   if('awaken' in d){awaken();return}
