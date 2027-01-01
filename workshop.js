@@ -27,15 +27,15 @@ const workshop=(()=>{
  }
 
  function itemSvg(ti,lv){
-  const baseLv=Math.min(12,lv);
   const hues=[[275,205,190,45,260,35,170,220,290,345,42,48],[35,38,32,350,320,25,335,355,305,45,50,48],[215,28,200,210,42,185,15,8,340,165,48,52]][ti];
-  const h=hues[baseLv-1]||45,c1=`hsl(${h},88%,72%)`,c2=`hsl(${(h+26)%360},78%,40%)`,gid=`wg_${ti}_${baseLv}`;
+  const h=lv<=12?(hues[lv-1]||45):(190+(lv-13)*58)%360;
+  const c1=`hsl(${h},90%,72%)`,c2=`hsl(${(h+32)%360},82%,42%)`,gid=`wg_${ti}_${lv}`;
   const defs=`<defs>
-   <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".55"/><stop offset="42%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient>
-   <radialGradient id="${gid}_r" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#fff" stop-opacity=".75"/><stop offset="45%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></radialGradient>
+   <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".6"/><stop offset="42%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient>
+   <radialGradient id="${gid}_r" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#fff" stop-opacity=".78"/><stop offset="45%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></radialGradient>
    <linearGradient id="${gid}_g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff7c2"/><stop offset="50%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
   </defs>`;
-  const aura=lv>=13?'<circle cx="24" cy="24" r="22" fill="none" stroke="#fef08a" stroke-width="1.8" opacity=".95"/><circle cx="24" cy="24" r="19.5" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-dasharray="3 2.5" opacity=".9"/><path d="M8 10l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1zM40 9l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9zM39 36l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" fill="#fef08a"/>':
+  const aura=lv>=13?`<circle cx="24" cy="24" r="22" fill="none" stroke="${c1}" stroke-width="1.8" opacity=".95"/><circle cx="24" cy="24" r="19.5" fill="none" stroke="#fef08a" stroke-width="1.3" stroke-dasharray="${lv%2?'3 2.5':'5 2'}" opacity=".9"/><path d="M8 10l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1zM40 9l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9zM39 36l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" fill="#fef08a"/>`:
              lv>=12?'<circle cx="24" cy="24" r="21.5" fill="none" stroke="#fde047" stroke-width="1.4" stroke-dasharray="3 3" opacity=".85"/>':
              lv>=8?'<circle cx="24" cy="24" r="20.5" fill="none" stroke="#fff" stroke-width=".9" opacity=".28"/>':'';
   const shapes=[
@@ -121,7 +121,47 @@ const workshop=(()=>{
     `<circle cx="24" cy="20" r="14" fill="none" stroke="#fde04788" stroke-width="1.5" stroke-dasharray="3 2"/><polygon points="24,4 29,28 19,28" fill="url(#${gid}_g)" stroke="#fff" stroke-width="1.5"/><path d="M11 28h26" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/><rect x="22" y="30" width="4" height="10" rx="1.5" fill="#991b1b"/><circle cx="24" cy="18" r="3" fill="#fb7185" stroke="#fff" stroke-width="1"/>`
    ]
   ];
-  const body=shapes[ti][baseLv-1]||shapes[0][0];
+  const body=lv<=12?(shapes[ti][lv-1]||shapes[0][0]):[
+   // 0: 연금 공방 초월 5종 (13~17+)
+   [
+    // 13. 성운 아스트롤라베
+    `<circle cx="24" cy="24" r="15" fill="none" stroke="url(#${gid})" stroke-width="2"/><ellipse cx="24" cy="24" rx="17" ry="6" fill="none" stroke="#fef08a" stroke-width="1.5" transform="rotate(-30 24 24)"/><ellipse cx="24" cy="24" rx="17" ry="6" fill="none" stroke="${c1}" stroke-width="1.5" transform="rotate(30 24 24)"/><circle cx="24" cy="24" r="6" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.2"/>`,
+    // 14. 불사조 연금 성배
+    `<path d="M10 15c4 1 6 5 7 9-5-1-8-4-7-9zM38 15c-4 1-6 5-7 9 5-1 8-4 7-9z" fill="url(#${gid}_g)"/><path d="M16 14h16l-3 14c-1 4-9 4-10 0z" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.3"/><rect x="22" y="29" width="4" height="7" fill="url(#${gid}_g)"/><rect x="16" y="36" width="16" height="4" rx="2" fill="url(#${gid}_g)"/><circle cx="24" cy="11" r="3.2" fill="#fff"/>`,
+    // 15. 차원의 빛의 마도서
+    `<path d="M8 15l16 4 16-4v20l-16 4-16-4z" fill="url(#${gid})" stroke="#fef08a" stroke-width="1.6"/><line x1="24" y1="19" x2="24" y2="39" stroke="#fff" stroke-width="1.5"/><path d="M24 7l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fef08a"/>`,
+    // 16. 시공의 모래시계
+    `<rect x="13" y="9" width="22" height="3.5" rx="1.5" fill="url(#${gid}_g)"/><rect x="13" y="35.5" width="22" height="3.5" rx="1.5" fill="url(#${gid}_g)"/><path d="M16 12.5h16L25 24l7 11.5H16L23 24z" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.3"/><circle cx="24" cy="24" r="2.5" fill="#fef08a"/>`,
+    // 17+. 창세의 별심장
+    `<polygon points="24,6 28,18 40,18 30,26 34,38 24,30 14,38 18,26 8,18 20,18" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.4"/><circle cx="24" cy="23" r="5" fill="#fef08a"/>`
+   ],
+   // 1: 디저트 카페 초월 5종 (13~17+)
+   [
+    // 13. 에메랄드 보석 파르페
+    `<path d="M13 18h22l-5 15H18z" fill="url(#${gid})" stroke="#fff" stroke-width="1.4"/><circle cx="19" cy="14" r="4.5" fill="#fef08a"/><circle cx="29" cy="14" r="4.5" fill="${c1}"/><circle cx="24" cy="11" r="4.8" fill="#fff" stroke="#f472b6" stroke-width="1.3"/><rect x="21" y="33" width="6" height="4" fill="url(#${gid}_g)"/><ellipse cx="24" cy="38" rx="9" ry="2.2" fill="url(#${gid}_g)"/>`,
+    // 14. 로열 초코 분수 타워
+    `<ellipse cx="24" cy="37" rx="15" ry="4" fill="url(#${gid}_g)"/><path d="M13 35c2-8 20-8 22 0z" fill="url(#${gid})"/><ellipse cx="24" cy="26" rx="11" ry="3" fill="url(#${gid}_g)"/><path d="M17 24c2-6 12-6 14 0z" fill="url(#${gid}_r)"/><circle cx="24" cy="13" r="5" fill="#ef4444" stroke="#fff" stroke-width="1.2"/>`,
+    // 15. 은하수 크레페 케이크
+    `<rect x="9" y="21" width="30" height="16" rx="5" fill="url(#${gid})" stroke="#fff" stroke-width="1.3"/><path d="M9 26h30M9 31h30" stroke="#fef08a88" stroke-width="1.6"/><path d="M24 9a7 7 0 1 0 7 8 5.5 5.5 0 1 1-7-8z" fill="#fef08a"/><circle cx="30" cy="15" r="2.2" fill="#fff"/>`,
+    // 16. 천상의 티 파티 세트
+    `<ellipse cx="24" cy="36" rx="15" ry="3.5" fill="url(#${gid}_g)"/><circle cx="22" cy="25" r="9" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.3"/><path d="M31 22c5 0 5 8 0 8" fill="none" stroke="url(#${gid}_g)" stroke-width="2.2"/><path d="M13 24l-5-3" stroke="url(#${gid}_g)" stroke-width="2.5" stroke-linecap="round"/><circle cx="22" cy="15" r="2.5" fill="#fef08a"/>`,
+    // 17+. 별빛 그랑 크라운 케이크
+    `<path d="M9 22c-3-4-2-9 3-9 2 3 4 5 5 8M39 22c3-4 2-9-3-9-2 3-4 5-5 8" fill="#fef08a"/><rect x="12" y="20" width="24" height="17" rx="4" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.4"/><polygon points="24,7 27,14 24,18 21,14" fill="#67e8f9" stroke="#fff" stroke-width="1"/>`
+   ],
+   // 2: 전설의 대장간 초월 5종 (13~17+)
+   [
+    // 13. 쌍날 드래곤 할버드
+    `<line x1="24" y1="7" x2="24" y2="41" stroke="url(#${gid}_g)" stroke-width="3.2" stroke-linecap="round"/><path d="M24 12c-10 0-14 6-12 13 5-2 9-5 12-13zM24 12c10 0 14 6 12 13-5-2-9-5-12-13z" fill="url(#${gid})" stroke="#fff" stroke-width="1.2"/><polygon points="24,5 27,13 21,13" fill="#fff"/>`,
+    // 14. 천공의 성운 방패
+    `<path d="M10 12h28v13c0 11-14 16-14 16S10 36 10 25z" fill="url(#${gid}_r)" stroke="#fef08a" stroke-width="2"/><polygon points="24,15 27,22 34,22 28,26 30,33 24,29 18,33 20,26 14,22 21,22" fill="#fef08a"/>`,
+    // 15. 심판의 룬 대검
+    `<polygon points="24,4 30,27 18,27" fill="url(#${gid})" stroke="#fff" stroke-width="1.5"/><path d="M10 27c4-5 9-3 14 0 5-3 10-5 14 0-5 4-10 5-14 2-4 3-9 2-14-2z" fill="url(#${gid}_g)"/><rect x="22" y="29" width="4" height="10" rx="1.5" fill="#1e1b4b"/><circle cx="24" cy="18" r="2.8" fill="#fef08a"/>`,
+    // 16. 아스트랄 전신 갑옷
+    `<circle cx="24" cy="12" r="5.5" fill="url(#${gid}_g)" stroke="#fff" stroke-width="1.2"/><path d="M9 19l15-3 15 3 3 11-7 10H13L6 30z" fill="url(#${gid}_r)" stroke="#fef08a" stroke-width="1.8"/><path d="M24 19v17M16 25h16" stroke="#fff9" stroke-width="2"/>`,
+    // 17+. 창세의 신기 트라이던트
+    `<line x1="24" y1="8" x2="24" y2="41" stroke="url(#${gid}_g)" stroke-width="3.2" stroke-linecap="round"/><path d="M14 11v10c0 5 20 5 20 0V11" fill="none" stroke="url(#${gid})" stroke-width="3" stroke-linecap="round"/><polygon points="24,5 27,13 21,13" fill="#fef08a"/><polygon points="14,7 16.5,13 11.5,13" fill="#fff"/><polygon points="34,7 36.5,13 31.5,13" fill="#fff"/>`
+   ]
+  ][ti][(lv-13)%5];
   return `<svg viewBox="0 0 48 48" aria-hidden="true">${defs}${aura}${body}</svg>`;
  }
 
