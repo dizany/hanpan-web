@@ -293,6 +293,15 @@ const sushi=(()=>{
   if(gs)gs.textContent=feverOn()?`재료 무제한 (${Math.ceil((s.feverUntil-Date.now())/1000)}s)`:`도마에 새 초밥 만들기 · 🍚 ${s.energy}/${maxEnergy()}`;
  }
 
+ function genRowHtml(fev,selItem){
+  const sameCnt=selItem?s.board.filter(c=>c&&c.lv===selItem.lv).length:0,pairs=Math.floor(sameCnt/2);
+  return `<button type="button" class="su-gen ${fev?'fever':''}" data-spawn>
+   <div class="su-genTxt"><b>${fev?'✦ 오마카세 피버!':'🍣 초밥 만들기'}</b>
+   <span>${fev?'재료 무제한 ('+Math.ceil((s.feverUntil-Date.now())/1000)+'s)':`도마에 새 초밥 만들기 · 🍚 ${s.energy}/${maxEnergy()}`}</span></div>
+  </button>
+  ${selItem?`${pairs>=1?`<button type="button" class="su-mergeAllBtn" data-mergeall>⚡ 전부 합치기<small>${pairs}쌍 → Lv.${selItem.lv+1}</small></button>`:''}${selItem.lv>=2?`<button type="button" class="su-splitBtn" data-split>✂ 쪼개기<small>Lv.${selItem.lv-1}×2</small></button>`:''}<button type="button" class="su-discardBtn" data-discard>🗑 제거<small>비우기</small></button>`:`<button type="button" class="su-refill" data-refill>🍚 밥통<small>🦪 2</small></button>`}`;
+ }
+
  function refreshBoardDom(){
   if(screen!=='sushi'||modal||!view.querySelector('.su-board')){render();return}
   for(let idx=0;idx<20;idx++)updateBoardSlotDom(idx);
@@ -308,13 +317,7 @@ const sushi=(()=>{
   if(toast){toast.className=`su-toast ${toastText?'on':''}`;toast.textContent=toastText||''}
   const fev=feverOn(),selItem=sel!=null?s.board[sel]:null;
   const genRow=view.querySelector('.su-genRow');
-  if(genRow){
-   genRow.innerHTML=`<button type="button" class="su-gen ${fev?'fever':''}" data-spawn>
-    <div class="su-genTxt"><b>${fev?'✦ 오마카세 피버!':'🍣 초밥 만들기'}</b>
-    <span>${fev?'재료 무제한 ('+Math.ceil((s.feverUntil-Date.now())/1000)+'s)':`도마에 새 초밥 만들기 · 🍚 ${s.energy}/${maxEnergy()}`}</span></div>
-   </button>
-   ${selItem?`<button type="button" class="su-discardBtn" data-discard>🗑 초밥 제거<small>도마 비우기</small></button>${selItem.lv>=2?`<button type="button" class="su-splitBtn" data-split>✂ 쪼개기<small>Lv.${selItem.lv-1}×2</small></button>`:''}`:`<button type="button" class="su-refill" data-refill>🍚 밥통<small>🦪 2</small></button>`}`;
-  }
+  if(genRow)genRow.innerHTML=genRowHtml(fev,selItem);
   const fevBar=view.querySelector('.su-fever');
   if(fevBar){
    const fi=fevBar.querySelector('i'),fs=fevBar.querySelector('span');
@@ -352,6 +355,21 @@ const sushi=(()=>{
   });
   toastText='🔄 손님 주문을 현재 초밥에 맞춰 바꿨어요!';
   tone(640,.1,.04);hub.buzz?.(10);refreshBoardDom();
+ }
+
+ function mergeAllSame(){
+  if(sel==null)return;
+  const item=s.board[sel];if(!item)return;
+  const targetLv=item.lv;
+  const idxs=s.board.map((c,i)=>c&&c.lv===targetLv?i:-1).filter(i=>i>=0);
+  const pairs=Math.floor(idxs.length/2);
+  if(pairs<1)return;
+  toastText='';
+  for(let k=0;k<pairs*2;k+=2){
+   tryMergeOrMove(idxs[k+1],idxs[k]);
+  }
+  if(!toastText)toastText=`⚡ Lv.${targetLv} 초밥 ${pairs}쌍을 한 단계 합쳤어요!`;
+  sel=null;save();refreshBoardDom();
  }
 
  function splitSelected(){
@@ -728,13 +746,7 @@ const sushi=(()=>{
      ${c?`${sushiSvg(c.lv)}<sup>${c.lv}</sup>`:''}
     </button>`;
    }).join('')}</div>
-   <div class="su-genRow">
-    <button type="button" class="su-gen ${fev?'fever':''}" data-spawn>
-     <div class="su-genTxt"><b>${fev?'✦ 오마카세 피버!':'🍣 초밥 만들기'}</b>
-     <span>${fev?'재료 무제한 ('+Math.ceil((s.feverUntil-Date.now())/1000)+'s)':`도마에 새 초밥 만들기 · 🍚 ${s.energy}/${maxEnergy()}`}</span></div>
-    </button>
-    ${selItem?`<button type="button" class="su-discardBtn" data-discard>🗑 초밥 제거<small>도마 비우기</small></button>${selItem.lv>=2?`<button type="button" class="su-splitBtn" data-split>✂ 쪼개기<small>Lv.${selItem.lv-1}×2</small></button>`:''}`:`<button type="button" class="su-refill" data-refill>🍚 밥통<small>🦪 2</small></button>`}
-   </div>
+   <div class="su-genRow">${genRowHtml(fev,selItem)}</div>
    <div class="su-fever"><i style="width:${fev?100:s.feverMeter}%"></i><span>${fev?'오마카세 피버! 식사 2배속 · 매출 2배':'피버 게이지 '+s.feverMeter+'% (도마 합체로 충전)'}</span></div>
    <div class="su-foot">
     <button type="button" data-modal="up">매장 업글</button>
@@ -771,6 +783,7 @@ const sushi=(()=>{
   const d=b.dataset;
   if('back' in d)return back();
   if('spawn' in d){toastText='';spawn();return}
+  if('mergeall' in d){mergeAllSame();return}
   if('discard' in d){discardSelected();return}
   if('split' in d){splitSelected();return}
   if('reroll' in d){rerollOrders();return}
