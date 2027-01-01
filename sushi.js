@@ -601,10 +601,10 @@ const sushi=(()=>{
     ctx.fillStyle='#92400e44';ctx.fillRect(bx+6,by+bh-4,bw-12,2.2);
     ctx.fillStyle='#b45309';ctx.fillRect(bx+6,by+bh-4,(bw-12)*pct,2.2);
    }else{
-    drawMiniSushi(bx+13,by+10,st.wantLv,0.95);
+    drawMiniSushi(bx+14,by+10.5,st.wantLv,1.12);
     ctx.fillStyle=hasMatch?'#4ade80':'#fde047';
     ctx.font='800 9.5px system-ui';ctx.textAlign='left';
-    ctx.fillText('Lv.'+st.wantLv,bx+23,by+13.5);
+    ctx.fillText('Lv.'+st.wantLv,bx+25,by+13.5);
    }
    if(st.tip>0){
     ctx.fillStyle='#4ade80';ctx.font='800 10px system-ui';ctx.textAlign='center';
@@ -615,11 +615,11 @@ const sushi=(()=>{
   // Draw Moving Plates with mini sushi on Belt
   beltPlates.forEach(p=>{
    const pt=beltPoint(p.t,w,h),col=plateCols[(p.lv-1)%plateCols.length];
-   ctx.fillStyle='#1e2430';ctx.beginPath();ctx.arc(pt.x,pt.y,11.5,0,Math.PI*2);ctx.fill();
-   ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();
-   drawMiniSushi(pt.x,pt.y-1,p.lv,0.95);
-   ctx.fillStyle='#fff';ctx.font='800 8px system-ui';ctx.textAlign='center';
-   ctx.fillText(String(p.lv),pt.x,pt.y+9.5);
+   ctx.fillStyle='#1e2430';ctx.beginPath();ctx.arc(pt.x,pt.y,15,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.stroke();
+   drawMiniSushi(pt.x,pt.y-1.5,p.lv,1.34);
+   ctx.fillStyle='#fff';ctx.font='800 8.5px system-ui';ctx.textAlign='center';
+   ctx.fillText(String(p.lv),pt.x,pt.y+12);
   });
 
   // Floating rewards

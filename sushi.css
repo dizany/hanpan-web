@@ -20,7 +20,7 @@ main:has(#view.sushi-view){padding:0;max-width:540px;height:100dvh;overflow:hidd
 #sushi #suCanvas{width:100%;height:100%;display:block}
 #sushi .su-tipBtn{position:absolute;right:8px;bottom:8px;min-height:28px;padding:4px 10px;border-radius:999px;border:1px solid #fde047;background:#14532d;color:#dcfce7;font:800 11px system-ui;cursor:pointer;box-shadow:0 4px 12px #0006}
 #sushi .su-board{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:6px;border-radius:16px;background:linear-gradient(160deg,#3d2618,#261812);border:2px solid #92400e88;touch-action:none}
-#sushi .su-cell{position:relative;aspect-ratio:auto;height:clamp(46px,6.7dvh,60px);border-radius:11px;border:1px solid #ffffff18;background:#1e1618cc;display:flex;align-items:center;justify-content:center;padding:3px;cursor:pointer;touch-action:none}
+#sushi .su-cell{position:relative;aspect-ratio:auto;height:clamp(50px,7.2dvh,64px);border-radius:11px;border:1px solid #ffffff18;background:#1e1618cc;display:flex;align-items:center;justify-content:center;padding:1px;cursor:pointer;touch-action:none}
 #sushi .su-cell.has{background:radial-gradient(circle at 50% 46%,#232938 56%,#394256 62%,#161a24 68%,#141016 100%);border-color:#fde68a55}
 #sushi .su-cell.t2{border-color:#38bdf899}
 #sushi .su-cell.t3{border-color:#f472b699}
@@ -29,7 +29,7 @@ main:has(#view.sushi-view){padding:0;max-width:540px;height:100dvh;overflow:hidd
 #sushi .su-cell.sel{border-color:#fff;box-shadow:0 0 0 2px #fde047}
 #sushi .su-cell.match{border-color:#5eead4;box-shadow:0 0 0 2px #2dd4bf88}
 #sushi .su-cell.dragging{opacity:.3}
-#sushi .su-cell svg{width:82%;height:82%;pointer-events:none}
+#sushi .su-cell svg{width:96%;height:96%;pointer-events:none}
 #sushi .su-cell sup{position:absolute;right:4px;bottom:3px;padding:1px 5px;border-radius:6px;background:#18121ed9;color:#fde047;font:800 10px/1.1 system-ui;pointer-events:none;border:1px solid #fff2}
 #sushi .su-cell.t5 sup{background:linear-gradient(120deg,#fde047,#fb7185);color:#1f1018;border-color:#fff;font-weight:900}
 #sushi .su-genRow{flex:none;display:flex;gap:7px}

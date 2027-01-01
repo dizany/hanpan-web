@@ -370,9 +370,9 @@ const workshop=(()=>{
   if(free&&isDragging)return false;
   const t=T();
   const empty=t.board.map((c,i)=>c?-1:i).filter(i=>i>=0);
-  if(!empty.length){if(!free){toastText='작업대가 꽉 찼어요! 합치거나 보관함/판매를 이용해 보세요.';render()}return false}
+  if(!empty.length){if(!free){toastText='작업대가 꽉 찼어요! 합치거나 보관함/판매를 이용해 보세요.';refreshDom()}return false}
   if(!free&&!feverOn(t)){
-   if(t.energy<=0){toastText='에너지가 충전 중이에요. 별조각(✦)으로 즉시 충전하거나 기다려 보세요!';render();return false}
+   if(t.energy<=0){toastText='에너지가 충전 중이에요. 별조각(✦)으로 즉시 충전하거나 기다려 보세요!';refreshDom();return false}
    t.energy--;
   }
   const slot=empty[Math.floor(Math.random()*empty.length)];
@@ -381,18 +381,9 @@ const workshop=(()=>{
   t.board[slot]={lv};
   t.roundMaxLv=Math.max(t.roundMaxLv||1,lv);
   if(!t.seen.includes(lv))t.seen.push(lv);
-  if(!free){tone(520,.07,.035);hub.buzz?.(8);save();render();return true}
+  if(!free){tone(520,.07,.035);hub.buzz?.(8);save();refreshDom();return true}
   save();
-  if(!modal){
-   const cell=view.querySelector(`.ws-board .ws-cell[data-i="${slot}"]`);
-   if(cell){
-    const selItem=sel?(sel.k==='b'?t.board[sel.i]:t.storage[sel.i]):null;
-    const match=selItem&&lv===selItem.lv;
-    cell.className=`ws-cell has ${tierCls(lv)} ${match?'match':''}`;
-    cell.setAttribute('aria-label',`${itemName(data.active,lv)} 레벨 ${lv}`);
-    cell.innerHTML=`${itemSvg(data.active,lv)}<sup>${lv}</sup>`;
-   }
-  }
+  if(!modal)updateSlotDom('b',slot,null);
   return true;
  }
 
@@ -408,7 +399,7 @@ const workshop=(()=>{
   t.orders[oi]=makeOrder(t,oi===1);
   toastText=`납품 완료! +${g.toLocaleString()}G${st?' · 별조각 +'+st:''}`;
   tone(660,.14,.05);setTimeout(()=>tone(880,.16,.05),80);
-  hub.buzz?.(16);sel=null;save();render();
+  hub.buzz?.(16);sel=null;save();refreshDom(true);
  }
 
  function sellSelected(){
@@ -417,15 +408,15 @@ const workshop=(()=>{
   if(!item)return;
   const g=Math.max(4,Math.round(item.lv*5*multAll(t)));
   arr[sel.i]=null;t.gold+=g;sel=null;
-  toastText=`아이템 판매 +${g.toLocaleString()}G`;tone(420,.08,.03);save();render();
+  toastText=`아이템 판매 +${g.toLocaleString()}G`;tone(420,.08,.03);save();refreshDom();
  }
 
  function refillEnergy(){
   const t=T();
-  if(t.stars<2){toastText='별조각(✦)이 2개 필요해요!';render();return}
-  if(t.energy>=maxEnergy(t)){toastText='에너지가 이미 가득 찼어요!';render();return}
+  if(t.stars<2){toastText='별조각(✦)이 2개 필요해요!';refreshDom();return}
+  if(t.energy>=maxEnergy(t)){toastText='에너지가 이미 가득 찼어요!';refreshDom();return}
   t.stars-=2;t.energy=maxEnergy(t);
-  toastText='✦ 별조각 2개로 에너지를 가득 채웠어요!';tone(820,.14,.05);save();render();
+  toastText='✦ 별조각 2개로 에너지를 가득 채웠어요!';tone(820,.14,.05);save();refreshDom();
  }
 
  function awaken(){
@@ -519,15 +510,15 @@ const workshop=(()=>{
       if(hit){
        sel=null;tryMergeOrMove(drag.k,drag.i,hit.dataset.k,+hit.dataset.i);
       }
-      drag=null;render();return;
+      drag=null;refreshDom();return;
      }
      drag=null;
      if(sel){
-      if(sel.k===k&&sel.i===i){sel=null;render();return}
+      if(sel.k===k&&sel.i===i){sel=null;refreshDom();return}
       const ok=tryMergeOrMove(sel.k,sel.i,k,i);
-      sel=null;if(ok){render();return}
+      sel=null;if(ok){refreshDom();return}
      }
-     sel={k,i};render();
+     sel={k,i};refreshDom();
     };
     window.addEventListener('pointermove',onMove);
     window.addEventListener('pointerup',onUp);
@@ -584,6 +575,97 @@ const workshop=(()=>{
   return lv>=21?'t6':lv>=13?'t5':lv>=12?'t4':lv>=9?'t3':lv>=5?'t2':'t1';
  }
 
+ function updateSlotDom(k,i,fx){
+  const t=T(),arr=k==='b'?t.board:t.storage;
+  const cell=view.querySelector(`${k==='b'?'.ws-board':'.ws-store'} .ws-cell[data-i="${i}"]`);
+  if(!cell)return;
+  const c=arr[i],selItem=sel?(sel.k==='b'?t.board[sel.i]:t.storage[sel.i]):null;
+  const isSel=sel&&sel.k===k&&sel.i===i;
+  const match=k==='b'&&selItem&&c&&c.lv===selItem.lv&&!isSel;
+  const pop=k==='b'&&fx&&fx.i===i;
+  const newLv=c?c.lv:0;
+  cell.className=`ws-cell ${c?'has '+tierCls(c.lv):''} ${isSel?'sel':''} ${match?'match':''}`;
+  cell.setAttribute('aria-label',k==='b'?(c?itemName(data.active,c.lv)+' 레벨 '+c.lv:'빈 칸'):`보관함 ${i+1}`);
+  if(cell.dataset.lv!==String(newLv)){
+   cell.dataset.lv=String(newLv);
+   cell.innerHTML=c?`${itemSvg(data.active,c.lv)}<sup>${c.lv}</sup>`:'';
+  }
+  const oldFx=cell.querySelector('.ws-float');if(oldFx)oldFx.remove();
+  if(pop){const el=document.createElement('i');el.className='ws-float';el.textContent=fx.text;cell.appendChild(el)}
+ }
+
+ function refreshDom(ordersChanged=false){
+  if(screen!=='workshop'||modal||!view.querySelector('.ws-board')){render();return}
+  const t=T(),th=THEMES[data.active],fev=feverOn(t),selItem=sel?(sel.k==='b'?t.board[sel.i]:t.storage[sel.i]):null;
+  const pps=t.board.reduce((s,c)=>s+(c&&c.lv>=2?Math.pow(1.9,c.lv-2)*0.5*multAll(t):0),0);
+  const maxBook=Math.max(20,...t.seen);
+  const fx=floatFX;floatFX=null;
+  for(let i=0;i<20;i++)updateSlotDom('b',i,fx);
+  for(let i=0;i<4;i++)updateSlotDom('s',i,null);
+  const navLv=view.querySelector('.ws-lv');
+  if(navLv)navLv.textContent=`${t.awaken?`★환생 ${t.awaken} · `:''}Lv.${t.lv}`;
+  const hudBoxes=view.querySelectorAll('.ws-hud>div');
+  if(hudBoxes[0]){
+   const sm=hudBoxes[0].querySelector('small'),b=hudBoxes[0].querySelector('b'),em=hudBoxes[0].querySelector('em');
+   if(sm)sm.textContent=`보유 골드 (총 ×${multAll(t).toFixed(1)})`;
+   if(b)b.textContent=`${Math.floor(t.gold).toLocaleString()}G`;
+   if(em)em.textContent=`+${pps.toFixed(1)}/초${t.awaken?` · 환생 +${t.awaken*100}%`:''}`;
+  }
+  if(hudBoxes[1]){
+   const b=hudBoxes[1].querySelector('b'),em=hudBoxes[1].querySelector('em');
+   if(b)b.textContent=`✦ ${t.stars}`;
+   if(em)em.textContent=`도감 ${t.seen.length}/${maxBook}`;
+  }
+  const toast=view.querySelector('.ws-toast');
+  if(toast){toast.className=`ws-toast ${toastText?'on':''}`;toast.textContent=toastText||''}
+  const ordWrap=view.querySelector('.ws-orders');
+  if(ordWrap){
+   if(ordersChanged){
+    ordWrap.innerHTML=t.orders.map((o,i)=>{
+     const ready=hasItem(t,o.lv);
+     return `<div class="ws-ord ${ready?'ready':''}">
+      <div class="ws-ordArt">${itemSvg(data.active,o.lv)}</div>
+      <div class="ws-ordInfo"><small>${o.who} · Lv.${o.lv}</small><b>${itemName(data.active,o.lv)}</b><span>보상 ${(o.rewardGold*(fev?2+Math.floor(t.up.fev/2):1)).toLocaleString()}G${o.rewardStars?' + ✦'+o.rewardStars:''}</span></div>
+      <button type="button" data-order="${i}" ${ready?'':'disabled'}>${ready?'납품':'제작중'}</button>
+     </div>`;
+    }).join('');
+   }else{
+    const cards=ordWrap.querySelectorAll('.ws-ord');
+    t.orders.forEach((o,i)=>{
+     const card=cards[i];if(!card)return;
+     const ready=hasItem(t,o.lv);
+     card.className=`ws-ord ${ready?'ready':''}`;
+     const btn=card.querySelector('button[data-order]');
+     if(btn){btn.disabled=!ready;btn.textContent=ready?'납품':'제작중'}
+    });
+   }
+  }
+  const genRow=view.querySelector('.ws-genRow');
+  if(genRow){
+   const genBtn=genRow.querySelector('.ws-gen');
+   if(genBtn){
+    genBtn.className=`ws-gen ${fev?'fever':''}`;
+    const gb=genBtn.querySelector('.ws-genTxt b'),gs=genBtn.querySelector('.ws-genTxt span');
+    if(gb)gb.textContent=fev?'✦ 피버 생성!':th.gen;
+    if(gs)gs.textContent=fev?'에너지 무제한 ('+Math.ceil((t.feverUntil-Date.now())/1000)+'s)':`${th.genSub} · ⚡ ${t.energy}/${maxEnergy(t)}`;
+   }
+   const oldAct=genRow.querySelector('.ws-sell,.ws-refill');
+   if(oldAct){
+    const tmp=document.createElement('div');
+    tmp.innerHTML=selItem?`<button type="button" class="ws-sell" data-sell>선택 판매<small>+${Math.max(4,Math.round(selItem.lv*5*multAll(t))).toLocaleString()}G</small></button>`:`<button type="button" class="ws-refill" data-refill title="별조각 2개로 에너지 충전">⚡ 충전<small>✦ 2</small></button>`;
+    oldAct.replaceWith(tmp.firstElementChild);
+   }
+  }
+  const fevBar=view.querySelector('.ws-fever');
+  if(fevBar){
+   const fi=fevBar.querySelector('i'),fs=fevBar.querySelector('span');
+   if(fi)fi.style.width=(fev?100:t.feverMeter)+'%';
+   if(fs)fs.textContent=fev?`피버 타임 ${2+Math.floor(t.up.fev/2)}배 수익 중!`:'피버 게이지 '+t.feverMeter+'%';
+  }
+  const bookBtn=view.querySelector('[data-modal="book"]');
+  if(bookBtn)bookBtn.textContent=`도감 (${t.seen.length}/${maxBook})`;
+ }
+
  function render(){
   if(screen!=='workshop')return;
   const t=T(),th=THEMES[data.active],fev=feverOn(t),selItem=sel?(sel.k==='b'?t.board[sel.i]:t.storage[sel.i]):null;
@@ -600,7 +682,7 @@ const workshop=(()=>{
    </div>
    ${t.awaken?`<div class="ws-reborn"><span>✦ <b>${t.awaken}차 환생</b> 적용 중</span><b>환생 보너스 +${t.awaken*100}% (×${(1+t.awaken).toFixed(1)})</b></div>`:''}
    ${offlineBanner?`<div class="ws-banner"><span>${offlineBanner}</span><button type="button" data-clearban>확인</button></div>`:''}
-   ${toastText?`<div class="ws-toast" role="status">${toastText}</div>`:''}
+   <div class="ws-toast ${toastText?'on':''}" role="status">${toastText||''}</div>
    <div class="ws-orders">${t.orders.map((o,i)=>{
     const ready=hasItem(t,o.lv);
     return `<div class="ws-ord ${ready?'ready':''}">
@@ -613,14 +695,14 @@ const workshop=(()=>{
     const isSel=sel&&sel.k==='b'&&sel.i===i;
     const match=selItem&&c&&c.lv===selItem.lv&&!isSel;
     const pop=fx&&fx.i===i;
-    return `<button type="button" class="ws-cell ${c?'has '+tierCls(c.lv):''} ${isSel?'sel':''} ${match?'match':''}" data-slot data-k="b" data-i="${i}" aria-label="${c?itemName(data.active,c.lv)+' 레벨 '+c.lv:'빈 칸'}">
+    return `<button type="button" class="ws-cell ${c?'has '+tierCls(c.lv):''} ${isSel?'sel':''} ${match?'match':''}" data-slot data-k="b" data-i="${i}" data-lv="${c?c.lv:0}" aria-label="${c?itemName(data.active,c.lv)+' 레벨 '+c.lv:'빈 칸'}">
      ${c?`${itemSvg(data.active,c.lv)}<sup>${c.lv}</sup>`:''}
      ${pop?`<i class="ws-float">${fx.text}</i>`:''}
     </button>`;
    }).join('')}</div>
    <div class="ws-storeWrap"><small>보관함</small><div class="ws-store">${t.storage.map((c,i)=>{
     const isSel=sel&&sel.k==='s'&&sel.i===i;
-    return `<button type="button" class="ws-cell ${c?'has '+tierCls(c.lv):''} ${isSel?'sel':''}" data-slot data-k="s" data-i="${i}" aria-label="보관함 ${i+1}">
+    return `<button type="button" class="ws-cell ${c?'has '+tierCls(c.lv):''} ${isSel?'sel':''}" data-slot data-k="s" data-i="${i}" data-lv="${c?c.lv:0}" aria-label="보관함 ${i+1}">
      ${c?`${itemSvg(data.active,c.lv)}<sup>${c.lv}</sup>`:''}
     </button>`;
    }).join('')}</div></div>
@@ -668,7 +750,7 @@ const workshop=(()=>{
   if('slot' in d&&!b.classList.contains('has')&&sel){
    const k=b.dataset.k,i=+b.dataset.i;
    const ok=tryMergeOrMove(sel.k,sel.i,k,i);
-   sel=null;if(ok)render();
+   sel=null;if(ok)refreshDom();
   }
  }
 
