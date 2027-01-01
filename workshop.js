@@ -89,7 +89,7 @@ const workshop=(()=>{
   const b=Array(20).fill(null);b[6]={lv:1};b[7]={lv:1};
   return {
    gold:60,stars:0,xp:0,lv:1,energy:30,board:b,storage:[null,null,null,null],
-   orders:[null,null],seen:[1],up:{spawn:0,speed:0,luck:0,price:0,auto:0,gold:0,fev:0,star:0},
+   orders:[null,null],seen:[1],roundMaxLv:1,up:{spawn:0,speed:0,luck:0,price:0,auto:0,gold:0,fev:0,star:0},
    awaken:0,feverUntil:0,feverMeter:0,totalMerges:0,totalOrders:0
   };
  };
@@ -103,10 +103,13 @@ const workshop=(()=>{
    data.themes=raw.themes.map(t=>{
     const def=initTheme();
     if(!t||!Array.isArray(t.board)||t.board.length!==20)return def;
+    const board=t.board.map(c=>c&&Number.isInteger(c.lv)&&c.lv>=1&&c.lv<=30?{lv:c.lv}:null);
+    const storage=Array.isArray(t.storage)&&t.storage.length===4?t.storage.map(c=>c&&Number.isInteger(c.lv)&&c.lv>=1&&c.lv<=30?{lv:c.lv}:null):def.storage;
+    const curMax=Math.max(1,...board.filter(Boolean).map(c=>c.lv),...storage.filter(Boolean).map(c=>c.lv));
     return {
      ...def,...t,
-     board:t.board.map(c=>c&&Number.isInteger(c.lv)&&c.lv>=1&&c.lv<=30?{lv:c.lv}:null),
-     storage:Array.isArray(t.storage)&&t.storage.length===4?t.storage.map(c=>c&&Number.isInteger(c.lv)&&c.lv>=1&&c.lv<=30?{lv:c.lv}:null):def.storage,
+     board,storage,
+     roundMaxLv:Number.isInteger(t.roundMaxLv)?Math.max(t.roundMaxLv,curMax):curMax,
      orders:Array.isArray(t.orders)&&t.orders.length===2?t.orders:def.orders,
      seen:Array.isArray(t.seen)&&t.seen.length?t.seen:[1],
      up:{...def.up,...(t.up||{})}
@@ -209,6 +212,7 @@ const workshop=(()=>{
    const nextLv=Math.min(30,a.lv+(crit?2:1));
    dstArr[toIdx]={lv:nextLv};srcArr[fromIdx]=null;
    t.totalMerges++;
+   t.roundMaxLv=Math.max(t.roundMaxLv||1,nextLv);
    const fevMult=feverOn(t)?(2+Math.floor(t.up.fev/2)):1;
    const gGain=Math.round((5+nextLv*4)*multAll(t)*fevMult);
    t.gold+=gGain;
@@ -289,10 +293,12 @@ const workshop=(()=>{
 
  function awaken(){
   const t=T();
-  if(t.seen.length<12){toastText='도감 12종을 모두 해금하면 별빛 각성을 할 수 있어요!';render();return}
+  if((t.roundMaxLv||1)<12){toastText='이번 회차에서 12단계 아이템을 만들면 별빛 각성을 할 수 있어요!';render();return}
   const b=Array(20).fill(null);b[6]={lv:2};b[7]={lv:2};
   t.awaken++;
-  t.gold=120;t.stars+=10;t.energy=maxEnergy(t);
+  t.gold=120;t.stars+=10;t.roundMaxLv=2;
+  t.up={spawn:0,speed:0,luck:0,price:0,auto:0,gold:0,fev:0,star:0};
+  t.energy=maxEnergy(t);
   t.board=b;t.storage=[null,null,null,null];t.orders=[null,null];
   ensureOrders(t);
   toastText=`✦ 제${t.awaken}차 별빛 각성 완료! 영구 수익 배율 ×${multAll(t).toFixed(1)} · 별조각 +10!`;
@@ -395,8 +401,8 @@ const workshop=(()=>{
    <div class="ws-secTag ${t2?'on':''}">${t2?'✦ 초월 연구 해금됨!':'🔒 초월 연구 (기본 연구 Lv.4·4·3·4 달성 시 해금)'}</div>
    ${t2?upListHtml(UPG2,t):''}
    <div class="ws-awaken">
-    <div><b>✦ 별빛 각성 (환생 ${t.awaken}회)</b><span>도감 12종 달성 시 영구 배율 +100% & 별조각 +10</span></div>
-    <button type="button" data-awaken ${t.seen.length>=12?'':'disabled'}>${t.seen.length>=12?'각성하기':'도감 '+t.seen.length+'/12'}</button>
+    <div><b>✦ 별빛 각성 (환생 ${t.awaken}회)</b><span>이번 회차 Lv.12 달성 시 영구 배율 +100% & 별조각 +10</span></div>
+    <button type="button" data-awaken ${(t.roundMaxLv||1)>=12?'':'disabled'}>${(t.roundMaxLv||1)>=12?'각성하기':'이번 회차 Lv.'+(t.roundMaxLv||1)+'/12'}</button>
    </div></div>`;
   }
   if(modal==='book')return `<div class="ws-modal"><div class="ws-mhead"><b>✦ ${th.short} 도감 (${t.seen.length}/12)</b><button type="button" data-close>닫기</button></div>
