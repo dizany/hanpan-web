@@ -65,7 +65,7 @@ const sushi=(()=>{
  const init=()=>{
   const b=Array(20).fill(null);b[6]={lv:1};b[7]={lv:1};
   return {
-   gold:100,pearls:0,xp:0,lv:1,energy:30,board:b,
+   gold:100,pearls:0,xp:0,lv:1,energy:30,board:b,belt:[],
    seen:[1],roundMaxLv:1,up:{mat:0,seats:0,belt:0,price:0,luck:0,chef:0,hall:0},
    awaken:0,feverUntil:0,feverMeter:0,totalMerges:0,totalServed:0,lastSeen:Date.now()
   };
@@ -79,12 +79,14 @@ const sushi=(()=>{
    const board=Array(20).fill(null);
    raw.board.forEach((c,i)=>{if(i<20&&c&&Number.isInteger(c.lv)&&c.lv>=1&&c.lv<=99)board[i]={lv:c.lv}});
    const curMax=Math.max(1,...board.filter(Boolean).map(c=>c.lv));
-   s={...def,...raw,board,roundMaxLv:Math.max(raw.roundMaxLv||1,curMax),seen:Array.isArray(raw.seen)&&raw.seen.length?raw.seen:[1],up:{...def.up,...(raw.up||{})}};
+   const belt=Array.isArray(raw.belt)?raw.belt.filter(p=>p&&Number.isInteger(p.lv)&&Number.isFinite(p.t)).map(p=>({id:p.id||1,lv:p.lv,t:p.t%1})):[];
+   s={...def,...raw,board,belt,roundMaxLv:Math.max(raw.roundMaxLv||1,curMax),seen:Array.isArray(raw.seen)&&raw.seen.length?raw.seen:[1],up:{...def.up,...(raw.up||{})}};
   }
  }catch{}
 
  function save(){
   s.lastSeen=Date.now();
+  s.belt=beltPlates.map(p=>({id:p.id,lv:p.lv,t:p.t}));
   try{localStorage.setItem(key,JSON.stringify(s));saved=true}catch{saved=false}
  }
 
@@ -106,10 +108,10 @@ const sushi=(()=>{
 
  // Live Conveyor Belt & Seated Customers State
  // Belt loop normalized t in [0, 1)
- let beltPlates=[]; // {id, lv, t}
+ let beltPlates=Array.isArray(s.belt)?s.belt:[]; // {id, lv, t}
  let seats=[];      // {wantLv, type, plates, tip, cooldown, moodTimer}
  let floats=[];     // {x, y, text, life, col}
- let nextPlateId=1;
+ let nextPlateId=Math.max(1,...beltPlates.map(p=>(p.id||0)+1));
  let modal=null,sel=null,toastText='',raf=0,lastFrame=0,secAccum=0,autoAccum=0,regenAccum=0,audioCtx=null,isDragging=false;
 
  function makeSeat(idx){
@@ -273,9 +275,10 @@ const sushi=(()=>{
 
  function collectTips(){
   let total=0;
-  seats.forEach(st=>{if(st.tip>0){total+=st.tip;st.tip=0;st.plates=0}});
+  seats.forEach(st=>{if(st.tip>0){total+=st.tip;st.tip=0}});
   if(total>0){
    s.gold+=total;toastText=`테이블 팁 정산! +${total.toLocaleString()}엔`;
+   view.querySelector('.su-tipBtn')?.remove();
    tone(780,.12,.05);save();updateHudDom();
   }
  }
@@ -431,13 +434,13 @@ const sushi=(()=>{
      const gain=Math.round(dishPrice(eaten.lv)*1.5*(feverOn()?2:1));
      s.gold+=gain;s.totalServed++;addXp(10+eaten.lv*4);
      st.plates++;
-     if(s.up.hall>0){s.gold+=Math.round(gain*0.15)}else{st.tip+=Math.round(gain*0.2)}
-     const pearlGain=eaten.lv>=5?(eaten.lv>=12?3:eaten.lv>=8?2:1):0;
+     if(s.up.hall>0){s.gold+=Math.round(gain*(0.15+s.up.hall*0.05))}else{st.tip+=Math.round(gain*0.2)}
+     const pearlGain=(eaten.lv>=5?(eaten.lv>=12?3:eaten.lv>=8?2:1):0)+(s.up.hall>0&&Math.random()<s.up.hall*0.08?1:0);
      if(pearlGain>0){s.pearls+=pearlGain;floats.push({x:anc.sx,y:anc.sy-24,text:`🦪+${pearlGain}`,life:1.2,col:'#a5f3fc'})}
      floats.push({x:anc.sx,y:anc.sy-10,text:'★ +'+gain.toLocaleString()+'엔',life:1.0,col:'#fde047'});
      st.cooldown=feverOn()?1.0:2.1;st.moodTimer=1.2;
      if(st.plates>=3){seats[idx]=makeSeat(idx)}
-     else{seats[idx]=makeSeat(idx);seats[idx].plates=st.plates;seats[idx].tip=st.tip;seats[idx].cooldown=st.cooldown;seats[idx].moodTimer=st.moodTimer}
+     else{st.wantLv=makeSeat(idx).wantLv}
      tone(760,.07,.025);
     }
    }
@@ -566,7 +569,7 @@ const sushi=(()=>{
    <div class="su-mwallet"><span>보유 매출 <b class="su-mgold">${Math.floor(s.gold).toLocaleString()}엔</b></span><span>진주 <b>🦪 ${s.pearls}</b></span></div>
    ${UPG.map(([k,name,sub,costFn,cap])=>{
     const lv=s.up[k],cost=costFn(lv),done=lv>=cap;
-    const info=k==='mat'?`${sub} (현재 Lv.${maxSpawnLv()}~${Math.min(11,maxSpawnLv()+1)})`:sub;
+    const info=k==='mat'?`${sub} (현재 Lv.${maxSpawnLv()}${lv>0?`~${Math.min(11,maxSpawnLv()+1)}`:''})`:k==='hall'?`팁 자동 수거 +${15+lv*5}% · 추가 진주 ${lv*8}%`:sub;
     return `<div class="su-uprow"><div><b>${name} <small>Lv.${lv}${cap<99?'/'+cap:' · ∞'}</small></b><span>${info}</span></div><button type="button" data-buy="${k}" ${done||s.gold<cost?'disabled':''}>${done?'최대':cost.toLocaleString()+'엔'}</button></div>`;
    }).join('')}
    <div class="su-awaken"><div><b>★ 미슐랭 승급 (현재 ${s.awaken}성)</b><span>승급 보너스: <b>매출 ×${(1+s.awaken).toFixed(1)}</b>${s.awaken?` (+${s.awaken*100}%)`:''}<br>다음 승급 시: +100% 영구 배율 · 진주 +12</span></div><button type="button" data-awaken ${(s.roundMaxLv||1)>=12?'':'disabled'}>${(s.roundMaxLv||1)>=12?'승급하기':'Lv.'+(s.roundMaxLv||1)+'/12'}</button></div></div></div>`;
