@@ -55,3 +55,7 @@
 #sketch .sk-fine{font-size:12.5px;text-align:center;color:#b8afd0;margin-top:16px}
 #sketch .sk-lead{border-color:#ffd98e55;background:linear-gradient(155deg,#272145,#17182f);margin:12px 0}
 #sketch .sk-lead p{margin:6px 0 0;font-size:14.5px;line-height:1.75;color:#f3ebff}
+#sketch .sk-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 10px}
+#sketch .sk-steps button{min-height:34px;padding:5px 4px;font:700 12px/1.25 system-ui;border-radius:10px;background:#16182c;border:1px solid #bca8f22e;color:#bfb5da}
+#sketch .sk-steps button[aria-current=step]{background:linear-gradient(120deg,#ffeeb5,#e5b873);color:#271831;border-color:#fff2c6}
+#sketch .sk-steps button.done:not([aria-current=step]){border-color:#6ee7b766;color:#9ef7d4}
