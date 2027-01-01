@@ -166,8 +166,8 @@ const sushi=(()=>{
   const bt=span[idx]||0.25;
   const p=beltPoint(bt,w,h);
   const ang=bt*Math.PI*2-Math.PI;
-  const sx=p.x+Math.cos(ang)*28;
-  const sy=Math.max(38,p.y+Math.sin(ang)*26);
+  const sx=Math.max(32,Math.min(w-32,p.x+Math.cos(ang)*28));
+  const sy=Math.max(44,p.y+Math.sin(ang)*26);
   return {bt,sx,sy,px:p.x,py:p.y};
  }
 
@@ -423,37 +423,91 @@ const sushi=(()=>{
   ctx.fillStyle=beltPlates.length?'#fde047':'#fed7aa';ctx.font='700 10.5px system-ui';ctx.textAlign='center';
   ctx.fillText(beltPlates.length?`${feverOn()?'✦ 피버! ':''}회전 레일 ${beltPlates.length}/${beltCapacity()}`:'초밥을 위로 드래그해 올리세요!',cx,cy+22);
 
-  // Draw Seated Customers
+  const plateCols=['#facc15','#d97706','#fb923c','#fb7185','#dc2626','#fef3c7','#be185d','#78350f','#f97316','#f59e0b','#fda4af','#7f1d1d','#eab308','#c084fc'];
+  const drawMiniSushi=(x,y,lv,sc=1)=>{
+   const col=plateCols[(lv-1)%plateCols.length];
+   if(lv===9||lv===10){
+    ctx.fillStyle='#0f172a';ctx.beginPath();ctx.roundRect(x-5*sc,y-3*sc,10*sc,6.5*sc,2*sc);ctx.fill();
+    ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y-2*sc,4.5*sc,2.2*sc,0,0,Math.PI*2);ctx.fill();
+   }else{
+    ctx.fillStyle='#fff7ed';ctx.beginPath();ctx.ellipse(x,y+1.8*sc,5.5*sc,2.8*sc,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y-1.2*sc,6*sc,2.8*sc,0,0,Math.PI*2);ctx.fill();
+    if(lv===1||lv===7||lv===8){ctx.fillStyle='#0f172a';ctx.fillRect(x-1.2*sc,y-3.8*sc,2.4*sc,7.2*sc)}
+   }
+  };
+
+  // Draw Seated Customers with distinct portraits, hunger state & sushi thought bubble
+  const maxCd=feverOn()?1.0:2.1;
   for(let idx=0;idx<n;idx++){
-   const st=seats[idx],anc=seatAnchor(idx,n,w,h);
-   ctx.fillStyle=st.type.col;ctx.beginPath();ctx.ellipse(anc.sx,anc.sy+4,11,7,0,Math.PI,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#fde68a';ctx.beginPath();ctx.arc(anc.sx,anc.sy-4,7.5,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle=st.type.hair;ctx.beginPath();ctx.arc(anc.sx,anc.sy-6.5,7.5,Math.PI,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#1e293b';ctx.beginPath();ctx.arc(anc.sx-2.3,anc.sy-4,1,0,Math.PI*2);ctx.arc(anc.sx+2.3,anc.sy-4,1,0,Math.PI*2);ctx.fill();
-   // Craving bubble
-   ctx.fillStyle=st.moodTimer>0?'#fde047':'#1f1726ee';
-   ctx.strokeStyle='#f59e0b88';ctx.lineWidth=1;
-   ctx.beginPath();ctx.roundRect(anc.sx-18,anc.sy-29,36,15,6);ctx.fill();ctx.stroke();
-   ctx.fillStyle=st.moodTimer>0?'#2b160c':'#fde047';
-   ctx.font='800 9.5px system-ui';ctx.textAlign='center';
-   ctx.fillText(st.moodTimer>0?'맛있다!':'Lv.'+st.wantLv,anc.sx,anc.sy-18);
+   const st=seats[idx],anc=seatAnchor(idx,n,w,h),hungry=st.cooldown<=0;
+   const hasMatch=s.board.some(c=>c&&c.lv===st.wantLv)||beltPlates.some(p=>p.lv===st.wantLv);
+   // Shoulders & outfit
+   ctx.fillStyle=st.type.col;ctx.beginPath();ctx.ellipse(anc.sx,anc.sy+5,12,7.5,0,Math.PI,Math.PI*2);ctx.fill();
+   if(st.type.name==='회사원'){ctx.fillStyle='#ef4444';ctx.fillRect(anc.sx-1.5,anc.sy,3,5)}
+   // Face
+   ctx.fillStyle='#fde68a';ctx.beginPath();ctx.arc(anc.sx,anc.sy-4,8,0,Math.PI*2);ctx.fill();
+   // Character hat/ears/hair
+   if(st.type.name==='고양이'){
+    ctx.fillStyle=st.type.hair;
+    ctx.beginPath();ctx.moveTo(anc.sx-7,anc.sy-7);ctx.lineTo(anc.sx-4,anc.sy-15);ctx.lineTo(anc.sx-1,anc.sy-10);ctx.fill();
+    ctx.beginPath();ctx.moveTo(anc.sx+7,anc.sy-7);ctx.lineTo(anc.sx+4,anc.sy-15);ctx.lineTo(anc.sx+1,anc.sy-10);ctx.fill();
+   }else if(st.type.name==='VIP'){
+    ctx.fillStyle='#fde047';
+    ctx.beginPath();ctx.moveTo(anc.sx-6,anc.sy-10);ctx.lineTo(anc.sx-6,anc.sy-16);ctx.lineTo(anc.sx-2,anc.sy-12);ctx.lineTo(anc.sx,anc.sy-17);ctx.lineTo(anc.sx+2,anc.sy-12);ctx.lineTo(anc.sx+6,anc.sy-16);ctx.lineTo(anc.sx+6,anc.sy-10);ctx.fill();
+   }else if(st.type.name==='해달선장'){
+    ctx.fillStyle='#ea580c';ctx.beginPath();ctx.arc(anc.sx,anc.sy-9,7.5,Math.PI,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff';ctx.fillRect(anc.sx-7,anc.sy-10,14,2.5);
+   }else{
+    ctx.fillStyle=st.type.hair;ctx.beginPath();ctx.arc(anc.sx,anc.sy-6.5,8,Math.PI,Math.PI*2);ctx.fill();
+    if(st.type.name==='미식가'){ctx.strokeStyle='#1e293b';ctx.lineWidth=1;ctx.strokeRect(anc.sx-5.5,anc.sy-6,4.5,3);ctx.strokeRect(anc.sx+1,anc.sy-6,4.5,3)}
+   }
+   // Eyes & expression: happy closed eyes when eating/full, eager open eyes when hungry
+   if(!hungry){
+    ctx.strokeStyle='#1e293b';ctx.lineWidth=1.3;
+    ctx.beginPath();ctx.arc(anc.sx-2.6,anc.sy-3.5,1.8,Math.PI,0);ctx.stroke();
+    ctx.beginPath();ctx.arc(anc.sx+2.6,anc.sy-3.5,1.8,Math.PI,0);ctx.stroke();
+    ctx.fillStyle='#fb718566';ctx.beginPath();ctx.arc(anc.sx-4.8,anc.sy-1.5,1.6,0,Math.PI*2);ctx.arc(anc.sx+4.8,anc.sy-1.5,1.6,0,Math.PI*2);ctx.fill();
+   }else{
+    ctx.fillStyle='#1e293b';ctx.beginPath();ctx.arc(anc.sx-2.5,anc.sy-4,1.2,0,Math.PI*2);ctx.arc(anc.sx+2.5,anc.sy-4,1.2,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#be123c';ctx.beginPath();ctx.arc(anc.sx,anc.sy-.5,1.5,0,Math.PI);ctx.fill();
+   }
+   // Plate progress dots (0..3)
+   for(let d=0;d<3;d++){
+    ctx.fillStyle=d<st.plates?'#fde047':'#475569';
+    ctx.beginPath();ctx.arc(anc.sx-5+d*5,anc.sy+8,1.5,0,Math.PI*2);ctx.fill();
+   }
+   // Craving / Mood Speech Bubble
+   const bx=anc.sx-24,by=anc.sy-38,bw=48,bh=20;
+   ctx.fillStyle=!hungry?'#fde047':hasMatch?'#1e293b':'#18121eee';
+   ctx.strokeStyle=!hungry?'#fff':hasMatch?'#4ade80':'#f59e0b99';
+   ctx.lineWidth=hasMatch&&hungry?1.6:1;
+   ctx.beginPath();ctx.roundRect(bx,by,bw,bh,7);ctx.fill();ctx.stroke();
+   if(!hungry){
+    ctx.fillStyle='#2b160c';ctx.font='800 9.5px system-ui';ctx.textAlign='center';
+    ctx.fillText('냠냠!',anc.sx,by+12.5);
+    const pct=Math.max(0,Math.min(1,st.cooldown/maxCd));
+    ctx.fillStyle='#92400e44';ctx.fillRect(bx+6,by+bh-4,bw-12,2.2);
+    ctx.fillStyle='#b45309';ctx.fillRect(bx+6,by+bh-4,(bw-12)*pct,2.2);
+   }else{
+    drawMiniSushi(bx+13,by+10,st.wantLv,0.95);
+    ctx.fillStyle=hasMatch?'#4ade80':'#fde047';
+    ctx.font='800 9.5px system-ui';ctx.textAlign='left';
+    ctx.fillText('Lv.'+st.wantLv,bx+23,by+13.5);
+   }
    if(st.tip>0){
-    ctx.fillStyle='#4ade80';ctx.font='800 10px system-ui';
-    ctx.fillText('💰',anc.sx+14,anc.sy+2);
+    ctx.fillStyle='#4ade80';ctx.font='800 10px system-ui';ctx.textAlign='center';
+    ctx.fillText('💰',anc.sx+15,anc.sy+2);
    }
   }
 
   // Draw Moving Plates with mini sushi on Belt
-  const plateCols=['#facc15','#d97706','#fb923c','#fb7185','#dc2626','#fef3c7','#be185d','#78350f','#f97316','#f59e0b','#fda4af','#7f1d1d','#eab308','#c084fc'];
   beltPlates.forEach(p=>{
    const pt=beltPoint(p.t,w,h),col=plateCols[(p.lv-1)%plateCols.length];
-   ctx.fillStyle='#1e2430';ctx.beginPath();ctx.arc(pt.x,pt.y,11,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#1e2430';ctx.beginPath();ctx.arc(pt.x,pt.y,11.5,0,Math.PI*2);ctx.fill();
    ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();
-   // Mini white rice + colored neta topping
-   ctx.fillStyle='#fff7ed';ctx.beginPath();ctx.ellipse(pt.x,pt.y+2,6,3.5,0,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(pt.x,pt.y-1.5,6.5,3.2,0,0,Math.PI*2);ctx.fill();
+   drawMiniSushi(pt.x,pt.y-1,p.lv,0.95);
    ctx.fillStyle='#fff';ctx.font='800 8px system-ui';ctx.textAlign='center';
-   ctx.fillText(String(p.lv),pt.x,pt.y+9);
+   ctx.fillText(String(p.lv),pt.x,pt.y+9.5);
   });
 
   // Floating rewards
