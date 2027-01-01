@@ -36,7 +36,8 @@ const workshop=(()=>{
    <radialGradient id="${gid}_r" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#fff" stop-opacity=".75"/><stop offset="45%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></radialGradient>
    <linearGradient id="${gid}_g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff7c2"/><stop offset="50%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
   </defs>`;
-  const aura=lv>=12?'<circle cx="24" cy="24" r="21.5" fill="none" stroke="#fde047" stroke-width="1.4" stroke-dasharray="3 3" opacity=".85"/>':
+  const aura=lv>=13?'<circle cx="24" cy="24" r="22" fill="none" stroke="#fef08a" stroke-width="1.8" opacity=".95"/><circle cx="24" cy="24" r="19.5" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-dasharray="3 2.5" opacity=".9"/><path d="M8 10l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1zM40 9l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9zM39 36l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" fill="#fef08a"/>':
+             lv>=12?'<circle cx="24" cy="24" r="21.5" fill="none" stroke="#fde047" stroke-width="1.4" stroke-dasharray="3 3" opacity=".85"/>':
              lv>=8?'<circle cx="24" cy="24" r="20.5" fill="none" stroke="#fff" stroke-width=".9" opacity=".28"/>':'';
   const shapes=[
    // 0: 별빛 연금 공방 (12단계)
@@ -469,7 +470,7 @@ const workshop=(()=>{
  }
 
  function tierCls(lv){
-  return lv>=12?'t4':lv>=9?'t3':lv>=5?'t2':'t1';
+  return lv>=13?'t5':lv>=12?'t4':lv>=9?'t3':lv>=5?'t2':'t1';
  }
 
  function render(){
@@ -500,14 +501,14 @@ const workshop=(()=>{
     const match=selItem&&c&&c.lv===selItem.lv&&!isSel&&c.lv<30;
     const pop=fx&&fx.i===i;
     return `<button type="button" class="ws-cell ${c?'has '+tierCls(c.lv):''} ${isSel?'sel':''} ${match?'match':''} ${pop?'pop':''}" data-slot data-k="b" data-i="${i}" aria-label="${c?itemName(data.active,c.lv)+' 레벨 '+c.lv:'빈 칸'}">
-     ${c?`${itemSvg(data.active,c.lv)}<sup>${c.lv>12?'+'+(c.lv-12):c.lv}</sup>`:''}
+     ${c?`${itemSvg(data.active,c.lv)}<sup>${c.lv>12?'✦+'+(c.lv-12):c.lv}</sup>`:''}
      ${pop?`<i class="ws-float">${fx.text}</i>`:''}
     </button>`;
    }).join('')}</div>
    <div class="ws-storeWrap"><small>보관함</small><div class="ws-store">${t.storage.map((c,i)=>{
     const isSel=sel&&sel.k==='s'&&sel.i===i;
     return `<button type="button" class="ws-cell ${c?'has '+tierCls(c.lv):''} ${isSel?'sel':''}" data-slot data-k="s" data-i="${i}" aria-label="보관함 ${i+1}">
-     ${c?`${itemSvg(data.active,c.lv)}<sup>${c.lv>12?'+'+(c.lv-12):c.lv}</sup>`:''}
+     ${c?`${itemSvg(data.active,c.lv)}<sup>${c.lv>12?'✦+'+(c.lv-12):c.lv}</sup>`:''}
     </button>`;
    }).join('')}</div></div>
    <div class="ws-genRow">
