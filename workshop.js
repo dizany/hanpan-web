@@ -533,7 +533,7 @@ const workshop=(()=>{
   if('sell' in d){sellSelected();return}
   if('refill' in d){refillEnergy();return}
   if('awaken' in d){awaken();return}
-  if('modal' in d){modal=d.modal;render();return}
+  if('modal' in d){modal=d.modal;render();view.querySelector('.ws-modal')?.scrollIntoView({behavior:'smooth',block:'start'});return}
   if('close' in d){modal=null;render();return}
   if('buy' in d){buyUpgrade(d.buy);return}
   if('clearban' in d){offlineBanner='';render();return}
