@@ -845,10 +845,21 @@ const workshop=(()=>{
    if(!modal){
     const hudGold=view.querySelector('.ws-hud b');
     if(hudGold)hudGold.textContent=Math.floor(t.gold).toLocaleString()+'G';
-    const genSpan=view.querySelector('.ws-gen span');
-    if(genSpan){
+    const genBtn=view.querySelector('.ws-gen');
+    if(genBtn){
+     const fev=feverOn(t),th=THEMES[data.active];
+     genBtn.classList.toggle('fever',fev);
+     const genB=genBtn.querySelector('b');
+     if(genB)genB.textContent=fev?'✦ 피버 생성!':th.gen;
+     const genSpan=genBtn.querySelector('span');
+     if(genSpan)genSpan.textContent=fev?`에너지 무제한 (${Math.ceil((t.feverUntil-Date.now())/1000)}s)`:sel?`⚡ ${t.energy}/${maxEnergy(t)}`:`${th.genSub} · ⚡ ${t.energy}/${maxEnergy(t)}`;
+    }
+    const fevBar=view.querySelector('.ws-fever');
+    if(fevBar){
      const fev=feverOn(t);
-     genSpan.textContent=fev?`에너지 무제한 (${Math.ceil((t.feverUntil-Date.now())/1000)}s)`:`${THEMES[data.active].genSub} · ⚡ ${t.energy}/${maxEnergy(t)}`;
+     const fi=fevBar.querySelector('i'),fs=fevBar.querySelector('span');
+     if(fi)fi.style.width=(fev?100:t.feverMeter)+'%';
+     if(fs)fs.textContent=fev?`피버 타임 ${2+Math.floor(t.up.fev/2)}배 수익 중!`:'피버 게이지 '+t.feverMeter+'%';
     }
    }else{
     const mGold=view.querySelector('.ws-mgold');

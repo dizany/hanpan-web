@@ -293,8 +293,21 @@ const sushi=(()=>{
   const hg=view.querySelector('.su-hud b');if(hg)hg.textContent=Math.floor(s.gold).toLocaleString()+'엔';
   const beltInfo=view.querySelector('.su-beltInfo');
   if(beltInfo)beltInfo.textContent=`+${idlePps().toFixed(1)}/초 · 레일 ${beltPlates.length}/${beltCapacity()} · ${seatCount()}석`;
-  const gs=view.querySelector('.su-gen span');
-  if(gs)gs.textContent=feverOn()?`재료 무제한 (${Math.ceil((s.feverUntil-Date.now())/1000)}s)`:`도마에 새 초밥 만들기 · 🍚 ${s.energy}/${maxEnergy()}`;
+  const fev=feverOn();
+  const genBtn=view.querySelector('.su-gen');
+  if(genBtn){
+   genBtn.classList.toggle('fever',fev);
+   const gb=genBtn.querySelector('b');
+   if(gb)gb.textContent=fev?'✦ 오마카세 피버!':'🍣 초밥 만들기';
+   const gs=genBtn.querySelector('span');
+   if(gs)gs.textContent=fev?`재료 무제한 (${Math.ceil((s.feverUntil-Date.now())/1000)}s)`:sel!=null?`🍚 ${s.energy}/${maxEnergy()}`:`도마에 새 초밥 만들기 · 🍚 ${s.energy}/${maxEnergy()}`;
+  }
+  const fevBar=view.querySelector('.su-fever');
+  if(fevBar){
+   const fi=fevBar.querySelector('i'),fs=fevBar.querySelector('span');
+   if(fi)fi.style.width=(fev?100:s.feverMeter)+'%';
+   if(fs)fs.textContent=fev?'오마카세 피버! 식사 2배속 · 매출 2배':'피버 게이지 '+s.feverMeter+'% (도마 합체로 충전)';
+  }
  }
 
  function genRowHtml(fev,selItem){
