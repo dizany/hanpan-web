@@ -366,7 +366,10 @@ const sushi=(()=>{
 
   // Update belt & seats simulation
   const spd=beltSpeed()*(feverOn()?1.4:1);
-  beltPlates.forEach(p=>{p.t=(p.t+spd*dt)%1});
+  beltPlates.forEach(p=>{
+   p.t+=spd*dt;
+   if(p.t>=1){p.t-=1;p.laps=(p.laps||0)+1}
+  });
 
   const n=seats.length;
   for(let idx=0;idx<n;idx++){
@@ -374,29 +377,31 @@ const sushi=(()=>{
    if(st.cooldown>0)st.cooldown=Math.max(0,st.cooldown-dt);
    if(st.moodTimer>0)st.moodTimer=Math.max(0,st.moodTimer-dt);
    if(st.cooldown<=0&&beltPlates.length){
-    // Look for a plate near this seat's belt position
-    let hitIdx=-1,bestDist=0.075;
+    let hitIdx=-1,bestDist=0.07;
     for(let pi=0;pi<beltPlates.length;pi++){
      const p=beltPlates[pi];
      let dist=Math.abs(p.t-anc.bt);
      if(dist>0.5)dist=1-dist;
      if(dist<bestDist){
-      if(p.lv>=st.wantLv||Math.random()<0.35){bestDist=dist;hitIdx=pi}
+      const match=p.lv===st.wantLv||((p.laps||0)>=1&&p.lv>=st.wantLv)||((p.laps||0)>=2);
+      if(match){bestDist=dist;hitIdx=pi}
      }
     }
     if(hitIdx>=0){
      const eaten=beltPlates.splice(hitIdx,1)[0];
-     const exact=eaten.lv>=st.wantLv;
-     const gain=Math.round(dishPrice(eaten.lv)*(exact?1.5:1)*(feverOn()?2:1));
-     s.gold+=gain;s.totalServed++;addXp(10+eaten.lv*3);
+     const exact=eaten.lv===st.wantLv,over=eaten.lv>st.wantLv;
+     const mult=over?2.0:exact?1.5:1.0;
+     const gain=Math.round(dishPrice(eaten.lv)*mult*(feverOn()?2:1));
+     s.gold+=gain;s.totalServed++;addXp(10+eaten.lv*4);
      st.plates++;
      if(s.up.hall>0){s.gold+=Math.round(gain*0.15)}else{st.tip+=Math.round(gain*0.2)}
-     if(exact&&eaten.lv>=5&&Math.random()<(0.25+s.up.hall*0.08)){s.pearls++;floats.push({x:anc.sx,y:anc.sy-24,text:'🦪+1',life:1.1,col:'#a5f3fc'})}
-     floats.push({x:anc.sx,y:anc.sy-10,text:(exact?'★ ':'+')+gain.toLocaleString()+'엔',life:1.0,col:exact?'#fde047':'#fef3c7'});
+     const pearlGain=(exact||over)&&eaten.lv>=5?(eaten.lv>=12?3:eaten.lv>=8?2:1):0;
+     if(pearlGain>0){s.pearls+=pearlGain;floats.push({x:anc.sx,y:anc.sy-24,text:`🦪+${pearlGain}`,life:1.2,col:'#a5f3fc'})}
+     floats.push({x:anc.sx,y:anc.sy-10,text:(over?'✦ ':(exact?'★ ':'+'))+gain.toLocaleString()+'엔',life:1.0,col:over||exact?'#fde047':'#fef3c7'});
      st.cooldown=feverOn()?1.0:2.1;st.moodTimer=1.2;
      if(st.plates>=3){seats[idx]=makeSeat(idx)}
-     else if(exact){seats[idx].wantLv=Math.max(1,seats[idx].wantLv)}
-     tone(exact?760:540,.07,.025);
+     else{seats[idx]=makeSeat(idx);seats[idx].plates=st.plates;seats[idx].tip=st.tip;seats[idx].cooldown=st.cooldown;seats[idx].moodTimer=st.moodTimer}
+     tone(exact||over?760:540,.07,.025);
     }
    }
   }
