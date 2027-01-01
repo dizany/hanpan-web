@@ -3,16 +3,33 @@ const sketch=(()=>{
  const key='sketch.v1';
  const palette=[
   ['#fff1c2','달빛 금','#ffd98e','warm'],
-  ['#ff8f70','노을 산호','#ff8f70','warm'],
+  ['#ff6b6b','선홍빛','#ff6b6b','warm'],
+  ['#ff9f43','노을 주황','#ff9f43','warm'],
   ['#f472b6','장미빛','#f472b6','warm'],
-  ['#7dd3fc','새벽 하늘','#7dd3fc','cool'],
-  ['#818cf8','별빛 남색','#818cf8','cool'],
-  ['#6ee7b7','숲의 민트','#6ee7b7','cool'],
-  ['#c084fc','보라 안개','#c084fc','mystic'],
+  ['#fde047','햇살 노랑','#fde047','warm'],
+  ['#4ade80','풀잎 초록','#4ade80','cool'],
+  ['#2dd4bf','숲의 민트','#2dd4bf','cool'],
+  ['#38bdf8','새벽 하늘','#38bdf8','cool'],
+  ['#6366f1','별빛 남색','#6366f1','cool'],
+  ['#a855f7','보라 안개','#a855f7','mystic'],
   ['#f8f4e8','하얀 분필','#f8f4e8','neutral'],
   ['#94a3b8','빗물 회색','#94a3b8','neutral'],
-  ['#475569','먹빛 먹색','#94a3b8','neutral']
+  ['#334155','먹빛 먹색','#94a3b8','neutral']
  ];
+ function classifyHex(hex){
+  const found=palette.find(p=>p[0].toLowerCase()===String(hex).toLowerCase());
+  if(found)return found[3];
+  const m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex||'');
+  if(!m)return 'neutral';
+  const r=parseInt(m[1],16)/255,g=parseInt(m[2],16)/255,b=parseInt(m[3],16)/255;
+  const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,l=(max+min)/2;
+  if(d<0.12||l<0.12||l>0.93)return 'neutral';
+  let h=max===r?(g-b)/d+(g<b?6:0):max===g?(b-r)/d+2:(r-g)/d+4;
+  h*=60;
+  if(h>=255&&h<330)return 'mystic';
+  if(h>=85&&h<255)return 'cool';
+  return 'warm';
+ }
  const sizes=[['가는 펜',3],['보통 펜',7],['굵은 붓',14]];
  const themes=[
   {
@@ -51,7 +68,7 @@ const sketch=(()=>{
  function save(){
   try{localStorage.setItem(key,JSON.stringify(data));saved=true}catch{saved=false}
  }
- let page='home',themeIdx=0,strokes=[],redoUndo=0,colorIdx=0,sizeIdx=1,eraser=false,qAns=[0,0],current=null,fromLog=false,drawing=false,curStroke=null,audioCtx=null;
+ let page='home',themeIdx=0,strokes=[],redoUndo=0,colorIdx=0,customColor=null,sizeIdx=1,eraser=false,qAns=[0,0],current=null,fromLog=false,drawing=false,curStroke=null,audioCtx=null;
  const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const card=()=>collectionCard('sketchOpen','마음의 도화지','선과 색으로 읽어 보는 내 마음의 스케치','sketch.open()','').replace('종목 선택','그림 그리기');
  function chime(){
@@ -114,59 +131,162 @@ const sketch=(()=>{
   const W=480;
   const active=strokes.filter(s=>!s.er&&s.pts.length);
   let minX=W,maxX=0,minY=W,maxY=0,totalLen=0,turns=0,segs=0;
+  let upperPts=0,lowerPts=0,leftPts=0,rightPts=0,centerPts=0,outerPts=0;
+  let rainStreaks=0,wideArches=0,detailStrokes=0,szSum=0;
   const famCount={warm:0,cool:0,mystic:0,neutral:0};
+  const usedColors=new Set();
   let sumX=0,sumY=0,ptN=0;
   for(const s of active){
-   const fam=(palette.find(p=>p[0]===s.col)||['','','','neutral'])[3];
+   usedColors.add(s.col);szSum+=s.sz;
+   const fam=classifyHex(s.col);
    famCount[fam]+=s.pts.length;
+   let sMinX=W,sMaxX=0,sMinY=W,sMaxY=0,sLen=0;
    for(let i=0;i<s.pts.length;i++){
     const [x,y]=s.pts[i];
     if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;
+    if(x<sMinX)sMinX=x;if(x>sMaxX)sMaxX=x;if(y<sMinY)sMinY=y;if(y>sMaxY)sMaxY=y;
     sumX+=x;sumY+=y;ptN++;
+    if(y<W*0.44)upperPts++;else if(y>W*0.62)lowerPts++;
+    if(x<W*0.48)leftPts++;else rightPts++;
+    const dist=Math.hypot(x-W/2,y-W/2);
+    if(dist<W*0.21)centerPts++;else if(dist>W*0.26)outerPts++;
     if(i>0){
      const dx=x-s.pts[i-1][0],dy=y-s.pts[i-1][1];
-     totalLen+=Math.hypot(dx,dy);segs++;
+     const seg=Math.hypot(dx,dy);
+     totalLen+=seg;sLen+=seg;segs++;
      if(i>1){
       const dx0=s.pts[i-1][0]-s.pts[i-2][0],dy0=s.pts[i-1][1]-s.pts[i-2][1];
-      const dot=dx*dx0+dy*dy0,m1=Math.hypot(dx,dy),m0=Math.hypot(dx0,dy0);
+      const dot=dx*dx0+dy*dy0,m1=seg,m0=Math.hypot(dx0,dy0);
       if(m1>2&&m0>2&&dot/(m1*m0)<0.65)turns++;
      }
     }
    }
+   const sw=sMaxX-sMinX,sh=sMaxY-sMinY;
+   if(sLen<75)detailStrokes++;
+   if(sMinY<W*0.58&&sh>12&&sLen<135&&sh>=sw*1.1)rainStreaks++;
+   if(sMinY<W*0.62&&sw>46&&sw>=sh*1.35)wideArches++;
   }
   const areaPct=ptN?Math.min(100,Math.max(4,Math.round(((maxX-minX)*(maxY-minY))/(W*W)*100))):10;
   const cx=ptN?sumX/ptN/W:0.5,cy=ptN?sumY/ptN/W:0.5;
   const avgLen=active.length?Math.round(totalLen/active.length):0;
+  const avgSz=active.length?szSum/active.length:7;
   const turnRatio=segs?turns/segs:0;
   const topFam=Object.entries(famCount).sort((a,b)=>b[1]-a[1])[0][0];
+  const colorCount=usedColors.size||1;
   const colorLabel={warm:'따뜻한 난색',cool:'차분한 한색',mystic:'신비로운 보라빛',neutral:'담백한 무채색'}[topFam];
   const lineLabel=turnRatio>0.22?'또렷한 직선·각진 결':avgLen>180?'유연하게 이어지는 긴 호흡':'섬세하게 끊어 그리는 관찰형';
-  const spaceDesc=areaPct>=45
-   ?`도화지의 ${areaPct}%를 넓게 채워, 지금 마음속에 표현하고 싶은 에너지와 자기 주장이 비교적 시원하게 뻗어 나온 구도예요.`
-   :areaPct>=18
-   ?`도화지의 ${areaPct}% 정도로 적당한 여백을 남기며 균형을 잡았어요. 주변 상황과 내 페이스를 함께 살피는 안정적인 거리감이 느껴집니다.`
-   :`도화지의 ${areaPct}% 영역에 아담하게 모여 있어, 바깥으로 크게 드러내기보다 내 안의 안전한 공간에서 조용히 에너지를 지키는 모습이에요.`;
-  const posDesc=cy<0.42
-   ?'시선이 위쪽에 머물러 있어 현실적인 계산보다 이상·상상·앞날의 가능성을 많이 떠올리고 있어요.'
-   :cy>0.62
-   ?'무게중심이 아래쪽에 안정적으로 놓여 있어, 당장 발을 디딜 현실적 기반과 실질적인 안정을 중시하는 상태입니다.'
-   :(cx<0.42?'중심에서 왼쪽 편에 손이 많이 머물러, 지나온 기억이나 내면의 감정을 조용히 되짚는 흐름이 보입니다.':
-     cx>0.58?'중심에서 오른쪽 편으로 시선이 열려 있어, 앞으로 다가올 일이나 바깥과의 연결을 바라보는 상태예요.':
-     '중심부에 고르게 자리 잡아, 지금의 내 상태를 스스로 차분히 붙잡으려는 중심감이 돋보입니다.');
-  const rhythmDesc=`총 ${active.length}번의 획이 ${lineLabel}로 이어졌어요. `+(
-   turnRatio>0.22
-    ?'방향이 또렷하게 꺾이는 선이 많아, 모호한 상태를 정리하고 분명한 기준을 세우고 싶은 긴장감과 결단력이 묻어납니다.'
-    :avgLen>180
-    ?'한 번 잡은 선을 길고 부드럽게 이어 간 편이라, 감정의 흐름을 자연스럽게 풀어내며 유연하게 적응하려는 힘이 보입니다.'
-    :'짧은 획을 여러 번 나누어 쌓아 올려, 서두르기보다 하나씩 확인하며 신중하게 마음을 다지는 섬세함이 느껴져요.'
-  )+(redoUndo>=2?` 중간에 ${redoUndo}번 고쳐 그린 흔적은 더 잘 맞추고 싶은 신중함과 자기 점검의 마음이에요.`:'');
-  const colorDesc={
-   warm:'따뜻한 금빛·산호색 계열이 중심을 이루어, 관계나 일에서 온기와 생기를 되찾고 싶은 마음이 살아 있어요.',
-   cool:'시원한 하늘·민트·남색 계열이 중심을 이루어, 복잡하던 머릿속을 차분히 식히고 명료함을 되찾으려는 상태입니다.',
-   mystic:'보라빛 계열이 두드러져, 겉으로 보이는 사실 너머의 의미와 직관, 감수성이 깊어진 시간을 지나고 있어요.',
-   neutral:'담백한 무채색 위주로 절제해 표현하여, 화려함보다 본질과 담담한 객관성을 지키고 싶은 마음이 보입니다.'
-  }[topFam];
   const th=themes[themeIdx];
+  const q0Text=th.qs[0][1][qAns[0]],q1Text=th.qs[1][1][qAns[1]];
+  let leadReading='',cards=[];
+  if(themeIdx===0){
+   const smallSelf=areaPct<24,bigSelf=areaPct>=46;
+   const heavyRain=rainStreaks>=4||upperPts>ptN*0.42;
+   const hasShield=wideArches>=1||qAns[1]===0;
+   leadReading=`이 그림을 처음 마주했을 때 가장 먼저 읽히는 건, 당신이 지금 겪고 있는 현실적인 부담을 “겉으로는 무덤덤하게 넘기면서도 속으로는 꽤 오래 곱씹고 있다”는 점이에요. `
+    +(smallSelf
+      ?`특히 도화지 전체에서 그림이 차지하는 비중이 ${areaPct}%로 작고 조심스럽게 모여 있어, 요즘 스스로를 조금 낮추거나 눈치를 보며 조용히 위축되는 순간이 있었을 가능성이 큽니다. `
+      :bigSelf
+      ?`도화지의 ${areaPct}%를 과감하게 채운 구도를 보면, 힘든 상황 앞에서도 쉽게 주저앉지 않고 자기 존재감을 지키려는 의지가 강하게 살아 있어요. `
+      :`도화지의 ${areaPct}%를 균형 있게 사용한 걸 보면, 감정에 휩쓸리기보다 상황을 한 발 떨어져 관리하려는 냉정함이 돋보입니다. `)
+    +(hasShield
+      ?`게다가 상단에 우산이나 지붕처럼 자신을 감싸는 방어막(${wideArches}개)과 “${q1Text}”이라는 시선이 겹쳐 있어, 나만의 피난처와 대처 기준만큼은 분명히 쥐고 있는 사람입니다. `
+      :`반면 비를 가려 주는 뚜렷한 보호막보다 인물이 비를 직접 맞는 구도에 가까워, 요즘은 “누군가 날 좀 챙겨줬으면” 하는 막연한 피로감이 쌓여 있을 수 있어요. `)
+    +`결국 이 그림은 당신이 약해서 흔들리는 게 아니라, “${q0Text}” 같은 상황 속에서도 끝까지 내 리듬을 잃지 않으려 애쓰고 있다는 솔직한 내면의 기록입니다.`;
+   cards=[
+    ['근거 01 · 인물의 크기와 존재감',
+     smallSelf?'조심스러운 자기 축소 · 내면의 위축':bigSelf?'당당한 자기 주장 · 버티는 힘':'균형 잡힌 자아 거리감',
+     `근거: 그림이 도화지의 ${areaPct}%만 차지하고 중심(${cy>0.58?'하단':'중앙'})에 모였습니다. `
+     +(smallSelf?'투사 검사에서 인물을 작게 그릴수록 현재 자신감이 살짝 내려앉았거나, 타인의 시선 앞에서 조심스럽고 소심해지는 심리·우울감이 반영되곤 해요. 오늘은 스스로를 너무 작게 평가하지 마세요.':
+       bigSelf?'인물과 구조물을 크게 배치한 건 압박 속에서도 내 자리를 뺏기지 않겠다는 강한 자기 확신과 돌파 의지를 뜻합니다.':'과하게 위축되지도, 과장되지도 않은 크기라 지금 자신의 한계와 힘을 비교적 객관적으로 바라보고 있어요.')],
+    ['근거 02 · 비의 기세와 스트레스 밀도',
+     heavyRain?'압박감의 체감 · 예민해진 레이더':'감당 가능한 긴장 · 잔잔한 여운',
+     `근거: 상단 영역 점유율 ${Math.round(upperPts/Math.max(1,ptN)*100)}%와 빗줄기·사선 획 ${rainStreaks}개, 그리고 “${q0Text}” 선택이 결합되었습니다. `
+     +(heavyRain?'상단에 선과 빗줄기가 몰릴수록 머릿속에서 해야 할 일과 걱정이 동시에 쏟아지는 스트레스 체감도가 높다는 신호예요.':'빗줄기가 과하게 화면을 뒤덮지 않아, 지금 겪는 불편함은 충분히 내 힘으로 소화할 수 있는 범위 안에 있어요.')],
+    ['근거 03 · 우산과 보호막(방어 자원)',
+     hasShield?'스스로를 지키는 단단한 방어막':'맨몸으로 맞서는 솔직함·피로 누적',
+     `근거: 상중단 보호 아치/덮개 획 ${wideArches}개와 인물 심리(“${q1Text}”)에서 도출했습니다. `
+     +(hasShield?'위쪽을 덮어 주는 호나 지붕 형태의 선은 현실에서 나를 보호하는 취미, 원칙, 혹은 믿을 만한 사람이 작동하고 있다는 든든한 근거예요.':'뚜렷한 가림막 없이 비 속에 서 있다는 건, 문제를 피하지 않고 정면으로 부딪치는 용기이자 동시에 휴식이 절실하다는 신호입니다.')],
+    ['근거 04 · 필압(굵기)과 색채의 숨은 뜻',
+     `${colorLabel} · ${avgSz>=9?'강한 에너지':'섬세한 터치'}`,
+     `근거: 평균 선 굵기 ${avgSz.toFixed(1)}px, 총 ${active.length}획(${colorCount}색, ${colorLabel})을 사용했습니다. `
+     +(avgSz>=9?'굵은 선은 억눌렸던 감정을 속 시원히 밖으로 내보내고 싶은 욕구가 크다는 뜻이며, ':'가늘고 정교한 선은 작은 변화에도 민감하게 반응하는 섬세한 기질을 뜻하며, ')
+     +{warm:'따뜻한 난색 선택은 관계 속에서 온기와 위로를 갈망하고 있음을 보여 줍니다.',cool:'차분한 한색 선택은 복잡한 감정을 이성적으로 식히고 싶어 하는 마음을 비춥니다.',mystic:'보라빛 계열은 직관과 감수성이 예민하게 열려 있음을 뜻해요.',neutral:'무채색 절제는 감정을 드러내기보다 담담히 상황을 정리하려는 태도입니다.'}[topFam]]
+   ];
+  }else if(themeIdx===1){
+   const lushTree=upperPts>ptN*0.36||detailStrokes>=4||active.length>=10;
+   const bigHouse=areaPct>=42||wideArches>=2;
+   const rightHeavy=rightPts>leftPts*1.25,leftHeavy=leftPts>rightPts*1.25;
+   leadReading=`집과 나무 그림은 내가 세상에서 ‘어디에 기대고(집), 앞으로 얼마나 뻗어 나가고 싶은지(나무)’를 가장 솔직하게 드러내는 창문이에요. `
+    +(lushTree
+      ?`당신의 그림을 보면 상단과 가지·잎 영역에 손이 여러 번 머물며(${detailStrokes}개의 세밀한 획, 총 ${active.length}획) 풍성하게 채워졌는데, 이는 지금 마음속에 이루고 싶은 목표와 욕심, 그리고 더 많은 인정과 성취를 얻고 싶다는 성장 에너지가 아주 크게 꿈틀대고 있다는 뜻입니다! `
+      :`반면 전체적으로 군더더기 없이 담백하고 정갈한 선(${active.length}획)으로 그려져, 지금은 욕심을 넓히기보다 정말 필요한 것 몇 가지만 남기고 내실을 다지고 싶어 하는 상태예요. `)
+    +(bigHouse
+      ?`동시에 화면의 ${areaPct}%를 안정적으로 채운 구도와 “${q0Text}”라는 이미지가 겹쳐, 흔들리지 않는 내 편과 따뜻한 보금자리에 대한 애착이 매우 강하게 읽힙니다. `
+      :`집과 나무가 비교적 아담하게(${areaPct}%) 자리 잡아, 바깥으로 크게 과시하기보다 나만의 조용한 울타리 안에서 평온을 지키려는 성향이 뚜렷합니다. `)
+    +`“${q1Text}”을 떠올린 지금, 당신은 현실적인 안정감과 미래를 향한 확장 욕구 사이에서 균형을 맞추며 다음 계절을 준비하고 있습니다.`;
+   cards=[
+    ['근거 01 · 나무의 수관과 잎의 밀도',
+     lushTree?'풍성한 수관 · 큰 성취욕과 확장 욕구':'단출한 가지 · 절제와 내면 휴식',
+     `근거: 상단(수관) 점유율 ${Math.round(upperPts/Math.max(1,ptN)*100)}%, 세부 획 ${detailStrokes}개, 총 ${active.length}획이 관찰되었습니다. `
+     +(lushTree?'HTP 해석에서 나무가 크고 잎·가지 획이 많을수록 하고 싶은 일도 많고 욕심과 생활 에너지가 넘치며, 타인과의 교류에서 존재감을 드러내고 싶어 하는 심리가 강합니다.':
+       '가지와 잎을 간결하게 그린 건 불필요한 인간관계나 감정 소모를 줄이고, 지금 꼭 지켜야 할 에너지부터 아끼려는 방어적 지혜를 뜻해요.')],
+    ['근거 02 · 집의 크기와 마음의 문',
+     bigHouse?'넓고 안락한 보금자리 · 소속감 갈망':'아담한 성채 · 독립성과 경계 유지',
+     `근거: 전체 점유율 ${areaPct}%, 지붕·틀 가로 획 ${wideArches}개 및 집 분위기(“${q0Text}”)를 반영했습니다. `
+     +(bigHouse?'집의 비중이 크고 디테일이 있을수록 가정·팀·가까운 관계에서 따뜻한 교류와 심리적 안전을 중요하게 여깁니다.':
+       '집을 작고 단정하게 그린 건 타인에게 내 속내를 쉽게 다 열어 보이기보다, 검증된 몇 사람에게만 문을 여는 신중함을 보여 줍니다.')],
+    ['근거 03 · 좌우 배치와 시간의 시선',
+     rightHeavy?'미래·바깥을 향한 전진 시선':leftHeavy?'과거·내면을 되짚는 회고 시선':'현재에 뿌리내린 균형감',
+     `근거: 좌측 획 비율 ${Math.round(leftPts/Math.max(1,ptN)*100)}% 대 우측 비율 ${Math.round(rightPts/Math.max(1,ptN)*100)}%로 분포했습니다. `
+     +(rightHeavy?'도화지 오른쪽에 무게가 실릴수록 다가올 계획, 새로운 출발, 미래에 대한 기대가 큽니다.':
+       leftHeavy?'왼쪽에 무게가 실릴수록 지나온 기억, 익숙한 기준, 마음의 안전지대를 먼저 확인하려는 경향이 강해요.':
+       '좌우가 고르게 배치되어 과거의 경험과 앞날의 계획 사이에서 균형을 잘 잡고 있어요.')],
+    ['근거 04 · 계절감과 색채가 말하는 욕망',
+     `${colorLabel} · ${colorCount}가지 색채`,
+     `근거: ${colorCount}가지 색상(${colorLabel})과 계절 이미지(“${q1Text}”)가 선택되었습니다. `
+     +(colorCount>=3?'여러 색을 섞어 그린 건 다채로운 변화와 새로운 자극을 받아들일 준비가 되었다는 뜻이고, ':'단일하거나 절제된 색감은 지금 한 가지 중요한 목표에 마음을 모으고 싶다는 뜻이며, ')
+     +{warm:'난색은 따뜻한 정서적 보상을 바라는 마음입니다.',cool:'한색은 차분한 이성과 회복을 원하는 신호예요.',mystic:'보라빛은 남다른 감수성과 영감을 뜻합니다.',neutral:'무채색은 있는 그대로의 본질을 보려는 태도입니다.'}[topFam]]
+   ];
+  }else{
+   const inward=centerPts>=outerPts*1.1,outward=outerPts>centerPts*1.4;
+   const angular=turnRatio>0.22;
+   leadReading=`아무 형태도 정해져 있지 않은 만다라는 의식적인 검열을 피해 무의식의 리듬이 가장 적나라하게 드러나는 거울이에요. `
+    +(inward
+      ?`당신의 선들은 원의 중심(${Math.round(centerPts/Math.max(1,ptN)*100)}%)에 강하게 모여 있어, 지금 바깥 세상에 에너지를 흩뿌리기보다 내 안의 핵심과 감정을 단단히 붙잡고 스스로를 보호하려는 심리가 강하게 읽힙니다. `
+      :outward
+      ?`당신의 선들은 원의 중심을 벗어나 바깥쪽(${Math.round(outerPts/Math.max(1,ptN)*100)}%)으로 시원하게 뻗어 있어, 답답했던 틀을 깨고 내 생각과 감정을 밖으로 표출·해방하고 싶은 욕구가 크게 일렁이고 있어요. `
+      :`원의 안쪽과 바깥쪽을 고르게 오가며 채운 모습에서, 내면의 욕구와 현실적인 선 사이의 균형을 본능적으로 맞추려는 조율 능력이 돋보입니다. `)
+    +(angular
+      ?`또한 직선과 꺾이는 각이 두드러져, “${q0Text}” 속에서도 머릿속으로는 분명한 흑백을 가리고 결단을 내리고 싶어 하는 긴장감이 느껴집니다. `
+      :`부드럽게 이어지는 선의 호흡이 길어, 지금은 억지로 답을 쪼개기보다 감정이 자연스럽게 흘러가길 기다리는 유연한 회복 단계에 있어요. `)
+    +`그림을 마친 뒤 “${q1Text}”을 고른 것 역시, 방금 손끝이 가리킨 그 마음의 빈칸을 채우라는 정확한 신호입니다.`;
+   cards=[
+    ['근거 01 · 중심과 외곽의 힘 겨루기',
+     inward?'중심 응축 · 자기 보호와 내면 집중':outward?'외곽 확산 · 해방과 표출 욕구':'안팎의 조화 · 균형 잡힌 호흡',
+     `근거: 원 중심부 점유 ${Math.round(centerPts/Math.max(1,ptN)*100)}% vs 외곽부 점유 ${Math.round(outerPts/Math.max(1,ptN)*100)}%로 측정되었습니다. `
+     +(inward?'중심에 선이 몰릴수록 “내 핵심을 지키고 싶다”, 혹은 외부 자극을 잠시 차단하고 혼자 정리하고 싶다는 심리가 강합니다.':
+       outward?'바깥쪽으로 뻗어 나가는 획은 현재의 답답함을 털어내고 새로운 영역으로 확장하고 싶은 에너지를 뜻해요.':
+       '중심과 테두리가 어우러져 안정감과 개방성이 건강하게 공존합니다.')],
+    ['근거 02 · 곡선의 유영 vs 직선의 날',
+     angular?'또렷한 각과 결단의 긴장감':'부드러운 곡선 · 감정의 수용',
+     `근거: 방향 전환 비율 ${Math.round(turnRatio*100)}%, 평균 획 길이 ${avgLen}px로 분석되었습니다. `
+     +(angular?'뾰족하거나 꺾이는 선이 많다는 건 현재 풀고 싶은 갈등이나 결단해야 할 과제가 머릿속에 선명하게 자리 잡고 있다는 증거예요.':
+       '둥글고 완만한 선은 갈등을 정면 충돌하기보다 둥글게 감싸 안으며 타협점을 찾으려는 유연한 태도를 보여 줍니다.')],
+    ['근거 03 · 획의 밀도와 수정 흔적',
+     `${active.length}획 · ${redoUndo>=2?'신중한 완벽주의':'솔직한 즉흥성'}`,
+     `근거: 총 ${active.length}획, 채움 ${areaPct}%, 되돌리기/수정 ${redoUndo}회가 기록되었습니다. `
+     +(redoUndo>=2?'중간에 여러 번 고쳐 그린 흔적은 사소한 어긋남도 그냥 넘기지 않으려는 꼼꼼함과 스스로에 대한 높은 기준을 드러냅니다.':
+       '망설임 없이 한 번에 그어 나간 리듬은 지금 내 직관과 감정에 비교적 솔직하게 반응하고 있다는 뜻이에요.')],
+    ['근거 04 · 색채 스펙트럼과 내면 처방',
+     `${colorLabel} · ${colorCount}색 조화`,
+     `근거: ${colorCount}색(${colorLabel}) 사용 및 필요 욕구(“${q1Text}”)가 결합되었습니다. `
+     +`지금 당신에게 가장 와닿는 처방은 “${q1Text}”입니다. `
+     +{warm:'따뜻한 색감처럼 오늘 하루는 나 자신에게 다정한 말 한마디를 먼저 건네 보세요.',cool:'시원한 색감처럼 잠시 알림을 끄고 10분간 머리를 식히는 시간이 큰 도움이 됩니다.',mystic:'보라빛 색감처럼 이유 없이 끌리는 직관이나 영감을 메모장에 꼭 남겨 두세요.',neutral:'담백한 색감처럼 복잡한 선택지를 딱 두 가지로만 줄여 보면 마음이 훨씬 가벼워집니다.'}[topFam]]
+   ];
+  }
+  const tmp=document.createElement('canvas');tmp.width=480;tmp.height=480;paintCanvas(tmp);
+  const c=document.createElement('canvas');c.width=240;c.height=240;
+  c.getContext('2d').drawImage(tmp,0,0,240,240);
   const titleMap={
    'rain_warm':'비 구름 아래 따뜻한 등불을 켠 수호자',
    'rain_cool':'빗소리를 들으며 숨을 고르는 차분한 산책자',
@@ -181,19 +301,9 @@ const sketch=(()=>{
    'mandala_mystic':'보라빛 별자리로 마음을 엮는 직관의 화가',
    'mandala_neutral':'비움과 채움의 균형을 찾는 미니멀리스트'
   };
-  const q0Text=th.qs[0][1][qAns[0]],q1Text=th.qs[1][1][qAns[1]];
-  const storyDesc=`‘${th.name}’ 주제에서 당신은 그림 속 장면을 “${q0Text}”, 그리고 “${q1Text}”로 바라보았어요. `+(
-   themeIdx===0?'지금 마주한 부담을 피하기보다 나만의 리듬으로 감당하고 있는 상태이니, 오늘 밤에는 스스로에게 잠깐 우산을 접고 쉴 틈을 허락해 주세요.':
-   themeIdx===1?'내 삶에서 편안히 기댈 수 있는 공간과 꾸준히 자라나는 힘을 동시에 바라고 있어요. 오늘 내 방이나 책상 한 칸을 정돈하는 작은 행동이 큰 안정감을 줄 거예요.':
-   '손끝을 따라 선을 긋는 짧은 시간만으로도 마음의 소음이 한결 정리되었습니다. 오늘 하루는 방금 느낀 그 호흡의 속도를 기억하며 움직여 보세요.'
-  );
-  const tmp=document.createElement('canvas');tmp.width=480;tmp.height=480;paintCanvas(tmp);
-  const c=document.createElement('canvas');c.width=240;c.height=240;
-  c.getContext('2d').drawImage(tmp,0,0,240,240);
   const entry={
    theme:themeIdx,title:titleMap[`${th.id}_${topFam}`]||'고요한 밤의 스케치북',
-   areaPct,lineLabel,colorLabel,
-   space:`${spaceDesc} ${posDesc}`,rhythm:rhythmDesc,color:colorDesc,story:storyDesc,
+   areaPct,lineLabel,colorLabel,leadReading,cards,
    thumb:c.toDataURL('image/png'),date:Date.now()
   };
   current=entry;fromLog=false;
@@ -220,7 +330,7 @@ const sketch=(()=>{
   <p>${t.hint}</p>
   <div class="sk-padWrap"><canvas id="skCanvas" width="480" height="480" aria-label="마음의 도화지 캔버스"></canvas></div>
   <div class="sk-tools">
-   <div class="sk-colors">${palette.map((c,i)=>`<button type="button" data-col="${i}" aria-label="${c[1]}" aria-pressed="${!eraser&&colorIdx===i}" style="background:${c[0]}"></button>`).join('')}</div>
+   <div class="sk-colors">${palette.map((c,i)=>`<button type="button" data-col="${i}" aria-label="${c[1]}" aria-pressed="${!eraser&&customColor===null&&colorIdx===i}" style="background:${c[0]}"></button>`).join('')}<label class="sk-picker" data-active="${!eraser&&customColor!==null}" title="직접 색 고르기"><span>+</span><input id="skColorPick" type="color" value="${customColor||palette[colorIdx][0]}" aria-label="직접 색 고르기"></label></div>
    <div class="sk-sizes">
     ${sizes.map((s,i)=>`<button type="button" data-sz="${i}" aria-pressed="${!eraser&&sizeIdx===i}">${s[0]}</button>`).join('')}
     <button type="button" data-eraser aria-pressed="${eraser}">지우개</button>
@@ -244,14 +354,18 @@ const sketch=(()=>{
   const r=current||data.log[0];
   if(!r)return lobby();
   const th=themes[r.theme]||themes[0];
+  const list=Array.isArray(r.cards)?r.cards:[
+   ['01 · 공간의 시선','에너지의 방향과 여백',r.space||''],
+   ['02 · 선의 리듬','마음의 호흡과 신중함',r.rhythm||''],
+   ['03 · 색채의 온도','지금 머무는 감정의 결',r.color||''],
+   ['04 · 그림 속 이야기','오늘의 돌봄 한 마디',r.story||'']
+  ];
   return `<small>${th.name} · ${new Date(r.date).toLocaleDateString('ko-KR')}</small>
   <h1>${esc(r.title)}</h1>
   <img class="sk-preview" src="${r.thumb}" alt="내가 그린 마음의 도화지">
   <div class="sk-metrics"><span>채움 ${r.areaPct}%</span><span>${esc(r.lineLabel)}</span><span>${esc(r.colorLabel)}</span></div>
-  <div class="sk-card"><small>01 · 공간의 시선</small><h3>에너지의 방향과 여백</h3><p>${esc(r.space)}</p></div>
-  <div class="sk-card"><small>02 · 선의 리듬</small><h3>마음의 호흡과 신중함</h3><p>${esc(r.rhythm)}</p></div>
-  <div class="sk-card"><small>03 · 색채의 온도</small><h3>지금 머무는 감정의 결</h3><p>${esc(r.color)}</p></div>
-  <div class="sk-card"><small>04 · 그림 속 이야기</small><h3>오늘의 돌봄 한 마디</h3><p>${esc(r.story)}</p></div>
+  ${r.leadReading?`<section class="sk-lead"><small>✦ 종합 심리 리딩 · 그림 전체에서 읽히는 마음</small><p>${esc(r.leadReading)}</p></section>`:''}
+  ${list.map(([b,t,body])=>`<div class="sk-card"><small>${esc(b)}</small><h3>${esc(t)}</h3><p>${esc(body)}</p></div>`).join('')}
   <div class="sk-row">
    <button type="button" class="sk-gold" data-save>엽서 저장</button>
    <button type="button" data-share>공유하기</button>
@@ -287,7 +401,7 @@ const sketch=(()=>{
   g.fillStyle='#ffe6b3';g.font='600 26px sans-serif';
   g.fillText(`채움 ${r.areaPct}%  ·  ${r.lineLabel}  ·  ${r.colorLabel}`,450,775,780);
   g.fillStyle='#dcd5ec';g.font='500 27px sans-serif';
-  const words=r.story.split(' '),lines=[];let cur='';
+  const words=(r.leadReading||r.story||'').split(' '),lines=[];let cur='';
   for(const w of words){if((cur+' '+w).trim().length>26){lines.push(cur.trim());cur=w}else cur=(cur+' '+w).trim()}
   if(cur)lines.push(cur);
   lines.slice(0,5).forEach((ln,i)=>g.fillText(ln,450,845+i*44,760));
@@ -324,7 +438,7 @@ const sketch=(()=>{
   canvas.onpointerdown=e=>{
    e.preventDefault();canvas.setPointerCapture?.(e.pointerId);
    drawing=true;
-   curStroke={pts:[pos(e)],col:palette[colorIdx][0],sz:eraser?sizes[sizeIdx][1]*2.4:sizes[sizeIdx][1],er:eraser};
+   curStroke={pts:[pos(e)],col:customColor||palette[colorIdx][0],sz:eraser?sizes[sizeIdx][1]*2.4:sizes[sizeIdx][1],er:eraser};
    strokes.push(curStroke);
    paintCanvas(canvas);
   };
@@ -353,7 +467,11 @@ const sketch=(()=>{
   const body=({home:lobby,draw:studio,ask:questions,result,log:gallery})[page]();
   view.innerHTML=`<div id="sketch"><nav><button type="button" data-back>‹ ${page==='home'?'한판':'뒤로'}</button><strong>✦ 마음의 도화지</strong><span></span></nav>${saved?'':'<p>저장 공간이 부족해 화첩이 남지 않을 수 있어요.</p>'}${body}</div>`;
   const root=view.firstElementChild;
-  if(page==='draw')bindCanvas(root.querySelector('#skCanvas'));
+  if(page==='draw'){
+   bindCanvas(root.querySelector('#skCanvas'));
+   const pick=root.querySelector('#skColorPick');
+   if(pick)pick.onchange=()=>{customColor=pick.value;eraser=false;render('draw')};
+  }
   root.onclick=handle;
   window.scrollTo(0,0);
  }
@@ -368,8 +486,8 @@ const sketch=(()=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   const d=b.dataset;
   if('back' in d)return back();
-  if('theme' in d){themeIdx=+d.theme;strokes=[];redoUndo=0;qAns=[0,0];eraser=false;render('draw');return}
-  if('col' in d){colorIdx=+d.col;eraser=false;render('draw');return}
+  if('theme' in d){themeIdx=+d.theme;strokes=[];redoUndo=0;qAns=[0,0];eraser=false;customColor=null;render('draw');return}
+  if('col' in d){colorIdx=+d.col;customColor=null;eraser=false;render('draw');return}
   if('sz' in d){sizeIdx=+d.sz;eraser=false;render('draw');return}
   if('eraser' in d){eraser=!eraser;render('draw');return}
   if('undo' in d){if(strokes.length){strokes.pop();redoUndo++;render('draw')}return}
