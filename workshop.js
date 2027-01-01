@@ -172,7 +172,7 @@ const workshop=(()=>{
 
  const T=()=>data.themes[data.active];
  const maxEnergy=t=>30+t.up.speed*6;
- const maxSpawnLv=t=>Math.min(6,1+Math.floor(t.up.spawn/2));
+ const maxSpawnLv=t=>Math.min(11,1+Math.floor(t.up.spawn/2));
  const needXp=lv=>40+lv*25;
  const multAll=t=>(1+t.awaken*1.0)*(1+t.up.gold*0.35);
  const tier2Unlocked=t=>t.up.spawn>=4&&t.up.speed>=4&&t.up.luck>=3&&t.up.price>=4;
@@ -307,8 +307,9 @@ const workshop=(()=>{
   }
   const slot=empty[Math.floor(Math.random()*empty.length)];
   const bonusChance=Math.min(0.55,(t.up.spawn%2)*0.22+t.up.spawn*0.04);
-  const lv=Math.random()<bonusChance?Math.min(6,maxSpawnLv(t)+1):maxSpawnLv(t);
+  const lv=Math.random()<bonusChance?Math.min(12,maxSpawnLv(t)+1):maxSpawnLv(t);
   t.board[slot]={lv};
+  t.roundMaxLv=Math.max(t.roundMaxLv||1,lv);
   if(lv<=12&&!t.seen.includes(lv))t.seen.push(lv);
   if(!free){tone(520,.07,.035);hub.buzz?.(8)}
   save();render();return true;
@@ -441,7 +442,8 @@ const workshop=(()=>{
  function upListHtml(list,t){
   return list.map(([k,name,sub,costFn,cap])=>{
    const lv=t.up[k],cost=costFn(lv),done=lv>=cap;
-   return `<div class="ws-uprow"><div><b>${name} <small>Lv.${lv}${cap<99?'/'+cap:' · ∞'}</small></b><span>${sub}</span></div>
+   const info=k==='spawn'?`${sub} (현재 Lv.${maxSpawnLv(t)}~${Math.min(12,maxSpawnLv(t)+1)})`:sub;
+   return `<div class="ws-uprow"><div><b>${name} <small>Lv.${lv}${cap<99?'/'+cap:' · ∞'}</small></b><span>${info}</span></div>
     <button type="button" data-buy="${k}" ${done||t.gold<cost?'disabled':''}>${done?'최대':cost.toLocaleString()+'G'}</button></div>`;
   }).join('');
  }
