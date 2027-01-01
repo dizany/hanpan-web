@@ -116,7 +116,7 @@ const sushi=(()=>{
 
  function makeSeat(idx){
   const curMax=Math.max(1,...s.board.filter(Boolean).map(c=>c.lv));
-  const top=Math.min(99,Math.max(2,s.roundMaxLv||1,curMax,...s.seen));
+  const top=Math.min(99,Math.max(2,s.roundMaxLv||1,curMax));
   const base=maxSpawnLv();
   const minLv=Math.max(base,top-Math.max(3,seatCount()));
   const used=new Set(seats.filter((_,si)=>si!==idx).map(st=>st.wantLv));
