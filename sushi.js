@@ -114,7 +114,8 @@ const sushi=(()=>{
   const curMax=Math.max(1,...s.board.filter(Boolean).map(c=>c.lv));
   const top=Math.min(99,Math.max(2,s.roundMaxLv||1,curMax,...s.seen));
   const minLv=Math.max(1,top-3);
-  const wantLv=minLv+Math.floor(Math.random()*Math.min(4,top-minLv+1));
+  const orphan=beltPlates.find(p=>!seats.some((st,si)=>si!==idx&&st.wantLv===p.lv));
+  const wantLv=(orphan&&Math.random()<0.65)?orphan.lv:minLv+Math.floor(Math.random()*Math.min(4,top-minLv+1));
   const type=GUEST_TYPES[(idx+Math.floor(Math.random()*GUEST_TYPES.length))%GUEST_TYPES.length];
   return {wantLv,type,plates:0,tip:0,cooldown:0.4+Math.random()*0.8,moodTimer:0};
  }
@@ -387,25 +388,22 @@ const sushi=(()=>{
      let dist=Math.abs(p.t-anc.bt);
      if(dist>0.5)dist=1-dist;
      if(dist<bestDist){
-      const match=p.lv===st.wantLv||((p.laps||0)>=1&&p.lv>=st.wantLv)||((p.laps||0)>=2);
-      if(match){bestDist=dist;hitIdx=pi}
+      if(p.lv===st.wantLv){bestDist=dist;hitIdx=pi}
      }
     }
     if(hitIdx>=0){
      const eaten=beltPlates.splice(hitIdx,1)[0];
-     const exact=eaten.lv===st.wantLv,over=eaten.lv>st.wantLv;
-     const mult=over?2.0:exact?1.5:1.0;
-     const gain=Math.round(dishPrice(eaten.lv)*mult*(feverOn()?2:1));
+     const gain=Math.round(dishPrice(eaten.lv)*1.5*(feverOn()?2:1));
      s.gold+=gain;s.totalServed++;addXp(10+eaten.lv*4);
      st.plates++;
      if(s.up.hall>0){s.gold+=Math.round(gain*0.15)}else{st.tip+=Math.round(gain*0.2)}
-     const pearlGain=(exact||over)&&eaten.lv>=5?(eaten.lv>=12?3:eaten.lv>=8?2:1):0;
+     const pearlGain=eaten.lv>=5?(eaten.lv>=12?3:eaten.lv>=8?2:1):0;
      if(pearlGain>0){s.pearls+=pearlGain;floats.push({x:anc.sx,y:anc.sy-24,text:`🦪+${pearlGain}`,life:1.2,col:'#a5f3fc'})}
-     floats.push({x:anc.sx,y:anc.sy-10,text:(over?'✦ ':(exact?'★ ':'+'))+gain.toLocaleString()+'엔',life:1.0,col:over||exact?'#fde047':'#fef3c7'});
+     floats.push({x:anc.sx,y:anc.sy-10,text:'★ +'+gain.toLocaleString()+'엔',life:1.0,col:'#fde047'});
      st.cooldown=feverOn()?1.0:2.1;st.moodTimer=1.2;
      if(st.plates>=3){seats[idx]=makeSeat(idx)}
      else{seats[idx]=makeSeat(idx);seats[idx].plates=st.plates;seats[idx].tip=st.tip;seats[idx].cooldown=st.cooldown;seats[idx].moodTimer=st.moodTimer}
-     tone(exact||over?760:540,.07,.025);
+     tone(760,.07,.025);
     }
    }
   }
@@ -596,6 +594,18 @@ const sushi=(()=>{
 
  function handle(e){
   if('backdrop' in (e.target?.dataset||{})){modal=null;render();return}
+  if(e.target?.id==='suCanvas'&&beltPlates.length){
+   const r=e.target.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,w=r.width,h=r.height;
+   let hit=-1,best=20;
+   beltPlates.forEach((p,pi)=>{const pt=beltPoint(p.t,w,h),d=Math.hypot(px-pt.x,py-pt.y);if(d<best){best=d;hit=pi}});
+   if(hit>=0){
+    const rm=beltPlates.splice(hit,1)[0],gain=Math.max(5,Math.round(dishPrice(rm.lv)*0.5));
+    s.gold+=gain;
+    const pt=beltPoint(rm.t,w,h);
+    floats.push({x:pt.x,y:pt.y-8,text:`+${gain.toLocaleString()}엔 (회수)`,life:0.9,col:'#cbd5e1'});
+    tone(420,.07,.03);save();updateHudDom();return;
+   }
+  }
   const b=e.target.closest('button');if(!b||b.disabled)return;
   const d=b.dataset;
   if('back' in d)return back();
