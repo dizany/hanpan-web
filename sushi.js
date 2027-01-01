@@ -454,14 +454,29 @@ const sushi=(()=>{
   ctx.strokeStyle='#475569';ctx.lineWidth=18;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.stroke();
   ctx.strokeStyle='#94a3b866';ctx.lineWidth=1.5;ctx.setLineDash([6,6]);ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
 
-  // Center Sushi Chef behind the counter
-  ctx.fillStyle='#f8fafc';ctx.beginPath();ctx.ellipse(cx,cy+8,15,9,0,Math.PI,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#fed7aa';ctx.beginPath();ctx.arc(cx,cy-4,9.5,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#fff';ctx.fillRect(cx-9,cy-13,18,5);
-  ctx.fillStyle='#dc2626';ctx.fillRect(cx-9,cy-9,18,2);
-  ctx.fillStyle='#1e293b';ctx.beginPath();ctx.arc(cx-3,cy-4,1.2,0,Math.PI*2);ctx.arc(cx+3,cy-4,1.2,0,Math.PI*2);ctx.fill();
+  // Center Master Sushi Chef behind hinoki counter
+  ctx.fillStyle='#0f172a';ctx.beginPath();ctx.ellipse(cx,cy+10,18,10,0,Math.PI,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#f8fafc';ctx.beginPath();ctx.ellipse(cx,cy+10,16.5,9,0,Math.PI,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#1e293b';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(cx-5,cy+2);ctx.lineTo(cx,cy+9);ctx.lineTo(cx+5,cy+2);ctx.stroke();
+  ctx.fillStyle='#e2b488';ctx.fillRect(cx-3,cy-1,6,4);
+  // Chef ears & head
+  ctx.fillStyle='#f4c69c';ctx.beginPath();ctx.arc(cx-10.5,cy-6,2.3,0,Math.PI*2);ctx.arc(cx+10.5,cy-6,2.3,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fed7aa';ctx.beginPath();ctx.arc(cx,cy-7,10.5,0,Math.PI*2);ctx.fill();
+  // Hair & hachimaki headband
+  ctx.fillStyle='#1e293b';ctx.beginPath();ctx.arc(cx,cy-9.5,10.5,Math.PI*0.95,Math.PI*2.05);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(cx-10.5,cy-14,21,4.2,2);ctx.fill();
+  ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(cx+9.5,cy-12,2.2,0,Math.PI*2);ctx.fill();
+  // Eyebrows, eyes with catchlight, nose & friendly smile
+  ctx.strokeStyle='#1e293b';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(cx-5.5,cy-9);ctx.lineTo(cx-2,cy-9.4);ctx.moveTo(cx+2,cy-9.4);ctx.lineTo(cx+5.5,cy-9);ctx.stroke();
+  ctx.fillStyle='#1e293b';ctx.beginPath();ctx.arc(cx-3.5,cy-6.5,1.4,0,Math.PI*2);ctx.arc(cx+3.5,cy-6.5,1.4,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx-3.9,cy-7,0.5,0,Math.PI*2);ctx.arc(cx+3.1,cy-7,0.5,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#78350f';ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(cx,cy-3.5,2.8,0.15,Math.PI-0.15);ctx.stroke();
+  // Hinoki cutting board in front of chef
+  ctx.fillStyle='#d97706';ctx.beginPath();ctx.roundRect(cx-20,cy+9,40,6,2);ctx.fill();
+  ctx.fillStyle='#fde68a';ctx.fillRect(cx-18,cy+10,36,2);
   ctx.fillStyle=beltPlates.length?'#fde047':'#fed7aa';ctx.font='700 10.5px system-ui';ctx.textAlign='center';
-  ctx.fillText(beltPlates.length?`${feverOn()?'✦ 피버! ':''}회전 레일 ${beltPlates.length}/${beltCapacity()}`:'초밥을 두 번 누르거나 위로 드래그!',cx,cy+22);
+  ctx.fillText(beltPlates.length?`${feverOn()?'✦ 피버! ':''}회전 레일 ${beltPlates.length}/${beltCapacity()}`:'초밥을 두 번 누르거나 위로 드래그!',cx,cy+24);
 
   const plateCols=['#facc15','#d97706','#fb923c','#fb7185','#dc2626','#fef3c7','#be185d','#78350f','#f97316','#f59e0b','#fda4af','#7f1d1d','#eab308','#c084fc'];
   const drawMiniSushi=(x,y,lv,sc=1)=>{
@@ -476,45 +491,71 @@ const sushi=(()=>{
    }
   };
 
-  // Draw Seated Customers with distinct portraits, hunger state & sushi thought bubble
+  // Draw Seated Customers with realistic portraits, hunger state & sushi thought bubble
   const maxCd=feverOn()?1.0:2.1;
   for(let idx=0;idx<n;idx++){
    const st=seats[idx],anc=seatAnchor(idx,n,w,h),hungry=st.cooldown<=0;
    const hasMatch=s.board.some(c=>c&&c.lv===st.wantLv)||beltPlates.some(p=>p.lv===st.wantLv);
-   // Shoulders & outfit
-   ctx.fillStyle=st.type.col;ctx.beginPath();ctx.ellipse(anc.sx,anc.sy+5,12,7.5,0,Math.PI,Math.PI*2);ctx.fill();
-   if(st.type.name==='회사원'){ctx.fillStyle='#ef4444';ctx.fillRect(anc.sx-1.5,anc.sy,3,5)}
-   // Face
-   ctx.fillStyle='#fde68a';ctx.beginPath();ctx.arc(anc.sx,anc.sy-4,8,0,Math.PI*2);ctx.fill();
-   // Character hat/ears/hair
-   if(st.type.name==='고양이'){
-    ctx.fillStyle=st.type.hair;
-    ctx.beginPath();ctx.moveTo(anc.sx-7,anc.sy-7);ctx.lineTo(anc.sx-4,anc.sy-15);ctx.lineTo(anc.sx-1,anc.sy-10);ctx.fill();
-    ctx.beginPath();ctx.moveTo(anc.sx+7,anc.sy-7);ctx.lineTo(anc.sx+4,anc.sy-15);ctx.lineTo(anc.sx+1,anc.sy-10);ctx.fill();
-   }else if(st.type.name==='VIP'){
-    ctx.fillStyle='#fde047';
-    ctx.beginPath();ctx.moveTo(anc.sx-6,anc.sy-10);ctx.lineTo(anc.sx-6,anc.sy-16);ctx.lineTo(anc.sx-2,anc.sy-12);ctx.lineTo(anc.sx,anc.sy-17);ctx.lineTo(anc.sx+2,anc.sy-12);ctx.lineTo(anc.sx+6,anc.sy-16);ctx.lineTo(anc.sx+6,anc.sy-10);ctx.fill();
+   const x=anc.sx,y=anc.sy;
+   // Shoulders, shirt collar & outfit details
+   ctx.fillStyle=st.type.col;ctx.beginPath();ctx.ellipse(x,y+6,13.5,8,0,Math.PI,Math.PI*2);ctx.fill();
+   if(st.type.name==='회사원'){
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(x-4,y);ctx.lineTo(x,y+5.5);ctx.lineTo(x+4,y);ctx.fill();
+    ctx.fillStyle='#dc2626';ctx.fillRect(x-1.3,y+1,2.6,5);
+   }else if(st.type.name==='여행객'){
+    ctx.strokeStyle='#78350f';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x-7,y);ctx.lineTo(x-5,y+6);ctx.moveTo(x+7,y);ctx.lineTo(x+5,y+6);ctx.stroke();
    }else if(st.type.name==='해달선장'){
-    ctx.fillStyle='#ea580c';ctx.beginPath();ctx.arc(anc.sx,anc.sy-9,7.5,Math.PI,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#fff';ctx.fillRect(anc.sx-7,anc.sy-10,14,2.5);
-   }else{
-    ctx.fillStyle=st.type.hair;ctx.beginPath();ctx.arc(anc.sx,anc.sy-6.5,8,Math.PI,Math.PI*2);ctx.fill();
-    if(st.type.name==='미식가'){ctx.strokeStyle='#1e293b';ctx.lineWidth=1;ctx.strokeRect(anc.sx-5.5,anc.sy-6,4.5,3);ctx.strokeRect(anc.sx+1,anc.sy-6,4.5,3)}
+    ctx.fillStyle='#fde047';ctx.fillRect(x-11,y+1,4,2);ctx.fillRect(x+7,y+1,4,2);
    }
-   // Eyes & expression: happy closed eyes when eating/full, eager open eyes when hungry
-   if(!hungry){
-    ctx.strokeStyle='#1e293b';ctx.lineWidth=1.3;
-    ctx.beginPath();ctx.arc(anc.sx-2.6,anc.sy-3.5,1.8,Math.PI,0);ctx.stroke();
-    ctx.beginPath();ctx.arc(anc.sx+2.6,anc.sy-3.5,1.8,Math.PI,0);ctx.stroke();
-    ctx.fillStyle='#fb718566';ctx.beginPath();ctx.arc(anc.sx-4.8,anc.sy-1.5,1.6,0,Math.PI*2);ctx.arc(anc.sx+4.8,anc.sy-1.5,1.6,0,Math.PI*2);ctx.fill();
+   // Neck & ears
+   ctx.fillStyle='#e5b887';ctx.fillRect(x-2.5,y-1,5,3);
+   ctx.fillStyle='#f7cfa0';ctx.beginPath();ctx.arc(x-9.5,y-4,2,0,Math.PI*2);ctx.arc(x+9.5,y-4,2,0,Math.PI*2);ctx.fill();
+   // Head
+   ctx.fillStyle='#fed7aa';ctx.beginPath();ctx.arc(x,y-4.5,9,0,Math.PI*2);ctx.fill();
+   // Hair / Hat / Ears per character
+   if(st.type.name==='고양이'){
+    ctx.fillStyle='#1e293b';ctx.beginPath();ctx.arc(x,y-7,9,Math.PI*0.95,Math.PI*2.05);ctx.fill();
+    ctx.fillStyle='#fbbf24';
+    ctx.beginPath();ctx.moveTo(x-8,y-8);ctx.lineTo(x-5,y-16);ctx.lineTo(x-1,y-11);ctx.fill();
+    ctx.beginPath();ctx.moveTo(x+8,y-8);ctx.lineTo(x+5,y-16);ctx.lineTo(x+1,y-11);ctx.fill();
+    ctx.fillStyle='#f472b6';
+    ctx.beginPath();ctx.moveTo(x-6.5,y-9.5);ctx.lineTo(x-5,y-14);ctx.lineTo(x-2.5,y-10.5);ctx.fill();
+    ctx.beginPath();ctx.moveTo(x+6.5,y-9.5);ctx.lineTo(x+5,y-14);ctx.lineTo(x+2.5,y-10.5);ctx.fill();
+   }else if(st.type.name==='VIP'){
+    ctx.fillStyle='#451a03';ctx.beginPath();ctx.arc(x,y-7,9,Math.PI*0.95,Math.PI*2.05);ctx.fill();
+    ctx.fillStyle='#fde047';ctx.strokeStyle='#b45309';ctx.lineWidth=.8;
+    ctx.beginPath();ctx.moveTo(x-6.5,y-11.5);ctx.lineTo(x-6.5,y-17);ctx.lineTo(x-2.5,y-13.5);ctx.lineTo(x,y-18.5);ctx.lineTo(x+2.5,y-13.5);ctx.lineTo(x+6.5,y-17);ctx.lineTo(x+6.5,y-11.5);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(x,y-14.5,1.2,0,Math.PI*2);ctx.fill();
+   }else if(st.type.name==='해달선장'){
+    ctx.fillStyle='#78350f';ctx.beginPath();ctx.arc(x,y-7,9,Math.PI*0.95,Math.PI*2.05);ctx.fill();
+    ctx.fillStyle='#f8fafc';ctx.beginPath();ctx.roundRect(x-9,y-15.5,18,5.5,2.5);ctx.fill();
+    ctx.fillStyle='#0f172a';ctx.fillRect(x-9,y-11,18,2);
+    ctx.fillStyle='#fde047';ctx.beginPath();ctx.arc(x,y-13,1.5,0,Math.PI*2);ctx.fill();
+   }else if(st.type.name==='여행객'){
+    ctx.fillStyle='#15803d';ctx.beginPath();ctx.arc(x,y-8,9,Math.PI,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#22c55e';ctx.beginPath();ctx.ellipse(x,y-8.5,11,2.5,0,0,Math.PI*2);ctx.fill();
    }else{
-    ctx.fillStyle='#1e293b';ctx.beginPath();ctx.arc(anc.sx-2.5,anc.sy-4,1.2,0,Math.PI*2);ctx.arc(anc.sx+2.5,anc.sy-4,1.2,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#be123c';ctx.beginPath();ctx.arc(anc.sx,anc.sy-.5,1.5,0,Math.PI);ctx.fill();
+    ctx.fillStyle=st.type.hair;ctx.beginPath();ctx.arc(x,y-7.2,9,Math.PI*0.92,Math.PI*2.08);ctx.fill();
+    if(st.type.name==='미식가'){
+     ctx.fillStyle='#581c87';ctx.beginPath();ctx.ellipse(x-1,y-12.5,9.5,4,-.15,0,Math.PI*2);ctx.fill();
+     ctx.strokeStyle='#fbbf24';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x-3.5,y-4.5,2.5,0,Math.PI*2);ctx.arc(x+3.5,y-4.5,2.5,0,Math.PI*2);ctx.stroke();
+    }
+   }
+   // Eyes & expression: happy closed eyes when eating/full, bright catchlight eyes when hungry
+   if(!hungry){
+    ctx.strokeStyle='#1e293b';ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.arc(x-3,y-4,2,Math.PI,0);ctx.stroke();
+    ctx.beginPath();ctx.arc(x+3,y-4,2,Math.PI,0);ctx.stroke();
+    ctx.fillStyle='#fb718566';ctx.beginPath();ctx.arc(x-5.5,y-2,1.8,0,Math.PI*2);ctx.arc(x+5.5,y-2,1.8,0,Math.PI*2);ctx.fill();
+   }else{
+    ctx.fillStyle='#1e293b';ctx.beginPath();ctx.arc(x-3,y-4.5,1.3,0,Math.PI*2);ctx.arc(x+3,y-4.5,1.3,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x-3.4,y-4.9,.45,0,Math.PI*2);ctx.arc(x+2.6,y-4.9,.45,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#be123c';ctx.beginPath();ctx.arc(x,y-1,1.6,0,Math.PI);ctx.fill();
    }
    // Plate progress dots (0..3)
    for(let d=0;d<3;d++){
     ctx.fillStyle=d<st.plates?'#fde047':'#475569';
-    ctx.beginPath();ctx.arc(anc.sx-5+d*5,anc.sy+8,1.5,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(x-5+d*5,y+8.5,1.5,0,Math.PI*2);ctx.fill();
    }
    // Craving / Mood Speech Bubble
    const bx=anc.sx-24,by=anc.sy-38,bw=48,bh=20;
