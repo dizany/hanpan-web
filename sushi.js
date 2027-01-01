@@ -295,9 +295,9 @@ const sushi=(()=>{
 
  function genRowHtml(fev,selItem){
   const sameCnt=selItem?s.board.filter(c=>c&&c.lv===selItem.lv).length:0,pairs=Math.floor(sameCnt/2);
+  const sub=fev?`재료 무제한 (${Math.ceil((s.feverUntil-Date.now())/1000)}s)`:selItem?`🍚 ${s.energy}/${maxEnergy()}`:`도마에 새 초밥 만들기 · 🍚 ${s.energy}/${maxEnergy()}`;
   return `<button type="button" class="su-gen ${fev?'fever':''}" data-spawn>
-   <div class="su-genTxt"><b>${fev?'✦ 오마카세 피버!':'🍣 초밥 만들기'}</b>
-   <span>${fev?'재료 무제한 ('+Math.ceil((s.feverUntil-Date.now())/1000)+'s)':`도마에 새 초밥 만들기 · 🍚 ${s.energy}/${maxEnergy()}`}</span></div>
+   <div class="su-genTxt"><b>${fev?'✦ 오마카세 피버!':'🍣 초밥 만들기'}</b><span>${sub}</span></div>
   </button>
   ${selItem?`${pairs>=1?`<button type="button" class="su-mergeAllBtn" data-mergeall>⚡ 전부 합치기<small>${pairs}쌍 → Lv.${selItem.lv+1}</small></button>`:''}${selItem.lv>=2?`<button type="button" class="su-splitBtn" data-split>✂ 쪼개기<small>Lv.${selItem.lv-1}×2</small></button>`:''}<button type="button" class="su-discardBtn" data-discard>🗑 제거<small>비우기</small></button>`:`<button type="button" class="su-refill" data-refill>🍚 밥통<small>🦪 2</small></button>`}`;
  }
