@@ -6,24 +6,25 @@ const workshop=(()=>{
    id:'alchemy',name:'별빛 연금 공방',short:'연금 공방',gen:'마력 가마솥',genSub:'별빛 재료를 소환해요',
    accent:'#c084fc',gold:'#ffd98e',bg:'linear-gradient(155deg,#2a1c4d,#12152b)',
    guests:['해달 선장','별빛 마법사','밤의 천문학자','숲의 현자'],
-   items:['별가루','작은 수정','달빛 물약','별빛 랜턴','예언의 수정구','고대 마법서','영혼의 등불','은하수 시계','성좌의 지팡이','현자의 돌','천체 오르골','태양의 왕관']
+   items:['별가루','작은 수정','달빛 물약','별빛 랜턴','예언의 수정구','고대 마법서','영혼의 등불','은하수 시계','성좌의 지팡이','현자의 돌','천체 오르골','태양의 왕관','성운 아스트롤라베','불사조 연금 성배','차원의 빛의 마도서','시공의 모래시계','창세의 별심장']
   },
   {
    id:'cafe',name:'포근한 디저트 카페',short:'디저트 카페',gen:'오븐 반죽기',genSub:'달콤한 반죽을 구워요',
    accent:'#f472b6',gold:'#fde68a',bg:'linear-gradient(155deg,#441d38,#191326)',
    guests:['단골 토끼','미식가 고양이','해달 선장','달콤 요정'],
-   items:['고운 밀가루','버터 반죽','크루아상','딸기 타르트','마카롱 세트','티라미수','과일 파르페','생크림 케이크','2단 케이크','웨딩 케이크','디저트 타워','파티시에 왕관']
+   items:['고운 밀가루','버터 반죽','크루아상','딸기 타르트','마카롱 세트','티라미수','과일 파르페','생크림 케이크','2단 케이크','웨딩 케이크','디저트 타워','파티시에 왕관','에메랄드 보석 파르페','로열 초코 분수 타워','은하수 크레페 케이크','천상의 티 파티 세트','그랑 크라운 케이크']
   },
   {
    id:'forge',name:'전설의 대장간',short:'대장간',gen:'불꽃 모루',genSub:'단단한 광석을 두드려요',
    accent:'#fb923c',gold:'#fde047',bg:'linear-gradient(155deg,#442216,#171321)',
    guests:['초보 모험가','왕국 기사','드래곤 헌터','해달 선장'],
-   items:['철광석','구리 주괴','단검','브로드소드','기사의 방패','미스릴 창','룬 도끼','화염 마검','용비늘 갑옷','천공의 활','엑스칼리버','신화의 왕좌검']
+   items:['철광석','구리 주괴','단검','브로드소드','기사의 방패','미스릴 창','룬 도끼','화염 마검','용비늘 갑옷','천공의 활','엑스칼리버','신화의 왕좌검','드래곤 할버드','천공의 성운 방패','심판의 룬 대검','아스트랄 전신 갑옷','창세의 신기 트라이던트']
   }
  ];
 
  function itemName(ti,lv){
-  return THEMES[ti].items[Math.min(11,lv-1)];
+  const list=THEMES[ti].items;
+  return lv<=12?list[lv-1]:list[12+(lv-13)%5];
  }
 
  function itemSvg(ti,lv){
@@ -192,12 +193,14 @@ const workshop=(()=>{
     const board=t.board.map(c=>c&&Number.isInteger(c.lv)&&c.lv>=1&&c.lv<=99?{lv:c.lv}:null);
     const storage=Array.isArray(t.storage)&&t.storage.length===4?t.storage.map(c=>c&&Number.isInteger(c.lv)&&c.lv>=1&&c.lv<=99?{lv:c.lv}:null):def.storage;
     const curMax=Math.max(1,...board.filter(Boolean).map(c=>c.lv),...storage.filter(Boolean).map(c=>c.lv));
+    const seen=Array.isArray(t.seen)&&t.seen.length?[...t.seen]:[1];
+    board.concat(storage).forEach(c=>{if(c&&!seen.includes(c.lv))seen.push(c.lv)});
     return {
      ...def,...t,
      board,storage,
      roundMaxLv:Number.isInteger(t.roundMaxLv)?Math.max(t.roundMaxLv,curMax):curMax,
      orders:Array.isArray(t.orders)&&t.orders.length===2?t.orders:def.orders,
-     seen:Array.isArray(t.seen)&&t.seen.length?t.seen:[1],
+     seen,
      up:{...def.up,...(t.up||{})}
     };
    });
@@ -321,10 +324,10 @@ const workshop=(()=>{
     }
    }
    floatFX={i:toIdx,text:(crit?'CRIT! ':'+')+gGain+'G',pop:true};
-   if(nextLv<=12&&!t.seen.includes(nextLv)){
-    t.seen.push(nextLv);t.stars+=1;
-    toastText=`NEW! 「${itemName(data.active,nextLv)}」 도감 해금! 별조각 +1`;
-    tone(784,.18,.06);
+   if(!t.seen.includes(nextLv)){
+    t.seen.push(nextLv);t.stars+=(nextLv>12?2:1);
+    toastText=`NEW! 「${itemName(data.active,nextLv)}」 도감 해금! 별조각 +${nextLv>12?2:1}`;
+    tone(nextLv>12?880:784,.18,.06);
    }else if(nextLv>12){
     toastText=`✦ Lv.${nextLv} 진화! 「${itemName(data.active,nextLv)}」 (+${gGain.toLocaleString()}G)`;
     tone(880,.16,.05);
@@ -533,12 +536,16 @@ const workshop=(()=>{
     <button type="button" data-awaken ${(t.roundMaxLv||1)>=12?'':'disabled'}>${(t.roundMaxLv||1)>=12?'각성하기':'이번 회차 Lv.'+(t.roundMaxLv||1)+'/12'}</button>
    </div></div></div>`;
   }
-  if(modal==='book')return `<div class="ws-overlay" data-backdrop><div class="ws-modal" role="dialog" aria-modal="true" aria-label="${th.short} 도감"><div class="ws-mhead"><b>✦ ${th.short} 도감 (${t.seen.length}/12)</b><button type="button" data-close>닫기</button></div>
-   <p class="ws-bookNote">12단계 달성 후에도 같은 아이템을 합치면 <b>13, 14, 15… 단계</b>로 끝없이 진화합니다!</p>
-   <div class="ws-book">${th.items.map((name,idx)=>{
-    const lv=idx+1,has=t.seen.includes(lv);
-    return `<div class="ws-bitem ${has?'on':''}">${has?itemSvg(data.active,lv):'<span>?</span>'}<small>Lv.${lv}</small><b>${has?name:'미발견'}</b></div>`;
+  if(modal==='book'){
+   const maxBook=Math.max(17,...t.seen);
+   const list=Array.from({length:maxBook},(_,idx)=>idx+1);
+   return `<div class="ws-overlay" data-backdrop><div class="ws-modal" role="dialog" aria-modal="true" aria-label="${th.short} 도감"><div class="ws-mhead"><b>✦ ${th.short} 도감 (${t.seen.length}/${maxBook})</b><button type="button" data-close>닫기</button></div>
+   <p class="ws-bookNote">12단계 달성 후에도 같은 아이템을 합치면 <b>13~17+ 초월 등급</b>으로 끝없이 진화하며 도감에 등록됩니다!</p>
+   <div class="ws-book">${list.map(lv=>{
+    const has=t.seen.includes(lv);
+    return `<div class="ws-bitem ${has?'on':''}">${has?itemSvg(data.active,lv):'<span>?</span>'}<small>Lv.${lv}</small><b>${has?itemName(data.active,lv):'미발견'}</b></div>`;
    }).join('')}</div></div></div>`;
+  }
   if(modal==='reset')return `<div class="ws-overlay" data-backdrop><div class="ws-modal" role="dialog" aria-modal="true" aria-label="공방 초기화"><div class="ws-mhead"><b>⚠ 처음부터 다시 시작</b><button type="button" data-close>닫기</button></div>
    <p class="ws-resetNote">초기화하면 <b>골드, 별조각, 업그레이드, 도감, 환생 기록</b>이 모두 삭제되고 <b>Lv.1</b>부터 새로 시작합니다.</p>
    <div class="ws-resetActs">
@@ -564,7 +571,7 @@ const workshop=(()=>{
    <div class="ws-themes">${THEMES.map((x,i)=>`<button type="button" data-theme="${i}" aria-pressed="${i===data.active}">${x.short}</button>`).join('')}</div>
    <div class="ws-hud">
     <div><small>보유 골드 (총 ×${multAll(t).toFixed(1)})</small><b>${Math.floor(t.gold).toLocaleString()}G</b><em>+${pps.toFixed(1)}/초${t.awaken?` · 환생 +${t.awaken*100}%`:''}</em></div>
-    <div><small>별조각</small><b>✦ ${t.stars}</b><em>도감 ${t.seen.length}/12</em></div>
+    <div><small>별조각</small><b>✦ ${t.stars}</b><em>도감 ${t.seen.length}/${Math.max(17, ...t.seen)}</em></div>
    </div>
    ${t.awaken?`<div class="ws-reborn"><span>✦ <b>${t.awaken}차 환생</b> 적용 중</span><b>환생 보너스 +${t.awaken*100}% (×${(1+t.awaken).toFixed(1)})</b></div>`:''}
    ${offlineBanner?`<div class="ws-banner"><span>${offlineBanner}</span><button type="button" data-clearban>확인</button></div>`:''}
@@ -603,7 +610,7 @@ const workshop=(()=>{
    <div class="ws-fever"><i style="width:${fev?100:t.feverMeter}%"></i><span>${fev?`피버 타임 ${2+Math.floor(t.up.fev/2)}배 수익 중!`:'피버 게이지 '+t.feverMeter+'%'}</span></div>
    <div class="ws-foot">
     <button type="button" data-modal="up">업그레이드 ${tier2Unlocked(t)?'✦':''}</button>
-    <button type="button" data-modal="book">도감 (${t.seen.length}/12)</button>
+    <button type="button" data-modal="book">도감 (${t.seen.length}/${Math.max(17, ...t.seen)})</button>
     <button type="button" class="ws-resetBtn" data-modal="reset">초기화</button>
    </div>
    ${modalHtml(t,th)}
