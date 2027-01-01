@@ -63,7 +63,7 @@ const sushi=(()=>{
  }
 
  const init=()=>{
-  const b=Array(12).fill(null);b[4]={lv:1};b[5]={lv:1};
+  const b=Array(20).fill(null);b[6]={lv:1};b[7]={lv:1};
   return {
    gold:100,pearls:0,xp:0,lv:1,energy:30,board:b,
    seen:[1],roundMaxLv:1,up:{mat:0,seats:0,belt:0,price:0,luck:0,chef:0,hall:0},
@@ -74,9 +74,10 @@ const sushi=(()=>{
  let s=init(),saved=true;
  try{
   const raw=JSON.parse(localStorage.getItem(key));
-  if(raw&&Array.isArray(raw.board)&&raw.board.length===12){
+  if(raw&&Array.isArray(raw.board)&&(raw.board.length===20||raw.board.length===12)){
    const def=init();
-   const board=raw.board.map(c=>c&&Number.isInteger(c.lv)&&c.lv>=1&&c.lv<=99?{lv:c.lv}:null);
+   const board=Array(20).fill(null);
+   raw.board.forEach((c,i)=>{if(i<20&&c&&Number.isInteger(c.lv)&&c.lv>=1&&c.lv<=99)board[i]={lv:c.lv}});
    const curMax=Math.max(1,...board.filter(Boolean).map(c=>c.lv));
    s={...def,...raw,board,roundMaxLv:Math.max(raw.roundMaxLv||1,curMax),seen:Array.isArray(raw.seen)&&raw.seen.length?raw.seen:[1],up:{...def.up,...(raw.up||{})}};
   }
@@ -274,7 +275,7 @@ const sushi=(()=>{
 
  function awaken(){
   if((s.roundMaxLv||1)<12){toastText='이번 회차에서 12단계 이상 초밥을 만들면 미슐랭 승급을 할 수 있어요!';render();return}
-  const b=Array(12).fill(null);b[4]={lv:2};b[5]={lv:2};
+  const b=Array(20).fill(null);b[6]={lv:2};b[7]={lv:2};
   s.awaken++;s.gold=150;s.pearls+=12;s.roundMaxLv=2;
   s.up={mat:0,seats:0,belt:0,price:0,luck:0,chef:0,hall:0};
   s.energy=maxEnergy();s.board=b;beltPlates=[];seats=[];syncSeats();
