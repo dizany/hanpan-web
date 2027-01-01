@@ -115,14 +115,21 @@ const sushi=(()=>{
  function makeSeat(idx){
   const curMax=Math.max(1,...s.board.filter(Boolean).map(c=>c.lv));
   const top=Math.min(99,Math.max(2,s.roundMaxLv||1,curMax,...s.seen));
-  const minLv=Math.max(1,top-Math.max(3,seatCount()));
+  const base=maxSpawnLv();
+  const minLv=Math.max(base,top-Math.max(3,seatCount()));
   const used=new Set(seats.filter((_,si)=>si!==idx).map(st=>st.wantLv));
   const orphan=beltPlates.find(p=>!used.has(p.lv));
   let wantLv=orphan?orphan.lv:minLv;
   if(!orphan){
-   const pool=[];
-   for(let lv=minLv;lv<=top;lv++)if(!used.has(lv))pool.push(lv);
-   wantLv=pool.length?pool[Math.floor(Math.random()*pool.length)]:minLv+Math.floor(Math.random()*(top-minLv+1));
+   const hasLow=[...used].some(lv=>lv<base);
+   if(base>1&&!hasLow&&Math.random()<0.12){
+    const lowMin=Math.max(1,base-2);
+    wantLv=lowMin+Math.floor(Math.random()*(base-lowMin));
+   }else{
+    const pool=[];
+    for(let lv=minLv;lv<=top;lv++)if(!used.has(lv))pool.push(lv);
+    wantLv=pool.length?pool[Math.floor(Math.random()*pool.length)]:minLv+Math.floor(Math.random()*Math.max(1,top-minLv+1));
+   }
   }
   const type=GUEST_TYPES[(idx+Math.floor(Math.random()*GUEST_TYPES.length))%GUEST_TYPES.length];
   return {wantLv,type,plates:0,tip:0,cooldown:0.4+Math.random()*0.8,moodTimer:0};
@@ -271,6 +278,18 @@ const sushi=(()=>{
    s.gold+=total;toastText=`테이블 팁 정산! +${total.toLocaleString()}엔`;
    tone(780,.12,.05);save();updateHudDom();
   }
+ }
+
+ function splitSelected(){
+  if(sel==null)return;
+  const item=s.board[sel];if(!item||item.lv<2)return;
+  const empty=s.board.findIndex(c=>!c);
+  if(empty<0){toastText='반으로 쪼개려면 도마에 빈 칸이 1개 필요해요!';render();return}
+  const low=item.lv-1;
+  s.board[sel]={lv:low};s.board[empty]={lv:low};
+  if(low<=14&&!s.seen.includes(low))s.seen.push(low);
+  toastText=`✂ ${sushiName(item.lv)}를 Lv.${low} 2개로 쪼갰어요!`;
+  tone(500,.08,.035);hub.buzz?.(10);sel=null;save();render();
  }
 
  function refillEnergy(){
@@ -580,7 +599,7 @@ const sushi=(()=>{
      <div class="su-genTxt"><b>${fev?'✦ 오마카세 피버!':'🍣 초밥 만들기'}</b>
      <span>${fev?'재료 무제한 ('+Math.ceil((s.feverUntil-Date.now())/1000)+'s)':`도마에 새 초밥 만들기 · 🍚 ${s.energy}/${maxEnergy()}`}</span></div>
     </button>
-    ${selItem?`<button type="button" class="su-serveBtn" data-serve-sel>레일 올리기<small>${dishPrice(selItem.lv).toLocaleString()}엔~</small></button>`:`<button type="button" class="su-refill" data-refill>🍚 밥통<small>🦪 2</small></button>`}
+    ${selItem?`<button type="button" class="su-serveBtn" data-serve-sel>레일 올리기<small>${dishPrice(selItem.lv).toLocaleString()}엔~</small></button>${selItem.lv>=2?`<button type="button" class="su-splitBtn" data-split>✂ 쪼개기<small>Lv.${selItem.lv-1}×2</small></button>`:''}`:`<button type="button" class="su-refill" data-refill>🍚 밥통<small>🦪 2</small></button>`}
    </div>
    <div class="su-fever"><i style="width:${fev?100:s.feverMeter}%"></i><span>${fev?'오마카세 피버! 식사 2배속 · 매출 2배':'피버 게이지 '+s.feverMeter+'% (도마 합체로 충전)'}</span></div>
    <div class="su-foot">
@@ -619,6 +638,7 @@ const sushi=(()=>{
   if('back' in d)return back();
   if('spawn' in d){toastText='';spawn();return}
   if('serveSel' in d&&sel!=null){sendToBelt(sel);return}
+  if('split' in d){splitSelected();return}
   if('tip' in d){collectTips();return}
   if('refill' in d){refillEnergy();return}
   if('awaken' in d){awaken();return}
