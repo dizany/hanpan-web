@@ -1,0 +1,89 @@
+#view.hub .illustrated[data-game="스시 마스터"] h2:before{background:url(sushi.svg) center/cover no-repeat!important;border-radius:24%}
+#view.sushi-view{display:block;max-width:540px;margin:auto;padding:10px 12px calc(28px + env(safe-area-inset-bottom));background:none}
+#sushi{color:#fff7ed;font:500 14.5px/1.45 system-ui,sans-serif;text-align:left;word-break:keep-all}
+#sushi *{box-sizing:border-box}
+#sushi nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#sushi nav button{min-height:38px;padding:6px 12px;border-radius:12px;border:1px solid #f59e0b44;background:#241918;color:#fde68a;font-weight:700;cursor:pointer}
+#sushi nav strong{font:700 16px serif;color:#fff7ed}
+#sushi .su-rank{padding:4px 10px;border-radius:999px;background:linear-gradient(120deg,#fde047,#f59e0b);color:#2b160c;font:800 12px system-ui}
+#sushi .su-hud{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+#sushi .su-hud>div{padding:9px 12px;border-radius:15px;background:linear-gradient(155deg,#2d1c16,#191622);border:1px solid #f59e0b3a;display:grid;gap:2px}
+#sushi .su-hud small{font-size:11px;color:#e7d5c5}
+#sushi .su-hud b{font:800 18px/1.15 system-ui;color:#fde047}
+#sushi .su-hud em{font-style:normal;font-size:11.5px;color:#67e8f9}
+#sushi .su-reborn{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 11px;margin-bottom:8px;border-radius:12px;background:linear-gradient(135deg,#3d2214,#241c38);border:1px solid #fde04766;font-size:12px;color:#fef3c7}
+#sushi .su-reborn b{color:#fde047}
+#sushi .su-toast{padding:7px 11px;margin-bottom:8px;border-radius:12px;background:#331e19;border:1px solid #fb923c66;color:#ffedd5;font:600 12.5px system-ui;text-align:center}
+#sushi .su-belt{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px;padding:8px;border-radius:16px;background:linear-gradient(180deg,#251917,#181520);border:1px solid #f59e0b33}
+#sushi .su-guest{display:grid;gap:4px;padding:7px;border-radius:12px;background:#1b1723;border:1px solid #ffffff1a;text-align:center}
+#sushi .su-guest.ready{border-color:#fde047aa;background:linear-gradient(155deg,#36231a,#1f2630)}
+#sushi .su-guestTop{display:flex;align-items:center;justify-content:center;gap:4px;font-size:11px;color:#fed7aa;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sushi .su-guestArt{display:flex;align-items:center;justify-content:center;height:38px}
+#sushi .su-guestArt svg{width:36px;height:36px}
+#sushi .su-guest b{font-size:11.5px;color:#fff7ed;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sushi .su-guest span{font-size:10.5px;color:#fde047;font-weight:700}
+#sushi .su-guest button{min-height:28px;border-radius:9px;border:0;background:#2b2738;color:#9ca3af;font:700 11px system-ui}
+#sushi .su-guest.ready button{background:linear-gradient(120deg,#fde68a,#f59e0b);color:#2b160c;cursor:pointer}
+#sushi .su-board{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:9px;border-radius:18px;background:linear-gradient(160deg,#3d2618,#261812);border:2px solid #92400e88;margin-bottom:10px;touch-action:none}
+#sushi .su-cell{position:relative;aspect-ratio:1;border-radius:14px;border:1px solid #ffffff18;background:#1e1618cc;display:flex;align-items:center;justify-content:center;padding:4px;cursor:pointer;touch-action:none}
+#sushi .su-cell.has{background:radial-gradient(circle at 50% 45%,#f8fafc 58%,#cbd5e1 62%,#334155 66%,#1e1b24 100%);border-color:#fde68a55}
+#sushi .su-cell.t2{border-color:#38bdf899}
+#sushi .su-cell.t3{border-color:#f472b699}
+#sushi .su-cell.t4{border-color:#fde047cc;box-shadow:0 0 8px #fde04744}
+#sushi .su-cell.t5{border-color:#fef08a;box-shadow:0 0 10px #fb923c66,inset 0 0 8px #fde04744}
+#sushi .su-cell.sel{border-color:#fff;box-shadow:0 0 0 2px #fde047}
+#sushi .su-cell.match{border-color:#5eead4;box-shadow:0 0 0 2px #2dd4bf88}
+#sushi .su-cell.pop{animation:suPop .26s ease-out}
+#sushi .su-cell.dragging{opacity:.3}
+#sushi .su-cell svg{width:82%;height:82%;pointer-events:none}
+#sushi .su-cell sup{position:absolute;right:4px;bottom:3px;padding:1px 5px;border-radius:6px;background:#18121ed9;color:#fde68a;font:800 10px/1.1 system-ui;pointer-events:none;border:1px solid #fff2}
+#sushi .su-cell.t5 sup{background:linear-gradient(120deg,#fde047,#fb7185);color:#1f1018;border-color:#fff;font-weight:900}
+#sushi .su-float{position:absolute;left:50%;top:6px;transform:translateX(-50%);font:800 11.5px system-ui;font-style:normal;color:#fef08a;text-shadow:0 2px 6px #000;pointer-events:none;white-space:nowrap;animation:suFloat .72s ease-out forwards;z-index:5}
+#sushi .su-genRow{display:flex;gap:8px;margin-bottom:8px}
+#sushi .su-gen{flex:1;min-height:56px;padding:8px 12px;border-radius:16px;border:1px solid #f59e0b;background:linear-gradient(145deg,#3b2016,#1f1724);color:#fff7ed;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;touch-action:manipulation}
+#sushi .su-gen:active{transform:scale(.98)}
+#sushi .su-gen.fever{background:linear-gradient(120deg,#fde68a,#f59e0b);color:#2b160c}
+#sushi .su-gen.fever b,#sushi .su-gen.fever span{color:#2b160c}
+#sushi .su-genTxt{display:grid;gap:2px}
+#sushi .su-gen b{font:800 15px system-ui;color:#fde047}
+#sushi .su-gen span{font-size:12px;color:#fed7aa}
+#sushi .su-sell,#sushi .su-refill{min-width:88px;padding:6px 10px;border-radius:14px;border:1px solid #fb718566;background:#351926;color:#fecdd3;font:700 12px system-ui;display:grid;place-items:center;cursor:pointer}
+#sushi .su-refill{border-color:#5eead466;background:#163138;color:#a5f3fc}
+#sushi .su-fever{position:relative;height:18px;border-radius:999px;background:#1b1522;border:1px solid #f59e0b33;overflow:hidden;margin-bottom:10px}
+#sushi .su-fever i{display:block;height:100%;background:linear-gradient(90deg,#fb923c,#fde047);transition:width .2s}
+#sushi .su-fever span{position:absolute;inset:0;display:grid;place-items:center;font:700 10.5px system-ui;color:#fff7ed;text-shadow:0 1px 2px #000}
+#sushi .su-foot{display:grid;grid-template-columns:1.2fr 1.2fr .8fr;gap:8px}
+#sushi .su-foot button{min-height:42px;border-radius:14px;border:1px solid #f59e0b3a;background:#1f1822;color:#fff7ed;font:700 13.5px system-ui;cursor:pointer}
+#sushi .su-foot .su-resetBtn{border-color:#fb718544;background:#2a1620;color:#fecdd3;font-size:12.5px}
+#sushi .su-overlay{position:fixed;inset:0;z-index:900;background:rgba(12,10,16,.84);display:grid;place-items:center;padding:14px}
+#sushi .su-modal{width:100%;max-width:460px;max-height:84vh;overflow-y:auto;padding:14px;border-radius:20px;background:#1d1620;border:1px solid #f59e0b;box-shadow:0 18px 48px #000b}
+#sushi .su-mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#sushi .su-mhead button{min-height:30px;padding:4px 10px;border-radius:8px;border:1px solid #f59e0b44;background:#2b202e;color:#fde68a;font-weight:700;cursor:pointer}
+#sushi .su-mwallet{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;margin-bottom:10px;border-radius:12px;background:#291e2b;border:1px solid #fde04744;font-size:12.5px;color:#fed7aa}
+#sushi .su-mwallet b{color:#fde047;font-weight:800}
+#sushi .su-uprow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #f59e0b22}
+#sushi .su-uprow b{display:block;font-size:13.5px;color:#fff7ed}
+#sushi .su-uprow small{color:#fb923c}
+#sushi .su-uprow span{font-size:12px;color:#e7d5c5}
+#sushi .su-uprow button{min-height:34px;min-width:80px;padding:4px 10px;border-radius:10px;border:0;background:#fde047;color:#2b160c;font:800 12px system-ui;cursor:pointer}
+#sushi .su-uprow button:disabled{background:#2f2836;color:#7e7588;cursor:default}
+#sushi .su-awaken{margin-top:10px;padding:10px;border-radius:14px;background:linear-gradient(135deg,#3d2214,#241c38);border:1px solid #fde04766;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#sushi .su-awaken b{display:block;font-size:13.5px;color:#fde047}
+#sushi .su-awaken span{font-size:11.5px;color:#fef3c7}
+#sushi .su-awaken button{min-height:36px;padding:6px 12px;border-radius:10px;border:0;background:linear-gradient(120deg,#fde68a,#f59e0b);color:#2b160c;font:800 12px system-ui;cursor:pointer;white-space:nowrap}
+#sushi .su-awaken button:disabled{background:#2f2836;color:#7e7588;cursor:default}
+#sushi .su-book{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#sushi .su-bitem{padding:8px 6px;border-radius:12px;background:#251d28;border:1px solid #f59e0b22;display:grid;place-items:center;gap:3px;text-align:center}
+#sushi .su-bitem.on{border-color:#fde04755}
+#sushi .su-bitem svg{width:38px;height:38px}
+#sushi .su-bitem span{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#18121a;color:#8a7f91;font-weight:800}
+#sushi .su-bitem small{font-size:10.5px;color:#fde047}
+#sushi .su-bitem b{font-size:11.5px;color:#fff7ed}
+#sushi .su-resetActs{display:grid;gap:8px;margin-top:10px}
+#sushi .su-resetActs button{min-height:40px;border-radius:12px;border:1px solid #f59e0b3a;background:#2b202e;color:#fff7ed;font:700 13px system-ui;cursor:pointer}
+#sushi .su-resetActs .su-danger{border-color:#ef444488;background:#7f1d1d;color:#fee2e2}
+.su-ghost{position:fixed;z-index:9999;pointer-events:none;border-radius:14px;background:#3a241add;border:2px solid #fde047;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px #0008}
+.su-ghost svg{width:76%;height:76%}
+.su-ghost span{position:absolute;right:4px;bottom:3px;font:800 10px system-ui;color:#fde047}
+@keyframes suPop{0%{transform:scale(.82)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes suFloat{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-26px)}}
