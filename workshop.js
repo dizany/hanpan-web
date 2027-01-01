@@ -216,11 +216,14 @@ const workshop=(()=>{
  const multAll=t=>(1+t.awaken*1.0)*(1+t.up.gold*0.35);
  const tier2Unlocked=t=>t.up.spawn>=4&&t.up.speed>=4&&t.up.luck>=3&&t.up.price>=4;
 
- function makeOrder(t){
-  const th=THEMES[data.active];
-  const top=Math.min(14,Math.max(2,Math.max(...t.seen)));
-  const minLv=Math.max(2,top-3);
-  const lv=minLv+Math.floor(Math.random()*Math.min(4,top-minLv+1));
+ function makeOrder(t,preferHigh=false){
+  const ti=Math.max(0,data.themes.indexOf(t));
+  const th=THEMES[ti>=0?ti:data.active];
+  const curMax=Math.max(1,...t.board.filter(Boolean).map(c=>c.lv),...t.storage.filter(Boolean).map(c=>c.lv));
+  const top=Math.min(99,Math.max(2,t.roundMaxLv||1,curMax,...t.seen));
+  const minLv=preferHigh&&top>=6?Math.max(2,top-1):Math.max(2,top-3);
+  const span=Math.max(1,top-minLv+1);
+  const lv=minLv+Math.floor(Math.random()*(preferHigh?span:Math.min(4,span)));
   const who=th.guests[Math.floor(Math.random()*th.guests.length)];
   const mult=(1+t.up.price*0.25)*multAll(t);
   const rewardGold=Math.round((16+Math.pow(2.05,lv)*4.5)*mult);
@@ -228,11 +231,11 @@ const workshop=(()=>{
   return {who,lv,rewardGold,rewardStars};
  }
  function ensureOrders(t){
-  for(let i=0;i<2;i++)if(!t.orders[i])t.orders[i]=makeOrder(t);
+  for(let i=0;i<2;i++)if(!t.orders[i])t.orders[i]=makeOrder(t,i===1);
  }
  data.themes.forEach(ensureOrders);
 
- let modal=null,sel=null,offlineBanner='',toastText='',floatFX=null,ticker=0,audioCtx=null;
+ let modal=null,sel=null,offlineBanner='',toastText='',floatFX=null,ticker=0,audioCtx=null,isDragging=false;
  function tone(hz,dur=.09,vol=.04){
   if(!hub.sound())return;
   try{
@@ -266,7 +269,7 @@ const workshop=(()=>{
  }
 
  function hasItem(t,lv){
-  const match=c=>c&&(c.lv===lv||(lv===12&&c.lv>12));
+  const match=c=>c&&(c.lv===lv||(lv>=12&&c.lv>=lv));
   return t.board.some(match)||t.storage.some(match);
  }
  function consumeItem(t,lv){
@@ -274,9 +277,9 @@ const workshop=(()=>{
   if(bi>=0){t.board[bi]=null;return lv}
   const si=t.storage.findIndex(c=>c&&c.lv===lv);
   if(si>=0){t.storage[si]=null;return lv}
-  if(lv===12){
+  if(lv>=12){
    let bestArr=null,bestIdx=-1,bestLv=999;
-   [t.board,t.storage].forEach(arr=>arr.forEach((c,i)=>{if(c&&c.lv>12&&c.lv<bestLv){bestLv=c.lv;bestArr=arr;bestIdx=i}}));
+   [t.board,t.storage].forEach(arr=>arr.forEach((c,i)=>{if(c&&c.lv>=lv&&c.lv<bestLv){bestLv=c.lv;bestArr=arr;bestIdx=i}}));
    if(bestArr){bestArr[bestIdx]=null;return bestLv}
   }
   return 0;
@@ -337,6 +340,7 @@ const workshop=(()=>{
  }
 
  function spawn(free=false){
+  if(free&&isDragging)return false;
   const t=T();
   const empty=t.board.map((c,i)=>c?-1:i).filter(i=>i>=0);
   if(!empty.length){if(!free){toastText='작업대가 꽉 찼어요! 합치거나 보관함/판매를 이용해 보세요.';render()}return false}
@@ -374,7 +378,7 @@ const workshop=(()=>{
   const g=Math.round(o.rewardGold*fevMult*extra),st=o.rewardStars;
   t.gold+=g;t.stars+=st;t.totalOrders++;
   addXp(t,18+o.lv*4);
-  t.orders[oi]=makeOrder(t);
+  t.orders[oi]=makeOrder(t,oi===1);
   toastText=`납품 완료! +${g.toLocaleString()}G${st?' · 별조각 +'+st:''}`;
   tone(660,.14,.05);setTimeout(()=>tone(880,.16,.05),80);
   hub.buzz?.(16);sel=null;save();render();
@@ -463,7 +467,7 @@ const workshop=(()=>{
     const onMove=ev=>{
      if(!drag)return;
      if(!drag.moved&&Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)>7){
-      drag.moved=true;
+      drag.moved=true;isDragging=true;
       const g=document.createElement('div');
       g.className='ws-ghost';
       g.innerHTML=itemSvg(data.active,drag.lv)+`<span>Lv.${drag.lv}</span>`;
@@ -480,6 +484,7 @@ const workshop=(()=>{
      window.removeEventListener('pointermove',onMove);
      window.removeEventListener('pointerup',onUp);
      window.removeEventListener('pointercancel',onUp);
+     isDragging=false;
      if(!drag)return;
      drag.ghost?.remove();el.classList.remove('dragging');
      if(drag.moved){
@@ -648,7 +653,7 @@ const workshop=(()=>{
    if(secCount%regenEvery===0&&t.energy<maxEnergy(t))t.energy++;
    if(t.up.auto>0){
     const autoEvery=Math.max(2,12-t.up.auto);
-    if(secCount%autoEvery===0){spawn(true);return}
+    if(secCount%autoEvery===0)spawn(true);
    }
    if(secCount%5===0)save();
    if(!modal){
