@@ -23,8 +23,7 @@ const workshop=(()=>{
  ];
 
  function itemName(ti,lv){
-  const base=THEMES[ti].items[Math.min(11,lv-1)];
-  return lv>12?`${base} +${lv-12}`:base;
+  return THEMES[ti].items[Math.min(11,lv-1)];
  }
 
  function itemSvg(ti,lv){
@@ -150,8 +149,8 @@ const workshop=(()=>{
    data.themes=raw.themes.map(t=>{
     const def=initTheme();
     if(!t||!Array.isArray(t.board)||t.board.length!==20)return def;
-    const board=t.board.map(c=>c&&Number.isInteger(c.lv)&&c.lv>=1&&c.lv<=30?{lv:c.lv}:null);
-    const storage=Array.isArray(t.storage)&&t.storage.length===4?t.storage.map(c=>c&&Number.isInteger(c.lv)&&c.lv>=1&&c.lv<=30?{lv:c.lv}:null):def.storage;
+    const board=t.board.map(c=>c&&Number.isInteger(c.lv)&&c.lv>=1&&c.lv<=99?{lv:c.lv}:null);
+    const storage=Array.isArray(t.storage)&&t.storage.length===4?t.storage.map(c=>c&&Number.isInteger(c.lv)&&c.lv>=1&&c.lv<=99?{lv:c.lv}:null):def.storage;
     const curMax=Math.max(1,...board.filter(Boolean).map(c=>c.lv),...storage.filter(Boolean).map(c=>c.lv));
     return {
      ...def,...t,
@@ -260,9 +259,9 @@ const workshop=(()=>{
   if(!b){
    dstArr[toIdx]=a;srcArr[fromIdx]=null;tone(360,.06,.025);save();return true;
   }
-  if(b.lv===a.lv&&a.lv<30&&toKind==='b'){
+  if(b.lv===a.lv&&a.lv<99&&toKind==='b'){
    const crit=Math.random()<Math.min(0.45,t.up.luck*0.06);
-   const nextLv=Math.min(30,a.lv+(crit?2:1));
+   const nextLv=Math.min(99,a.lv+(crit?2:1));
    dstArr[toIdx]={lv:nextLv};srcArr[fromIdx]=null;
    t.totalMerges++;
    t.roundMaxLv=Math.max(t.roundMaxLv||1,nextLv);
@@ -284,7 +283,7 @@ const workshop=(()=>{
     toastText=`NEW! 「${itemName(data.active,nextLv)}」 도감 해금! 별조각 +1`;
     tone(784,.18,.06);
    }else if(nextLv>12){
-    toastText=`✦ 초월 강화! 「${itemName(data.active,nextLv)}」 (+${gGain.toLocaleString()}G)`;
+    toastText=`✦ Lv.${nextLv} 진화! 「${itemName(data.active,nextLv)}」 (+${gGain.toLocaleString()}G)`;
     tone(880,.16,.05);
    }else if(crit){
     toastText=`행운의 합체! 2단계 점프 (+${gGain.toLocaleString()}G)`;
@@ -464,7 +463,7 @@ const workshop=(()=>{
    </div></div></div>`;
   }
   if(modal==='book')return `<div class="ws-overlay" data-backdrop><div class="ws-modal" role="dialog" aria-modal="true" aria-label="${th.short} 도감"><div class="ws-mhead"><b>✦ ${th.short} 도감 (${t.seen.length}/12)</b><button type="button" data-close>닫기</button></div>
-   <p class="ws-bookNote">12단계 달성 후에도 같은 아이템을 합치면 <b>+1, +2… 초월 등급</b>으로 끝없이 진화합니다!</p>
+   <p class="ws-bookNote">12단계 달성 후에도 같은 아이템을 합치면 <b>13, 14, 15… 단계</b>로 끝없이 진화합니다!</p>
    <div class="ws-book">${th.items.map((name,idx)=>{
     const lv=idx+1,has=t.seen.includes(lv);
     return `<div class="ws-bitem ${has?'on':''}">${has?itemSvg(data.active,lv):'<span>?</span>'}<small>Lv.${lv}</small><b>${has?name:'미발견'}</b></div>`;
@@ -501,17 +500,17 @@ const workshop=(()=>{
    }).join('')}</div>
    <div class="ws-board">${t.board.map((c,i)=>{
     const isSel=sel&&sel.k==='b'&&sel.i===i;
-    const match=selItem&&c&&c.lv===selItem.lv&&!isSel&&c.lv<30;
+    const match=selItem&&c&&c.lv===selItem.lv&&!isSel&&c.lv<99;
     const pop=fx&&fx.i===i;
     return `<button type="button" class="ws-cell ${c?'has '+tierCls(c.lv):''} ${isSel?'sel':''} ${match?'match':''} ${pop?'pop':''}" data-slot data-k="b" data-i="${i}" aria-label="${c?itemName(data.active,c.lv)+' 레벨 '+c.lv:'빈 칸'}">
-     ${c?`${itemSvg(data.active,c.lv)}<sup>${c.lv>12?'✦+'+(c.lv-12):c.lv}</sup>`:''}
+     ${c?`${itemSvg(data.active,c.lv)}<sup>${c.lv}</sup>`:''}
      ${pop?`<i class="ws-float">${fx.text}</i>`:''}
     </button>`;
    }).join('')}</div>
    <div class="ws-storeWrap"><small>보관함</small><div class="ws-store">${t.storage.map((c,i)=>{
     const isSel=sel&&sel.k==='s'&&sel.i===i;
     return `<button type="button" class="ws-cell ${c?'has '+tierCls(c.lv):''} ${isSel?'sel':''}" data-slot data-k="s" data-i="${i}" aria-label="보관함 ${i+1}">
-     ${c?`${itemSvg(data.active,c.lv)}<sup>${c.lv>12?'✦+'+(c.lv-12):c.lv}</sup>`:''}
+     ${c?`${itemSvg(data.active,c.lv)}<sup>${c.lv}</sup>`:''}
     </button>`;
    }).join('')}</div></div>
    <div class="ws-genRow">
