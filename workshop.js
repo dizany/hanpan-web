@@ -441,7 +441,7 @@ const workshop=(()=>{
   if(!modal)return '';
   if(modal==='up'){
    const t2=tier2Unlocked(t);
-   return `<div class="ws-modal"><div class="ws-mhead"><b>✦ 공방 업그레이드</b><button type="button" data-close>닫기</button></div>
+   return `<div class="ws-overlay" data-backdrop><div class="ws-modal" role="dialog" aria-modal="true" aria-label="공방 업그레이드"><div class="ws-mhead"><b>✦ 공방 업그레이드</b><button type="button" data-close>닫기</button></div>
    <div class="ws-secTag">기본 연구 (무한 강화)</div>
    ${upListHtml(UPG1,t)}
    <div class="ws-secTag ${t2?'on':''}">${t2?'✦ 초월 연구 해금됨!':'🔒 초월 연구 (기본 연구 Lv.4·4·3·4 달성 시 해금)'}</div>
@@ -449,14 +449,14 @@ const workshop=(()=>{
    <div class="ws-awaken">
     <div><b>✦ 별빛 각성 (환생 ${t.awaken}회)</b><span>이번 회차 Lv.12 달성 시 영구 배율 +100% & 별조각 +10</span></div>
     <button type="button" data-awaken ${(t.roundMaxLv||1)>=12?'':'disabled'}>${(t.roundMaxLv||1)>=12?'각성하기':'이번 회차 Lv.'+(t.roundMaxLv||1)+'/12'}</button>
-   </div></div>`;
+   </div></div></div>`;
   }
-  if(modal==='book')return `<div class="ws-modal"><div class="ws-mhead"><b>✦ ${th.short} 도감 (${t.seen.length}/12)</b><button type="button" data-close>닫기</button></div>
+  if(modal==='book')return `<div class="ws-overlay" data-backdrop><div class="ws-modal" role="dialog" aria-modal="true" aria-label="${th.short} 도감"><div class="ws-mhead"><b>✦ ${th.short} 도감 (${t.seen.length}/12)</b><button type="button" data-close>닫기</button></div>
    <p class="ws-bookNote">12단계 달성 후에도 같은 아이템을 합치면 <b>+1, +2… 초월 등급</b>으로 끝없이 진화합니다!</p>
    <div class="ws-book">${th.items.map((name,idx)=>{
     const lv=idx+1,has=t.seen.includes(lv);
     return `<div class="ws-bitem ${has?'on':''}">${has?itemSvg(data.active,lv):'<span>?</span>'}<small>Lv.${lv}</small><b>${has?name:'미발견'}</b></div>`;
-   }).join('')}</div></div>`;
+   }).join('')}</div></div></div>`;
   return '';
  }
 
@@ -524,6 +524,7 @@ const workshop=(()=>{
  }
 
  function handle(e){
+  if('backdrop' in (e.target?.dataset||{})){modal=null;render();return}
   const b=e.target.closest('button');if(!b||b.disabled)return;
   const d=b.dataset;
   if('back' in d)return back();
@@ -533,7 +534,7 @@ const workshop=(()=>{
   if('sell' in d){sellSelected();return}
   if('refill' in d){refillEnergy();return}
   if('awaken' in d){awaken();return}
-  if('modal' in d){modal=d.modal;render();view.querySelector('.ws-modal')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if('modal' in d){modal=d.modal;render();return}
   if('close' in d){modal=null;render();return}
   if('buy' in d){buyUpgrade(d.buy);return}
   if('clearban' in d){offlineBanner='';render();return}

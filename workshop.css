@@ -62,7 +62,8 @@
 #workshop .ws-fever span{position:absolute;inset:0;display:grid;place-items:center;font:700 10.5px system-ui;color:#fff7e6;text-shadow:0 1px 2px #000}
 #workshop .ws-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #workshop .ws-foot button{min-height:42px;border-radius:14px;border:1px solid #bca8f23a;background:#181b32;color:#f4ecff;font:700 13.5px system-ui;cursor:pointer}
-#workshop .ws-modal{margin-top:12px;padding:12px;border-radius:18px;background:#15182e;border:1px solid var(--ws-gold)}
+#workshop .ws-overlay{position:fixed;inset:0;z-index:900;background:rgba(8,10,22,.76);backdrop-filter:blur(4px);display:grid;place-items:center;padding:14px}
+#workshop .ws-modal{width:100%;max-width:460px;max-height:84vh;overflow-y:auto;margin:0;padding:14px;border-radius:20px;background:#15182e;border:1px solid var(--ws-gold);box-shadow:0 18px 48px #000b}
 #workshop .ws-mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 #workshop .ws-mhead button{min-height:30px;padding:4px 10px;border-radius:8px;border:1px solid #bca8f23a;background:#222646;color:#e5dcf7;font-weight:700;cursor:pointer}
 #workshop .ws-secTag{margin:10px 0 4px;padding:4px 8px;border-radius:8px;background:#1e223d;color:#b8afd0;font:700 11.5px system-ui}
