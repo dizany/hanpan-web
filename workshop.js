@@ -30,50 +30,96 @@ const workshop=(()=>{
  function itemSvg(ti,lv){
   const baseLv=Math.min(12,lv);
   const hues=[[275,205,190,45,260,35,170,220,290,345,42,48],[35,38,32,350,320,25,335,355,305,45,50,48],[215,28,200,210,42,185,15,8,340,165,48,52]][ti];
-  const h=hues[baseLv-1]||45,c1=`hsl(${h},88%,72%)`,c2=`hsl(${(h+26)%360},78%,44%)`,gid=`wg_${ti}_${baseLv}`;
-  const defs=`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".45"/><stop offset="40%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>`;
-  const aura=lv>=12?'<circle cx="24" cy="24" r="21" fill="none" stroke="#fde047" stroke-width="1.4" stroke-dasharray="3 3" opacity=".8"/>':
-             lv>=8?'<circle cx="24" cy="24" r="20" fill="none" stroke="#fff" stroke-width="1" opacity=".28"/>':'';
+  const h=hues[baseLv-1]||45,c1=`hsl(${h},88%,72%)`,c2=`hsl(${(h+26)%360},78%,40%)`,gid=`wg_${ti}_${baseLv}`;
+  const defs=`<defs>
+   <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".55"/><stop offset="42%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient>
+   <radialGradient id="${gid}_r" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#fff" stop-opacity=".75"/><stop offset="45%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></radialGradient>
+   <linearGradient id="${gid}_g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff7c2"/><stop offset="50%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+  </defs>`;
+  const aura=lv>=12?'<circle cx="24" cy="24" r="21.5" fill="none" stroke="#fde047" stroke-width="1.4" stroke-dasharray="3 3" opacity=".85"/>':
+             lv>=8?'<circle cx="24" cy="24" r="20.5" fill="none" stroke="#fff" stroke-width=".9" opacity=".28"/>':'';
   const shapes=[
-   // Alchemy
-   [`<circle cx="24" cy="28" r="8" fill="url(#${gid})"/><circle cx="16" cy="20" r="3.5" fill="#fffb"/><circle cx="32" cy="18" r="2.8" fill="#fffb"/><path d="M24 11l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#ffe699"/>`,
-    `<polygon points="24,6 35,24 24,42 13,24" fill="url(#${gid})" stroke="#fff9" stroke-width="1.5"/><polygon points="24,10 29,24 24,36 19,24" fill="#fff4"/>`,
-    `<path d="M19 11h10v6l7 13a8 8 0 0 1-7 11H19a8 8 0 0 1-7-11l7-13z" fill="url(#${gid})" stroke="#fff9" stroke-width="1.5"/><rect x="17" y="7" width="14" height="4.5" rx="2" fill="#ffd98e"/><ellipse cx="21" cy="29" rx="3" ry="5" fill="#fff4" transform="rotate(-18 21 29)"/>`,
-    `<rect x="14" y="13" width="20" height="24" rx="5" fill="url(#${gid})" stroke="#ffd98e" stroke-width="2"/><circle cx="24" cy="25" r="5.5" fill="#fff7b2"/><path d="M18 10h12" stroke="#ffd98e" stroke-width="3" stroke-linecap="round"/>`,
-    `<circle cx="24" cy="21" r="12.5" fill="url(#${gid})" stroke="#fff9" stroke-width="1.6"/><ellipse cx="20" cy="16" rx="4.5" ry="2.5" fill="#fff7" transform="rotate(-25 20 16)"/><rect x="14" y="34" width="20" height="6" rx="3" fill="#ffd98e"/>`,
-    `<rect x="11" y="9" width="26" height="30" rx="4" fill="url(#${gid})" stroke="#ffd98e" stroke-width="2"/><rect x="14" y="12" width="4" height="24" fill="#0003"/><path d="M25 17l2.5 5 5.5.8-4 3.8 1 5.4-5-2.6-5 2.6 1-5.4-4-3.8 5.5-.8z" fill="#ffe699"/>`,
-    `<path d="M24 7c8 7 11 14 11 20a11 11 0 0 1-22 0c0-6 3-13 11-20z" fill="url(#${gid})" stroke="#fff8" stroke-width="1.3"/><circle cx="24" cy="27" r="4.5" fill="#fff"/>`,
-    `<circle cx="24" cy="24" r="14" fill="#13162b" stroke="url(#${gid})" stroke-width="3.2"/><circle cx="24" cy="24" r="9" fill="url(#${gid})"/><path d="M24 16v8l5 3" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>`,
-    `<path d="M11 39L32 18" stroke="#ffd98e" stroke-width="4" stroke-linecap="round"/><circle cx="34" cy="14" r="6.5" fill="url(#${gid})" stroke="#fff" stroke-width="1.6"/><circle cx="34" cy="14" r="2.2" fill="#fff"/>`,
-    `<polygon points="24,6 38,16 33,38 15,38 10,16" fill="url(#${gid})" stroke="#fffb" stroke-width="2"/><circle cx="24" cy="24" r="5" fill="#fff8"/>`,
-    `<circle cx="24" cy="24" r="12.5" fill="url(#${gid})" stroke="#ffd98e" stroke-width="2.5"/><ellipse cx="24" cy="24" rx="19" ry="6.5" fill="none" stroke="#ffe7a8" stroke-width="2" transform="rotate(-22 24 24)"/>`,
-    `<path d="M8 35l4-17 12 7 12-7 4 17z" fill="url(#${gid})" stroke="#fff" stroke-width="1.6"/><circle cx="24" cy="13" r="4.2" fill="#fb7185"/><circle cx="13" cy="17" r="2.5" fill="#fff"/><circle cx="35" cy="17" r="2.5" fill="#fff"/>`],
-   // Cafe
-   [`<path d="M10 36c3-13 25-13 28 0z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/><circle cx="24" cy="22" r="4.5" fill="#fde68a"/>`,
-    `<ellipse cx="24" cy="26" rx="14.5" ry="10.5" fill="url(#${gid})" stroke="#fff6" stroke-width="1.5"/><path d="M18 22q6-3 12 0" fill="none" stroke="#fff6" stroke-width="2" stroke-linecap="round"/>`,
-    `<path d="M9 30c4-13 26-13 30 0-5 5-25 5-30 0z" fill="url(#${gid})" stroke="#92400e" stroke-width="1.5"/><path d="M17 22l2 7M24 20v9M31 22l-2 7" stroke="#78350f66" stroke-width="1.6"/>`,
-    `<rect x="11" y="24" width="26" height="12" rx="4" fill="#f59e0b" stroke="#fde68a" stroke-width="1.3"/><circle cx="24" cy="20" r="6.5" fill="#fb7185"/><circle cx="22" cy="18" r="2" fill="#fff7"/>`,
-    `<ellipse cx="19" cy="19" rx="9.5" ry="5.5" fill="#f472b6" stroke="#fff6" stroke-width="1.2"/><ellipse cx="29" cy="30" rx="9.5" ry="5.5" fill="#34d399" stroke="#fff6" stroke-width="1.2"/>`,
-    `<rect x="11" y="17" width="26" height="19" rx="4" fill="#78350f"/><rect x="11" y="17" width="26" height="6.5" rx="2" fill="#fef3c7"/><circle cx="24" cy="14" r="3" fill="#a16207"/>`,
-    `<path d="M14 16h20l-3.5 18H17.5z" fill="url(#${gid})" stroke="#fff9" stroke-width="1.5"/><circle cx="24" cy="14" r="6" fill="#fb7185"/><rect x="19" y="34" width="10" height="5" rx="2" fill="#e2e8f0"/>`,
-    `<rect x="10" y="19" width="28" height="17" rx="4" fill="#fff1f2"/><rect x="10" y="26" width="28" height="4.5" fill="#fb7185"/><circle cx="24" cy="15" r="4.5" fill="#ef4444"/><circle cx="22" cy="13.5" r="1.5" fill="#fff"/>`,
-    `<rect x="9" y="26" width="30" height="12" rx="3" fill="#fbcfe8"/><rect x="14" y="15" width="20" height="11" rx="3" fill="#fff1f2"/><circle cx="24" cy="11.5" r="3.5" fill="#ef4444"/>`,
-    `<rect x="8" y="29" width="32" height="10" rx="3" fill="#fef9c3"/><rect x="12" y="20" width="24" height="9" rx="2" fill="#fbcfe8"/><rect x="16" y="12" width="16" height="8" rx="2" fill="#fff"/><circle cx="24" cy="8.5" r="3.5" fill="#fb7185"/>`,
-    `<polygon points="24,7 38,38 10,38" fill="url(#${gid})" stroke="#fff9" stroke-width="1.5"/><circle cx="24" cy="17" r="3.5" fill="#fb7185"/><circle cx="19" cy="29" r="3.5" fill="#34d399"/><circle cx="29" cy="29" r="3.5" fill="#f472b6"/>`,
-    `<path d="M8 35l4-17 12 7 12-7 4 17z" fill="url(#${gid})" stroke="#fff" stroke-width="1.6"/><circle cx="24" cy="13" r="4.2" fill="#f472b6"/>`],
-   // Forge
-   [`<polygon points="13,34 11,19 24,10 37,20 33,36" fill="url(#${gid})" stroke="#cbd5e1" stroke-width="1.5"/><polygon points="17,22 24,15 30,22" fill="#fff4"/>`,
-    `<polygon points="11,31 17,16 37,16 31,31" fill="url(#${gid})" stroke="#fff8" stroke-width="1.5"/><line x1="18" y1="21" x2="32" y2="21" stroke="#fff6" stroke-width="2"/>`,
-    `<path d="M12 36L35 13" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/><path d="M13 28l7 7" stroke="#b45309" stroke-width="3.8" stroke-linecap="round"/>`,
-    `<path d="M10 38L37 11" stroke="url(#${gid})" stroke-width="5.5" stroke-linecap="round"/><path d="M13 27l8 8" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>`,
-    `<path d="M12 11h24v14c0 10-12 15-12 15s-12-5-12-15z" fill="url(#${gid})" stroke="#fde047" stroke-width="2"/><path d="M24 15v19M17 22h14" stroke="#fff5" stroke-width="2"/>`,
-    `<path d="M10 38L34 14" stroke="#67e8f9" stroke-width="3.8"/><polygon points="37,11 27,13 35,21" fill="#cffafe" stroke="#fff" stroke-width="1"/>`,
-    `<path d="M13 38L32 13" stroke="#92400e" stroke-width="4.2" stroke-linecap="round"/><path d="M23 11c9 0 14 7 13 15-5-2-9-6-13-15z" fill="url(#${gid})" stroke="#fff8" stroke-width="1.4"/>`,
-    `<path d="M10 38L37 11" stroke="url(#${gid})" stroke-width="6" stroke-linecap="round"/><path d="M13 26l9 9" stroke="#fde047" stroke-width="4.2"/>`,
-    `<path d="M13 13l11-4 11 4 3 12-5 13H15l-5-13z" fill="url(#${gid})" stroke="#fde047" stroke-width="2"/>`,
-    `<path d="M16 9c15 7 15 23 0 30" fill="none" stroke="url(#${gid})" stroke-width="4" stroke-linecap="round"/><line x1="16" y1="9" x2="16" y2="39" stroke="#e2e8f0" stroke-width="1.6"/>`,
-    `<path d="M24 6v33" stroke="#fef08a" stroke-width="6" stroke-linecap="round"/><path d="M14 30h20" stroke="#f59e0b" stroke-width="4.2" stroke-linecap="round"/><circle cx="24" cy="14" r="3" fill="#fff"/>`,
-    `<path d="M24 5v34" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/><path d="M13 29h22" stroke="#fde047" stroke-width="4.8" stroke-linecap="round"/><circle cx="24" cy="13" r="5" fill="#fb7185" stroke="#fff" stroke-width="1.3"/>`]
+   // 0: 별빛 연금 공방 (12단계)
+   [
+    // 1. 별가루 (파우치 + 반짝이는 금빛 가루)
+    `<ellipse cx="24" cy="39" rx="13" ry="3.5" fill="#0004"/><path d="M11 36c2-11 24-11 26 0-6 4-20 4-26 0z" fill="url(#${gid})"/><path d="M15 34c4-5 14-5 18 0" fill="#fde68a88"/><circle cx="19" cy="24" r="2.2" fill="#fef08a"/><circle cx="28" cy="21" r="1.8" fill="#e9d5ff"/><path d="M24 10l1.4 3.8 3.8 1.4-3.8 1.4-1.4 3.8-1.4-3.8-3.8-1.4 3.8-1.4z" fill="#fde047"/>`,
+    // 2. 작은 수정 (다면체 크리스탈 클러스터)
+    `<ellipse cx="24" cy="41" rx="11" ry="3" fill="#0004"/><polygon points="24,6 33,19 29,40 19,40 15,19" fill="url(#${gid})" stroke="#fff9" stroke-width="1.2"/><polygon points="24,6 24,40 19,40 15,19" fill="#0002"/><polygon points="14,19 20,25 18,40 11,36 10,25" fill="#a78bfa" stroke="#fff6" stroke-width="1"/><polygon points="34,20 38,27 34,38 29,40 31,26" fill="#7c3aed" stroke="#fff5" stroke-width="1"/><polygon points="24,9 28,19 24,27 20,19" fill="#fff5"/>`,
+    // 3. 달빛 물약 (유리 플라스크 + 코르크 + 반사광 + 기포)
+    `<ellipse cx="24" cy="42" rx="10" ry="2.5" fill="#0004"/><rect x="20" y="6" width="8" height="5" rx="1.5" fill="#b45309" stroke="#fde68a66" stroke-width="1"/><path d="M19 11h10v6l8 13a9 9 0 0 1-8 12H19a9 9 0 0 1-8-12l8-13z" fill="#1e293b88" stroke="#e2e8f0aa" stroke-width="1.4"/><path d="M13 30c4-2 18-2 22 0a8 8 0 0 1-7 10H20a8 8 0 0 1-7-10z" fill="url(#${gid}_r)"/><circle cx="21" cy="34" r="1.8" fill="#fff9"/><circle cx="27" cy="31" r="1.2" fill="#fff8"/><path d="M17 22l-3 7" stroke="#fff7" stroke-width="1.8" stroke-linecap="round"/><rect x="18" y="10" width="12" height="2.5" rx="1.2" fill="#cbd5e1"/>`,
+    // 4. 별빛 랜턴 (황동 프레임 + 빛나는 촛불)
+    `<path d="M18 10a6 6 0 0 1 12 0" fill="none" stroke="url(#${gid}_g)" stroke-width="2.2"/><rect x="14" y="12" width="20" height="4" rx="2" fill="url(#${gid}_g)"/><rect x="15" y="16" width="18" height="21" rx="3" fill="#0f172a99" stroke="url(#${gid}_g)" stroke-width="2"/><circle cx="24" cy="27" r="7" fill="#fde04744"/><path d="M24 20c3 3 4 6 4 8a4 4 0 0 1-8 0c0-2 1-5 4-8z" fill="#fef08a"/><rect x="22" y="31" width="4" height="5" fill="#fff"/><rect x="13" y="37" width="22" height="4" rx="2" fill="url(#${gid}_g)"/>`,
+    // 5. 예언의 수정구 (성운 유리구 + 금빛 받침)
+    `<circle cx="24" cy="21" r="13.5" fill="url(#${gid}_r)" stroke="#e9d5ff99" stroke-width="1.5"/><path d="M15 22q9-7 18 0q-9 7-18 0" fill="#f0abfc44"/><ellipse cx="19" cy="15" rx="4.5" ry="2.3" fill="#fff8" transform="rotate(-28 19 15)"/><path d="M13 39l3-6h16l3 6z" fill="url(#${gid}_g)" stroke="#78350f" stroke-width="1"/><circle cx="24" cy="36" r="2" fill="#fef08a"/>`,
+    // 6. 고대 마법서 (입체 가죽 책 + 금장 코너 + 마법진)
+    `<rect x="10" y="9" width="28" height="31" rx="3.5" fill="url(#${gid})" stroke="url(#${gid}_g)" stroke-width="2"/><rect x="10" y="9" width="6" height="31" rx="2" fill="#0004"/><path d="M26 17l2.2 4.8 5.2.7-3.8 3.6.9 5.1-4.5-2.4-4.5 2.4.9-5.1-3.8-3.6 5.2-.7z" fill="#fef08a"/><circle cx="26" cy="24" r="9.5" fill="none" stroke="#fde04766" stroke-width="1.1"/><path d="M12 10h4v4h-4zM34 10h4v4h-4zM34 36h4v4h-4z" fill="url(#${gid}_g)"/>`,
+    // 7. 영혼의 등불 (유려한 곡선 램프 + 푸른 영혼불)
+    `<path d="M19 9h10l3 6H16z" fill="url(#${gid}_g)"/><path d="M16 15h16l-2 21H18z" fill="#0f172acc" stroke="url(#${gid}_g)" stroke-width="1.8"/><path d="M24 18c5 5 6 10 6 13a6 6 0 0 1-12 0c0-3 1-8 6-13z" fill="url(#${gid}_r)"/><circle cx="24" cy="29" r="3" fill="#fff"/><path d="M15 36h18l2 4H13z" fill="url(#${gid}_g)"/>`,
+    // 8. 은하수 시계 (금빛 회중시계 + 성운 다이얼)
+    `<circle cx="24" cy="9" r="3.5" fill="none" stroke="url(#${gid}_g)" stroke-width="2"/><circle cx="24" cy="26" r="14.5" fill="url(#${gid}_g)"/><circle cx="24" cy="26" r="11.5" fill="#0f172a"/><circle cx="24" cy="26" r="10" fill="url(#${gid})" opacity=".45"/><path d="M24 18v8l5.5 3.5" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="26" r="1.8" fill="#fff"/>`,
+    // 9. 성좌의 지팡이 (초승달 날개 + 빛나는 코어)
+    `<path d="M10 40L32 18" stroke="url(#${gid}_g)" stroke-width="4" stroke-linecap="round"/><path d="M27 10a9 9 0 1 0 10 11 7 7 0 1 1-10-11z" fill="url(#${gid}_g)"/><circle cx="33" cy="16" r="5" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.2"/><circle cx="31.5" cy="14.5" r="1.5" fill="#fff"/>`,
+    // 10. 현자의 돌 (다면체 루비 + 황금 연금술 고리)
+    `<circle cx="24" cy="24" r="17" fill="none" stroke="url(#${gid}_g)" stroke-width="1.6" stroke-dasharray="4 2"/><polygon points="24,7 38,17 33,38 15,38 10,17" fill="url(#${gid}_r)" stroke="#fecdd3" stroke-width="1.6"/><polygon points="24,12 32,19 29,33 19,33 16,19" fill="#fff3"/><circle cx="21" cy="19" r="3" fill="#fff8"/>`,
+    // 11. 천체 오르골 (황금 혼천의 + 공전 행성)
+    `<circle cx="24" cy="24" r="10.5" fill="url(#${gid}_r)" stroke="url(#${gid}_g)" stroke-width="2"/><ellipse cx="24" cy="24" rx="19" ry="6.5" fill="none" stroke="url(#${gid}_g)" stroke-width="2" transform="rotate(-24 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="6.5" fill="none" stroke="#fef08a88" stroke-width="1.5" transform="rotate(28 24 24)"/><circle cx="39" cy="17" r="2.6" fill="#fff"/><circle cx="10" cy="31" r="2.2" fill="#93c5fd"/>`,
+    // 12. 태양의 왕관 (입체 황금 왕관 + 보석 세팅)
+    `<path d="M7 35l4-18 8 8 5-13 5 13 8-8 4 18z" fill="url(#${gid}_g)" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/><rect x="8" y="34" width="32" height="5" rx="2" fill="#b45309" stroke="#fef08a" stroke-width="1"/><circle cx="24" cy="26" r="3.4" fill="#fb7185" stroke="#fff" stroke-width="1"/><circle cx="15" cy="29" r="2.2" fill="#38bdf8"/><circle cx="33" cy="29" r="2.2" fill="#34d399"/><circle cx="24" cy="11" r="2.4" fill="#fff"/>`
+   ],
+   // 1: 포근한 디저트 카페 (12단계)
+   [
+    // 1. 고운 밀가루 (밀가루 포대 + 밀 이삭)
+    `<path d="M13 18h22l3 19c0 3-28 3-28 0z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/><path d="M16 14l4 4h8l4-4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2"/><rect x="17" y="17" width="14" height="2.5" rx="1" fill="#f59e0b"/><path d="M24 23v10M21 26l3-3 3 3" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linecap="round"/>`,
+    // 2. 버터 반죽 (나무 볼 + 노란 반죽 + 거품기)
+    `<path d="M10 25h28c0 10-6 15-14 15s-14-5-14-15z" fill="#92400e" stroke="#f59e0b" stroke-width="1.3"/><ellipse cx="24" cy="24" rx="12" ry="6" fill="url(#${gid}_r)"/><path d="M28 11l-4 13" stroke="#cbd5e1" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="28" cy="11" rx="3" ry="2" fill="#94a3b8"/>`,
+    // 3. 크루아상 (겹겹이 구운 페이스트리)
+    `<ellipse cx="24" cy="36" rx="14" ry="3.5" fill="#0004"/><path d="M8 31c4-15 28-15 32 0-5 5-27 5-32 0z" fill="url(#${gid})" stroke="#92400e" stroke-width="1.4"/><path d="M16 20c1 5 1 10 0 13M24 18v15M32 20c-1 5-1 10 0 13" stroke="#78350f88" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="24" cy="23" rx="6" ry="2.2" fill="#fff4"/>`,
+    // 4. 딸기 타르트 (물결 타르트지 + 커스터드 + 딸기 + 민트)
+    `<path d="M10 26h28l-3 11H13z" fill="#d97706" stroke="#fde68a" stroke-width="1.2"/><ellipse cx="24" cy="25" rx="14" ry="4" fill="#fef3c7"/><path d="M24 12c5 0 7 5 5 10-2 3-8 3-10 0-2-5 0-10 5-10z" fill="#ef4444" stroke="#fecaca" stroke-width="1"/><path d="M24 12l4-3M24 12l-4-2" stroke="#22c55e" stroke-width="2" stroke-linecap="round"/><circle cx="22" cy="17" r="1.4" fill="#fff8"/>`,
+    // 5. 마카롱 세트 (3색 마카롱 타워)
+    `<g><ellipse cx="18" cy="31" rx="10" ry="4" fill="#34d399"/><rect x="9" y="31" width="18" height="3" rx="1.5" fill="#fef9c3"/><ellipse cx="18" cy="35" rx="10" ry="3.5" fill="#10b981"/></g><g><ellipse cx="30" cy="25" rx="10" ry="4" fill="#f472b6"/><rect x="21" y="25" width="18" height="3" rx="1.5" fill="#fff1f2"/><ellipse cx="30" cy="29" rx="10" ry="3.5" fill="#db2777"/></g><g><ellipse cx="23" cy="15" rx="9" ry="3.8" fill="#fde047"/><rect x="15" y="15" width="16" height="2.8" rx="1.4" fill="#fff"/><ellipse cx="23" cy="19" rx="9" ry="3.3" fill="#eab308"/></g>`,
+    // 6. 티라미수 (에스프레소 시트 + 마스카포네 + 코코아)
+    `<rect x="10" y="17" width="28" height="21" rx="4" fill="#78350f" stroke="#d97706" stroke-width="1.3"/><rect x="10" y="23" width="28" height="5" fill="#fef3c7"/><rect x="10" y="16" width="28" height="4.5" rx="2" fill="#451a03"/><circle cx="19" cy="14" r="3" fill="#fef3c7"/><circle cx="24" cy="13" r="3.4" fill="#fff"/><circle cx="29" cy="14" r="3" fill="#fef3c7"/>`,
+    // 7. 과일 파르페 (투명 글라스 + 층 + 딸기/웨이퍼)
+    `<path d="M14 17h20l-4 17H18z" fill="#fce7f3dd" stroke="#fff9" stroke-width="1.4"/><path d="M16 25h16l-1.5 6h-13z" fill="#fb7185"/><path d="M29 9l5 2-4 9" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round"/><circle cx="21" cy="14" r="5" fill="#fff1f2"/><circle cx="25" cy="12" r="4" fill="#ef4444"/><rect x="19" y="34" width="10" height="4" rx="1.5" fill="#cbd5e1"/><ellipse cx="24" cy="39" rx="8" ry="2" fill="#e2e8f0"/>`,
+    // 8. 생크림 케이크 (크림 드리핑 + 딸기 토핑)
+    `<rect x="10" y="20" width="28" height="17" rx="4" fill="#fff1f2" stroke="#fbcfe8" stroke-width="1.4"/><rect x="10" y="27" width="28" height="4" fill="#fb7185"/><path d="M10 21c3 4 5 0 7 3s4-2 7 2 5-3 7 1 5-3 7 0v-6H10z" fill="#fff"/><circle cx="18" cy="16" r="3.5" fill="#ef4444"/><circle cx="24" cy="14" r="4" fill="#dc2626"/><circle cx="30" cy="16" r="3.5" fill="#ef4444"/>`,
+    // 9. 2단 케이크 (리본 + 크림 파이핑)
+    `<rect x="9" y="26" width="30" height="12" rx="3" fill="#fbcfe8" stroke="#f472b6" stroke-width="1.2"/><rect x="9" y="34" width="30" height="3" fill="#db2777"/><rect x="14" y="15" width="20" height="11" rx="3" fill="#fff1f2" stroke="#fbcfe8" stroke-width="1.2"/><path d="M14 15c3 3 5 0 7 2s4-2 7 1 4-2 6 0v-3H14z" fill="#fff"/><circle cx="24" cy="11" r="3.4" fill="#ef4444"/>`,
+    // 10. 웨딩 케이크 (3단 레이스 + 장미 토퍼)
+    `<rect x="8" y="30" width="32" height="10" rx="3" fill="#fef9c3"/><rect x="12" y="21" width="24" height="9" rx="2.5" fill="#fbcfe8"/><rect x="16" y="12" width="16" height="9" rx="2.5" fill="#fff"/><path d="M12 29h24M16 20h16" stroke="#fff" stroke-width="2" stroke-dasharray="2 3"/><circle cx="24" cy="8.5" r="3.5" fill="#fb7185"/><circle cx="20" cy="10" r="2" fill="#34d399"/><circle cx="28" cy="10" r="2" fill="#34d399"/>`,
+    // 11. 디저트 타워 (금빛 3단 티 트레이)
+    `<line x1="24" y1="8" x2="24" y2="40" stroke="url(#${gid}_g)" stroke-width="2.5"/><ellipse cx="24" cy="36" rx="16" ry="3.5" fill="url(#${gid}_g)"/><ellipse cx="24" cy="25" rx="12" ry="3" fill="url(#${gid}_g)"/><ellipse cx="24" cy="15" rx="8" ry="2.5" fill="url(#${gid}_g)"/><circle cx="16" cy="32" r="3" fill="#f472b6"/><circle cx="31" cy="32" r="3" fill="#34d399"/><circle cx="20" cy="21" r="2.8" fill="#fb7185"/><circle cx="28" cy="21" r="2.8" fill="#fde047"/><circle cx="24" cy="11" r="3" fill="#ef4444"/>`,
+    // 12. 파티시에 왕관 (황금 왕관 + 디저트 보석)
+    `<path d="M8 35l4-18 8 8 4-13 4 13 8-8 4 18z" fill="url(#${gid}_g)" stroke="#fff" stroke-width="1.4"/><rect x="9" y="34" width="30" height="5" rx="2" fill="#be185d" stroke="#fde68a" stroke-width="1"/><circle cx="24" cy="26" r="3.5" fill="#f472b6" stroke="#fff" stroke-width="1"/><circle cx="24" cy="11" r="2.5" fill="#fff"/>`
+   ],
+   // 2: 전설의 대장간 (12단계)
+   [
+    // 1. 철광석 (거친 바위 + 빛나는 철맥)
+    `<polygon points="12,35 10,19 23,10 37,19 34,36 21,38" fill="#475569" stroke="#94a3b8" stroke-width="1.4"/><polygon points="12,35 10,19 23,10 21,38" fill="#334155"/><path d="M18 17l6 5-3 6M28 19l3 7" stroke="#e2e8f0" stroke-width="2.4" stroke-linecap="round"/><circle cx="29" cy="17" r="2" fill="#93c5fd"/>`,
+    // 2. 구리 주괴 (3D 잉곳 2개 겹침)
+    `<polygon points="8,35 14,24 32,24 26,35" fill="url(#${gid})"/><polygon points="26,35 32,24 35,28 29,38 11,38 8,35" fill="#9a3412"/><polygon points="15,24 21,13 39,13 33,24" fill="url(#${gid}_r)" stroke="#fed7aa" stroke-width="1"/><polygon points="33,24 39,13 41,17 35,27 17,27 15,24" fill="#c2410c"/>`,
+    // 3. 단검 (강철 양날 + 가죽 그립)
+    `<polygon points="36,10 29,22 25,18" fill="#f8fafc"/><polygon points="36,10 25,18 20,25 22,27" fill="#cbd5e1"/><path d="M17 22l9 9" stroke="url(#${gid}_g)" stroke-width="3.2" stroke-linecap="round"/><path d="M12 36l7-7" stroke="#78350f" stroke-width="4.5" stroke-linecap="round"/><circle cx="11" cy="37" r="2.5" fill="url(#${gid}_g)"/>`,
+    // 4. 브로드소드 (넓은 검신 + 중앙 능선 + 루비 폼멜)
+    `<polygon points="38,8 30,22 26,18" fill="#e0f2fe"/><polygon points="38,8 26,18 17,29 20,32" fill="#60a5fa"/><path d="M14 24l10 10" stroke="url(#${gid}_g)" stroke-width="3.8" stroke-linecap="round"/><path d="M10 38l7-7" stroke="#92400e" stroke-width="4.8" stroke-linecap="round"/><circle cx="9" cy="39" r="3" fill="#ef4444" stroke="#fde047" stroke-width="1"/>`,
+    // 5. 기사의 방패 (은빛 림 + 문장 + 리벳)
+    `<path d="M11 10h26v14c0 11-13 16-13 16s-13-5-13-16z" fill="url(#${gid})" stroke="#e2e8f0" stroke-width="2.2"/><path d="M24 10v29c0 0-12-5-12-15V10z" fill="#0002"/><path d="M24 15v18M17 22h14" stroke="#fef08a" stroke-width="2.8" stroke-linecap="round"/><circle cx="15" cy="14" r="1.2" fill="#fff"/><circle cx="33" cy="14" r="1.2" fill="#fff"/>`,
+    // 6. 미스릴 창 (마력 창날 + 날개 가드)
+    `<path d="M9 39L32 16" stroke="#78350f" stroke-width="3.6" stroke-linecap="round"/><polygon points="40,8 27,13 35,21" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.2"/><path d="M25 17l6 6" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>`,
+    // 7. 룬 도끼 (거대 양날 + 청록 룬 각인)
+    `<path d="M14 39L32 12" stroke="#78350f" stroke-width="4" stroke-linecap="round"/><path d="M23 11c10-1 16 6 14 16-5-3-10-8-14-16z" fill="url(#${gid})" stroke="#e2e8f0" stroke-width="1.3"/><path d="M29 16l3 4-2 3" fill="none" stroke="#5eead4" stroke-width="1.8" stroke-linecap="round"/>`,
+    // 8. 화염 마검 (불꽃 오라 + 용암 검신)
+    `<path d="M24 16c6-7 13-9 15-8-1 5-4 11-9 16" fill="#f9731655"/><polygon points="39,9 18,30 15,27" fill="#fb7185" stroke="#fde047" stroke-width="1.5"/><path d="M13 24l11 11" stroke="url(#${gid}_g)" stroke-width="4" stroke-linecap="round"/><path d="M9 39l6-6" stroke="#450a0a" stroke-width="4.5" stroke-linecap="round"/>`,
+    // 9. 용비늘 갑옷 (흉갑 + 금빛 견갑 + 망토)
+    `<path d="M10 15l14-5 14 5 4 11-6 14H12L6 26z" fill="url(#${gid})" stroke="url(#${gid}_g)" stroke-width="2"/><path d="M16 20q8 4 16 0M15 26q9 4 18 0M17 32q7 3 14 0" fill="none" stroke="#fde04788" stroke-width="1.6"/>`,
+    // 10. 천공의 활 (곡선 보우 + 빛나는 마력 화살)
+    `<path d="M15 9c16 6 16 24 0 30" fill="none" stroke="url(#${gid}_g)" stroke-width="3.8" stroke-linecap="round"/><line x1="15" y1="9" x2="15" y2="39" stroke="#e2e8f0" stroke-width="1.5"/><line x1="15" y1="24" x2="39" y2="24" stroke="#67e8f9" stroke-width="2.5"/><polygon points="41,24 34,20 34,28" fill="#cffafe"/>`,
+    // 11. 성검 엑스칼리버 (빛기둥 + 천사 날개 가드)
+    `<polygon points="24,5 28,28 20,28" fill="#fff" stroke="#fde047" stroke-width="1.5"/><path d="M12 28c4-4 8-2 12 0 4-2 8-4 12 0-4 3-8 4-12 2-4 2-8 1-12-2z" fill="url(#${gid}_g)"/><rect x="22" y="30" width="4" height="9" rx="1.5" fill="#1e3a8a"/><circle cx="24" cy="40" r="2.8" fill="url(#${gid}_g)"/>`,
+    // 12. 신화의 왕좌검 (초월 성검 + 후광 + 룬 고리)
+    `<circle cx="24" cy="20" r="14" fill="none" stroke="#fde04788" stroke-width="1.5" stroke-dasharray="3 2"/><polygon points="24,4 29,28 19,28" fill="url(#${gid}_g)" stroke="#fff" stroke-width="1.5"/><path d="M11 28h26" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/><rect x="22" y="30" width="4" height="10" rx="1.5" fill="#991b1b"/><circle cx="24" cy="18" r="3" fill="#fb7185" stroke="#fff" stroke-width="1"/>`
+   ]
   ];
   const body=shapes[ti][baseLv-1]||shapes[0][0];
   return `<svg viewBox="0 0 48 48" aria-hidden="true">${defs}${aura}${body}</svg>`;
