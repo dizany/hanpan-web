@@ -53,18 +53,20 @@
 #workshop .ws-storeWrap>small{font:700 11.5px system-ui;color:#bfb5da;white-space:nowrap}
 #workshop .ws-store{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:1}
 #workshop .ws-store .ws-cell{aspect-ratio:auto;height:50px}
-#workshop .ws-genRow{display:flex;gap:8px;margin-bottom:8px}
-#workshop .ws-gen{flex:1;min-height:56px;padding:8px 12px;border-radius:16px;border:1px solid var(--ws-gold);background:var(--ws-bg);color:#fff5d6;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 14px #0004}
+#workshop .ws-genRow{display:flex;gap:6px;height:56px;align-items:stretch;margin-bottom:8px}
+#workshop .ws-gen{flex:1;min-width:0;height:56px;padding:6px 10px;border-radius:16px;border:1px solid var(--ws-gold);background:var(--ws-bg);color:#fff5d6;display:flex;align-items:center;gap:9px;text-align:left;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 14px #0004}
 #workshop .ws-gen:active{transform:scale(.98)}
-#workshop .ws-genIco{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:12px;background:#0003}
-#workshop .ws-genIco svg{width:32px;height:32px;filter:drop-shadow(0 2px 4px #0008)}
-#workshop .ws-genTxt{display:grid;gap:2px}
-#workshop .ws-gen b{font:800 15px system-ui;color:var(--ws-gold)}
-#workshop .ws-gen span{font-size:12px;color:#e4daf8}
+#workshop .ws-genIco{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:12px;background:#0003}
+#workshop .ws-genIco svg{width:30px;height:30px;filter:drop-shadow(0 2px 4px #0008)}
+#workshop .ws-genTxt{min-width:0;display:grid;gap:2px}
+#workshop .ws-gen b{font:800 14.5px/1.2 system-ui;color:var(--ws-gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#workshop .ws-gen span{font-size:11.5px;line-height:1.2;color:#e4daf8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #workshop .ws-gen.fever{background:linear-gradient(120deg,#ffeeb5,#f59e0b);color:#26172d}
 #workshop .ws-gen.fever b,#workshop .ws-gen.fever span{color:#26172d}
-#workshop .ws-sell,#workshop .ws-refill{min-width:86px;padding:6px 10px;border-radius:14px;border:1px solid #fb718566;background:#351929;color:#fecdd3;font:700 12px system-ui;display:grid;place-items:center;cursor:pointer}
-#workshop .ws-refill{border-color:#5eead466;background:#163138;color:#a5f3fc}
+#workshop .ws-sell,#workshop .ws-refill,#workshop .ws-mergeAll{height:56px;min-width:68px;padding:4px 8px;border-radius:14px;border:1px solid #fb718566;background:#351929;color:#fecdd3;font:800 11.5px/1.15 system-ui;display:grid;place-items:center;cursor:pointer;white-space:nowrap}
+#workshop .ws-sell small,#workshop .ws-refill small,#workshop .ws-mergeAll small{font-size:10px;opacity:.92;font-weight:700}
+#workshop .ws-refill{min-width:80px;border-color:#5eead466;background:#163138;color:#a5f3fc}
+#workshop .ws-mergeAll{border-color:#5eead4;background:linear-gradient(145deg,#134e4a,#1e3a5f);color:#ccfbf1;box-shadow:0 0 10px #2dd4bf33}
 #workshop .ws-fever{position:relative;height:18px;border-radius:999px;background:#15172b;border:1px solid #bca8f22e;overflow:hidden;margin-bottom:10px}
 #workshop .ws-fever i{display:block;height:100%;background:linear-gradient(90deg,var(--ws-acc),var(--ws-gold));transition:width .2s}
 #workshop .ws-fever span{position:absolute;inset:0;display:grid;place-items:center;font:700 10.5px system-ui;color:#fff7e6;text-shadow:0 1px 2px #000}

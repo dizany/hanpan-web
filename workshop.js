@@ -411,6 +411,22 @@ const workshop=(()=>{
   toastText=`아이템 판매 +${g.toLocaleString()}G`;tone(420,.08,.03);save();refreshDom();
  }
 
+ function mergeAllSame(){
+  if(!sel)return;
+  const t=T(),arr=sel.k==='b'?t.board:t.storage,item=arr[sel.i];
+  if(!item)return;
+  const targetLv=item.lv;
+  const idxs=t.board.map((c,i)=>c&&c.lv===targetLv?i:-1).filter(i=>i>=0);
+  const pairs=Math.floor(idxs.length/2);
+  if(pairs<1)return;
+  toastText='';
+  for(let k=0;k<pairs*2;k+=2){
+   tryMergeOrMove('b',idxs[k+1],'b',idxs[k]);
+  }
+  if(!toastText)toastText=`⚡ Lv.${targetLv} 재료 ${pairs}쌍을 한 단계 합쳤어요!`;
+  sel=null;save();refreshDom();
+ }
+
  function refillEnergy(){
   const t=T();
   if(t.stars<2){toastText='별조각(✦)이 2개 필요해요!';refreshDom();return}
@@ -641,21 +657,7 @@ const workshop=(()=>{
    }
   }
   const genRow=view.querySelector('.ws-genRow');
-  if(genRow){
-   const genBtn=genRow.querySelector('.ws-gen');
-   if(genBtn){
-    genBtn.className=`ws-gen ${fev?'fever':''}`;
-    const gb=genBtn.querySelector('.ws-genTxt b'),gs=genBtn.querySelector('.ws-genTxt span');
-    if(gb)gb.textContent=fev?'✦ 피버 생성!':th.gen;
-    if(gs)gs.textContent=fev?'에너지 무제한 ('+Math.ceil((t.feverUntil-Date.now())/1000)+'s)':`${th.genSub} · ⚡ ${t.energy}/${maxEnergy(t)}`;
-   }
-   const oldAct=genRow.querySelector('.ws-sell,.ws-refill');
-   if(oldAct){
-    const tmp=document.createElement('div');
-    tmp.innerHTML=selItem?`<button type="button" class="ws-sell" data-sell>선택 판매<small>+${Math.max(4,Math.round(selItem.lv*5*multAll(t))).toLocaleString()}G</small></button>`:`<button type="button" class="ws-refill" data-refill title="별조각 2개로 에너지 충전">⚡ 충전<small>✦ 2</small></button>`;
-    oldAct.replaceWith(tmp.firstElementChild);
-   }
-  }
+  if(genRow)genRow.innerHTML=genRowHtml(t,th,fev,selItem);
   const fevBar=view.querySelector('.ws-fever');
   if(fevBar){
    const fi=fevBar.querySelector('i'),fs=fevBar.querySelector('span');
@@ -664,6 +666,16 @@ const workshop=(()=>{
   }
   const bookBtn=view.querySelector('[data-modal="book"]');
   if(bookBtn)bookBtn.textContent=`도감 (${t.seen.length}/${maxBook})`;
+ }
+
+ function genRowHtml(t,th,fev,selItem){
+  const sameCnt=selItem?t.board.filter(c=>c&&c.lv===selItem.lv).length:0,pairs=Math.floor(sameCnt/2);
+  const sub=fev?'에너지 무제한 ('+Math.ceil((t.feverUntil-Date.now())/1000)+'s)':selItem?`⚡ ${t.energy}/${maxEnergy(t)}`:`${th.genSub} · ⚡ ${t.energy}/${maxEnergy(t)}`;
+  return `<button type="button" class="ws-gen ${fev?'fever':''}" data-spawn>
+   <div class="ws-genIco">${genSvg(data.active)}</div>
+   <div class="ws-genTxt"><b>${fev?'✦ 피버 생성!':th.gen}</b><span>${sub}</span></div>
+  </button>
+  ${selItem?`${pairs>=1?`<button type="button" class="ws-mergeAll" data-mergeall>⚡ 전부 합치기<small>${pairs}쌍 → Lv.${selItem.lv+1}</small></button>`:''}<button type="button" class="ws-sell" data-sell>선택 판매<small>+${Math.max(4,Math.round(selItem.lv*5*multAll(t))).toLocaleString()}G</small></button>`:`<button type="button" class="ws-refill" data-refill title="별조각 2개로 에너지 충전">⚡ 충전<small>✦ 2</small></button>`}`;
  }
 
  function render(){
@@ -706,14 +718,7 @@ const workshop=(()=>{
      ${c?`${itemSvg(data.active,c.lv)}<sup>${c.lv}</sup>`:''}
     </button>`;
    }).join('')}</div></div>
-   <div class="ws-genRow">
-    <button type="button" class="ws-gen ${fev?'fever':''}" data-spawn>
-     <div class="ws-genIco">${genSvg(data.active)}</div>
-     <div class="ws-genTxt"><b>${fev?'✦ 피버 생성!':th.gen}</b>
-     <span>${fev?'에너지 무제한 ('+Math.ceil((t.feverUntil-Date.now())/1000)+'s)':`${th.genSub} · ⚡ ${t.energy}/${maxEnergy(t)}`}</span></div>
-    </button>
-    ${selItem?`<button type="button" class="ws-sell" data-sell>선택 판매<small>+${Math.max(4,Math.round(selItem.lv*5*multAll(t))).toLocaleString()}G</small></button>`:`<button type="button" class="ws-refill" data-refill title="별조각 2개로 에너지 충전">⚡ 충전<small>✦ 2</small></button>`}
-   </div>
+   <div class="ws-genRow">${genRowHtml(t,th,fev,selItem)}</div>
    <div class="ws-fever"><i style="width:${fev?100:t.feverMeter}%"></i><span>${fev?`피버 타임 ${2+Math.floor(t.up.fev/2)}배 수익 중!`:'피버 게이지 '+t.feverMeter+'%'}</span></div>
    <div class="ws-foot">
     <button type="button" data-modal="up">업그레이드 ${tier2Unlocked(t)?'✦':''}</button>
@@ -738,6 +743,7 @@ const workshop=(()=>{
   if('back' in d)return back();
   if('theme' in d){data.active=+d.theme;sel=null;modal=null;toastText='';save();hub.sfx?.('tap');render();return}
   if('spawn' in d){toastText='';spawn();return}
+  if('mergeall' in d){mergeAllSame();return}
   if('order' in d){fulfill(+d.order);return}
   if('sell' in d){sellSelected();return}
   if('refill' in d){refillEnergy();return}
