@@ -42,8 +42,8 @@ const read=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'{}');return v&&t
 const key='hanpan.hub.6',d={fav:[],recent:[],stats:{},eyes:{},ears:{},dice:Array(6).fill(0),quad:0,...read(key)};
 const write=()=>{try{localStorage.setItem(key,JSON.stringify(d))}catch{}};
 let current,at,offset=0,filter=0,ctx,toastTimer,reviewTimer=0;
-const names='오목|장기|알까기|가위바위보|주사위|해적통|구슬 경주|주차 대결|활쏘기|눈대중 테스트|기록 도전|감각 도전|별빛 망토|별빛 블록'.split('|').concat(five.names,'스트레스 해소','괴수 대소동','물고기 키우기','별빛 서바이버','네온 디펜스','행성 합체','별빛 2048','블록 블라스트','네온 지뢰찾기','별빛 솔리테어','별빛 버블','별빛 스도쿠','포트리스','MBTI 성격 테스트','무의식의 숲','별빛 타로','결정의 책','심리테스트');
-const genres=['보드','보드','아케이드','파티','파티','파티','파티','파티','파티','감각','액션','감각','액션','퍼즐','아케이드','액션','퍼즐','액션','액션','액션','힐링','액션','힐링','액션','전략','퍼즐','퍼즐','퍼즐','두뇌','카드','아케이드','두뇌','전략','심리테스트','심리테스트','심리테스트','심리테스트','심리테스트'];
+const names='오목|장기|알까기|가위바위보|주사위|해적통|구슬 경주|주차 대결|활쏘기|눈대중 테스트|기록 도전|감각 도전|별빛 망토|별빛 블록'.split('|').concat(five.names,'스트레스 해소','괴수 대소동','물고기 키우기','별빛 서바이버','네온 디펜스','행성 합체','별빛 2048','블록 블라스트','네온 지뢰찾기','별빛 솔리테어','별빛 버블','별빛 스도쿠','포트리스','MBTI 성격 테스트','무의식의 숲','별빛 타로','결정의 책','심리테스트','마음의 도화지');
+const genres=['보드','보드','아케이드','파티','파티','파티','파티','파티','파티','감각','액션','감각','액션','퍼즐','아케이드','액션','퍼즐','액션','액션','액션','힐링','액션','힐링','액션','전략','퍼즐','퍼즐','퍼즐','두뇌','카드','아케이드','두뇌','전략','심리테스트','심리테스트','심리테스트','심리테스트','심리테스트','심리테스트'];
 const genre=i=>genres[i]||'게임';
 const stat=i=>d.stats[i]??={count:0,time:0,w:0,total:0,run:0,peak:0};
 const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -175,12 +175,13 @@ function sheet(title,body){
 }
 const cards=()=>[...view.querySelectorAll(':scope>.card')];
 const id=c=>names.indexOf(c.dataset.game);
-const mindIds=[33,34,35,36];
+const mindIds=[33,34,35,36,38];
 const mindChapters={
  36:'제1장 · 결단의 서',
  35:'제2장 · 별빛의 점괘',
  34:'제3장 · 숲의 우화',
- 33:'제4장 · 기질의 지도'
+ 33:'제4장 · 기질의 지도',
+ 38:'제5장 · 마음의 화첩'
 };
 function mindGreeting(){
  const h=new Date().getHours();
@@ -196,6 +197,7 @@ function syncMindHero(active){
  const tarCount=(read('tarot.v1').journal||[]).length;
  const forDone=read('moonwood:v1').last?1:0;
  const mbtiCount=(read('mind16:v1').history||[]).length;
+ const skCount=typeof sketch!=='undefined'&&sketch.count?sketch.count():0;
  if(!hero){
   hero=document.createElement('section');
   hero.className='mindHero';
@@ -203,13 +205,14 @@ function syncMindHero(active){
   if(hint)hint.after(hero);
   else view.querySelector('.filters')?.after(hero);
  }
- hero.innerHTML=`<div class="mhTop"><span class="mhTag">✦ ${mindGreeting()}</span><strong>내면을 비추는 네 개의 거울</strong></div>
-  <p class="mhStory">잠시 게임의 속도를 멈추고 내 마음의 문장을 읽어 보세요. 망설임에는 <b>결정의 책</b>이, 흐름에는 <b>별빛 타로</b>가, 감정의 풍경에는 <b>무의식의 숲</b>이, 나의 기질에는 <b>MBTI 지도</b>가 조용히 답을 건넵니다.</p>
+ hero.innerHTML=`<div class="mhTop"><span class="mhTag">✦ ${mindGreeting()}</span><strong>내면을 비추는 다섯 개의 거울</strong></div>
+  <p class="mhStory">잠시 게임의 속도를 멈추고 내 마음의 문장을 읽어 보세요. 망설임에는 <b>결정의 책</b>이, 흐름에는 <b>별빛 타로</b>가, 감정의 풍경에는 <b>무의식의 숲</b>이, 기질에는 <b>MBTI 지도</b>가, 말로 다 못 한 감정은 <b>마음의 도화지</b>가 조용히 비춰 줍니다.</p>
   <div class="mhJourney">
    <span class="${ansCount?'on':''}">책갈피 ${ansCount}</span>
    <span class="${tarCount?'on':''}">타로 ${tarCount}</span>
    <span class="${forDone?'on':''}">숲 ${forDone?'완주':'미방문'}</span>
    <span class="${mbtiCount?'on':''}">성격 ${mbtiCount}</span>
+   <span class="${skCount?'on':''}">화첩 ${skCount}</span>
   </div>`;
 }
 function apply(k,fromUser=false){
