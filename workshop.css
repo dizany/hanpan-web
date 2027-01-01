@@ -68,8 +68,9 @@
 #workshop .ws-foot button{min-height:42px;border-radius:14px;border:1px solid #bca8f23a;background:#181b32;color:#f4ecff;font:700 13.5px system-ui;cursor:pointer}
 #workshop .ws-overlay{position:fixed;inset:0;z-index:900;background:rgba(8,10,22,.76);backdrop-filter:blur(4px);display:grid;place-items:center;padding:14px}
 #workshop .ws-modal{width:100%;max-width:460px;max-height:84vh;overflow-y:auto;margin:0;padding:14px;border-radius:20px;background:#15182e;border:1px solid var(--ws-gold);box-shadow:0 18px 48px #000b}
-#workshop .ws-mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-#workshop .ws-mgold{margin-left:auto;padding:3px 9px;border-radius:999px;background:#231f42;border:1px solid #ffd98e55;color:var(--ws-gold);font:800 12px system-ui}
+#workshop .ws-mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#workshop .ws-mwallet{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;margin-bottom:10px;border-radius:12px;background:#1f2242;border:1px solid #ffd98e44;font-size:12.5px;color:#d6cee8}
+#workshop .ws-mwallet b{color:var(--ws-gold);font-weight:800}
 #workshop .ws-mhead button{min-height:30px;padding:4px 10px;border-radius:8px;border:1px solid #bca8f23a;background:#222646;color:#e5dcf7;font-weight:700;cursor:pointer}
 #workshop .ws-secTag{margin:10px 0 4px;padding:4px 8px;border-radius:8px;background:#1e223d;color:#b8afd0;font:700 11.5px system-ui}
 #workshop .ws-secTag.on{background:#342350;color:#ffe699;border:1px solid #ffd98e44}

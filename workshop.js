@@ -450,7 +450,8 @@ const workshop=(()=>{
   if(!modal)return '';
   if(modal==='up'){
    const t2=tier2Unlocked(t);
-   return `<div class="ws-overlay" data-backdrop><div class="ws-modal" role="dialog" aria-modal="true" aria-label="공방 업그레이드"><div class="ws-mhead"><b>✦ 공방 업그레이드</b><span class="ws-mgold">보유 ${Math.floor(t.gold).toLocaleString()}G</span><button type="button" data-close>닫기</button></div>
+   return `<div class="ws-overlay" data-backdrop><div class="ws-modal" role="dialog" aria-modal="true" aria-label="공방 업그레이드"><div class="ws-mhead"><b>✦ 공방 업그레이드</b><button type="button" data-close>닫기</button></div>
+   <div class="ws-mwallet"><span>보유 골드 <b class="ws-mgold">${Math.floor(t.gold).toLocaleString()}G</b></span><span>별조각 <b>✦ ${t.stars}</b></span></div>
    <div class="ws-secTag">기본 연구 (무한 강화)</div>
    ${upListHtml(UPG1,t)}
    <div class="ws-secTag ${t2?'on':''}">${t2?'✦ 초월 연구 해금됨!':'🔒 초월 연구 (기본 연구 Lv.4·4·3·4 달성 시 해금)'}</div>
@@ -580,7 +581,7 @@ const workshop=(()=>{
     }
    }else{
     const mGold=view.querySelector('.ws-mgold');
-    if(mGold)mGold.textContent='보유 '+Math.floor(t.gold).toLocaleString()+'G';
+    if(mGold)mGold.textContent=Math.floor(t.gold).toLocaleString()+'G';
    }
   },1000);
  }
