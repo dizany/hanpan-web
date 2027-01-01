@@ -226,14 +226,20 @@ const workshop=(()=>{
  }
 
  function hasItem(t,lv){
-  return t.board.some(c=>c&&c.lv===lv)||t.storage.some(c=>c&&c.lv===lv);
+  const match=c=>c&&(c.lv===lv||(lv===12&&c.lv>12));
+  return t.board.some(match)||t.storage.some(match);
  }
  function consumeItem(t,lv){
   const bi=t.board.findIndex(c=>c&&c.lv===lv);
-  if(bi>=0){t.board[bi]=null;return true}
+  if(bi>=0){t.board[bi]=null;return lv}
   const si=t.storage.findIndex(c=>c&&c.lv===lv);
-  if(si>=0){t.storage[si]=null;return true}
-  return false;
+  if(si>=0){t.storage[si]=null;return lv}
+  if(lv===12){
+   let bestArr=null,bestIdx=-1,bestLv=999;
+   [t.board,t.storage].forEach(arr=>arr.forEach((c,i)=>{if(c&&c.lv>12&&c.lv<bestLv){bestLv=c.lv;bestArr=arr;bestIdx=i}}));
+   if(bestArr){bestArr[bestIdx]=null;return bestLv}
+  }
+  return 0;
  }
  function addXp(t,amt){
   t.xp+=amt;
@@ -309,9 +315,11 @@ const workshop=(()=>{
 
  function fulfill(oi){
   const t=T(),o=t.orders[oi];if(!o)return;
-  if(!consumeItem(t,o.lv))return;
+  const usedLv=consumeItem(t,o.lv);
+  if(!usedLv)return;
   const fevMult=feverOn(t)?(2+Math.floor(t.up.fev/2)):1;
-  const g=o.rewardGold*fevMult,st=o.rewardStars;
+  const extra=usedLv>o.lv?1+(usedLv-o.lv)*0.2:1;
+  const g=Math.round(o.rewardGold*fevMult*extra),st=o.rewardStars;
   t.gold+=g;t.stars+=st;t.totalOrders++;
   addXp(t,18+o.lv*4);
   t.orders[oi]=makeOrder(t);
@@ -441,13 +449,13 @@ const workshop=(()=>{
   if(!modal)return '';
   if(modal==='up'){
    const t2=tier2Unlocked(t);
-   return `<div class="ws-overlay" data-backdrop><div class="ws-modal" role="dialog" aria-modal="true" aria-label="공방 업그레이드"><div class="ws-mhead"><b>✦ 공방 업그레이드</b><button type="button" data-close>닫기</button></div>
+   return `<div class="ws-overlay" data-backdrop><div class="ws-modal" role="dialog" aria-modal="true" aria-label="공방 업그레이드"><div class="ws-mhead"><b>✦ 공방 업그레이드</b><span class="ws-mgold">보유 ${Math.floor(t.gold).toLocaleString()}G</span><button type="button" data-close>닫기</button></div>
    <div class="ws-secTag">기본 연구 (무한 강화)</div>
    ${upListHtml(UPG1,t)}
    <div class="ws-secTag ${t2?'on':''}">${t2?'✦ 초월 연구 해금됨!':'🔒 초월 연구 (기본 연구 Lv.4·4·3·4 달성 시 해금)'}</div>
    ${t2?upListHtml(UPG2,t):''}
    <div class="ws-awaken">
-    <div><b>✦ 별빛 각성 (환생 ${t.awaken}회)</b><span>이번 회차 Lv.12 달성 시 영구 배율 +100% & 별조각 +10</span></div>
+    <div><b>✦ 별빛 각성 (환생 ${t.awaken}회)</b><span>현재 환생 보너스: <b>모든 수익 ×${(1+t.awaken).toFixed(1)}</b>${t.awaken?` (+${t.awaken*100}%)`:''}<br>다음 각성 시: 영구 배율 ×${(2+t.awaken).toFixed(1)} · 별조각 +10 · Lv.2×2 시작</span></div>
     <button type="button" data-awaken ${(t.roundMaxLv||1)>=12?'':'disabled'}>${(t.roundMaxLv||1)>=12?'각성하기':'이번 회차 Lv.'+(t.roundMaxLv||1)+'/12'}</button>
    </div></div></div>`;
   }
@@ -483,7 +491,7 @@ const workshop=(()=>{
     const ready=hasItem(t,o.lv);
     return `<div class="ws-ord ${ready?'ready':''}">
      <div class="ws-ordArt">${itemSvg(data.active,o.lv)}</div>
-     <div class="ws-ordInfo"><small>${o.who}의 주문</small><b>${itemName(data.active,o.lv)} (Lv.${o.lv})</b><span>보상 ${(o.rewardGold*(fev?2+Math.floor(t.up.fev/2):1)).toLocaleString()}G${o.rewardStars?' + ✦'+o.rewardStars:''}</span></div>
+     <div class="ws-ordInfo"><small>${o.who} · Lv.${o.lv}</small><b>${itemName(data.active,o.lv)}</b><span>보상 ${(o.rewardGold*(fev?2+Math.floor(t.up.fev/2):1)).toLocaleString()}G${o.rewardStars?' + ✦'+o.rewardStars:''}</span></div>
      <button type="button" data-order="${i}" ${ready?'':'disabled'}>${ready?'납품':'제작중'}</button>
     </div>`;
    }).join('')}</div>
@@ -569,6 +577,9 @@ const workshop=(()=>{
      const fev=feverOn(t);
      genSpan.textContent=fev?`에너지 무제한 (${Math.ceil((t.feverUntil-Date.now())/1000)}s)`:`${THEMES[data.active].genSub} · ⚡ ${t.energy}/${maxEnergy(t)}`;
     }
+   }else{
+    const mGold=view.querySelector('.ws-mgold');
+    if(mGold)mGold.textContent='보유 '+Math.floor(t.gold).toLocaleString()+'G';
    }
   },1000);
  }
