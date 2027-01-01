@@ -583,7 +583,7 @@ const sushi=(()=>{
     <div><small>진주</small><b>🦪 ${s.pearls}</b><em>도감 ${s.seen.length}/14 · 서빙 ${s.totalServed}</em></div>
    </div>
    ${s.awaken?`<div class="su-reborn"><span>★ <b>미슐랭 ${s.awaken}성</b> 매장</span><b>승급 보너스 +${s.awaken*100}% (×${(1+s.awaken).toFixed(1)})</b></div>`:''}
-   ${toastText?`<div class="su-toast" role="status">${toastText}</div>`:''}
+   <div class="su-toast ${toastText?'on':''}" role="status">${toastText||''}</div>
    <div class="su-stage">
     <canvas id="suCanvas"></canvas>
     ${tipSum>0?`<button type="button" class="su-tipBtn" data-tip>💰 팁 수거 +${tipSum.toLocaleString()}엔</button>`:''}

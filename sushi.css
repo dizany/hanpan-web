@@ -14,7 +14,8 @@ main:has(#view.sushi-view){padding:0;max-width:540px;height:100dvh;overflow:hidd
 #sushi .su-hud em{font-style:normal;font-size:10.5px;color:#67e8f9}
 #sushi .su-reborn{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 10px;border-radius:10px;background:linear-gradient(135deg,#3d2214,#241c38);border:1px solid #fde04766;font-size:11.5px;color:#fef3c7}
 #sushi .su-reborn b{color:#fde047}
-#sushi .su-toast{flex:none;padding:5px 10px;border-radius:10px;background:#331e19;border:1px solid #fb923c66;color:#ffedd5;font:600 12px system-ui;text-align:center}
+#sushi .su-toast{flex:none;height:26px;padding:0 10px;border-radius:10px;border:1px solid transparent;background:transparent;color:transparent;font:600 11.5px/1 system-ui;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sushi .su-toast.on{background:#331e19;border-color:#fb923c66;color:#ffedd5}
 #sushi .su-stage{position:relative;flex:1 1 0;min-height:130px;border-radius:16px;background:linear-gradient(180deg,#1a141d,#231817);border:1px solid #f59e0b44;overflow:hidden}
 #sushi #suCanvas{width:100%;height:100%;display:block}
 #sushi .su-tipBtn{position:absolute;right:8px;bottom:8px;min-height:28px;padding:4px 10px;border-radius:999px;border:1px solid #fde047;background:#14532d;color:#dcfce7;font:800 11px system-ui;cursor:pointer;box-shadow:0 4px 12px #0006}
