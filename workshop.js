@@ -6,37 +6,39 @@ const workshop=(()=>{
    id:'alchemy',name:'별빛 연금 공방',short:'연금 공방',gen:'마력 가마솥',genSub:'별빛 재료를 소환해요',
    accent:'#c084fc',gold:'#ffd98e',bg:'linear-gradient(155deg,#2a1c4d,#12152b)',
    guests:['해달 선장','별빛 마법사','밤의 천문학자','숲의 현자'],
-   items:['별가루','작은 수정','달빛 물약','별빛 랜턴','예언의 수정구','고대 마법서','영혼의 등불','은하수 시계','성좌의 지팡이','현자의 돌','천체 오르골','태양의 왕관','성운 아스트롤라베','불사조 연금 성배','차원의 빛의 마도서','시공의 모래시계','창세의 별심장']
+   items:['별가루','작은 수정','달빛 물약','별빛 랜턴','예언의 수정구','고대 마법서','영혼의 등불','은하수 시계','성좌의 지팡이','현자의 돌','천체 오르골','태양의 왕관','성운 아스트롤라베','불사조 연금 성배','차원의 빛의 마도서','시공의 모래시계','창세의 별심장','에테르 성좌검','영원의 은하수관','아카식 코스모스']
   },
   {
    id:'cafe',name:'포근한 디저트 카페',short:'디저트 카페',gen:'오븐 반죽기',genSub:'달콤한 반죽을 구워요',
    accent:'#f472b6',gold:'#fde68a',bg:'linear-gradient(155deg,#441d38,#191326)',
    guests:['단골 토끼','미식가 고양이','해달 선장','달콤 요정'],
-   items:['고운 밀가루','버터 반죽','크루아상','딸기 타르트','마카롱 세트','티라미수','과일 파르페','생크림 케이크','2단 케이크','웨딩 케이크','디저트 타워','파티시에 왕관','에메랄드 보석 파르페','로열 초코 분수 타워','은하수 크레페 케이크','천상의 티 파티 세트','그랑 크라운 케이크']
+   items:['고운 밀가루','버터 반죽','크루아상','딸기 타르트','마카롱 세트','티라미수','과일 파르페','생크림 케이크','2단 케이크','웨딩 케이크','디저트 타워','파티시에 왕관','에메랄드 보석 파르페','로열 초코 분수 타워','은하수 크레페 케이크','천상의 티 파티 세트','그랑 크라운 케이크','별빛 샹들리에 케이크','신화의 슈가 캐슬','영원의 오로라 뷔페']
   },
   {
    id:'forge',name:'전설의 대장간',short:'대장간',gen:'불꽃 모루',genSub:'단단한 광석을 두드려요',
    accent:'#fb923c',gold:'#fde047',bg:'linear-gradient(155deg,#442216,#171321)',
    guests:['초보 모험가','왕국 기사','드래곤 헌터','해달 선장'],
-   items:['철광석','구리 주괴','단검','브로드소드','기사의 방패','미스릴 창','룬 도끼','화염 마검','용비늘 갑옷','천공의 활','엑스칼리버','신화의 왕좌검','드래곤 할버드','천공의 성운 방패','심판의 룬 대검','아스트랄 전신 갑옷','창세의 신기 트라이던트']
+   items:['철광석','구리 주괴','단검','브로드소드','기사의 방패','미스릴 창','룬 도끼','화염 마검','용비늘 갑옷','천공의 활','엑스칼리버','신화의 왕좌검','드래곤 할버드','천공의 성운 방패','심판의 룬 대검','아스트랄 전신 갑옷','창세의 신기 트라이던트','태초의 용신 대검','성좌의 무한 건틀릿','우주의 제네시스 해머']
   }
  ];
 
  function itemName(ti,lv){
   const list=THEMES[ti].items;
-  return lv<=12?list[lv-1]:list[12+(lv-13)%5];
+  if(lv<=20)return list[lv-1]||list[list.length-1];
+  return `무한 ${list[12+(lv-21)%8]}`;
  }
 
  function itemSvg(ti,lv){
   const hues=[[275,205,190,45,260,35,170,220,290,345,42,48],[35,38,32,350,320,25,335,355,305,45,50,48],[215,28,200,210,42,185,15,8,340,165,48,52]][ti];
-  const h=lv<=12?(hues[lv-1]||45):(190+(lv-13)*58)%360;
-  const c1=`hsl(${h},90%,72%)`,c2=`hsl(${(h+32)%360},82%,42%)`,gid=`wg_${ti}_${lv}`;
+  const h=lv<=12?(hues[lv-1]||45):(185+(lv-13)*47)%360;
+  const c1=`hsl(${h},92%,72%)`,c2=`hsl(${(h+36)%360},84%,44%)`,gid=`wg_${ti}_${lv}`;
   const defs=`<defs>
-   <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".6"/><stop offset="42%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient>
-   <radialGradient id="${gid}_r" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#fff" stop-opacity=".78"/><stop offset="45%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></radialGradient>
+   <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".65"/><stop offset="42%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient>
+   <radialGradient id="${gid}_r" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#fff" stop-opacity=".82"/><stop offset="45%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></radialGradient>
    <linearGradient id="${gid}_g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff7c2"/><stop offset="50%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
   </defs>`;
-  const aura=lv>=13?`<circle cx="24" cy="24" r="22" fill="none" stroke="${c1}" stroke-width="1.8" opacity=".95"/><circle cx="24" cy="24" r="19.5" fill="none" stroke="#fef08a" stroke-width="1.3" stroke-dasharray="${lv%2?'3 2.5':'5 2'}" opacity=".9"/><path d="M8 10l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1zM40 9l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9zM39 36l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" fill="#fef08a"/>`:
+  const aura=lv>=21?`<circle cx="24" cy="24" r="22.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3" opacity=".95"><animateTransform attributeName="transform" type="rotate" from="0 24 24" to="360 24 24" dur="4s" repeatCount="indefinite"/></circle><circle cx="24" cy="24" r="19.8" fill="none" stroke="${c1}" stroke-width="1.6" stroke-dasharray="2.5 3.5" opacity=".95"><animateTransform attributeName="transform" type="rotate" from="360 24 24" to="0 24 24" dur="5.5s" repeatCount="indefinite"/></circle><path d="M8 10l1.1 2.7 2.7 1.1-2.7 1.1-1.1 2.7-1.1-2.7-2.7-1.1 2.7-1.1zM40 9l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1zM39 36l1.1 2.5 2.5 1.1-2.5 1.1-1.1 2.5-1.1-2.5-2.5-1.1 2.5-1.1zM9 36l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="#fff"><animate attributeName="opacity" values="1;.35;1" dur="1.4s" repeatCount="indefinite"/></path>`:
+             lv>=13?`<circle cx="24" cy="24" r="22" fill="none" stroke="${c1}" stroke-width="1.8" opacity=".95"/><circle cx="24" cy="24" r="19.5" fill="none" stroke="#fef08a" stroke-width="1.3" stroke-dasharray="${lv%2?'3 2.5':'5 2'}" opacity=".9"/><path d="M8 10l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1zM40 9l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9zM39 36l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" fill="#fef08a"/>`:
              lv>=12?'<circle cx="24" cy="24" r="21.5" fill="none" stroke="#fde047" stroke-width="1.4" stroke-dasharray="3 3" opacity=".85"/>':
              lv>=8?'<circle cx="24" cy="24" r="20.5" fill="none" stroke="#fff" stroke-width=".9" opacity=".28"/>':'';
   const shapes=[
@@ -123,7 +125,7 @@ const workshop=(()=>{
    ]
   ];
   const body=lv<=12?(shapes[ti][lv-1]||shapes[0][0]):[
-   // 0: 연금 공방 초월 5종 (13~17+)
+   // 0: 연금 공방 초월 8종 (13~20, 21+ 순환)
    [
     // 13. 성운 아스트롤라베
     `<circle cx="24" cy="24" r="15" fill="none" stroke="url(#${gid})" stroke-width="2"/><ellipse cx="24" cy="24" rx="17" ry="6" fill="none" stroke="#fef08a" stroke-width="1.5" transform="rotate(-30 24 24)"/><ellipse cx="24" cy="24" rx="17" ry="6" fill="none" stroke="${c1}" stroke-width="1.5" transform="rotate(30 24 24)"/><circle cx="24" cy="24" r="6" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.2"/>`,
@@ -133,10 +135,16 @@ const workshop=(()=>{
     `<path d="M8 15l16 4 16-4v20l-16 4-16-4z" fill="url(#${gid})" stroke="#fef08a" stroke-width="1.6"/><line x1="24" y1="19" x2="24" y2="39" stroke="#fff" stroke-width="1.5"/><path d="M24 7l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fef08a"/>`,
     // 16. 시공의 모래시계
     `<rect x="13" y="9" width="22" height="3.5" rx="1.5" fill="url(#${gid}_g)"/><rect x="13" y="35.5" width="22" height="3.5" rx="1.5" fill="url(#${gid}_g)"/><path d="M16 12.5h16L25 24l7 11.5H16L23 24z" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.3"/><circle cx="24" cy="24" r="2.5" fill="#fef08a"/>`,
-    // 17+. 창세의 별심장
-    `<polygon points="24,6 28,18 40,18 30,26 34,38 24,30 14,38 18,26 8,18 20,18" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.4"/><circle cx="24" cy="23" r="5" fill="#fef08a"/>`
+    // 17. 창세의 별심장
+    `<polygon points="24,6 28,18 40,18 30,26 34,38 24,30 14,38 18,26 8,18 20,18" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.4"/><circle cx="24" cy="23" r="5" fill="#fef08a"/>`,
+    // 18. 에테르 성좌검
+    `<polygon points="24,4 29,26 19,26" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.3"/><path d="M11 26c4-3 8-2 13 0 5-2 9-3 13 0-4 3-8 4-13 2-5 2-9 1-13-2z" fill="url(#${gid}_g)"/><rect x="22" y="28" width="4" height="9" rx="1.5" fill="#312e81"/><circle cx="24" cy="15" r="2.8" fill="#fef08a"/><circle cx="24" cy="39" r="2.6" fill="url(#${gid}_g)"/>`,
+    // 19. 영원의 은하수관
+    `<path d="M8 34l4-17 7 7 5-13 5 13 7-7 4 17z" fill="url(#${gid})" stroke="#fef08a" stroke-width="1.5" stroke-linejoin="round"/><rect x="9" y="33" width="30" height="5" rx="2" fill="url(#${gid}_g)"/><circle cx="24" cy="24" r="4" fill="#fff" stroke="${c1}" stroke-width="1.5"/><circle cx="24" cy="9" r="2.6" fill="#fef08a"/>`,
+    // 20. 아카식 코스모스
+    `<circle cx="24" cy="24" r="9.5" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.6"/><ellipse cx="24" cy="24" rx="18" ry="6" fill="none" stroke="#fef08a" stroke-width="1.6" transform="rotate(-35 24 24)"/><ellipse cx="24" cy="24" rx="18" ry="6" fill="none" stroke="${c1}" stroke-width="1.6" transform="rotate(35 24 24)"/><circle cx="24" cy="24" r="4" fill="#fff"/>`
    ],
-   // 1: 디저트 카페 초월 5종 (13~17+)
+   // 1: 디저트 카페 초월 8종 (13~20, 21+ 순환)
    [
     // 13. 에메랄드 보석 파르페
     `<path d="M13 18h22l-5 15H18z" fill="url(#${gid})" stroke="#fff" stroke-width="1.4"/><circle cx="19" cy="14" r="4.5" fill="#fef08a"/><circle cx="29" cy="14" r="4.5" fill="${c1}"/><circle cx="24" cy="11" r="4.8" fill="#fff" stroke="#f472b6" stroke-width="1.3"/><rect x="21" y="33" width="6" height="4" fill="url(#${gid}_g)"/><ellipse cx="24" cy="38" rx="9" ry="2.2" fill="url(#${gid}_g)"/>`,
@@ -146,12 +154,18 @@ const workshop=(()=>{
     `<rect x="9" y="21" width="30" height="16" rx="5" fill="url(#${gid})" stroke="#fff" stroke-width="1.3"/><path d="M9 26h30M9 31h30" stroke="#fef08a88" stroke-width="1.6"/><path d="M24 9a7 7 0 1 0 7 8 5.5 5.5 0 1 1-7-8z" fill="#fef08a"/><circle cx="30" cy="15" r="2.2" fill="#fff"/>`,
     // 16. 천상의 티 파티 세트
     `<ellipse cx="24" cy="36" rx="15" ry="3.5" fill="url(#${gid}_g)"/><circle cx="22" cy="25" r="9" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.3"/><path d="M31 22c5 0 5 8 0 8" fill="none" stroke="url(#${gid}_g)" stroke-width="2.2"/><path d="M13 24l-5-3" stroke="url(#${gid}_g)" stroke-width="2.5" stroke-linecap="round"/><circle cx="22" cy="15" r="2.5" fill="#fef08a"/>`,
-    // 17+. 별빛 그랑 크라운 케이크
-    `<path d="M9 22c-3-4-2-9 3-9 2 3 4 5 5 8M39 22c3-4 2-9-3-9-2 3-4 5-5 8" fill="#fef08a"/><rect x="12" y="20" width="24" height="17" rx="4" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.4"/><polygon points="24,7 27,14 24,18 21,14" fill="#67e8f9" stroke="#fff" stroke-width="1"/>`
+    // 17. 그랑 크라운 케이크
+    `<path d="M9 22c-3-4-2-9 3-9 2 3 4 5 5 8M39 22c3-4 2-9-3-9-2 3-4 5-5 8" fill="#fef08a"/><rect x="12" y="20" width="24" height="17" rx="4" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.4"/><polygon points="24,7 27,14 24,18 21,14" fill="#67e8f9" stroke="#fff" stroke-width="1"/>`,
+    // 18. 별빛 샹들리에 케이크
+    `<rect x="10" y="27" width="28" height="11" rx="3" fill="url(#${gid})" stroke="#fff" stroke-width="1.3"/><rect x="15" y="17" width="18" height="10" rx="3" fill="url(#${gid}_r)" stroke="#fef08a" stroke-width="1.2"/><circle cx="15" cy="14" r="2.4" fill="#fef08a"/><circle cx="24" cy="11" r="3" fill="#fff"/><circle cx="33" cy="14" r="2.4" fill="#fef08a"/>`,
+    // 19. 신화의 슈가 캐슬
+    `<rect x="11" y="23" width="26" height="16" rx="2" fill="url(#${gid})" stroke="#fff" stroke-width="1.3"/><polygon points="11,23 15,12 19,23" fill="url(#${gid}_g)"/><polygon points="29,23 33,12 37,23" fill="url(#${gid}_g)"/><polygon points="19,23 24,7 29,23" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.2"/><rect x="21" y="30" width="6" height="9" rx="3" fill="#fef08a"/>`,
+    // 20. 영원의 오로라 뷔페
+    `<ellipse cx="24" cy="36" rx="17" ry="4" fill="url(#${gid}_g)"/><path d="M10 34c2-14 26-14 28 0z" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.4"/><circle cx="18" cy="24" r="3.2" fill="#fef08a"/><circle cx="30" cy="24" r="3.2" fill="#67e8f9"/><polygon points="24,8 27,16 24,20 21,16" fill="#fff"/>`
    ],
-   // 2: 전설의 대장간 초월 5종 (13~17+)
+   // 2: 전설의 대장간 초월 8종 (13~20, 21+ 순환)
    [
-    // 13. 쌍날 드래곤 할버드
+    // 13. 드래곤 할버드
     `<line x1="24" y1="7" x2="24" y2="41" stroke="url(#${gid}_g)" stroke-width="3.2" stroke-linecap="round"/><path d="M24 12c-10 0-14 6-12 13 5-2 9-5 12-13zM24 12c10 0 14 6 12 13-5-2-9-5-12-13z" fill="url(#${gid})" stroke="#fff" stroke-width="1.2"/><polygon points="24,5 27,13 21,13" fill="#fff"/>`,
     // 14. 천공의 성운 방패
     `<path d="M10 12h28v13c0 11-14 16-14 16S10 36 10 25z" fill="url(#${gid}_r)" stroke="#fef08a" stroke-width="2"/><polygon points="24,15 27,22 34,22 28,26 30,33 24,29 18,33 20,26 14,22 21,22" fill="#fef08a"/>`,
@@ -159,10 +173,16 @@ const workshop=(()=>{
     `<polygon points="24,4 30,27 18,27" fill="url(#${gid})" stroke="#fff" stroke-width="1.5"/><path d="M10 27c4-5 9-3 14 0 5-3 10-5 14 0-5 4-10 5-14 2-4 3-9 2-14-2z" fill="url(#${gid}_g)"/><rect x="22" y="29" width="4" height="10" rx="1.5" fill="#1e1b4b"/><circle cx="24" cy="18" r="2.8" fill="#fef08a"/>`,
     // 16. 아스트랄 전신 갑옷
     `<circle cx="24" cy="12" r="5.5" fill="url(#${gid}_g)" stroke="#fff" stroke-width="1.2"/><path d="M9 19l15-3 15 3 3 11-7 10H13L6 30z" fill="url(#${gid}_r)" stroke="#fef08a" stroke-width="1.8"/><path d="M24 19v17M16 25h16" stroke="#fff9" stroke-width="2"/>`,
-    // 17+. 창세의 신기 트라이던트
-    `<line x1="24" y1="8" x2="24" y2="41" stroke="url(#${gid}_g)" stroke-width="3.2" stroke-linecap="round"/><path d="M14 11v10c0 5 20 5 20 0V11" fill="none" stroke="url(#${gid})" stroke-width="3" stroke-linecap="round"/><polygon points="24,5 27,13 21,13" fill="#fef08a"/><polygon points="14,7 16.5,13 11.5,13" fill="#fff"/><polygon points="34,7 36.5,13 31.5,13" fill="#fff"/>`
+    // 17. 창세의 신기 트라이던트
+    `<line x1="24" y1="8" x2="24" y2="41" stroke="url(#${gid}_g)" stroke-width="3.2" stroke-linecap="round"/><path d="M14 11v10c0 5 20 5 20 0V11" fill="none" stroke="url(#${gid})" stroke-width="3" stroke-linecap="round"/><polygon points="24,5 27,13 21,13" fill="#fef08a"/><polygon points="14,7 16.5,13 11.5,13" fill="#fff"/><polygon points="34,7 36.5,13 31.5,13" fill="#fff"/>`,
+    // 18. 태초의 용신 대검
+    `<polygon points="24,4 31,26 17,26" fill="url(#${gid}_r)" stroke="#fef08a" stroke-width="1.5"/><path d="M9 24l7 5h16l7-5-4 8H13z" fill="url(#${gid}_g)"/><rect x="22" y="31" width="4" height="9" rx="1.5" fill="#7c2d12"/><circle cx="24" cy="16" r="3.2" fill="#fff"/>`,
+    // 19. 성좌의 무한 건틀릿
+    `<path d="M13 20l4-9h14l4 9-3 16H16z" fill="url(#${gid}_g)" stroke="#fff" stroke-width="1.4"/><circle cx="24" cy="24" r="4" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.2"/><circle cx="18" cy="16" r="2" fill="#67e8f9"/><circle cx="24" cy="15" r="2" fill="#f472b6"/><circle cx="30" cy="16" r="2" fill="#34d399"/>`,
+    // 20. 우주의 제네시스 해머
+    `<line x1="24" y1="16" x2="24" y2="41" stroke="url(#${gid}_g)" stroke-width="3.6" stroke-linecap="round"/><rect x="10" y="9" width="28" height="14" rx="4" fill="url(#${gid}_r)" stroke="#fef08a" stroke-width="1.8"/><circle cx="24" cy="16" r="4.2" fill="#fff"/>`
    ]
-  ][ti][(lv-13)%5];
+  ][ti][(lv-13)%8];
   return `<svg viewBox="0 0 48 48" aria-hidden="true">${defs}${aura}${body}</svg>`;
  }
 
@@ -190,8 +210,8 @@ const workshop=(()=>{
    data.themes=raw.themes.map(t=>{
     const def=initTheme();
     if(!t||!Array.isArray(t.board)||t.board.length!==20)return def;
-    const board=t.board.map(c=>c&&Number.isInteger(c.lv)&&c.lv>=1&&c.lv<=99?{lv:c.lv}:null);
-    const storage=Array.isArray(t.storage)&&t.storage.length===4?t.storage.map(c=>c&&Number.isInteger(c.lv)&&c.lv>=1&&c.lv<=99?{lv:c.lv}:null):def.storage;
+    const board=t.board.map(c=>c&&Number.isInteger(c.lv)&&c.lv>=1?{lv:c.lv}:null);
+    const storage=Array.isArray(t.storage)&&t.storage.length===4?t.storage.map(c=>c&&Number.isInteger(c.lv)&&c.lv>=1?{lv:c.lv}:null):def.storage;
     const curMax=Math.max(1,...board.filter(Boolean).map(c=>c.lv),...storage.filter(Boolean).map(c=>c.lv));
     const seen=Array.isArray(t.seen)&&t.seen.length?[...t.seen]:[1];
     board.concat(storage).forEach(c=>{if(c&&!seen.includes(c.lv))seen.push(c.lv)});
@@ -214,7 +234,7 @@ const workshop=(()=>{
 
  const T=()=>data.themes[data.active];
  const maxEnergy=t=>30+t.up.speed*6;
- const maxSpawnLv=t=>Math.min(9,1+Math.floor(t.up.spawn/3));
+ const maxSpawnLv=t=>Math.min(12,1+Math.floor(t.up.spawn/3));
  const needXp=lv=>40+lv*25;
  const multAll=t=>(1+t.awaken*1.0)*(1+t.up.gold*0.35);
  const tier2Unlocked=t=>t.up.spawn>=4&&t.up.speed>=4&&t.up.luck>=3&&t.up.price>=4;
@@ -223,7 +243,7 @@ const workshop=(()=>{
   const ti=Math.max(0,data.themes.indexOf(t));
   const th=THEMES[ti>=0?ti:data.active];
   const curMax=Math.max(1,...t.board.filter(Boolean).map(c=>c.lv),...t.storage.filter(Boolean).map(c=>c.lv));
-  const top=Math.min(99,Math.max(2,t.roundMaxLv||1,curMax,...t.seen));
+  const top=Math.max(2,t.roundMaxLv||1,curMax);
   const minLv=preferHigh&&top>=6?Math.max(2,top-1):Math.max(2,top-3);
   const span=Math.max(1,top-minLv+1);
   const lv=minLv+Math.floor(Math.random()*(preferHigh?span:Math.min(4,span)));
@@ -281,7 +301,7 @@ const workshop=(()=>{
   const si=t.storage.findIndex(c=>c&&c.lv===lv);
   if(si>=0){t.storage[si]=null;return lv}
   if(lv>=12){
-   let bestArr=null,bestIdx=-1,bestLv=999;
+   let bestArr=null,bestIdx=-1,bestLv=Infinity;
    [t.board,t.storage].forEach(arr=>arr.forEach((c,i)=>{if(c&&c.lv>=lv&&c.lv<bestLv){bestLv=c.lv;bestArr=arr;bestIdx=i}}));
    if(bestArr){bestArr[bestIdx]=null;return bestLv}
   }
@@ -305,9 +325,9 @@ const workshop=(()=>{
   if(!b){
    dstArr[toIdx]=a;srcArr[fromIdx]=null;tone(360,.06,.025);save();return true;
   }
-  if(b.lv===a.lv&&a.lv<99&&toKind==='b'){
+  if(b.lv===a.lv&&toKind==='b'){
    const crit=Math.random()<Math.min(0.45,t.up.luck*0.06);
-   const nextLv=Math.min(99,a.lv+(crit?2:1));
+   const nextLv=a.lv+(crit?2:1);
    dstArr[toIdx]={lv:nextLv};srcArr[fromIdx]=null;
    t.totalMerges++;
    t.roundMaxLv=Math.max(t.roundMaxLv||1,nextLv);
@@ -324,12 +344,16 @@ const workshop=(()=>{
     }
    }
    floatFX={i:toIdx,text:(crit?'CRIT! ':'+')+gGain+'G',pop:true};
+   const starGain=nextLv>=21?3:nextLv>12?2:1;
    if(!t.seen.includes(nextLv)){
-    t.seen.push(nextLv);t.stars+=(nextLv>12?2:1);
-    toastText=`NEW! 「${itemName(data.active,nextLv)}」 도감 해금! 별조각 +${nextLv>12?2:1}`;
-    tone(nextLv>12?880:784,.18,.06);
+    t.seen.push(nextLv);t.stars+=starGain;
+    toastText=`NEW! 「${itemName(data.active,nextLv)}」 (Lv.${nextLv}) 도감 해금! 별조각 +${starGain}`;
+    tone(nextLv>=21?988:nextLv>12?880:784,.18,.06);
+   }else if(nextLv>=21){
+    toastText=`✦✦ Lv.${nextLv} 무한 진화! 「${itemName(data.active,nextLv)}」 (+${gGain.toLocaleString()}G)`;
+    tone(988,.16,.05);
    }else if(nextLv>12){
-    toastText=`✦ Lv.${nextLv} 진화! 「${itemName(data.active,nextLv)}」 (+${gGain.toLocaleString()}G)`;
+    toastText=`✦ Lv.${nextLv} 초월 진화! 「${itemName(data.active,nextLv)}」 (+${gGain.toLocaleString()}G)`;
     tone(880,.16,.05);
    }else if(crit){
     toastText=`행운의 합체! 2단계 점프 (+${gGain.toLocaleString()}G)`;
@@ -353,17 +377,17 @@ const workshop=(()=>{
   }
   const slot=empty[Math.floor(Math.random()*empty.length)];
   const bonusChance=Math.min(0.35,(t.up.spawn%3)*0.1+t.up.spawn*0.015);
-  const lv=Math.random()<bonusChance?Math.min(10,maxSpawnLv(t)+1):maxSpawnLv(t);
+  const lv=Math.random()<bonusChance?Math.min(13,maxSpawnLv(t)+1):maxSpawnLv(t);
   t.board[slot]={lv};
   t.roundMaxLv=Math.max(t.roundMaxLv||1,lv);
-  if(lv<=12&&!t.seen.includes(lv))t.seen.push(lv);
+  if(!t.seen.includes(lv))t.seen.push(lv);
   if(!free){tone(520,.07,.035);hub.buzz?.(8);save();render();return true}
   save();
   if(!modal){
    const cell=view.querySelector(`.ws-board .ws-cell[data-i="${slot}"]`);
    if(cell){
     const selItem=sel?(sel.k==='b'?t.board[sel.i]:t.storage[sel.i]):null;
-    const match=selItem&&lv===selItem.lv&&lv<99;
+    const match=selItem&&lv===selItem.lv;
     cell.className=`ws-cell has ${tierCls(lv)} ${match?'match':''} pop`;
     cell.setAttribute('aria-label',`${itemName(data.active,lv)} 레벨 ${lv}`);
     cell.innerHTML=`${itemSvg(data.active,lv)}<sup>${lv}</sup>`;
@@ -515,7 +539,7 @@ const workshop=(()=>{
  function upListHtml(list,t){
   return list.map(([k,name,sub,costFn,cap])=>{
    const lv=t.up[k],cost=costFn(lv),done=lv>=cap;
-   const info=k==='spawn'?`${sub} (현재 Lv.${maxSpawnLv(t)}~${Math.min(10,maxSpawnLv(t)+1)})`:sub;
+   const info=k==='spawn'?`${sub} (현재 Lv.${maxSpawnLv(t)}~${Math.min(13,maxSpawnLv(t)+1)})`:sub;
    return `<div class="ws-uprow"><div><b>${name} <small>Lv.${lv}${cap<99?'/'+cap:' · ∞'}</small></b><span>${info}</span></div>
     <button type="button" data-buy="${k}" ${done||t.gold<cost?'disabled':''}>${done?'최대':cost.toLocaleString()+'G'}</button></div>`;
   }).join('');
@@ -537,13 +561,13 @@ const workshop=(()=>{
    </div></div></div>`;
   }
   if(modal==='book'){
-   const maxBook=Math.max(17,...t.seen);
+   const maxBook=Math.max(20,...t.seen);
    const list=Array.from({length:maxBook},(_,idx)=>idx+1);
    return `<div class="ws-overlay" data-backdrop><div class="ws-modal" role="dialog" aria-modal="true" aria-label="${th.short} 도감"><div class="ws-mhead"><b>✦ ${th.short} 도감 (${t.seen.length}/${maxBook})</b><button type="button" data-close>닫기</button></div>
-   <p class="ws-bookNote">12단계 달성 후에도 같은 아이템을 합치면 <b>13~17+ 초월 등급</b>으로 끝없이 진화하며 도감에 등록됩니다!</p>
+   <p class="ws-bookNote">12단계 이후 13~20단계는 <b>초월 등급</b>, 21단계 이후는 <b>무한·신화 등급</b>으로 끝없이 진화하며 도감에 등록됩니다!</p>
    <div class="ws-book">${list.map(lv=>{
     const has=t.seen.includes(lv);
-    return `<div class="ws-bitem ${has?'on':''}">${has?itemSvg(data.active,lv):'<span>?</span>'}<small>Lv.${lv}</small><b>${has?itemName(data.active,lv):'미발견'}</b></div>`;
+    return `<div class="ws-bitem ${has?'on '+tierCls(lv):''}">${has?itemSvg(data.active,lv):'<span>?</span>'}<small>Lv.${lv}</small><b>${has?itemName(data.active,lv):'미발견'}</b></div>`;
    }).join('')}</div></div></div>`;
   }
   if(modal==='reset')return `<div class="ws-overlay" data-backdrop><div class="ws-modal" role="dialog" aria-modal="true" aria-label="공방 초기화"><div class="ws-mhead"><b>⚠ 처음부터 다시 시작</b><button type="button" data-close>닫기</button></div>
@@ -557,13 +581,14 @@ const workshop=(()=>{
  }
 
  function tierCls(lv){
-  return lv>=13?'t5':lv>=12?'t4':lv>=9?'t3':lv>=5?'t2':'t1';
+  return lv>=21?'t6':lv>=13?'t5':lv>=12?'t4':lv>=9?'t3':lv>=5?'t2':'t1';
  }
 
  function render(){
   if(screen!=='workshop')return;
   const t=T(),th=THEMES[data.active],fev=feverOn(t),selItem=sel?(sel.k==='b'?t.board[sel.i]:t.storage[sel.i]):null;
   const pps=t.board.reduce((s,c)=>s+(c&&c.lv>=2?Math.pow(1.9,c.lv-2)*0.5*multAll(t):0),0);
+  const maxBook=Math.max(20,...t.seen);
   const fx=floatFX;floatFX=null;
   const body=`<div id="workshop" style="--ws-acc:${th.accent};--ws-gold:${th.gold};--ws-bg:${th.bg}">
    <nav><button type="button" data-back>‹ 한판</button><strong>✦ ${th.name}</strong><span class="ws-lv">${t.awaken?`★환생 ${t.awaken} · `:''}Lv.${t.lv}</span></nav>
@@ -571,7 +596,7 @@ const workshop=(()=>{
    <div class="ws-themes">${THEMES.map((x,i)=>`<button type="button" data-theme="${i}" aria-pressed="${i===data.active}">${x.short}</button>`).join('')}</div>
    <div class="ws-hud">
     <div><small>보유 골드 (총 ×${multAll(t).toFixed(1)})</small><b>${Math.floor(t.gold).toLocaleString()}G</b><em>+${pps.toFixed(1)}/초${t.awaken?` · 환생 +${t.awaken*100}%`:''}</em></div>
-    <div><small>별조각</small><b>✦ ${t.stars}</b><em>도감 ${t.seen.length}/${Math.max(17, ...t.seen)}</em></div>
+    <div><small>별조각</small><b>✦ ${t.stars}</b><em>도감 ${t.seen.length}/${maxBook}</em></div>
    </div>
    ${t.awaken?`<div class="ws-reborn"><span>✦ <b>${t.awaken}차 환생</b> 적용 중</span><b>환생 보너스 +${t.awaken*100}% (×${(1+t.awaken).toFixed(1)})</b></div>`:''}
    ${offlineBanner?`<div class="ws-banner"><span>${offlineBanner}</span><button type="button" data-clearban>확인</button></div>`:''}
@@ -586,7 +611,7 @@ const workshop=(()=>{
    }).join('')}</div>
    <div class="ws-board">${t.board.map((c,i)=>{
     const isSel=sel&&sel.k==='b'&&sel.i===i;
-    const match=selItem&&c&&c.lv===selItem.lv&&!isSel&&c.lv<99;
+    const match=selItem&&c&&c.lv===selItem.lv&&!isSel;
     const pop=fx&&fx.i===i;
     return `<button type="button" class="ws-cell ${c?'has '+tierCls(c.lv):''} ${isSel?'sel':''} ${match?'match':''} ${pop?'pop':''}" data-slot data-k="b" data-i="${i}" aria-label="${c?itemName(data.active,c.lv)+' 레벨 '+c.lv:'빈 칸'}">
      ${c?`${itemSvg(data.active,c.lv)}<sup>${c.lv}</sup>`:''}
@@ -610,7 +635,7 @@ const workshop=(()=>{
    <div class="ws-fever"><i style="width:${fev?100:t.feverMeter}%"></i><span>${fev?`피버 타임 ${2+Math.floor(t.up.fev/2)}배 수익 중!`:'피버 게이지 '+t.feverMeter+'%'}</span></div>
    <div class="ws-foot">
     <button type="button" data-modal="up">업그레이드 ${tier2Unlocked(t)?'✦':''}</button>
-    <button type="button" data-modal="book">도감 (${t.seen.length}/${Math.max(17, ...t.seen)})</button>
+    <button type="button" data-modal="book">도감 (${t.seen.length}/${maxBook})</button>
     <button type="button" class="ws-resetBtn" data-modal="reset">초기화</button>
    </div>
    ${modalHtml(t,th)}
