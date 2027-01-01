@@ -59,3 +59,6 @@
 #sketch .sk-steps button{min-height:34px;padding:5px 4px;font:700 12px/1.25 system-ui;border-radius:10px;background:#16182c;border:1px solid #bca8f22e;color:#bfb5da}
 #sketch .sk-steps button[aria-current=step]{background:linear-gradient(120deg,#ffeeb5,#e5b873);color:#271831;border-color:#fff2c6}
 #sketch .sk-steps button.done:not([aria-current=step]){border-color:#6ee7b766;color:#9ef7d4}
+#sketch .sk-subrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#sketch .sk-solo{min-height:28px;padding:4px 10px;font:600 11.5px system-ui;border-radius:999px;background:#16182c;border:1px solid #bca8f238;color:#d6cee8}
+#sketch .sk-solo[aria-pressed=true]{background:#33264d;border-color:#ffd98e77;color:#ffe6b3}

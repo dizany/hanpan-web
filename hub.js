@@ -201,6 +201,7 @@ function syncMindHero(active){
  const mbtiCount=mbtiHist.length;
  const mbtiLast=mbtiHist[0]?.p?mbtiHist[0].p.map((v,i)=>v===50?'X':v>50?'ESTJ'[i]:'INFP'[i]).join(''):'';
  const skCount=typeof sketch!=='undefined'&&sketch.count?sketch.count():0;
+ const doneSteps=(ansCount>0)+(tarCount>0)+forDone+(mbtiCount>0)+(skCount>0);
  if(!nav){
   nav=document.createElement('nav');
   nav.className='mindNav';
@@ -212,15 +213,20 @@ function syncMindHero(active){
   hero.className='mindHero';
   nav.after(hero);
  }
+ const summary=doneSteps===5
+  ?`<div class="mhSummary"><b>✦ 다섯 개의 거울을 모두 비춰 보았어요</b><span>${mbtiLast?`기질 ${mbtiLast} · `:''}책갈피 ${ansCount} · 타로 ${tarCount} · 화첩 ${skCount}의 기록이 서재에 쌓여 있어요.</span></div>`
+  :doneSteps>0
+   ?`<div class="mhSummary"><b>✦ 서재 여정 ${doneSteps} / 5</b><span>아직 열지 않은 거울을 눌러 오늘의 마음 기록을 채워 보세요.</span></div>`
+   :'';
  hero.innerHTML=`<div class="mhTop"><span class="mhTag">✦ ${mindGreeting()}</span><strong>내면을 비추는 다섯 개의 거울</strong></div>
   <p class="mhStory">잠시 게임의 속도를 멈추고 내 마음의 문장을 읽어 보세요. 망설임에는 <b>결정의 책</b>이, 흐름에는 <b>별빛 타로</b>가, 감정의 풍경에는 <b>무의식의 숲</b>이, 기질에는 <b>MBTI 지도</b>가, 말로 다 못 한 감정은 <b>마음의 도화지</b>가 조용히 비춰 줍니다.</p>
   <div class="mhJourney">
-   <span class="${ansCount?'on':''}">책갈피 ${ansCount}</span>
-   <span class="${tarCount?'on':''}">타로 ${tarCount}</span>
-   <span class="${forDone?'on':''}">숲 ${forDone?'완주':'미방문'}</span>
-   <span class="${mbtiCount?'on':''}">${mbtiLast?'성격 '+mbtiLast:'성격 0'}</span>
-   <span class="${skCount?'on':''}">화첩 ${skCount}</span>
-  </div>`;
+   <button type="button" class="${ansCount?'on':''}" onclick="answers.open()">책갈피 ${ansCount}</button>
+   <button type="button" class="${tarCount?'on':''}" onclick="tarot.open()">타로 ${tarCount}</button>
+   <button type="button" class="${forDone?'on':''}" onclick="forest.open()">숲 ${forDone?'완주':'미방문'}</button>
+   <button type="button" class="${mbtiCount?'on':''}" onclick="personality.open()">${mbtiLast?'성격 '+mbtiLast:'성격 0'}</button>
+   <button type="button" class="${skCount?'on':''}" onclick="sketch.open()">화첩 ${skCount}</button>
+  </div>${summary}`;
 }
 function apply(k,fromUser=false){
  filter=k;
@@ -491,5 +497,5 @@ function exitMind(){
  if(filter===7){apply(0,true);window.scrollTo(0,0);return true}
  return false;
 }
-return {index:id,sheet,flush,home,settings,toggle,close,report,apply,openMind,exitMind,resume,board,tools,review,hint,analysis,sample,d,write,sound,buzz,clack,siren,sfx,toast,rankInfo,genre,names,boardStatsHtml}
+return {index:id,sheet,flush,home,settings,toggle,close,report,apply,openMind,exitMind,inMind:()=>filter===7,resume,board,tools,review,hint,analysis,sample,d,write,sound,buzz,clack,siren,sfx,toast,rankInfo,genre,names,boardStatsHtml}
 })();

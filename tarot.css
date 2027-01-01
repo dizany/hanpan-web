@@ -73,4 +73,7 @@
 #tarot .tr-advice{border-color:#ffd98e3a;background:#1b1930}
 #tarot .tr-essence p,#tarot .tr-advice p{margin:4px 0 0;font-size:14px}
 #tarot .tr-tipLine{display:block;margin-top:6px;color:#ffe6b3;font-weight:600}
+#tarot .tr-focus{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+#tarot .tr-focus button{padding:7px 12px;min-height:36px;border-radius:999px;font-size:13px;font-weight:700}
+#tarot .tr-search{width:100%;padding:11px 14px;margin:0 0 12px;border-radius:14px;border:1px solid #bca8f23a;background:#13162a;color:#fff6e4;font:500 14px system-ui;box-sizing:border-box}
 @media(prefers-reduced-motion:reduce){#tarot .tr-fan button{animation:none;transition:none}}

@@ -186,7 +186,10 @@ const answers=(()=>{
   const recent=new Set(data.log.slice(0,8).map(r=>r.page));
   const pool=pages.filter(p=>!recent.has(p[0]));
   const src=pool.length?pool:pages;
-  const p=src[Math.floor(Math.random()*src.length)];
+  const topicRx=[null,/시작|도전|시도|첫 발|용기|움직|결정/,/사람|상대|마음|관계|대화|연락|안부|진심/,/일|목표|계획|기준|숫자|기록|성과|노력/,/멈|쉬|여유|속도|미루|기다리|숨|침묵/][topic];
+  const matched=topicRx?src.filter(p=>topicRx.test(p[1]+' '+p[2]+' '+p[3])):[];
+  const pickFrom=matched.length&&Math.random()<.72?matched:src;
+  const p=pickFrom[Math.floor(Math.random()*pickFrom.length)];
   const entry={page:p[0],verdict:p[1],note:p[2],action:p[3],topic:topics[topic],q:question.trim().slice(0,60),date:Date.now()};
   current=entry;fromLog=false;
   data.log=[entry,...data.log].slice(0,40);
@@ -299,7 +302,7 @@ const answers=(()=>{
  function render(next){
   page=next;opening=false;
   const body=({home:lobby,result,log:journal})[page]();
-  view.innerHTML=`<div id="answers"><nav><button type="button" data-back>‹ ${page==='home'?'한판':'뒤로'}</button><strong>✦ 결정의 책</strong><span></span></nav>${saved?'':'<p>저장 공간이 부족해 책갈피가 남지 않을 수 있어요.</p>'}${body}</div>`;
+  view.innerHTML=`<div id="answers"><nav><button type="button" data-back>‹ ${page==='home'?(hub.inMind?.()?'달빛 서재':'한판'):'뒤로'}</button><strong>✦ 결정의 책</strong><span></span></nav>${saved?'':'<p>저장 공간이 부족해 책갈피가 남지 않을 수 있어요.</p>'}${body}</div>`;
   const root=view.firstElementChild;
   const inp=root.querySelector('#ansInput');
   if(inp)inp.oninput=()=>{question=inp.value};

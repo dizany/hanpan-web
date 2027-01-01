@@ -85,12 +85,14 @@ const forest=(()=>{
   const rank=[...new Set(a.map((_,i)=>choice(a,i)[1]).reverse())].sort((x,y)=>points[y]-points[x]);
   return {path:paths[rank[0]],second:paths[rank[1]],points};
  }
- let data={draft:[],last:[],mute:false},saved=true;
+ let data={draft:[],last:[],log:[],mute:false},saved=true,selectedLog=0,fromLog=false;
  const valid=a=>Array.isArray(a)&&a.every(i=>Number.isInteger(i)&&i>=0&&i<4);
  try{
   const x=JSON.parse(localStorage.getItem(key));
   if(valid(x?.draft)&&x.draft.length<7)data.draft=x.draft;
   if(valid(x?.last)&&x.last.length===7)data.last=x.last;
+  if(Array.isArray(x?.log))data.log=x.log.filter(r=>r&&valid(r.a)&&r.a.length===7).slice(0,24);
+  if(data.last.length===7&&!data.log.length)data.log=[{a:data.last,date:Date.now()}];
   data.mute=x?.mute===true;
  }catch{}
  function save(){
@@ -141,7 +143,8 @@ const forest=(()=>{
   <h1>무의식의 숲</h1><p>밤이 깊어지면 지도에 없는 숲이 열려요.<br>일곱 번의 선택 끝에 무엇을 만나게 될까요?</p>
   ${data.draft.length?`<button data-continue class="fw-gold">이어서 걷기 · ${data.draft.length} / 7</button>`:''}
   <button data-begin class="${data.draft.length?'':'fw-gold'}">${data.draft.length?'처음부터 다시':'숲으로 들어가기'}　→</button>
-  ${data.last.length?'<button data-last>지난 결과 보기</button>':''}
+  ${data.last.length?'<button data-last>최근 결과 보기</button>':''}
+  ${data.log.length?`<button data-log>숲 여정 기록장 (${data.log.length}건)</button>`:''}
   <p class="fw-note">재미와 자기이해를 위한 상징 이야기예요. 심리 진단에 사용하지 마세요. 진행 상황과 최근 결과는 이 기기에만 남아요.</p></div>`;
  }
  function scene(){
@@ -245,7 +248,8 @@ const forest=(()=>{
   return `<article>${art(i+1,chapters[i][0])}<div><b>${label}</b><p>${meaning}</p></div></article>`;
  }
  function ending(){
-  const a=data.last,{path,second,points,pairs,promise,reason,reminder}=interpret(a);
+  const entry=(fromLog&&data.log[selectedLog])?data.log[selectedLog]:{a:data.last,date:Date.now()};
+  const a=entry.a,{path,second,points,pairs,promise,reason,reminder}=interpret(a);
   const epilogue=['나무 사이로 비친 내 그림자가 고요히 고개를 끄덕여요.','멀리서 낯익은 목소리가 내 이름을 불러요.','어젯밤 지나온 길에 작은 등불들이 하나씩 켜져요.','산등성이 너머, 아직 이름 없는 길이 모습을 드러내요.'][paths.indexOf(path)];
   return `${art(8,'산 너머로 떠오르는 아침 해')}<div class="fw-copy">
    <small>${companion(a[0])} 함께한 여정　·　${path[1]}${second?' + '+second[1]:''}</small>
@@ -261,15 +265,24 @@ const forest=(()=>{
     <blockquote>오늘 해 볼 작은 일<br>${path[3]} ${promise[1]}</blockquote>
    </section>
    <p class="fw-note">오늘 고른 장면을 엮은 상징 이야기예요. 마음에 닿는 대목만 가볍게 간직하세요.</p>
-   <button data-begin>다시 걷기</button><button data-menu>숲 입구로</button>
-   <button class="fw-text" data-erase>지난 결과 지우기</button></div>`;
+   <button data-begin>다시 걷기</button>${data.log.length?`<button data-log>여정 기록장 (${data.log.length}건)</button>`:''}<button data-menu>숲 입구로</button>
+   <button class="fw-text" data-erase>이 결과 지우기</button></div>`;
+ }
+ function journal(){
+  return `<div class="fw-copy"><small>무의식의 숲</small><h1>숲 여정 기록장</h1>
+   <p>지나온 밤의 선택들을 날짜별로 다시 꺼내 볼 수 있어요. (최근 24건 보관)</p>
+   ${data.log.map((r,i)=>{
+    const {path}=outcome(r.a),dt=new Date(r.date).toLocaleDateString('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    return `<button data-record="${i}"><em>${i+1}</em><div><b>${path[0]}</b><br><small>${dt} · ${companion(r.a[0])} 여정</small></div></button>`;
+   }).join('')||'<p class="fw-note">아직 완주한 여정이 없어요.</p>'}
+   <button class="fw-text" data-menu>‹ 숲 입구로</button></div>`;
  }
  function render(next){
   page=next;
-  const html=next==='intro'?intro():next==='scene'?scene():next==='end'?ending():
-   `<div class="fw-copy"><h1>${next==='erase'?'지난 결과를 지울까요?':'진행한 선택을 지우고 다시 시작할까요?'}</h1>
+  const html=next==='intro'?intro():next==='scene'?scene():next==='log'?journal():next==='end'?ending():
+   `<div class="fw-copy"><h1>${next==='erase'?'이 결과를 지울까요?':'진행한 선택을 지우고 다시 시작할까요?'}</h1>
    <button data-confirm class="fw-gold">${next==='erase'?'지우기':'다시 시작'}</button><button data-back>취소</button></div>`;
-  view.innerHTML=`<div id="moonwood"><nav><button data-menu>‹ ${next==='intro'?'한판':'숲 입구'}</button>
+  view.innerHTML=`<div id="moonwood"><nav><button data-menu>‹ ${next==='intro'?(hub.inMind?.()?'달빛 서재':'한판'):'숲 입구'}</button>
    <button data-audio ${hub.sound()?'':'disabled'}>${!hub.sound()?'한판 소리 꺼짐':data.mute?'소리 켜기':'♫ 소리 끄기'}</button></nav>
    ${saved?'':'<p role="alert">이 기기에 저장하지 못했어요.</p>'}${html}</div>`;
   view.firstElementChild.onclick=handle;
@@ -281,6 +294,7 @@ const forest=(()=>{
  function back(){
   if(page==='scene'&&data.draft.length){data.draft.pop();save();render('scene')}
   else if(page==='erase')render('end');
+  else if(page==='end'&&fromLog)render('log');
   else menu();
   return true;
  }
@@ -295,14 +309,22 @@ const forest=(()=>{
   if('begin' in d)return data.draft.length?render('reset'):start();
   if('confirm' in d){
    if(page==='reset')return start();
-   data.last=[];save();menu();return;
+   if(fromLog&&data.log[selectedLog]){
+    data.log.splice(selectedLog,1);
+    data.last=data.log[0]?.a||[];
+    save();
+    return render(data.log.length?'log':'intro');
+   }
+   data.last=[];if(data.log.length)data.log.shift();data.last=data.log[0]?.a||[];save();menu();return;
   }
-  if('last' in d){render('end');sound();return}
+  if('last' in d){fromLog=false;render('end');sound();return}
+  if('log' in d){render('log');return}
+  if('record' in d){selectedLog=+d.record;fromLog=true;render('end');sound();return}
   if('erase' in d)return render('erase');
   if('pick' in d){
    data.draft.push(+d.pick);
    const done=data.draft.length===7;
-   if(done){data.last=data.draft;data.draft=[]}
+   if(done){data.last=data.draft;data.log=[{a:data.draft,date:Date.now()},...data.log].slice(0,24);data.draft=[];fromLog=false;selectedLog=0}
    save();render(done?'end':'scene');return;
   }
   if('save' in d||'share' in d)exportCard('share' in d);

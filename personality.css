@@ -45,6 +45,12 @@
 #mind16 .mi-line i{background:var(--mint);height:100%}
 #mind16 .mi-diff{font-size:14px;padding:8px 0;border-top:1px solid #aabbcc29}
 #mind16 .mi-diff strong{color:var(--mint);min-width:56px;text-align:right}
+#mind16 .mi-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#mind16 .mi-gold{background:var(--mint);color:#102731;font-weight:800;border-color:transparent}
+#mind16 .mi-tags{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #8299e133;font-size:14px}
+#mind16 .mi-tags span{color:#b4bfd4}
+#mind16 .mi-tags b{color:var(--mint)}
+#mi-status{margin:8px 0 0;min-height:18px;font-size:13px;color:var(--mint);text-align:center}
 @media(max-height:740px){
  #mind16 .mi-stem{min-height:124px}
  #mind16 nav{margin-bottom:6px}

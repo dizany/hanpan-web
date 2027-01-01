@@ -219,7 +219,8 @@ const tarot=(()=>{
   c.restore();
  }
  const key='starTarot:v1',url='https://dizany.github.io/hanpan-web/';
- let journal=[],muted=false,saved=true,mode=0,page='home',drawn=[],pile=[],offset=0,filter=0,selected=0,fromLog=false,record,locked=false;
+ const focusTopics=['전체 흐름','일 · 학업','관계 · 연애','선택 · 진로','금전 · 기회'];
+ let journal=[],muted=false,saved=true,mode=0,page='home',drawn=[],pile=[],offset=0,filter=0,selected=0,fromLog=false,record,locked=false,focusIdx=0,bookQuery='';
  const valid=r=>r&&Number.isInteger(r.mode)&&spreads[r.mode]&&Number.isFinite(r.date)&&Array.isArray(r.cards)&&
   r.cards.length===spreads[r.mode].slots.length&&r.cards.every(x=>Number.isInteger(x)&&x>=0&&x<156)&&new Set(r.cards.map(x=>x%78)).size===r.cards.length;
  try{
@@ -261,6 +262,8 @@ const tarot=(()=>{
   return `<div class="tr-banner"><div><small>✧　STARLIGHT TAROT</small><h1>별빛 타로</h1><p>마음에 질문 하나를 품고<br>별빛 아래 카드를 골라 보세요.</p></div>
   <div class="tr-cover">${art(2)}${art(-1)}${art(17)}</div></div>
   <div class="tr-row"><button data-go="book">카드 도감 · 78</button><button data-go="log">기록장 · ${journal.length}</button></div>
+  <h2>오늘의 고민 주제</h2>
+  <div class="tr-focus">${focusTopics.map((t,i)=>`<button type="button" data-focus="${i}" aria-pressed="${i===focusIdx}">${t}</button>`).join('')}</div>
   <h2>무엇이 궁금한가요?</h2><div class="tr-modes">
   ${spreads.map((s,i)=>`<button data-mode="${i}"><span>${'☀☾♡◇♜✎⌛⚖✧'[i]}</span><b>${s.name}</b><small>${s.slots.length}장</small></button>`).join('')}</div><p class="tr-fine">${notice}</p>`;
  }
@@ -275,7 +278,7 @@ const tarot=(()=>{
  }
  function table(){
   const s=spreads[mode],n=drawn.length,hand=pile.slice(offset,offset+7);
-  return `<div class="tr-center"><small>${s.name}　·　${n} / ${s.slots.length}</small>
+  return `<div class="tr-center"><small>${s.name}${focusIdx?` · ${focusTopics[focusIdx]}`:''}　·　${n} / ${s.slots.length}</small>
    <h1>${s.slots[n]}</h1><p>${s.ask}</p></div>
    <div class="tr-slots ${mode===8?'tr-cross':''}">${s.slots.map((v,i)=>`<div title="${v}" class="${n===i?'tr-next':''}">${i<n?art(drawn[i]):i+1}</div>`).join('')}</div>
    <div class="tr-center">${n?'<b>'+name(drawn[n-1])+' · '+orientation(drawn[n-1])+'</b>':'<b>이끌리는 카드 한 장을 선택하세요</b>'}</div>
@@ -296,7 +299,7 @@ const tarot=(()=>{
    if(root!==view.firstElementChild)return;
    locked=false;offset=0;
    if(drawn.length===spreads[mode].slots.length){
-    record={mode,cards:drawn.slice(),date:Date.now()};
+    record={mode,cards:drawn.slice(),date:Date.now(),focus:focusIdx};
     journal=[record,...journal].slice(0,50);save();render('result');
    }else render('draw');
   },matchMedia('(prefers-reduced-motion: reduce)').matches?100:950);
@@ -426,12 +429,13 @@ const tarot=(()=>{
      revCount===cards.length?'카드가 모두 역방향이라 바깥으로 밀어붙이기보다 안쪽에서 막힌 이유를 먼저 풀어내야 하는 때예요.':
      `정방향 ${cards.length-revCount}장, 역방향 ${revCount}장이 섞여 있어요. 잘 풀리는 지점과 조심이 필요한 지점이 분명히 나뉘어 보입니다.`);
   const c0=deck[first%78],cLast=deck[last%78];
-  const summary=m===0
+  const focusLine=record.focus?` <b>[${focusTopics[record.focus]}]</b> 관점에서 보면, 지금의 우선순위를 분명히 하는 데 초점을 맞추면 좋아요.`:'';
+  const summary=(m===0
    ?`오늘 뽑힌 <b>${c0.name}</b>(${orientation(first)})는 <b>‘${word(first)}’</b>를 뜻하는 카드예요. ${cardEssence(c0)} 오늘은 특히 ${c0.lines[Number(first>=78)]} ${moodLine}`
    :m===7
    ?`이번 비교의 중심 기준은 <b>${c0.name}</b>(‘${word(first)}’)입니다. A안은 <b>${name(cards[1])}</b>(‘${word(cards[1])}’)라는 강점이 있지만 <b>${name(cards[2])}</b>(‘${word(cards[2])}’) 부담을 안고 있고, B안은 <b>${name(cards[3])}</b>(‘${word(cards[3])}’) 매력 뒤에 <b>${name(last)}</b>(‘${word(last)}’) 과제가 따릅니다. ${moodLine}`
-   :`전체적으로 <b>${themes[topSuit]}</b>에 무게가 실린 리딩이에요. 출발점인 <b>${s.slots[0]}</b>에 <b>${c0.name}</b>(‘${word(first)}’)가 나와서, ${c0.lines[Number(first>=78)]} 이어서 마지막 <b>${s.slots[cards.length-1]}</b>의 <b>${cLast.name}</b>(‘${word(last)}’)에서는 ${cLast.lines[Number(last>=78)]} ${moodLine}`;
-  return `<small>${date(record)}</small><h1>${s.name}</h1>
+   :`전체적으로 <b>${themes[topSuit]}</b>에 무게가 실린 리딩이에요. 출발점인 <b>${s.slots[0]}</b>에 <b>${c0.name}</b>(‘${word(first)}’)가 나와서, ${c0.lines[Number(first>=78)]} 이어서 마지막 <b>${s.slots[cards.length-1]}</b>의 <b>${cLast.name}</b>(‘${word(last)}’)에서는 ${cLast.lines[Number(last>=78)]} ${moodLine}`)+focusLine;
+  return `<small>${date(record)}${record.focus?' · '+focusTopics[record.focus]:''}</small><h1>${s.name}</h1>
   <div class="tr-slots ${m===8?'tr-cross':''}">${cards.map((x,i)=>`<div>${art(x)}<sup>${i+1}</sup></div>`).join('')}</div>
   <section><small>종합 리딩 · 한눈에 보기</small><h2>${m===0?name(first):word(first)+' → '+word(last)}</h2><p>${summary}</p><blockquote>💡 <b>핵심 조언</b><br>${s.tip}</blockquote></section>
   <div class="tr-row"><button data-save>이미지 저장</button><button class="tr-gold" data-share>결과 공유</button></div>
@@ -447,8 +451,12 @@ const tarot=(()=>{
   <p class="tr-fine">${notice}</p><button class="tr-gold" data-again>새 리딩 시작</button><button class="tr-link" data-remove>이 기록 삭제</button>`;
  }
  function book(){
-  return `<h1>카드 도감</h1><div class="tr-tabs">${suits.map((v,i)=>`<button data-filter="${i}" aria-pressed="${filter===i}">${v}</button>`).join('')}</div>
-  <div class="tr-grid">${deck.filter(c=>c.suit===filter).map(c=>`<button data-info="${c.id}">${art(c.id)}${c.name}</button>`).join('')}</div>`;
+  const q=bookQuery.trim().toLowerCase();
+  const list=q?deck.filter(c=>(c.name+c.symbol+c.words.join(' ')).toLowerCase().includes(q)):deck.filter(c=>c.suit===filter);
+  return `<h1>카드 도감</h1>
+  <input id="trBookFind" class="tr-search" type="search" value="${bookQuery.replace(/"/g,'&quot;')}" placeholder="카드 이름·상징·키워드 검색..." aria-label="카드 도감 검색">
+  ${q?'':`<div class="tr-tabs">${suits.map((v,i)=>`<button data-filter="${i}" aria-pressed="${filter===i}">${v}</button>`).join('')}</div>`}
+  <div class="tr-grid">${list.map(c=>`<button data-info="${c.id}">${art(c.id)}${c.name}</button>`).join('')||'<p class="tr-fine">검색 결과가 없어요.</p>'}</div>`;
  }
  function info(){
   const c=deck[selected];
@@ -503,9 +511,13 @@ const tarot=(()=>{
  function render(next){
   page=next;locked=false;
   const body=({home:lobby,draw:table,book,info,result:reading,log,remove:()=>'<h1>이 기록을 지울까요?</h1><button data-confirm>기록 삭제</button><button data-back>취소</button>'})[page]();
-  view.innerHTML=`<div id="tarot"><nav><button data-back>‹ ${page==='home'?'한판':'뒤로'}</button><strong>✦ 별빛 타로</strong><button data-sound ${hub.sound()?'':'disabled'}>${hub.sound()?muted?'소리 켜기':'소리 끄기':'음소거'}</button></nav>${saved?'':'<p>저장 공간이 부족해 새 기록이 남지 않을 수 있어요.</p>'}${body}</div>`;
+  view.innerHTML=`<div id="tarot"><nav><button data-back>‹ ${page==='home'?(hub.inMind?.()?'달빛 서재':'한판'):'뒤로'}</button><strong>✦ 별빛 타로</strong><button data-sound ${hub.sound()?'':'disabled'}>${hub.sound()?muted?'소리 켜기':'소리 끄기':'음소거'}</button></nav>${saved?'':'<p>저장 공간이 부족해 새 기록이 남지 않을 수 있어요.</p>'}${body}</div>`;
   const root=view.firstElementChild;
   root.querySelectorAll('canvas').forEach(c=>paint(c.getContext('2d'),+c.dataset.id));
+  const bf=root.querySelector('#trBookFind');
+  if(bf){
+   bf.oninput=()=>{bookQuery=bf.value;const pos=bf.selectionStart;render('book');const nb=view.querySelector('#trBookFind');if(nb){nb.focus();nb.setSelectionRange(pos,pos)}};
+  }
   root.onclick=handle;window.scrollTo(0,0);
  }
  function back(){
@@ -521,6 +533,7 @@ const tarot=(()=>{
    muted=!muted;save();music();b.textContent=muted?'소리 켜기':'소리 끄기';return;
   }
   if(locked)return;
+  if('focus' in d){focusIdx=+d.focus;hub.sfx?.('tap');render('home');return}
   if(d.go)return render(d.go);
   if('mode' in d){mode=+d.mode;shuffle()}
   else if('filter' in d){filter=+d.filter;render('book')}

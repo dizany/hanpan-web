@@ -42,9 +42,9 @@ const sketch=(()=>{
    id:'rain',tag:'스트레스 · 대처 방식',name:'빗속의 사람',
    ask:'비, 우산, 그리고 비 속의 나를 순서대로 그려 보세요.',
    layers:[
-    ['① 비·구름','지금 내리는 비나 구름을 그려 보세요.','비의 굵기나 양으로 지금 느끼는 부담감을 표현해도 좋아요.',false],
-    ['② 우산·피난처','우산이나 지붕이 있다면 그려 주세요.','비를 그대로 맞고 싶다면 건너뛰어도 좋아요.',true],
-    ['③ 비 속의 나','이제 그 아래에 서 있는 나를 그려 보세요.','어디에 얼마나 크게 서 있는지 마음 가는 대로 그려 보세요.',false]
+    ['① 비 속의 나','먼저 지면 위에 서 있는 나를 그려 보세요.','위쪽에 우산과 비가 올 공간을 조금 남겨 두고 그려 보세요.',false],
+    ['② 우산·피난처','나를 지켜 줄 우산이나 지붕을 그려 주세요.','비를 그대로 맞고 싶다면 건너뛰어도 좋아요.',true],
+    ['③ 비·구름','이제 인물과 우산 주변의 하늘에 비와 구름을 그려 보세요.','비의 양과 굵기로 지금 느끼는 부담감을 표현해도 좋아요.',false]
    ],
    qs:[
     ['그림 속 비는 어떤 느낌으로 내리고 있나요?',['금방 그칠 가벼운 소나기','차분히 마음을 적시는 밤비','오래 이어질 것 같은 굵은 비']],
@@ -55,8 +55,8 @@ const sketch=(()=>{
    id:'htp',tag:'간편 HTP · 안정감과 성장',name:'달빛 아래 집과 나무',
    ask:'집, 나무, 그리고 주변 풍경을 순서대로 그려 보세요.',
    layers:[
-    ['① 집','내가 쉬고 싶은 집 한 채를 그려 보세요.','지붕, 문, 창문을 마음 가는 대로 그려 보세요.',false],
-    ['② 나무','집 곁에 서 있는 나무를 그려 보세요.','기둥과 가지, 잎사귀를 원하는 만큼 채워 보세요.',false],
+    ['① 집','도화지 한쪽에 내가 쉬고 싶은 집을 그려 보세요.','옆에 나무가 설 공간을 조금 남겨 두고 그려 보세요.',false],
+    ['② 나무','집 옆 빈 공간에 서 있는 나무를 그려 보세요.','기둥과 가지, 잎사귀를 원하는 만큼 채워 보세요.',false],
     ['③ 하늘·길','해나 달, 집으로 이어지는 길을 더해 보세요.','지금 모습만으로 충분하다면 건너뛰어도 좋아요.',true]
    ],
    qs:[
@@ -86,7 +86,7 @@ const sketch=(()=>{
  function save(){
   try{localStorage.setItem(key,JSON.stringify(data));saved=true}catch{saved=false}
  }
- let page='home',themeIdx=0,layerIdx=0,strokes=[],redoUndo=0,colorIdx=0,customColor=null,pickerOpen=false,sizeIdx=1,eraser=false,qAns=[0,0],current=null,fromLog=false,drawing=false,curStroke=null,audioCtx=null;
+ let page='home',themeIdx=0,layerIdx=0,strokes=[],redoStack=[],soloLayer=false,redoUndo=0,colorIdx=0,customColor=null,pickerOpen=false,sizeIdx=1,eraser=false,qAns=[0,0],current=null,fromLog=false,drawing=false,curStroke=null,audioCtx=null;
  const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const card=()=>collectionCard('sketchOpen','마음의 도화지','선과 색으로 읽어 보는 내 마음의 스케치','sketch.open()','').replace('종목 선택','그림 그리기');
  function chime(){
@@ -114,8 +114,14 @@ const sketch=(()=>{
    ctx.beginPath();ctx.arc(W/2,W/2,3,0,Math.PI*2);ctx.fillStyle='rgba(255,217,142,0.28)';ctx.fill();
   }else if(themeIdx===0){
    ctx.beginPath();ctx.moveTo(W*0.08,W*0.86);ctx.lineTo(W*0.92,W*0.86);ctx.stroke();
+   ctx.setLineDash([6,8]);ctx.strokeStyle='rgba(255,217,142,0.08)';
+   ctx.beginPath();ctx.moveTo(W*0.14,W*0.24);ctx.lineTo(W*0.86,W*0.24);ctx.stroke();
+   ctx.setLineDash([]);
   }else{
    ctx.beginPath();ctx.moveTo(W*0.06,W*0.82);ctx.quadraticCurveTo(W*0.5,W*0.77,W*0.94,W*0.82);ctx.stroke();
+   ctx.setLineDash([6,8]);ctx.strokeStyle='rgba(255,217,142,0.07)';
+   ctx.beginPath();ctx.moveTo(W*0.5,W*0.2);ctx.lineTo(W*0.5,W*0.78);ctx.stroke();
+   ctx.setLineDash([]);
   }
   ctx.restore();
  }
@@ -126,7 +132,10 @@ const sketch=(()=>{
   ctx.lineCap='round';ctx.lineJoin='round';
   for(const s of strokes){
    if(!s.pts.length)continue;
+   const isOther=(s.layer??0)!==layerIdx;
+   if(soloLayer&&canvas.id==='skCanvas'&&isOther)continue;
    ctx.save();
+   if(!soloLayer&&canvas.id==='skCanvas'&&isOther)ctx.globalAlpha=0.42;
    ctx.strokeStyle=s.er?'#121528':s.col;
    ctx.lineWidth=s.sz;
    ctx.beginPath();
@@ -219,37 +228,37 @@ const sketch=(()=>{
   const L0=layerStats(0),L1=layerStats(1),L2=layerStats(2);
   let leadReading='',cards=[];
   if(themeIdx===0){
-   // L0: 비·구름, L1: 우산·피난처, L2: 나
-   const hasUmb=L1.count>0,hasMe=L2.count>0;
-   const umbCovers=hasUmb&&hasMe&&L1.w>=L2.w*0.85&&Math.abs(L1.cx-L2.cx)<=0.18;
-   const hugeUmb=hasUmb&&hasMe&&L1.areaPct>=Math.max(12,L2.areaPct*1.3);
-   const smallMe=hasMe&&L2.areaPct<10;
-   const heavyRain=L0.count>=5||L0.areaPct>=28;
-   leadReading=`비, 우산, 그리고 당신 자신을 나누어 그린 이 그림에서는 지금 현실의 스트레스(‘비’)와 스스로를 지키는 힘(‘우산’), 그리고 그 안에 선 당신의 태도(‘나’)가 아주 또렷하게 비교됩니다. `
+   // L0: 나, L1: 우산·피난처, L2: 비·구름
+   const hasUmb=L1.count>0,hasMe=L0.count>0;
+   const umbCovers=hasUmb&&hasMe&&L1.w>=L0.w*0.85&&Math.abs(L1.cx-L0.cx)<=0.18;
+   const hugeUmb=hasUmb&&hasMe&&L1.areaPct>=Math.max(12,L0.areaPct*1.3);
+   const smallMe=hasMe&&L0.areaPct<10;
+   const heavyRain=L2.count>=5||L2.areaPct>=28;
+   leadReading=`나 자신과 우산, 그리고 내리는 비를 나누어 그린 이 그림에서는 지금 현실의 스트레스(‘비’)와 스스로를 지키는 힘(‘우산’), 그리고 그 안에 선 당신의 태도(‘나’)가 아주 또렷하게 비교됩니다. `
     +(hasUmb
       ?(umbCovers
-        ?`비(면적 ${L0.areaPct}%, ${L0.count}획)가 내리는 아래에서 우산(${L1.areaPct}%)을 인물(${L2.areaPct}%) 위쪽으로 정확히 씌워 두어, 압박 속에서도 스스로를 보호하는 기준과 대처 능력이 실제로 잘 작동하고 있어요. `
-        :`우산(${L1.count}획)을 그리긴 했지만 인물 중심(가로 ${Math.round(L2.cx*100)}%)과 조금 어긋나거나 폭이 좁아, “나름 버티고는 있는데 어딘가 비가 새어 들어오는 듯한” 버거움이 느껴집니다. `)
-      :`특히 우산이나 피난처를 그리지 않고 비(${L0.count}획)를 그대로 맞는 구도를 택한 건, 지금 문제를 피하기보다 맨몸으로 버텨 내고 있거나 도움을 청할 틈 없이 지쳐 있다는 솔직한 신호예요. `)
+        ?`비(면적 ${L2.areaPct}%, ${L2.count}획)가 내리는 아래에서 우산(${L1.areaPct}%)을 인물(${L0.areaPct}%) 위쪽으로 정확히 씌워 두어, 압박 속에서도 스스로를 보호하는 기준과 대처 능력이 실제로 잘 작동하고 있어요. `
+        :`우산(${L1.count}획)을 그리긴 했지만 인물 중심(가로 ${Math.round(L0.cx*100)}%)과 조금 어긋나거나 폭이 좁아, “나름 버티고는 있는데 어딘가 비가 새어 들어오는 듯한” 버거움이 느껴집니다. `)
+      :`특히 우산이나 피난처를 그리지 않고 비(${L2.count}획)를 그대로 맞는 구도를 택한 건, 지금 문제를 피하기보다 맨몸으로 버텨 내고 있거나 도움을 청할 틈 없이 지쳐 있다는 솔직한 신호예요. `)
     +(smallMe
-      ?`더불어 인물 자체의 크기가 도화지의 ${L2.areaPct}%로 작게 자리 잡아, 요즘 타인의 시선 앞에서 조심스럽게 위축되거나 마음이 조금 가라앉아 있을 가능성이 큽니다. `
-      :`인물을 화면의 ${L2.areaPct}% 비중으로 분명하게 그려 넣은 걸 보면, 힘든 상황 속에서도 내 존재감과 주도권을 잃지 않으려는 힘이 살아 있어요. `)
+      ?`더불어 인물 자체의 크기가 도화지의 ${L0.areaPct}%로 작게 자리 잡아, 요즘 타인의 시선 앞에서 조심스럽게 위축되거나 마음이 조금 가라앉아 있을 가능성이 큽니다. `
+      :`인물을 화면의 ${L0.areaPct}% 비중으로 분명하게 그려 넣은 걸 보면, 힘든 상황 속에서도 내 존재감과 주도권을 잃지 않으려는 힘이 살아 있어요. `)
     +`결국 “${q0Text}”과 “${q1Text}”을 떠올린 지금, 당신에게 필요한 건 더 강해지는 게 아니라 이미 버티고 있는 자신을 먼저 다독여 주는 일입니다.`;
    cards=[
     ['근거 01 · 나(인물)의 실제 크기와 위치',
-     smallMe?'조심스러운 위축 · 작아진 자아감':hasMe&&L2.areaPct>=22?'당당한 존재감 · 버티는 힘':'차분하고 객관적인 자기 거리',
-     `근거: ‘나’ 레이어가 도화지의 ${L2.areaPct}%(${L2.count}획, 세로 위치 ${Math.round(L2.cy*100)}%)를 차지했습니다. `
+     smallMe?'조심스러운 위축 · 작아진 자아감':hasMe&&L0.areaPct>=22?'당당한 존재감 · 버티는 힘':'차분하고 객관적인 자기 거리',
+     `근거: ‘나’ 레이어가 도화지의 ${L0.areaPct}%(${L0.count}획, 세로 위치 ${Math.round(L0.cy*100)}%)를 차지했습니다. `
      +(smallMe?'비나 배경에 비해 인물을 작게 그릴수록 현재 자신감이 살짝 내려앉았거나, 소심해지고 우울감이 스며든 상태일 때가 많아요.':
-       hasMe&&L2.areaPct>=22?'인물을 큼직하게 그린 건 외부 압박에도 내 자리를 뺏기지 않겠다는 강한 자기 확신을 뜻해요.':'과장되거나 너무 작지 않은 적당한 크기로, 지금 자신의 상태를 비교적 냉정하게 바라보고 있습니다.')],
+       hasMe&&L0.areaPct>=22?'인물을 큼직하게 그린 건 외부 압박에도 내 자리를 뺏기지 않겠다는 강한 자기 확신을 뜻해요.':'과장되거나 너무 작지 않은 적당한 크기로, 지금 자신의 상태를 비교적 냉정하게 바라보고 있습니다.')],
     ['근거 02 · 우산(보호막) vs 나 크기 비교',
      !hasUmb?'우산 없음 · 맨몸으로 맞서는 피로':umbCovers?(hugeUmb?'커다란 우산 · 강한 자기 방어':'적절한 우산 · 안정적인 대처'):'어긋난 우산 · 불완전한 보호막',
-     `근거: ‘우산’(${L1.count}획, 너비 ${Math.round(L1.w)}px) vs ‘나’(${L2.count}획, 너비 ${Math.round(L2.w)}px, 중심 거리 ${Math.round(Math.abs(L1.cx-L2.cx)*100)}%) 비교 결과입니다. `
+     `근거: ‘우산’(${L1.count}획, 너비 ${Math.round(L1.w)}px) vs ‘나’(${L0.count}획, 너비 ${Math.round(L0.w)}px, 중심 거리 ${Math.round(Math.abs(L1.cx-L0.cx)*100)}%) 비교 결과입니다. `
      +(!hasUmb?'우산을 건너뛴 건 스스로 피할 곳 없이 책임이나 감정을 정면으로 다 떠안고 있다는 뜻이니, 현실에서도 작은 쉼터를 꼭 만들어야 해요.':
        umbCovers?(hugeUmb?'인물보다 훨씬 큰 우산은 상처받지 않으려는 방어 기제가 아주 단단하게 작동하고 있음을 보여 줍니다.':'우산이 인물 위를 알맞게 덮고 있어, 위기 상황에서도 스스로를 지킬 현실적인 대처 자원을 잘 갖추고 있어요.'):
        '우산과 인물의 위치·크기가 살짝 어긋나 있어, 지금 쓰는 해결책이 내 마음을 100% 편하게 해 주지는 못하고 있음을 뜻합니다.')],
     ['근거 03 · 비의 양과 스트레스 체감도',
      heavyRain?'짙은 비 · 높은 스트레스 밀도':'가벼운 비 · 감당 가능한 긴장',
-     `근거: ‘비·구름’ 레이어에 ${L0.count}획(면적 ${L0.areaPct}%)이 그려졌고 “${q0Text}”를 선택했습니다. `
+     `근거: ‘비·구름’ 레이어에 ${L2.count}획(면적 ${L2.areaPct}%)이 그려졌고 “${q0Text}”를 선택했습니다. `
      +(heavyRain?'비 영역의 획과 면적이 넓을수록 지금 머릿속에서 동시에 신경 써야 할 걱정과 압박감이 꽤 크다는 증거예요.':'비의 밀도가 과하지 않아, 지금 겪는 불편함은 충분히 내 호흡으로 소화할 수 있는 범위 안에 있습니다.')],
     ['근거 04 · 선의 강도와 색채의 온도',
      `${colorLabel} · ${avgSz>=9?'강한 필압':'섬세한 터치'}`,
@@ -378,10 +387,11 @@ const sketch=(()=>{
    <div class="sk-popGrid">${[80,66,52,40,28].flatMap(l=>Array.from({length:12},(_,hi)=>{const hex=hslToHex(hi*30,100,l);return `<button type="button" data-pickcol="${hex}" aria-label="색상 ${hex}" aria-pressed="${customColor===hex}" style="background:${hex}"></button>`})).join('')}</div>
    <div class="sk-popMono">${['#ffffff','#cbd5e1','#94a3b8','#64748b','#334155','#0f172a'].map(hex=>`<button type="button" data-pickcol="${hex}" aria-label="무채색 ${hex}" aria-pressed="${customColor===hex}" style="background:${hex}"></button>`).join('')}</div>
   </div>`:'';
+  const curRedo=redoStack.some(s=>(s.layer??0)===layerIdx);
   const nextBtn=layerIdx<2
    ?`<button type="button" class="sk-gold" data-nextlayer ${curInk||cur[3]?'':'disabled'}>${curInk?'다음 단계 ›':'건너뛰기 ›'}</button>`
    :`<button type="button" class="sk-gold" data-next ${anyInk?'':'disabled'}>다음 · 마음 읽기 ›</button>`;
-  return `<small>${t.name} · ${layerIdx+1}/3 단계</small>
+  return `<div class="sk-subrow"><small>${t.name} · ${layerIdx+1}/3 단계</small><button type="button" class="sk-solo" data-solo aria-pressed="${soloLayer}">${soloLayer?'이 단계만 보기':'전체 겹쳐보기'}</button></div>
   <div class="sk-steps">${t.layers.map((ly,i)=>`<button type="button" data-layer="${i}" class="${layerInk(i)?'done':''}" ${i===layerIdx?'aria-current="step"':''}>${ly[0]}${layerInk(i)?' ✓':''}</button>`).join('')}</div>
   <h2>${cur[1]}</h2>
   <p>${cur[2]}</p>
@@ -396,6 +406,7 @@ const sketch=(()=>{
   </div>
   <div class="sk-row">
    <button type="button" data-undo ${curHas?'':'disabled'}>되돌리기</button>
+   <button type="button" data-redo ${curRedo?'':'disabled'}>다시 실행</button>
    <button type="button" data-clear ${curHas?'':'disabled'}>이 단계 지우기</button>
    ${nextBtn}
   </div>`;
@@ -495,7 +506,7 @@ const sketch=(()=>{
   };
   canvas.onpointerdown=e=>{
    e.preventDefault();canvas.setPointerCapture?.(e.pointerId);
-   drawing=true;
+   drawing=true;redoStack=redoStack.filter(s=>(s.layer??0)!==layerIdx);
    curStroke={layer:layerIdx,pts:[pos(e)],col:customColor||palette[colorIdx][0],sz:eraser?sizes[sizeIdx][1]*2.4:sizes[sizeIdx][1],er:eraser};
    strokes.push(curStroke);
    paintCanvas(canvas);
@@ -516,6 +527,7 @@ const sketch=(()=>{
     const curInk=strokes.some(s=>!s.er&&(s.layer??0)===layerIdx);
     const anyInk=strokes.some(s=>!s.er);
     root.querySelector('[data-undo]')?.toggleAttribute('disabled',!curHas);
+    root.querySelector('[data-redo]')?.toggleAttribute('disabled',!redoStack.some(s=>(s.layer??0)===layerIdx));
     root.querySelector('[data-clear]')?.toggleAttribute('disabled',!curHas);
     const nl=root.querySelector('[data-nextlayer]');
     if(nl){
@@ -531,7 +543,7 @@ const sketch=(()=>{
  function render(next){
   page=next;drawing=false;curStroke=null;
   const body=({home:lobby,draw:studio,ask:questions,result,log:gallery})[page]();
-  view.innerHTML=`<div id="sketch"><nav><button type="button" data-back>‹ ${page==='home'?'한판':'뒤로'}</button><strong>✦ 마음의 도화지</strong><span></span></nav>${saved?'':'<p>저장 공간이 부족해 화첩이 남지 않을 수 있어요.</p>'}${body}</div>`;
+  view.innerHTML=`<div id="sketch"><nav><button type="button" data-back>‹ ${page==='home'?(hub.inMind?.()?'달빛 서재':'한판'):'뒤로'}</button><strong>✦ 마음의 도화지</strong><span></span></nav>${saved?'':'<p>저장 공간이 부족해 화첩이 남지 않을 수 있어요.</p>'}${body}</div>`;
   const root=view.firstElementChild;
   if(page==='draw')bindCanvas(root.querySelector('#skCanvas'));
   root.onclick=handle;
@@ -549,8 +561,9 @@ const sketch=(()=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   const d=b.dataset;
   if('back' in d)return back();
-  if('theme' in d){themeIdx=+d.theme;layerIdx=0;strokes=[];redoUndo=0;qAns=[0,0];eraser=false;customColor=null;pickerOpen=false;render('draw');return}
+  if('theme' in d){themeIdx=+d.theme;layerIdx=0;strokes=[];redoStack=[];soloLayer=false;redoUndo=0;qAns=[0,0];eraser=false;customColor=null;pickerOpen=false;render('draw');return}
   if('layer' in d){layerIdx=+d.layer;pickerOpen=false;render('draw');return}
+  if('solo' in d){soloLayer=!soloLayer;render('draw');return}
   if('nextlayer' in d){if(layerIdx<2){layerIdx++;pickerOpen=false;render('draw')}return}
   if('pop' in d){pickerOpen=!pickerOpen;render('draw');return}
   if('popclose' in d){pickerOpen=false;render('draw');return}
@@ -559,15 +572,19 @@ const sketch=(()=>{
   if('sz' in d){sizeIdx=+d.sz;eraser=false;render('draw');return}
   if('eraser' in d){eraser=!eraser;render('draw');return}
   if('undo' in d){
-   for(let i=strokes.length-1;i>=0;i--){if((strokes[i].layer??0)===layerIdx){strokes.splice(i,1);redoUndo++;break}}
+   for(let i=strokes.length-1;i>=0;i--){if((strokes[i].layer??0)===layerIdx){redoStack.push(strokes.splice(i,1)[0]);redoUndo++;break}}
    render('draw');return;
   }
-  if('clear' in d){strokes=strokes.filter(s=>(s.layer??0)!==layerIdx);redoUndo++;render('draw');return}
+  if('redo' in d){
+   for(let i=redoStack.length-1;i>=0;i--){if((redoStack[i].layer??0)===layerIdx){strokes.push(redoStack.splice(i,1)[0]);break}}
+   render('draw');return;
+  }
+  if('clear' in d){strokes=strokes.filter(s=>(s.layer??0)!==layerIdx);redoStack=redoStack.filter(s=>(s.layer??0)!==layerIdx);redoUndo++;render('draw');return}
   if('next' in d){render('ask');return}
   if('q' in d){qAns[+d.q]=+d.o;render('ask');return}
   if('analyze' in d){analyze();render('result');return}
   if(d.go)return render(d.go);
-  if('again' in d){layerIdx=0;strokes=[];redoUndo=0;render('draw');return}
+  if('again' in d){layerIdx=0;strokes=[];redoStack=[];soloLayer=false;redoUndo=0;render('draw');return}
   if('record' in d){current=data.log[+d.record];fromLog=true;render('result');return}
   if('remove' in d){data.log=data.log.filter(x=>x!==current);save();render('log');return}
   if('save' in d||'share' in d)send('share' in d);

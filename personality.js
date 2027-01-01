@@ -124,6 +124,24 @@ const personality=(()=>{
  ENFJ:['성장을 돕는 안내자','사람에게서 강점을 발견하고 함께 나아갈 방향을 제안해요.','도와주고 싶은 마음이 상대의 속도보다 앞설 수 있어요.','조언과 경청 중 무엇이 필요한지 먼저 물어보세요.'],
  ENTJ:['방향을 여는 개척자','큰 목표와 실행 순서를 연결해 팀의 결정을 이끌어요.','목표에 집중하다 변화에 적응하는 시간을 짧게 잡을 수 있어요.','계획에 적응 기간을 넣고 팀의 반응을 확인해 보세요.']
  };
+ const profiles={
+  ISTJ:['약속과 책임을 지키는 편이라 곁에 있으면 든든해요. 서운함은 바로 말하기보다 혼자 정리한 뒤 꺼내요.','정해진 기준과 마감 안에서 가장 안정적인 결과를 내요. 갑작스러운 변경에는 이유를 먼저 확인하려 해요.','ENFP · ESFP'],
+  ISFJ:['상대의 사소한 취향과 일정을 기억해 챙겨 주는 다정한 편이에요. 거절을 어려워해 속으로 지칠 때가 있어요.','세심하게 빈틈을 메우며 팀 분위기를 부드럽게 지켜요. 명확한 기대치가 주어질 때 실력이 잘 나와요.','ENTP · ESTP'],
+  INFJ:['겉으로 드러나지 않은 진심과 맥락을 오래 살피는 편이에요. 깊은 신뢰가 쌓이면 오래 곁을 지켜요.','사람과 가치에 닿는 목표에서 강한 집중력을 보여요. 의미가 보이지 않는 반복 업무는 빨리 지쳐요.','ENFP · ENTP'],
+  INTJ:['감정 표현은 담백하지만 진심을 정하면 오래 책임지는 편이에요. 비효율적인 감정 소모를 피하려 해요.','큰 그림과 구조를 먼저 세우고 독자적으로 밀고 나가는 힘이 커요. 자율성이 보장될 때 성과가 좋아요.','ENFP · ENTP'],
+  ISTP:['과한 간섭 없이 각자의 시간을 존중하는 담백한 관계를 편해해요. 말보다 행동으로 마음을 보여줘요.','복잡한 문제를 직접 만져 보고 핵심 원인을 빠르게 짚어 내요. 형식적인 회의보다 실전이 잘 맞아요.','ESFJ · ESTJ'],
+  ISFP:['따뜻하고 유연하게 상대의 기분을 맞춰 주지만 내 선은 조용히 지켜요. 진정성 있는 교감을 소중히 여겨요.','감각적인 디테일과 현장 분위기에 민감해요. 압박보다 자율적인 리듬이 주어질 때 창의성이 살아나요.','ENFJ · ESFJ'],
+  INFP:['마음이 닿은 사람에게 깊은 공감과 다정함을 건네는 편이에요. 상처를 받으면 조용히 거리를 두며 회복해요.','내가 믿는 가치와 이야기가 담긴 일에 몰입이 깊어요. 경쟁보다 서로를 존중하는 환경이 잘 맞아요.','ENFJ · ENTJ'],
+  INTP:['호기심을 나눌 수 있는 대화를 좋아하고 상대의 다름을 넓게 받아들여요. 감정 표현이 서툴러 보일 수 있어요.','원리를 파고들어 새로운 해법을 찾는 데 강해요. 규칙이 빡빡한 환경보다 탐구 여지가 있는 일이 좋아요.','ENTJ · ENFJ'],
+  ESTP:['함께 움직이고 경험할 때 정이 드는 타입이에요. 무거운 갈등도 솔직하고 빠르게 풀고 싶어 해요.','변화가 빠른 현장에서 즉각적인 판단과 실행으로 돌파구를 만들어요. 긴 문서 작업은 지루해할 수 있어요.','ISFJ · ISTJ'],
+  ESFP:['밝은 에너지로 주변을 편안하게 만들고 작은 순간도 축제로 만들어요. 진지한 고민을 혼자 삼킬 때가 있어요.','사람들과 호흡하며 생동감 있게 일할 때 빛나요. 결과만큼 함께하는 과정의 즐거움이 중요해요.','ISFJ · ISTJ'],
+  ENFP:['진심 어린 관심과 응원으로 상대의 가능성을 끌어내요. 새로운 자극에 마음이 쉽게 움직이곤 해요.','아이디어를 연결하고 사람들의 열정을 모으는 데 탁월해요. 반복적인 마무리는 동료와 나누면 좋아요.','INFJ · INTJ'],
+  ENTP:['재치 있는 질문과 대화를 통해 가까워져요. 논쟁을 놀이처럼 즐겨서 상대가 서운하지 않게 살피면 좋아요.','기존 틀을 뒤집는 발상과 초기 기획에 강해요. 세부 운영은 믿을 수 있는 파트너와 협업할 때 강해져요.','INFJ · INTJ'],
+  ESTJ:['말한 것을 지키며 관계에서도 분명한 책임감을 보여줘요. 걱정하는 마음이 잔소리처럼 들릴 수 있어요.','목표·역할·일정을 정리해 팀이 흔들리지 않게 이끌어요. 기준이 명확할수록 추진력이 배가돼요.','ISFP · INFP'],
+  ESFJ:['주변 사람의 기분과 필요를 빠르게 알아채 먼저 챙겨요. 인정과 감사를 받을 때 큰 힘을 얻어요.','사람 사이의 조율과 꾸준한 실행으로 팀을 하나로 묶어요. 협력이 잘 굴러가는 환경에서 빛나요.','ISFP · ISTP'],
+  ENFJ:['상대의 좋은 점을 먼저 보고 진심으로 응원해요. 모두가 편한지 살피느라 정작 내 마음을 뒤로 미루곤 해요.','비전을 공유하고 사람들의 힘을 모으는 리더십이 자연스러워요. 의미 있는 변화가 보일 때 지치지 않아요.','INFP · ISFP'],
+  ENTJ:['든든하게 앞장서서 문제를 해결해 주는 편이에요. 솔직한 조언이 차갑게 들리지 않도록 온기를 더하면 좋아요.','목표를 세우고 자원을 배치해 끝까지 성취하는 힘이 커요. 주도적으로 결정할 수 있는 자리가 잘 맞아요.','INTP · INFP']
+ };
  const key='mind16:v1',lengths=[20,60,100];
  function shuffle(list){
   for(let i=list.length-1;i>0;i--){
@@ -227,16 +245,21 @@ const personality=(()=>{
  function report(){
   const r=history[selected],code=codeOf(r.p),type=types[code],prev=history[selected+1];
   const [name,strength,caution,tip]=type||['경계 위의 관찰자','X로 표시한 지표는 두 방향의 점수가 같아요.','상황에 따라 다르게 답했거나 중간 응답이 많았을 수 있어요.','일할 때와 쉴 때 내 모습이 어떻게 달라지는지 떠올려 보세요.'];
+  const [relStyle,workStyle,matchTypes]=profiles[code]||['상황과 상대에 맞춰 유연하게 거리를 조절하는 편이에요.','주어진 맥락에 따라 분석과 공감을 고르게 활용해요.','모든 유형과 조율 가능'];
   return `<div class="mi-hero"><img src="mind.svg" alt="" style="filter:hue-rotate(${Object.keys(types).indexOf(code)*22}deg)">
    <small>${date(r)} · ${r.n}문항</small><h1>${code}</h1><b>${name}</b></div>
    <p>${strength}</p>
+   <div class="mi-tools"><button type="button" data-save>카드 저장</button><button type="button" class="mi-gold" data-share>결과 공유</button></div>
+   <p id="mi-status" role="status"></p>
    <h2>나의 네 가지 성향</h2>
    <section>${r.p.map((v,i)=>`<div class="mi-axis">
     <div><b>${axes[i][0]} ${labels[2*i]} ${v}%</b><b>${100-v}% ${labels[2*i+1]} ${axes[i][1]}</b></div>
     <div class="mi-line"><i style="width:${v}%"></i></div>
     ${Math.abs(v-50)<6?'양쪽 점수가 비슷해요.':hints[2*i+Number(v<50)]}</div>`).join('')}</section>
    <p class="mi-note">비율은 이번 응답을 0~100으로 환산한 값이에요. 사람들 사이의 순위나 유형이 맞을 확률을 뜻하지 않아요.</p>
-   <section><h2>놓치기 쉬운 점</h2><p>${caution}</p><h2>오늘 해볼 일</h2><p>${tip}</p></section>
+   <section><h2>놓치기 쉬운 점</h2><p>${caution}</p><h2>오늘 해볼 일</h2><p>${tip}</p>
+   <h2>관계에서의 나</h2><p>${relStyle}</p><h2>일·협업 스타일</h2><p>${workStyle}</p>
+   <div class="mi-tags"><span>잘 맞는 기질</span><b>${matchTypes}</b></div></section>
    <h2>응답 돌아보기</h2><p>${r.conflicts?`비슷한 상황 ${r.pairs}쌍 중 ${r.conflicts}쌍에서 답의 방향이 크게 달랐어요. `+'장소나 상대에 따라 달라지는 내 모습을 떠올려 보세요.':`비슷한 상황을 묻는 ${r.pairs}쌍에서 크게 엇갈린 응답은 없었어요.`}</p>
    ${prev?`<h2>직전 검사와 비교</h2><section><b>${codeOf(prev.p)} → ${code}</b><p class="mi-note">${date(prev)} · ${prev.n}문항 기준</p>
    ${r.p.map((v,i)=>`<div class="mi-diff"><b>${labels[2*i]} ${axes[i][0]}</b><span>${prev.p[i]}% → ${v}%</span><strong>${v>prev.p[i]?'+':''}${v-prev.p[i]}%p</strong></div>`).join('')}
@@ -245,13 +268,59 @@ const personality=(()=>{
    <button class="mi-main" data-go="history">기록 보기</button><button class="mi-row" data-go="menu">다시 검사하기 ›</button>
    <button class="mi-prev" data-delete>이 기록 삭제</button>`;
  }
+ async function exportCard(share){
+  const r=history[selected];if(!r)return;
+  const code=codeOf(r.p),type=types[code]||['경계 위의 관찰자','','',''];
+  const c=document.createElement('canvas'),g=c.getContext('2d');
+  c.width=900;c.height=1200;
+  const bg=g.createLinearGradient(0,0,0,1200);bg.addColorStop(0,'#272048');bg.addColorStop(1,'#141d34');
+  g.fillStyle=bg;g.fillRect(0,0,900,1200);
+  g.strokeStyle='rgba(125,231,214,.36)';g.lineWidth=3;g.strokeRect(28,28,844,1144);
+  g.textAlign='center';
+  g.fillStyle='#7de7d6';g.font='700 26px sans-serif';g.fillText('한판 · MBTI 성격 테스트',450,94);
+  g.fillStyle='#f6f6ff';g.font='800 92px sans-serif';g.fillText(code,450,210);
+  g.fillStyle='#c3acff';g.font='700 34px sans-serif';g.fillText(type[0],450,264);
+  let y=340;
+  r.p.forEach((v,i)=>{
+   g.textAlign='left';g.fillStyle='#7de7d6';g.font='700 24px sans-serif';g.fillText(`${axes[i][0]} ${labels[2*i]} ${v}%`,84,y);
+   g.textAlign='right';g.fillStyle='#c3acff';g.fillText(`${100-v}% ${labels[2*i+1]} ${axes[i][1]}`,816,y);
+   g.fillStyle='#c3acff';g.fillRect(84,y+16,732,16);
+   g.fillStyle='#7de7d6';g.fillRect(84,y+16,732*(v/100),16);
+   y+=92;
+  });
+  g.textAlign='center';g.fillStyle='#d8deec';g.font='500 26px sans-serif';
+  const wrap=(str,yy)=>{
+   const words=str.split(' ');let line='',yPos=yy;
+   for(const w of words){const t=line?line+' '+w:w;if(g.measureText(t).width>730){g.fillText(line,450,yPos);line=w;yPos+=38}else line=t}
+   if(line)g.fillText(line,450,yPos);
+  };
+  wrap(type[1],760);
+  g.fillStyle='#7de7d6';g.font='700 24px sans-serif';g.fillText('오늘 해볼 일',450,910);
+  g.fillStyle='#f6f6ff';g.font='500 25px sans-serif';wrap(type[3],954);
+  g.fillStyle='#9eb1cf';g.font='600 24px sans-serif';g.fillText('dizany.github.io/hanpan-web/',450,1122);
+  const el=document.getElementById('mi-status');
+  try{
+   if(window.Android||navigator.userAgent.includes('; wv')){
+    window.prompt(share?'mind16-share':'mind16-save',c.toDataURL().split(',')[1]);return;
+   }
+   const blob=await new Promise(ok=>c.toBlob(ok,'image/png')),file=new File([blob],`mind16-${code}.png`,{type:'image/png'});
+   if(share&&navigator.share){
+    if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:`MBTI · ${code}`});
+    else await navigator.share({text:`MBTI 성격 테스트 · ${code} (${type[0]})`,url:'https://dizany.github.io/hanpan-web/'});
+    el.textContent='결과를 공유했어요.';return;
+   }
+   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`mind16-${code}.png`;a.click();
+   setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+   el.textContent=share?'공유 메뉴를 지원하지 않아 카드를 다운로드했어요.':'카드 이미지를 저장했어요.';
+  }catch{el.textContent='저장을 취소했어요.'}
+ }
  let pending=0,fromHistory=false;
  function render(next){
   page=next;
   const body=page==='menu'?menu():page==='quiz'?quiz():page==='history'?records():page==='result'?report():
    page==='replace'?'<h1>새 검사를 시작할까요?</h1><p>진행 중인 응답은 사라져요. 완료한 기록은 유지돼요.</p><button class="mi-main" data-confirm>새 검사 시작</button><button class="mi-row" data-go="menu">취소</button>':
    '<h1>이 검사 기록을 삭제할까요?</h1><button class="mi-main" data-confirm>삭제</button><button class="mi-row" data-go="result">취소</button>';
-  view.innerHTML=`<div id="mind16"><nav><button data-back>‹ ${page==='menu'?'한판':page==='quiz'?'나가기':'뒤로'}</button><b>MBTI 성격 테스트</b></nav>
+  view.innerHTML=`<div id="mind16"><nav><button data-back>‹ ${page==='menu'?(hub.inMind?.()?'달빛 서재':'한판'):page==='quiz'?'나가기':'뒤로'}</button><b>MBTI 성격 테스트</b></nav>
    ${saved?'':'<p role="alert">저장 공간을 확인해 주세요. 새 변경 사항을 저장하지 못했어요.</p>'}${body}</div>`;
   const root=view.firstElementChild;
   root.onclick=handle;
@@ -267,7 +336,8 @@ const personality=(()=>{
   if(!btn||btn.disabled)return;
   const d=btn.dataset;
   if('back' in d)return back();
-  if(d.go)return render(d.go);
+  if(d.go){hub.sfx?.('tap');return render(d.go)}
+  if('save' in d||'share' in d)return exportCard('share' in d);
   if('start' in d){
    pending=Number(d.start);
    return draft?.answers.length?render('replace'):start();
@@ -276,15 +346,15 @@ const personality=(()=>{
    if(page==='replace')return start();
    history.splice(selected,1);save();render('history');return;
   }
-  if('record' in d){fromHistory=true;selected=Number(d.record);return render('result')}
+  if('record' in d){hub.sfx?.('tap');fromHistory=true;selected=Number(d.record);return render('result')}
   if('delete' in d)return render('delete');
-  if('prev' in d){draft.answers.pop();save();return render('quiz')}
+  if('prev' in d){draft.answers.pop();save();hub.sfx?.('tap');return render('quiz')}
   if('v' in d){
    draft.answers.push(Number(d.v));
    if(draft.answers.length===draft.ids.length){
     history=[score(draft),...history].slice(0,30);draft=null;fromHistory=false;selected=0;
-    save();render('result');
-   }else{save();render('quiz')}
+    save();hub.sfx?.('win');hub.buzz?.(18);render('result');
+   }else{save();hub.sfx?.('tap');hub.buzz?.(8);render('quiz')}
   }
  }
  return {open,card,back,playing:()=>false,unfinished:()=>!!draft};
