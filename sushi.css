@@ -41,7 +41,8 @@ main:has(#view.sushi-view){padding:0;max-width:540px;height:100dvh;overflow:hidd
 #sushi .su-genTxt{display:grid;gap:1px}
 #sushi .su-gen b{font:800 14px system-ui;color:#fde047}
 #sushi .su-gen span{font-size:11.5px;color:#fed7aa}
-#sushi .su-serveBtn,#sushi .su-refill,#sushi .su-splitBtn{min-width:86px;padding:5px 8px;border-radius:14px;border:1px solid #fde047;background:linear-gradient(135deg,#fde68a,#f59e0b);color:#2b160c;font:800 12px system-ui;display:grid;place-items:center;cursor:pointer}
+#sushi .su-discardBtn,#sushi .su-refill,#sushi .su-splitBtn{min-width:76px;padding:5px 8px;border-radius:14px;border:1px solid #fb718566;background:#351926;color:#fecdd3;font:800 12px system-ui;display:grid;place-items:center;cursor:pointer}
+#sushi .su-discardBtn small,#sushi .su-refill small,#sushi .su-splitBtn small{color:inherit;opacity:.92;font-weight:700}
 #sushi .su-refill{border-color:#5eead466;background:#163138;color:#a5f3fc;font-weight:700}
 #sushi .su-splitBtn{min-width:72px;border-color:#c084fc88;background:#2e1d4d;color:#e9d5ff;font-weight:700}
 #sushi .su-fever{flex:none;position:relative;height:16px;border-radius:999px;background:#1b1522;border:1px solid #f59e0b33;overflow:hidden}

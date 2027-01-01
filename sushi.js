@@ -292,6 +292,14 @@ const sushi=(()=>{
   tone(500,.08,.035);hub.buzz?.(10);sel=null;save();render();
  }
 
+ function discardSelected(){
+  if(sel==null)return;
+  const item=s.board[sel];if(!item)return;
+  s.board[sel]=null;sel=null;
+  toastText=`🗑 ${sushiName(item.lv)}를 도마에서 제거했어요.`;
+  tone(340,.07,.03);hub.buzz?.(8);save();render();
+ }
+
  function refillEnergy(){
   if(s.pearls<2){toastText='진주(🦪)가 2개 필요해요!';render();return}
   if(s.energy>=maxEnergy()){toastText='밥통이 이미 가득 찼어요!';render();return}
@@ -563,7 +571,7 @@ const sushi=(()=>{
    }).join('')}
    <div class="su-awaken"><div><b>★ 미슐랭 승급 (현재 ${s.awaken}성)</b><span>승급 보너스: <b>매출 ×${(1+s.awaken).toFixed(1)}</b>${s.awaken?` (+${s.awaken*100}%)`:''}<br>다음 승급 시: +100% 영구 배율 · 진주 +12</span></div><button type="button" data-awaken ${(s.roundMaxLv||1)>=12?'':'disabled'}>${(s.roundMaxLv||1)>=12?'승급하기':'Lv.'+(s.roundMaxLv||1)+'/12'}</button></div></div></div>`;
   if(modal==='book')return `<div class="su-overlay" data-backdrop><div class="su-modal" role="dialog" aria-modal="true" aria-label="초밥 도감"><div class="su-mhead"><b>📖 초밥 도감 (${s.seen.length}/14)</b><button type="button" data-close>닫기</button></div>
-   <p style="margin:0 0 10px;font-size:12px;color:#fed7aa">도마에서 합친 초밥을 <b>위 회전 레일로 드래그</b>하거나 <b>레일 올리기</b>를 눌러 손님께 서빙하세요!</p>
+   <p style="margin:0 0 10px;font-size:12px;color:#fed7aa">도마에서 합친 초밥을 <b>두 번 누르거나 위 회전 레일로 드래그</b>해 손님께 서빙하세요!</p>
    <div class="su-book">${ITEMS.map((name,idx)=>{const lv=idx+1,has=s.seen.includes(lv);return `<div class="su-bitem ${has?'on':''}">${has?sushiSvg(lv):'<span>?</span>'}<small>Lv.${lv}</small><b>${has?name:'미개발'}</b></div>`}).join('')}</div></div></div>`;
   if(modal==='reset')return `<div class="su-overlay" data-backdrop><div class="su-modal" role="dialog" aria-modal="true" aria-label="초기화"><div class="su-mhead"><b>⚠ 처음부터 다시 시작</b><button type="button" data-close>닫기</button></div>
    <p style="margin:0 0 10px;font-size:13px;color:#ffedd5">매출, 진주, 좌석, 업그레이드, 도감, 미슐랭 등급이 모두 초기화되고 <b>Lv.1</b>부터 새로 시작합니다.</p>
@@ -599,7 +607,7 @@ const sushi=(()=>{
      <div class="su-genTxt"><b>${fev?'✦ 오마카세 피버!':'🍣 초밥 만들기'}</b>
      <span>${fev?'재료 무제한 ('+Math.ceil((s.feverUntil-Date.now())/1000)+'s)':`도마에 새 초밥 만들기 · 🍚 ${s.energy}/${maxEnergy()}`}</span></div>
     </button>
-    ${selItem?`<button type="button" class="su-serveBtn" data-serve-sel>레일 올리기<small>${dishPrice(selItem.lv).toLocaleString()}엔~</small></button>${selItem.lv>=2?`<button type="button" class="su-splitBtn" data-split>✂ 쪼개기<small>Lv.${selItem.lv-1}×2</small></button>`:''}`:`<button type="button" class="su-refill" data-refill>🍚 밥통<small>🦪 2</small></button>`}
+    ${selItem?`<button type="button" class="su-discardBtn" data-discard>🗑 초밥 제거<small>도마 비우기</small></button>${selItem.lv>=2?`<button type="button" class="su-splitBtn" data-split>✂ 쪼개기<small>Lv.${selItem.lv-1}×2</small></button>`:''}`:`<button type="button" class="su-refill" data-refill>🍚 밥통<small>🦪 2</small></button>`}
    </div>
    <div class="su-fever"><i style="width:${fev?100:s.feverMeter}%"></i><span>${fev?'오마카세 피버! 식사 2배속 · 매출 2배':'피버 게이지 '+s.feverMeter+'% (도마 합체로 충전)'}</span></div>
    <div class="su-foot">
@@ -637,7 +645,7 @@ const sushi=(()=>{
   const d=b.dataset;
   if('back' in d)return back();
   if('spawn' in d){toastText='';spawn();return}
-  if('serveSel' in d&&sel!=null){sendToBelt(sel);return}
+  if('discard' in d){discardSelected();return}
   if('split' in d){splitSelected();return}
   if('tip' in d){collectTips();return}
   if('refill' in d){refillEnergy();return}
