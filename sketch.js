@@ -30,6 +30,12 @@ const sketch=(()=>{
   if(h>=85&&h<255)return 'cool';
   return 'warm';
  }
+ function hslToHex(h,s,l){
+  s/=100;l/=100;
+  const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l);
+  const f=n=>Math.round(255*(l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1))))).toString(16).padStart(2,'0');
+  return `#${f(0)}${f(8)}${f(4)}`;
+ }
  const sizes=[['가는 펜',3],['보통 펜',7],['굵은 붓',14]];
  const themes=[
   {
@@ -68,7 +74,7 @@ const sketch=(()=>{
  function save(){
   try{localStorage.setItem(key,JSON.stringify(data));saved=true}catch{saved=false}
  }
- let page='home',themeIdx=0,strokes=[],redoUndo=0,colorIdx=0,customColor=null,sizeIdx=1,eraser=false,qAns=[0,0],current=null,fromLog=false,drawing=false,curStroke=null,audioCtx=null;
+ let page='home',themeIdx=0,strokes=[],redoUndo=0,colorIdx=0,customColor=null,pickerOpen=false,sizeIdx=1,eraser=false,qAns=[0,0],current=null,fromLog=false,drawing=false,curStroke=null,audioCtx=null;
  const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const card=()=>collectionCard('sketchOpen','마음의 도화지','선과 색으로 읽어 보는 내 마음의 스케치','sketch.open()','').replace('종목 선택','그림 그리기');
  function chime(){
@@ -325,12 +331,18 @@ const sketch=(()=>{
  }
  function studio(){
   const t=themes[themeIdx];
+  const popHtml=pickerOpen?`<div class="sk-pop" role="dialog" aria-label="채도 100% 색상 팔레트">
+   <div class="sk-popHead"><span>✦ 채도 100% 색상 팔레트</span><button type="button" data-popclose>닫기</button></div>
+   <div class="sk-popGrid">${[80,66,52,40,28].flatMap(l=>Array.from({length:12},(_,hi)=>{const hex=hslToHex(hi*30,100,l);return `<button type="button" data-pickcol="${hex}" aria-label="색상 ${hex}" aria-pressed="${customColor===hex}" style="background:${hex}"></button>`})).join('')}</div>
+   <div class="sk-popMono">${['#ffffff','#cbd5e1','#94a3b8','#64748b','#334155','#0f172a'].map(hex=>`<button type="button" data-pickcol="${hex}" aria-label="무채색 ${hex}" aria-pressed="${customColor===hex}" style="background:${hex}"></button>`).join('')}</div>
+  </div>`:'';
   return `<small>${t.name} · 1단계 그림 그리기</small>
   <h2>${t.ask}</h2>
   <p>${t.hint}</p>
   <div class="sk-padWrap"><canvas id="skCanvas" width="480" height="480" aria-label="마음의 도화지 캔버스"></canvas></div>
   <div class="sk-tools">
-   <div class="sk-colors">${palette.map((c,i)=>`<button type="button" data-col="${i}" aria-label="${c[1]}" aria-pressed="${!eraser&&customColor===null&&colorIdx===i}" style="background:${c[0]}"></button>`).join('')}<label class="sk-picker" data-active="${!eraser&&customColor!==null}" title="직접 색 고르기"><span>+</span><input id="skColorPick" type="color" value="${customColor||palette[colorIdx][0]}" aria-label="직접 색 고르기"></label></div>
+   <div class="sk-colors">${palette.map((c,i)=>`<button type="button" data-col="${i}" aria-label="${c[1]}" aria-pressed="${!eraser&&customColor===null&&colorIdx===i}" style="background:${c[0]}"></button>`).join('')}<button type="button" id="skColorPickBtn" class="sk-picker" data-pop aria-label="채도 100% 색상 팔레트 열기" aria-pressed="${!eraser&&customColor!==null}" style="${customColor?`background:${customColor};color:${classifyHex(customColor)==='neutral'?'#fff':'#111326'}`:''}">+</button></div>
+   ${popHtml}
    <div class="sk-sizes">
     ${sizes.map((s,i)=>`<button type="button" data-sz="${i}" aria-pressed="${!eraser&&sizeIdx===i}">${s[0]}</button>`).join('')}
     <button type="button" data-eraser aria-pressed="${eraser}">지우개</button>
@@ -467,11 +479,7 @@ const sketch=(()=>{
   const body=({home:lobby,draw:studio,ask:questions,result,log:gallery})[page]();
   view.innerHTML=`<div id="sketch"><nav><button type="button" data-back>‹ ${page==='home'?'한판':'뒤로'}</button><strong>✦ 마음의 도화지</strong><span></span></nav>${saved?'':'<p>저장 공간이 부족해 화첩이 남지 않을 수 있어요.</p>'}${body}</div>`;
   const root=view.firstElementChild;
-  if(page==='draw'){
-   bindCanvas(root.querySelector('#skCanvas'));
-   const pick=root.querySelector('#skColorPick');
-   if(pick)pick.onchange=()=>{customColor=pick.value;eraser=false;render('draw')};
-  }
+  if(page==='draw')bindCanvas(root.querySelector('#skCanvas'));
   root.onclick=handle;
   window.scrollTo(0,0);
  }
@@ -486,8 +494,11 @@ const sketch=(()=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   const d=b.dataset;
   if('back' in d)return back();
-  if('theme' in d){themeIdx=+d.theme;strokes=[];redoUndo=0;qAns=[0,0];eraser=false;customColor=null;render('draw');return}
-  if('col' in d){colorIdx=+d.col;customColor=null;eraser=false;render('draw');return}
+  if('theme' in d){themeIdx=+d.theme;strokes=[];redoUndo=0;qAns=[0,0];eraser=false;customColor=null;pickerOpen=false;render('draw');return}
+  if('pop' in d){pickerOpen=!pickerOpen;render('draw');return}
+  if('popclose' in d){pickerOpen=false;render('draw');return}
+  if('pickcol' in d){customColor=d.pickcol;eraser=false;pickerOpen=false;render('draw');return}
+  if('col' in d){colorIdx=+d.col;customColor=null;eraser=false;pickerOpen=false;render('draw');return}
   if('sz' in d){sizeIdx=+d.sz;eraser=false;render('draw');return}
   if('eraser' in d){eraser=!eraser;render('draw');return}
   if('undo' in d){if(strokes.length){strokes.pop();redoUndo++;render('draw')}return}

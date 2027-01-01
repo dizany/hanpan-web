@@ -23,11 +23,17 @@
 #sketch #skCanvas{display:block;width:100%;aspect-ratio:1/1;background:#121528;touch-action:none;cursor:crosshair}
 #sketch .sk-tools{display:grid;gap:8px;margin:10px 0}
 #sketch .sk-colors{display:grid;grid-template-columns:repeat(7,30px);gap:7px;justify-content:center;align-items:center}
-#sketch .sk-colors button,#sketch .sk-picker{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:2px solid #ffffff33;position:relative;overflow:hidden;display:grid;place-items:center}
-#sketch .sk-picker{background:conic-gradient(#ff6b6b,#fde047,#4ade80,#38bdf8,#a855f7,#ff6b6b);cursor:pointer}
-#sketch .sk-picker input{position:absolute;inset:-6px;width:44px;height:44px;opacity:0;cursor:pointer}
-#sketch .sk-picker span{font:800 14px/1 system-ui;color:#111326;text-shadow:0 0 4px #fff}
-#sketch .sk-colors button[aria-pressed=true],#sketch .sk-picker[data-active=true]{transform:scale(1.16);border-color:#fff;box-shadow:0 0 0 2px #ffd98e}
+#sketch .sk-colors button{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:2px solid #ffffff33;position:relative;overflow:hidden;display:grid;place-items:center}
+#sketch .sk-colors button.sk-picker{background:conic-gradient(#ff6b6b,#fde047,#4ade80,#38bdf8,#a855f7,#ff6b6b);color:#111326;font:800 15px/1 system-ui;text-shadow:0 0 4px #fff}
+#sketch .sk-colors button[aria-pressed=true]{transform:scale(1.16);border-color:#fff;box-shadow:0 0 0 2px #ffd98e}
+#sketch .sk-pop{padding:11px;border-radius:16px;background:#181a33;border:1px solid #ffd98e55;box-shadow:0 12px 28px #050712aa}
+#sketch .sk-popHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font:700 12.5px system-ui;color:#ffe6b3}
+#sketch .sk-popHead button{min-height:0;padding:3px 9px;font-size:12px;border-radius:999px}
+#sketch .sk-popGrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+#sketch .sk-popGrid button{width:100%;aspect-ratio:1/1;min-height:0;padding:0;border-radius:6px;border:1px solid #ffffff26}
+#sketch .sk-popGrid button[aria-pressed=true]{outline:2px solid #fff;outline-offset:1px;z-index:1}
+#sketch .sk-popMono{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:6px}
+#sketch .sk-popMono button{height:22px;min-height:0;padding:0;border-radius:6px;border:1px solid #ffffff26}
 #sketch .sk-sizes{display:flex;gap:6px;flex-wrap:wrap}
 #sketch .sk-sizes button{flex:1;min-height:36px;padding:6px 8px;font-size:12.5px}
 #sketch .sk-sizes button[aria-pressed=true],#sketch .sk-opt[aria-pressed=true],#sketch button.sk-gold{color:#271831;background:linear-gradient(120deg,#fff1bf,#e5b873);border-color:#fff2c6}
