@@ -171,7 +171,7 @@ const workshop=(()=>{
 
  const T=()=>data.themes[data.active];
  const maxEnergy=t=>30+t.up.speed*6;
- const maxSpawnLv=t=>Math.min(11,1+Math.floor(t.up.spawn/2));
+ const maxSpawnLv=t=>Math.min(9,1+Math.floor(t.up.spawn/3));
  const needXp=lv=>40+lv*25;
  const multAll=t=>(1+t.awaken*1.0)*(1+t.up.gold*0.35);
  const tier2Unlocked=t=>t.up.spawn>=4&&t.up.speed>=4&&t.up.luck>=3&&t.up.price>=4;
@@ -299,19 +299,30 @@ const workshop=(()=>{
  function spawn(free=false){
   const t=T();
   const empty=t.board.map((c,i)=>c?-1:i).filter(i=>i>=0);
-  if(!empty.length){if(!free)toastText='작업대가 꽉 찼어요! 합치거나 보관함/판매를 이용해 보세요.';render();return false}
+  if(!empty.length){if(!free){toastText='작업대가 꽉 찼어요! 합치거나 보관함/판매를 이용해 보세요.';render()}return false}
   if(!free&&!feverOn(t)){
    if(t.energy<=0){toastText='에너지가 충전 중이에요. 별조각(✦)으로 즉시 충전하거나 기다려 보세요!';render();return false}
    t.energy--;
   }
   const slot=empty[Math.floor(Math.random()*empty.length)];
-  const bonusChance=Math.min(0.55,(t.up.spawn%2)*0.22+t.up.spawn*0.04);
-  const lv=Math.random()<bonusChance?Math.min(12,maxSpawnLv(t)+1):maxSpawnLv(t);
+  const bonusChance=Math.min(0.35,(t.up.spawn%3)*0.1+t.up.spawn*0.015);
+  const lv=Math.random()<bonusChance?Math.min(10,maxSpawnLv(t)+1):maxSpawnLv(t);
   t.board[slot]={lv};
   t.roundMaxLv=Math.max(t.roundMaxLv||1,lv);
   if(lv<=12&&!t.seen.includes(lv))t.seen.push(lv);
-  if(!free){tone(520,.07,.035);hub.buzz?.(8)}
-  save();render();return true;
+  if(!free){tone(520,.07,.035);hub.buzz?.(8);save();render();return true}
+  save();
+  if(!modal){
+   const cell=view.querySelector(`.ws-board .ws-cell[data-i="${slot}"]`);
+   if(cell){
+    const selItem=sel?(sel.k==='b'?t.board[sel.i]:t.storage[sel.i]):null;
+    const match=selItem&&lv===selItem.lv&&lv<99;
+    cell.className=`ws-cell has ${tierCls(lv)} ${match?'match':''} pop`;
+    cell.setAttribute('aria-label',`${itemName(data.active,lv)} 레벨 ${lv}`);
+    cell.innerHTML=`${itemSvg(data.active,lv)}<sup>${lv}</sup>`;
+   }
+  }
+  return true;
  }
 
  function fulfill(oi){
@@ -360,9 +371,24 @@ const workshop=(()=>{
   tone(988,.25,.06);hub.buzz?.(24);modal=null;sel=null;save();render();
  }
 
+ function resetWorkshop(all){
+  if(all){
+   data.themes=[0,1,2].map(initTheme);
+   data.themes.forEach(ensureOrders);
+   data.active=0;
+   toastText='전체 공방을 처음부터 초기화했어요!';
+  }else{
+   data.themes[data.active]=initTheme();
+   ensureOrders(data.themes[data.active]);
+   toastText=`${THEMES[data.active].short} 공방을 처음부터 초기화했어요!`;
+  }
+  offlineBanner='';modal=null;sel=null;
+  tone(360,.12,.04);save();render();
+ }
+
  // Infinite upgrades! Tier 1 has no hard cap, and reaching Tier 1 milestones unlocks Tier 2 Transcendent upgrades.
  const UPG1=[
-  ['spawn','가마솥 강화','더 높은 등급 재료 출현',lv=>Math.round(70*Math.pow(1.68,lv)),999],
+  ['spawn','가마솥 강화','더 높은 등급 재료 출현',lv=>Math.round(90*Math.pow(1.85,lv)),999],
   ['speed','에너지 충전','최대 에너지 & 회복 속도 증가',lv=>Math.round(65*Math.pow(1.6,lv)),999],
   ['luck','행운의 합체','합체 시 2단계 점프 확률 증가',lv=>Math.round(90*Math.pow(1.75,lv)),15],
   ['price','단골 입소문','손님 주문 납품 골드 +25%',lv=>Math.round(85*Math.pow(1.62,lv)),999]
@@ -441,7 +467,7 @@ const workshop=(()=>{
  function upListHtml(list,t){
   return list.map(([k,name,sub,costFn,cap])=>{
    const lv=t.up[k],cost=costFn(lv),done=lv>=cap;
-   const info=k==='spawn'?`${sub} (현재 Lv.${maxSpawnLv(t)}~${Math.min(12,maxSpawnLv(t)+1)})`:sub;
+   const info=k==='spawn'?`${sub} (현재 Lv.${maxSpawnLv(t)}~${Math.min(10,maxSpawnLv(t)+1)})`:sub;
    return `<div class="ws-uprow"><div><b>${name} <small>Lv.${lv}${cap<99?'/'+cap:' · ∞'}</small></b><span>${info}</span></div>
     <button type="button" data-buy="${k}" ${done||t.gold<cost?'disabled':''}>${done?'최대':cost.toLocaleString()+'G'}</button></div>`;
   }).join('');
@@ -468,6 +494,13 @@ const workshop=(()=>{
     const lv=idx+1,has=t.seen.includes(lv);
     return `<div class="ws-bitem ${has?'on':''}">${has?itemSvg(data.active,lv):'<span>?</span>'}<small>Lv.${lv}</small><b>${has?name:'미발견'}</b></div>`;
    }).join('')}</div></div></div>`;
+  if(modal==='reset')return `<div class="ws-overlay" data-backdrop><div class="ws-modal" role="dialog" aria-modal="true" aria-label="공방 초기화"><div class="ws-mhead"><b>⚠ 처음부터 다시 시작</b><button type="button" data-close>닫기</button></div>
+   <p class="ws-resetNote">초기화하면 <b>골드, 별조각, 업그레이드, 도감, 환생 기록</b>이 모두 삭제되고 <b>Lv.1</b>부터 새로 시작합니다.</p>
+   <div class="ws-resetActs">
+    <button type="button" class="ws-danger" data-reset="one">${th.short}만 초기화</button>
+    <button type="button" class="ws-dangerAll" data-reset="all">전체 공방 초기화 (3종 모두)</button>
+    <button type="button" data-close>취소</button>
+   </div></div></div>`;
   return '';
  }
 
@@ -481,13 +514,14 @@ const workshop=(()=>{
   const pps=t.board.reduce((s,c)=>s+(c&&c.lv>=2?Math.pow(1.9,c.lv-2)*0.5*multAll(t):0),0);
   const fx=floatFX;floatFX=null;
   const body=`<div id="workshop" style="--ws-acc:${th.accent};--ws-gold:${th.gold};--ws-bg:${th.bg}">
-   <nav><button type="button" data-back>‹ 한판</button><strong>✦ ${th.name}</strong><span class="ws-lv">${t.awaken?`★${t.awaken} `:''}Lv.${t.lv}</span></nav>
+   <nav><button type="button" data-back>‹ 한판</button><strong>✦ ${th.name}</strong><span class="ws-lv">${t.awaken?`★환생 ${t.awaken} · `:''}Lv.${t.lv}</span></nav>
    ${saved?'':'<p class="ws-warn">저장 공간이 부족해 진행이 남지 않을 수 있어요.</p>'}
    <div class="ws-themes">${THEMES.map((x,i)=>`<button type="button" data-theme="${i}" aria-pressed="${i===data.active}">${x.short}</button>`).join('')}</div>
    <div class="ws-hud">
-    <div><small>보유 골드 (×${multAll(t).toFixed(1)})</small><b>${Math.floor(t.gold).toLocaleString()}G</b><em>+${pps.toFixed(1)}/초</em></div>
+    <div><small>보유 골드 (총 ×${multAll(t).toFixed(1)})</small><b>${Math.floor(t.gold).toLocaleString()}G</b><em>+${pps.toFixed(1)}/초${t.awaken?` · 환생 +${t.awaken*100}%`:''}</em></div>
     <div><small>별조각</small><b>✦ ${t.stars}</b><em>도감 ${t.seen.length}/12</em></div>
    </div>
+   ${t.awaken?`<div class="ws-reborn"><span>✦ <b>${t.awaken}차 환생</b> 적용 중</span><b>환생 보너스 +${t.awaken*100}% (×${(1+t.awaken).toFixed(1)})</b></div>`:''}
    ${offlineBanner?`<div class="ws-banner"><span>${offlineBanner}</span><button type="button" data-clearban>확인</button></div>`:''}
    ${toastText?`<div class="ws-toast" role="status">${toastText}</div>`:''}
    <div class="ws-orders">${t.orders.map((o,i)=>{
@@ -525,10 +559,14 @@ const workshop=(()=>{
    <div class="ws-foot">
     <button type="button" data-modal="up">업그레이드 ${tier2Unlocked(t)?'✦':''}</button>
     <button type="button" data-modal="book">도감 (${t.seen.length}/12)</button>
+    <button type="button" class="ws-resetBtn" data-modal="reset">초기화</button>
    </div>
    ${modalHtml(t,th)}
   </div>`;
+  const prevWinY=window.scrollY,prevModalY=view.querySelector('.ws-modal')?.scrollTop||0;
   view.innerHTML=body;
+  if(prevWinY)window.scrollTo(0,prevWinY);
+  const mEl=view.querySelector('.ws-modal');if(mEl&&prevModalY)mEl.scrollTop=prevModalY;
   const root=view.firstElementChild;
   root.onclick=handle;
   bindDrag(root);
@@ -545,6 +583,7 @@ const workshop=(()=>{
   if('sell' in d){sellSelected();return}
   if('refill' in d){refillEnergy();return}
   if('awaken' in d){awaken();return}
+  if('reset' in d){resetWorkshop(d.reset==='all');return}
   if('modal' in d){modal=d.modal;render();return}
   if('close' in d){modal=null;render();return}
   if('buy' in d){buyUpgrade(d.buy);return}

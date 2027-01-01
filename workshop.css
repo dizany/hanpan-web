@@ -15,6 +15,8 @@
 #workshop .ws-hud small{font-size:11px;color:#cbbfe6}
 #workshop .ws-hud b{font:800 18px/1.15 system-ui;color:var(--ws-gold)}
 #workshop .ws-hud em{font-style:normal;font-size:11.5px;color:#a5f3fc}
+#workshop .ws-reborn{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 11px;margin-bottom:8px;border-radius:12px;background:linear-gradient(135deg,#2e1d52,#1a2644);border:1px solid #fde04766;font-size:12px;color:#e9e0ff}
+#workshop .ws-reborn b{color:#fef08a}
 #workshop .ws-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;margin-bottom:8px;border-radius:14px;background:#1f3a3d;border:1px solid #5eead477;color:#ccfbf1;font-size:12.5px;font-weight:600}
 #workshop .ws-banner button{min-height:30px;padding:4px 10px;border-radius:8px;border:0;background:#5eead4;color:#0f292b;font-weight:800;cursor:pointer}
 #workshop .ws-toast{padding:7px 11px;margin-bottom:8px;border-radius:12px;background:#2b2248;border:1px solid #ffd98e55;color:#ffeab8;font:600 12.5px system-ui;text-align:center}
@@ -64,8 +66,14 @@
 #workshop .ws-fever{position:relative;height:18px;border-radius:999px;background:#15172b;border:1px solid #bca8f22e;overflow:hidden;margin-bottom:10px}
 #workshop .ws-fever i{display:block;height:100%;background:linear-gradient(90deg,var(--ws-acc),var(--ws-gold));transition:width .2s}
 #workshop .ws-fever span{position:absolute;inset:0;display:grid;place-items:center;font:700 10.5px system-ui;color:#fff7e6;text-shadow:0 1px 2px #000}
-#workshop .ws-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#workshop .ws-foot{display:grid;grid-template-columns:1.2fr 1.2fr .8fr;gap:8px}
 #workshop .ws-foot button{min-height:42px;border-radius:14px;border:1px solid #bca8f23a;background:#181b32;color:#f4ecff;font:700 13.5px system-ui;cursor:pointer}
+#workshop .ws-foot .ws-resetBtn{border-color:#fb718544;background:#261628;color:#fecdd3;font-size:12.5px}
+#workshop .ws-resetNote{margin:0 0 12px;font-size:13px;color:#e4daf8;line-height:1.55}
+#workshop .ws-resetActs{display:grid;gap:8px}
+#workshop .ws-resetActs button{min-height:40px;border-radius:12px;border:1px solid #bca8f23a;background:#222646;color:#ece5fa;font:700 13px system-ui;cursor:pointer}
+#workshop .ws-resetActs .ws-danger{border-color:#fb718566;background:#451a2b;color:#fecdd3}
+#workshop .ws-resetActs .ws-dangerAll{border-color:#ef444488;background:#7f1d1d;color:#fee2e2}
 #workshop .ws-overlay{position:fixed;inset:0;z-index:900;background:rgba(8,10,22,.76);backdrop-filter:blur(4px);display:grid;place-items:center;padding:14px}
 #workshop .ws-modal{width:100%;max-width:460px;max-height:84vh;overflow-y:auto;margin:0;padding:14px;border-radius:20px;background:#15182e;border:1px solid var(--ws-gold);box-shadow:0 18px 48px #000b}
 #workshop .ws-mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
