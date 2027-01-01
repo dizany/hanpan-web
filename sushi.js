@@ -419,11 +419,13 @@ const sushi=(()=>{
   tone(480,.08,.035);save();render();
  }
 
+ const promoCost=lv=>lv<=8?Math.max(3,lv*2):lv<=13?16+(lv-8)*8:Math.round(56*Math.pow(1.42,lv-13));
+
  function promoteSelected(idx=sel){
   if(idx==null)return;
   const item=s.board[idx];if(!item)return;
-  const cost=Math.max(3,Math.ceil(item.lv/2));
-  if(s.pearls<cost){toastText=`진주(🦪)가 ${cost}개 필요해요!`;render();return}
+  const cost=promoCost(item.lv);
+  if(s.pearls<cost){toastText=`진주(🦪)가 ${cost.toLocaleString()}개 필요해요!`;render();return}
   s.pearls-=cost;
   const nextLv=item.lv+1;
   s.board[idx]={lv:nextLv};
@@ -789,7 +791,7 @@ const sushi=(()=>{
     <div class="su-secTag">🧊 냉장 숙성고 (${s.storage.length}/${cap} · 보관 중에도 초당 매출 유지)</div>
     <div class="su-book" style="margin-bottom:8px">${Array.from({length:cap},(_,i)=>{const it=s.storage[i];return it?`<button type="button" class="su-bitem on ${tierCls(it.lv)}" data-withdraw="${i}">${sushiSvg(it.lv)}<small>Lv.${it.lv} (꺼내기)</small><b>${sushiName(it.lv)}</b></button>`:`<div class="su-bitem"><span>🧊</span><small>빈 칸</small><b>보관 가능</b></div>`}).join('')}</div>
     <div class="su-secTag">✨ 만능 와사비 승급 (진주로 도마 위 초밥 +1단계)</div>
-    ${boardSorted.length?boardSorted.map(x=>{const cost=Math.max(3,Math.ceil(x.lv/2));return `<div class="su-uprow"><div><b>${sushiName(x.lv)} <small>Lv.${x.lv} → Lv.${x.lv+1}</small></b><span>짝이 안 맞는 고레벨 즉시 승급</span></div><button type="button" data-wasabi="${x.i}" ${s.pearls<cost?'disabled':''}>🦪 ${cost}</button></div>`}).join(''):'<p style="font-size:12px;color:#fed7aa;margin:6px 0">도마에 승급할 초밥이 없어요.</p>'}
+    ${boardSorted.length?boardSorted.map(x=>{const cost=promoCost(x.lv);return `<div class="su-uprow"><div><b>${sushiName(x.lv)} <small>Lv.${x.lv} → Lv.${x.lv+1}</small></b><span>짝이 안 맞는 고레벨 즉시 승급</span></div><button type="button" data-wasabi="${x.i}" ${s.pearls<cost?'disabled':''}>🦪 ${cost.toLocaleString()}</button></div>`}).join(''):'<p style="font-size:12px;color:#fed7aa;margin:6px 0">도마에 승급할 초밥이 없어요.</p>'}
    </div></div>`;
   }
   if(modal==='reset')return `<div class="su-overlay" data-backdrop><div class="su-modal" role="dialog" aria-modal="true" aria-label="초기화"><div class="su-mhead"><b>⚠ 처음부터 다시 시작</b><button type="button" data-close>닫기</button></div>

@@ -471,10 +471,12 @@ const workshop=(()=>{
   tone(480,.08,.035);save();render();
  }
 
+ const promoCost=lv=>lv<=8?Math.max(3,lv*2):lv<=13?16+(lv-8)*8:Math.round(56*Math.pow(1.42,lv-13));
+
  function catalystPromote(idx){
   const t=T(),item=t.board[idx];if(!item)return;
-  const cost=Math.max(3,Math.ceil(item.lv/2));
-  if(t.stars<cost){toastText=`별조각(✦)이 ${cost}개 필요해요!`;render();return}
+  const cost=promoCost(item.lv);
+  if(t.stars<cost){toastText=`별조각(✦)이 ${cost.toLocaleString()}개 필요해요!`;render();return}
   t.stars-=cost;
   const nextLv=item.lv+1;
   t.board[idx]={lv:nextLv};
@@ -623,7 +625,7 @@ const workshop=(()=>{
    <div class="ws-book" style="margin-bottom:8px">${[0,1,2].map(i=>{const it=t.showcase?.[i];return it?`<button type="button" class="ws-bitem on ${tierCls(it.lv)}" data-showrm="${i}">${itemSvg(data.active,it.lv)}<small>Lv.${it.lv} (회수)</small><b>${itemName(data.active,it.lv)}</b></button>`:`<div class="ws-bitem"><span>★</span><small>빈 슬롯</small><b>+35% 수익</b></div>`}).join('')}</div>
    ${(t.showcase?.length||0)<3&&boardHigh.length?`<div class="ws-quickRow">${boardHigh.slice(0,4).map(x=>`<button type="button" class="ws-chipBtn" data-showadd="${x.i}">Lv.${x.lv} 전시</button>`).join('')}</div>`:''}
    <div class="ws-secTag">✨ 연금 촉매 (별조각으로 작업대 재료 +1단계 즉시 승급)</div>
-   ${boardSorted.length?boardSorted.map(x=>{const cost=Math.max(3,Math.ceil(x.lv/2));return `<div class="ws-uprow"><div><b>${itemName(data.active,x.lv)} <small>Lv.${x.lv} → Lv.${x.lv+1}</small></b><span>짝이 안 맞는 고레벨 즉시 승급</span></div><button type="button" data-catalyst="${x.i}" ${t.stars<cost?'disabled':''}>✦ ${cost}</button></div>`}).join(''):'<p class="ws-bookNote">작업대에 승급할 재료가 없어요.</p>'}
+   ${boardSorted.length?boardSorted.map(x=>{const cost=promoCost(x.lv);return `<div class="ws-uprow"><div><b>${itemName(data.active,x.lv)} <small>Lv.${x.lv} → Lv.${x.lv+1}</small></b><span>짝이 안 맞는 고레벨 즉시 승급</span></div><button type="button" data-catalyst="${x.i}" ${t.stars<cost?'disabled':''}>✦ ${cost.toLocaleString()}</button></div>`}).join(''):'<p class="ws-bookNote">작업대에 승급할 재료가 없어요.</p>'}
    </div></div>`;
   }
   if(modal==='reset')return `<div class="ws-overlay" data-backdrop><div class="ws-modal" role="dialog" aria-modal="true" aria-label="공방 초기화"><div class="ws-mhead"><b>⚠ 처음부터 다시 시작</b><button type="button" data-close>닫기</button></div>
