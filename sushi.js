@@ -155,20 +155,19 @@ const sushi=(()=>{
  // Seat positions around U-shaped oval belt (top + left + right)
  // Normalized t on belt [0..1): top-left(0) -> top-right(0.5) -> bottom-right(0.75) -> bottom-left(1.0)
  function beltPoint(t,w,h){
-  const padX=54,padY=46,bw=w-padX*2,bh=h-padY*2-10;
-  const cx=w/2,cy=padY+bh/2+10,rx=bw/2,ry=bh/2;
+  const padX=48,rx=Math.max(70,w/2-padX),ry=Math.max(28,h*0.24);
+  const cx=w/2,cy=h*0.62;
   const ang=t*Math.PI*2-Math.PI;
   return {x:cx+Math.cos(ang)*rx,y:cy+Math.sin(ang)*ry};
  }
 
  function seatAnchor(idx,total,w,h){
-  // Distribute seats evenly along the upper/side rim of the oval belt
-  const span=total<=2?[0.2,0.4]:total===3?[0.14,0.3,0.46]:total===4?[0.1,0.23,0.37,0.5]:total===5?[0.08,0.19,0.3,0.41,0.52]:[0.06,0.16,0.26,0.36,0.46,0.56];
-  const bt=span[idx]||0.3;
+  const span=total<=2?[0.18,0.34]:total===3?[0.12,0.25,0.38]:total===4?[0.09,0.2,0.31,0.42]:total===5?[0.07,0.16,0.25,0.34,0.43]:[0.05,0.13,0.21,0.29,0.37,0.45];
+  const bt=span[idx]||0.25;
   const p=beltPoint(bt,w,h);
   const ang=bt*Math.PI*2-Math.PI;
-  const sx=p.x+Math.cos(ang)*34;
-  const sy=p.y+Math.sin(ang)*28-6;
+  const sx=p.x+Math.cos(ang)*28;
+  const sy=Math.max(38,p.y+Math.sin(ang)*26);
   return {bt,sx,sy,px:p.x,py:p.y};
  }
 
@@ -403,48 +402,53 @@ const sushi=(()=>{
   }
 
   // Draw wood counter & oval conveyor belt
-  const padX=54,padY=46,bw=w-padX*2,bh=h-padY*2-10,cx=w/2,cy=padY+bh/2+10,rx=bw/2,ry=bh/2;
-  ctx.fillStyle='#2a1a14';ctx.beginPath();ctx.ellipse(cx,cy,rx+22,ry+20,0,0,Math.PI*2);ctx.fill();
+  const padX=48,rx=Math.max(70,w/2-padX),ry=Math.max(28,h*0.24),cx=w/2,cy=h*0.62;
+  ctx.fillStyle='#2a1a14';ctx.beginPath();ctx.ellipse(cx,cy,rx+20,ry+18,0,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle='#b45309';ctx.lineWidth=2;ctx.stroke();
-  ctx.fillStyle='#1b1520';ctx.beginPath();ctx.ellipse(cx,cy,rx-16,ry-15,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#1b1520';ctx.beginPath();ctx.ellipse(cx,cy,rx-15,ry-14,0,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle='#475569';ctx.lineWidth=18;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.stroke();
-  ctx.strokeStyle='#64748b';ctx.lineWidth=1.5;ctx.setLineDash([6,6]);ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle='#94a3b866';ctx.lineWidth=1.5;ctx.setLineDash([6,6]);ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
 
-  // Center Chef Label
-  ctx.fillStyle='#fed7aa';ctx.font='700 12px system-ui';ctx.textAlign='center';
-  ctx.fillText(feverOn()?'✦ 오마카세 피버!':'회전초밥 레일',cx,cy-2);
-  ctx.fillStyle='#fde047';ctx.font='600 11px system-ui';
-  ctx.fillText(`${beltPlates.length}/${beltCapacity()}접시`,cx,cy+14);
+  // Center Sushi Chef behind the counter
+  ctx.fillStyle='#f8fafc';ctx.beginPath();ctx.ellipse(cx,cy+8,15,9,0,Math.PI,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fed7aa';ctx.beginPath();ctx.arc(cx,cy-4,9.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillRect(cx-9,cy-13,18,5);
+  ctx.fillStyle='#dc2626';ctx.fillRect(cx-9,cy-9,18,2);
+  ctx.fillStyle='#1e293b';ctx.beginPath();ctx.arc(cx-3,cy-4,1.2,0,Math.PI*2);ctx.arc(cx+3,cy-4,1.2,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=beltPlates.length?'#fde047':'#fed7aa';ctx.font='700 10.5px system-ui';ctx.textAlign='center';
+  ctx.fillText(beltPlates.length?`${feverOn()?'✦ 피버! ':''}회전 레일 ${beltPlates.length}/${beltCapacity()}`:'초밥을 위로 드래그해 올리세요!',cx,cy+22);
 
   // Draw Seated Customers
   for(let idx=0;idx<n;idx++){
    const st=seats[idx],anc=seatAnchor(idx,n,w,h);
-   // Stool / body
-   ctx.fillStyle=st.type.col;ctx.beginPath();ctx.arc(anc.sx,anc.sy,12,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#fff7ed';ctx.beginPath();ctx.arc(anc.sx,anc.sy-6,8,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle=st.type.hair;ctx.beginPath();ctx.arc(anc.sx,anc.sy-9,8,Math.PI,Math.PI*2);ctx.fill();
+   ctx.fillStyle=st.type.col;ctx.beginPath();ctx.ellipse(anc.sx,anc.sy+4,11,7,0,Math.PI,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#fde68a';ctx.beginPath();ctx.arc(anc.sx,anc.sy-4,7.5,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=st.type.hair;ctx.beginPath();ctx.arc(anc.sx,anc.sy-6.5,7.5,Math.PI,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#1e293b';ctx.beginPath();ctx.arc(anc.sx-2.3,anc.sy-4,1,0,Math.PI*2);ctx.arc(anc.sx+2.3,anc.sy-4,1,0,Math.PI*2);ctx.fill();
    // Craving bubble
    ctx.fillStyle=st.moodTimer>0?'#fde047':'#1f1726ee';
    ctx.strokeStyle='#f59e0b88';ctx.lineWidth=1;
-   ctx.beginPath();ctx.roundRect(anc.sx-17,anc.sy-31,34,16,6);ctx.fill();ctx.stroke();
+   ctx.beginPath();ctx.roundRect(anc.sx-18,anc.sy-29,36,15,6);ctx.fill();ctx.stroke();
    ctx.fillStyle=st.moodTimer>0?'#2b160c':'#fde047';
-   ctx.font='800 10px system-ui';ctx.textAlign='center';
-   ctx.fillText(st.moodTimer>0?'최고!':'Lv.'+st.wantLv,anc.sx,anc.sy-19);
+   ctx.font='800 9.5px system-ui';ctx.textAlign='center';
+   ctx.fillText(st.moodTimer>0?'맛있다!':'Lv.'+st.wantLv,anc.sx,anc.sy-18);
    if(st.tip>0){
     ctx.fillStyle='#4ade80';ctx.font='800 10px system-ui';
-    ctx.fillText('💰',anc.sx+14,anc.sy+4);
+    ctx.fillText('💰',anc.sx+14,anc.sy+2);
    }
   }
 
-  // Draw Moving Plates on Belt
-  const plateCols=['#fde047','#fb923c','#fb7185','#38bdf8','#c084fc','#f43f5e'];
+  // Draw Moving Plates with mini sushi on Belt
+  const plateCols=['#facc15','#d97706','#fb923c','#fb7185','#dc2626','#fef3c7','#be185d','#78350f','#f97316','#f59e0b','#fda4af','#7f1d1d','#eab308','#c084fc'];
   beltPlates.forEach(p=>{
-   const pt=beltPoint(p.t,w,h);
-   ctx.fillStyle='#fff7ed';ctx.beginPath();ctx.arc(pt.x,pt.y,11,0,Math.PI*2);ctx.fill();
-   ctx.strokeStyle=plateCols[(p.lv-1)%plateCols.length];ctx.lineWidth=2.5;ctx.stroke();
-   ctx.fillStyle=plateCols[(p.lv-1)%plateCols.length];ctx.beginPath();ctx.arc(pt.x,pt.y,5.5,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#1e1b24';ctx.font='800 8.5px system-ui';ctx.textAlign='center';
-   ctx.fillText(String(p.lv),pt.x,pt.y+3);
+   const pt=beltPoint(p.t,w,h),col=plateCols[(p.lv-1)%plateCols.length];
+   ctx.fillStyle='#1e2430';ctx.beginPath();ctx.arc(pt.x,pt.y,11,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();
+   // Mini white rice + colored neta topping
+   ctx.fillStyle='#fff7ed';ctx.beginPath();ctx.ellipse(pt.x,pt.y+2,6,3.5,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(pt.x,pt.y-1.5,6.5,3.2,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#fff';ctx.font='800 8px system-ui';ctx.textAlign='center';
+   ctx.fillText(String(p.lv),pt.x,pt.y+9);
   });
 
   // Floating rewards
