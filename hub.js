@@ -191,19 +191,26 @@ function mindGreeting(){
  return '달빛이 내린 밤의 서재';
 }
 function syncMindHero(active){
+ let nav=view.querySelector('.mindNav');
  let hero=view.querySelector('.mindHero');
- if(!active){hero?.remove();return}
+ if(!active){nav?.remove();hero?.remove();return}
  const ansCount=typeof answers!=='undefined'&&answers.count?answers.count():0;
  const tarCount=(read('tarot.v1').journal||[]).length;
  const forDone=read('moonwood:v1').last?1:0;
- const mbtiCount=(read('mind16:v1').history||[]).length;
+ const mbtiHist=read('mind16:v1').history||[];
+ const mbtiCount=mbtiHist.length;
+ const mbtiLast=mbtiHist[0]?.p?mbtiHist[0].p.map((v,i)=>v===50?'X':v>50?'ESTJ'[i]:'INFP'[i]).join(''):'';
  const skCount=typeof sketch!=='undefined'&&sketch.count?sketch.count():0;
+ if(!nav){
+  nav=document.createElement('nav');
+  nav.className='mindNav';
+  nav.innerHTML='<button type="button" onclick="hub.apply(0,true)">‹ 한판</button><strong>✦ 달빛 서재 · 심리테스트</strong><span></span>';
+  view.prepend(nav);
+ }
  if(!hero){
   hero=document.createElement('section');
   hero.className='mindHero';
-  const hint=view.querySelector('.orderHint');
-  if(hint)hint.after(hero);
-  else view.querySelector('.filters')?.after(hero);
+  nav.after(hero);
  }
  hero.innerHTML=`<div class="mhTop"><span class="mhTag">✦ ${mindGreeting()}</span><strong>내면을 비추는 다섯 개의 거울</strong></div>
   <p class="mhStory">잠시 게임의 속도를 멈추고 내 마음의 문장을 읽어 보세요. 망설임에는 <b>결정의 책</b>이, 흐름에는 <b>별빛 타로</b>가, 감정의 풍경에는 <b>무의식의 숲</b>이, 기질에는 <b>MBTI 지도</b>가, 말로 다 못 한 감정은 <b>마음의 도화지</b>가 조용히 비춰 줍니다.</p>
@@ -211,7 +218,7 @@ function syncMindHero(active){
    <span class="${ansCount?'on':''}">책갈피 ${ansCount}</span>
    <span class="${tarCount?'on':''}">타로 ${tarCount}</span>
    <span class="${forDone?'on':''}">숲 ${forDone?'완주':'미방문'}</span>
-   <span class="${mbtiCount?'on':''}">성격 ${mbtiCount}</span>
+   <span class="${mbtiCount?'on':''}">${mbtiLast?'성격 '+mbtiLast:'성격 0'}</span>
    <span class="${skCount?'on':''}">화첩 ${skCount}</span>
   </div>`;
 }
@@ -478,7 +485,11 @@ function review(){
 }
 function openMind(){
  apply(7,true);
- view.querySelector('.mindHero')?.scrollIntoView({behavior:'smooth',block:'start'});
+ window.scrollTo(0,0);
 }
-return {index:id,sheet,flush,home,settings,toggle,close,report,apply,openMind,resume,board,tools,review,hint,analysis,sample,d,write,sound,buzz,clack,siren,sfx,toast,rankInfo,genre,names,boardStatsHtml}
+function exitMind(){
+ if(filter===7){apply(0,true);window.scrollTo(0,0);return true}
+ return false;
+}
+return {index:id,sheet,flush,home,settings,toggle,close,report,apply,openMind,exitMind,resume,board,tools,review,hint,analysis,sample,d,write,sound,buzz,clack,siren,sfx,toast,rankInfo,genre,names,boardStatsHtml}
 })();

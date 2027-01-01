@@ -190,7 +190,7 @@ function backHome(){
     if(picker){picker.remove();return true}
     const module=backModule();
     if(module){module.back();return true}
-    if(screen==='home')return false;
+    if(screen==='home')return hub.exitMind();
     if(screen==='placement')settings('f');
     else if(screen==='mini'&&view.querySelector('canvas'))miniSetup(mini.k);
     else if(screen==='pirate'&&voyage)pirateSetup();

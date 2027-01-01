@@ -273,4 +273,11 @@ main:has(#view.hub) header:before{width:28px;height:28px;border-radius:9px}
 #view.hub.tiles.mind-tab>.card[data-game]:not([hidden]) .row{display:flex!important;grid-column:2;grid-row:4;justify-content:flex-start;margin:0}
 #view.hub.tiles.mind-tab>.card[data-game]:not([hidden]) .row button.primary{display:inline-flex!important;align-items:center;justify-content:center;min-height:32px;padding:5px 14px;font:700 12.5px system-ui;border-radius:999px;background:linear-gradient(120deg,#ffeeb5,#dca95f);color:#26172d;border:0;box-shadow:0 4px 12px #e5be6833}
 #view.hub .illustrated[data-game="심리테스트"] h2:before{background:url(mind.svg) center/cover no-repeat!important;border-radius:24%}
+#view.hub.mind-tab>:not(.mindNav,.mindHero,.card[data-game]){display:none!important}
+#view.hub.mind-tab>.mindNav{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}
+#view.hub.mind-tab>.mindNav button{background:none;border:none;font:650 14px system-ui;color:#d8c6fb;padding:7px 4px;margin:0;min-height:0;box-shadow:none}
+#view.hub.mind-tab>.mindNav strong{font:700 15.5px system-ui;color:#fff0cb;letter-spacing:-.02em}
+#view.hub.mind-tab>.mindNav span{width:46px}
+#view.hub.mind-tab>.card[data-game]>.fav,#view.hub.mind-tab>.card[data-game] .cardMeta{display:none!important}
+#view.hub.tiles.mind-tab>.card[data-game]:not([hidden]) .row button:not(.primary){min-height:32px;padding:5px 12px;font:700 12px system-ui}
 
