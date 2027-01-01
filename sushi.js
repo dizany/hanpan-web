@@ -84,7 +84,7 @@ const sushi=(()=>{
   return {
    gold:100,pearls:0,xp:0,lv:1,energy:30,board:b,belt:[],storage:[],showcase:[],
    seen:[1],roundMaxLv:1,up:{mat:0,seats:0,belt:0,price:0,luck:0,chef:0,hall:0,store:0},
-   awaken:0,feverUntil:0,feverMeter:0,totalMerges:0,totalServed:0,lastSeen:Date.now()
+   awaken:0,autoOn:true,feverUntil:0,feverMeter:0,totalMerges:0,totalServed:0,lastSeen:Date.now()
   };
  };
 
@@ -101,7 +101,7 @@ const sushi=(()=>{
    const curMax=Math.max(1,...board.filter(Boolean).map(c=>c.lv),...storage.map(c=>c.lv),...showcase.map(c=>c.lv));
    const seen=Array.isArray(raw.seen)&&raw.seen.length?[...raw.seen]:[1];
    board.concat(storage,showcase).forEach(c=>{if(c&&!seen.includes(c.lv))seen.push(c.lv)});
-   s={...def,...raw,board,belt,storage,showcase,roundMaxLv:Math.max(raw.roundMaxLv||1,curMax),seen,up:{...def.up,...(raw.up||{})}};
+   s={...def,...raw,board,belt,storage,showcase,autoOn:raw.autoOn!==false,roundMaxLv:Math.max(raw.roundMaxLv||1,curMax),seen,up:{...def.up,...(raw.up||{})}};
   }
  }catch{}
 
@@ -332,6 +332,12 @@ const sushi=(()=>{
   if(bookBtn)bookBtn.textContent=`초밥 도감 (${s.seen.length}/${maxBook})`;
   const storeBtn=view.querySelector('[data-storebtn]');
   if(storeBtn)storeBtn.textContent=`${selItem?'🧊 보관':'🧊 숙성고'} (${s.storage.length}/${storageCap()})`;
+  const autoBtn=view.querySelector('[data-toggleauto]');
+  if(autoBtn){
+   const on=s.autoOn!==false;
+   autoBtn.classList.toggle('on',on);
+   autoBtn.textContent=on?'🤖 자동 ON':'⏸ 자동 OFF';
+  }
  }
 
  function collectTips(){
@@ -832,9 +838,10 @@ const sushi=(()=>{
    }).join('')}</div>
    <div class="su-genRow">${genRowHtml(fev,selItem)}</div>
    <div class="su-fever"><i style="width:${fev?100:s.feverMeter}%"></i><span>${fev?'오마카세 피버! 식사 2배속 · 매출 2배':'피버 게이지 '+s.feverMeter+'% (도마 합체로 충전)'}</span></div>
-   <div class="su-foot">
+   <div class="su-foot ${s.up.chef>0?'has-auto':''}">
     <button type="button" data-modal="up">매장 업글</button>
     <button type="button" data-modal="book">초밥 도감 (${s.seen.length}/${maxBook})</button>
+    ${s.up.chef>0?`<button type="button" class="su-autoBtn ${s.autoOn!==false?'on':''}" data-toggleauto>${s.autoOn!==false?'🤖 자동 ON':'⏸ 자동 OFF'}</button>`:''}
     <button type="button" class="su-resetBtn" data-modal="reset">초기화</button>
    </div>
    ${modalHtml()}
@@ -867,6 +874,7 @@ const sushi=(()=>{
   const d=b.dataset;
   if('back' in d)return back();
   if('spawn' in d){toastText='';spawn();return}
+  if('toggleauto' in d){s.autoOn=s.autoOn===false;toastText=s.autoOn?'🤖 보조 셰프 자동 생성을 켰어요!':'⏸ 보조 셰프 자동 생성을 일시정지했어요.';save();refreshBoardDom();return}
   if('mergeall' in d){mergeAllSame();return}
   if('discard' in d){discardSelected();return}
   if('split' in d){splitSelected();return}
@@ -901,7 +909,7 @@ const sushi=(()=>{
    secAccum+=dt;regenAccum+=dt;autoAccum+=dt;
    const regenEvery=Math.max(2,Math.round(4-s.up.mat*0.15));
    if(regenAccum>=regenEvery){regenAccum=0;if(s.energy<maxEnergy())s.energy++}
-   if(s.up.chef>0){
+   if(s.up.chef>0&&s.autoOn!==false){
     const autoEvery=Math.max(2,12-s.up.chef);
     if(autoAccum>=autoEvery){autoAccum=0;spawn(true)}
    }

@@ -197,7 +197,7 @@ const workshop=(()=>{
   return {
    gold:60,stars:0,xp:0,lv:1,energy:30,board:b,storage:[null,null,null,null],showcase:[],
    orders:[null,null],seen:[1],roundMaxLv:1,up:{spawn:0,speed:0,luck:0,price:0,store:0,auto:0,gold:0,fev:0,star:0},
-   awaken:0,feverUntil:0,feverMeter:0,totalMerges:0,totalOrders:0
+   awaken:0,autoOn:true,feverUntil:0,feverMeter:0,totalMerges:0,totalOrders:0
   };
  };
 
@@ -221,6 +221,7 @@ const workshop=(()=>{
     return {
      ...def,...t,
      board,storage,showcase,
+     autoOn:t.autoOn!==false,
      roundMaxLv:Number.isInteger(t.roundMaxLv)?Math.max(t.roundMaxLv,curMax):curMax,
      orders:Array.isArray(t.orders)&&t.orders.length===2?t.orders:def.orders,
      seen,
@@ -720,6 +721,12 @@ const workshop=(()=>{
   }
   const bookBtn=view.querySelector('[data-modal="book"]');
   if(bookBtn)bookBtn.textContent=`도감 (${t.seen.length}/${maxBook})`;
+  const autoBtn=view.querySelector('[data-toggleauto]');
+  if(autoBtn){
+   const on=t.autoOn!==false;
+   autoBtn.className=`ws-autoBtn ${on?'on':''}`;
+   autoBtn.textContent=on?'🤖 자동 ON':'⏸ 자동 OFF';
+  }
  }
 
  function genRowHtml(t,th,fev,selItem){
@@ -774,9 +781,10 @@ const workshop=(()=>{
    }).join('')}</div></div>
    <div class="ws-genRow">${genRowHtml(t,th,fev,selItem)}</div>
    <div class="ws-fever"><i style="width:${fev?100:t.feverMeter}%"></i><span>${fev?`피버 타임 ${2+Math.floor(t.up.fev/2)}배 수익 중!`:'피버 게이지 '+t.feverMeter+'%'}</span></div>
-   <div class="ws-foot">
+   <div class="ws-foot ${t.up.auto>0?'has-auto':''}">
     <button type="button" data-modal="up">업그레이드 ${tier2Unlocked(t)?'✦':''}</button>
     <button type="button" data-modal="book">도감 (${t.seen.length}/${maxBook})</button>
+    ${t.up.auto>0?`<button type="button" class="ws-autoBtn ${t.autoOn!==false?'on':''}" data-toggleauto>${t.autoOn!==false?'🤖 자동 ON':'⏸ 자동 OFF'}</button>`:''}
     <button type="button" class="ws-resetBtn" data-modal="reset">초기화</button>
    </div>
    ${modalHtml(t,th)}
@@ -798,6 +806,7 @@ const workshop=(()=>{
   if('theme' in d){data.active=+d.theme;sel=null;modal=null;toastText='';save();hub.sfx?.('tap');render();return}
   if('spawn' in d){toastText='';spawn();return}
   if('mergeall' in d){mergeAllSame();return}
+  if('toggleauto' in d){const t=T();t.autoOn=t.autoOn===false;toastText=t.autoOn?'🤖 자동 소환진을 켰어요!':'⏸ 자동 소환진을 일시정지했어요.';save();refreshDom();return}
   if('order' in d){fulfill(+d.order);return}
   if('sell' in d){sellSelected();return}
   if('refill' in d){refillEnergy();return}
@@ -828,7 +837,7 @@ const workshop=(()=>{
    secCount++;
    const regenEvery=Math.max(2,Math.round(4-t.up.speed*0.35));
    if(secCount%regenEvery===0&&t.energy<maxEnergy(t))t.energy++;
-   if(t.up.auto>0){
+   if(t.up.auto>0&&t.autoOn!==false){
     const autoEvery=Math.max(2,12-t.up.auto);
     if(secCount%autoEvery===0)spawn(true);
    }
