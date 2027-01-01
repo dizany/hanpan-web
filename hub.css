@@ -1,4 +1,6 @@
 main:has(#view.hub){padding:10px 14px 40px}
+main:has(#view:not(.hub)){padding-top:10px}
+main:has(#view:not(.hub)) header{display:none}
 main:has(#view.hub) header{padding-bottom:8px;margin-bottom:4px;font-size:13.5px;border-bottom-color:#88a4c71f}
 main:has(#view.hub) header:before{width:28px;height:28px;border-radius:9px}
 #view.hub h1{font-size:21px;margin:0;letter-spacing:-.04em;line-height:1.15}
