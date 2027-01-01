@@ -36,14 +36,13 @@
 #workshop .ws-cell.t2{background:radial-gradient(circle at 50% 30%,#283e69,#171c36);border-color:#60a5fa88}
 #workshop .ws-cell.t3{background:radial-gradient(circle at 50% 30%,#4a2a6b,#1e1736);border-color:#e879f999;box-shadow:inset 0 0 10px #d946ef22}
 #workshop .ws-cell.t4{background:radial-gradient(circle at 50% 30%,#5d3d1e,#241928);border-color:#fde047cc;box-shadow:0 0 10px #fde04733,inset 0 0 10px #fde04722}
-#workshop .ws-cell.t5{overflow:hidden;background:radial-gradient(circle at 50% 30%,#7c2d6e,#2b1c54 60%,#161c3a);border-color:#fef08a;animation:wsTranscend 1.8s ease-in-out infinite alternate}
-#workshop .ws-cell.t5::after{content:'';position:absolute;inset:-40%;background:linear-gradient(120deg,transparent 35%,rgba(255,255,255,.32) 50%,transparent 65%);transform:translateX(-100%);animation:wsShine 2.6s ease-in-out infinite;pointer-events:none}
+#workshop .ws-cell.t5{overflow:hidden;background:radial-gradient(circle at 50% 30%,#7c2d6e,#2b1c54 60%,#161c3a);border-color:#fef08a;box-shadow:0 0 10px #fde04766,inset 0 0 10px #f472b644}
 #workshop .ws-cell.sel{border-color:#fff2b2;box-shadow:0 0 0 2px #ffd98eaa}
-#workshop .ws-cell.match{border-color:#5eead4;animation:wsPulse 1s infinite alternate}
+#workshop .ws-cell.match{border-color:#5eead4;box-shadow:0 0 0 2px #2dd4bf66}
 #workshop .ws-cell.pop{animation:wsPop .28s ease-out}
 #workshop .ws-cell.dragging{opacity:.3}
-#workshop .ws-cell svg{width:84%;height:84%;pointer-events:none;filter:drop-shadow(0 3px 5px #0007)}
-#workshop .ws-cell.t5 svg{filter:drop-shadow(0 0 6px #fde047cc) drop-shadow(0 0 10px #f472b699)}
+#workshop .ws-cell svg{width:84%;height:84%;pointer-events:none}
+#workshop .ws-cell.t5 svg{transform:scale(1.04)}
 #workshop .ws-cell sup{position:absolute;right:4px;bottom:3px;padding:1px 5px;border-radius:6px;background:#0c0e1cd9;color:var(--ws-gold);font:800 10px/1.1 system-ui;pointer-events:none;border:1px solid #fff2}
 #workshop .ws-cell.t5 sup{background:linear-gradient(120deg,#fef08a,#f472b6);color:#1a1028;border-color:#fff;font-weight:900}
 #workshop .ws-float{position:absolute;left:50%;top:6px;transform:translateX(-50%);font:800 11.5px system-ui;font-style:normal;color:#fef08a;text-shadow:0 2px 6px #000;pointer-events:none;white-space:nowrap;animation:wsFloat .75s ease-out forwards;z-index:5}
@@ -74,7 +73,7 @@
 #workshop .ws-resetActs button{min-height:40px;border-radius:12px;border:1px solid #bca8f23a;background:#222646;color:#ece5fa;font:700 13px system-ui;cursor:pointer}
 #workshop .ws-resetActs .ws-danger{border-color:#fb718566;background:#451a2b;color:#fecdd3}
 #workshop .ws-resetActs .ws-dangerAll{border-color:#ef444488;background:#7f1d1d;color:#fee2e2}
-#workshop .ws-overlay{position:fixed;inset:0;z-index:900;background:rgba(8,10,22,.76);backdrop-filter:blur(4px);display:grid;place-items:center;padding:14px}
+#workshop .ws-overlay{position:fixed;inset:0;z-index:900;background:rgba(8,10,22,.84);display:grid;place-items:center;padding:14px}
 #workshop .ws-modal{width:100%;max-width:460px;max-height:84vh;overflow-y:auto;margin:0;padding:14px;border-radius:20px;background:#15182e;border:1px solid var(--ws-gold);box-shadow:0 18px 48px #000b}
 #workshop .ws-mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 #workshop .ws-mwallet{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;margin-bottom:10px;border-radius:12px;background:#1f2242;border:1px solid #ffd98e44;font-size:12.5px;color:#d6cee8}
@@ -104,8 +103,5 @@
 .ws-ghost{position:fixed;z-index:9999;pointer-events:none;border-radius:14px;background:#2b2f56dd;border:2px solid #ffd98e;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px #0008}
 .ws-ghost svg{width:76%;height:76%}
 .ws-ghost span{position:absolute;right:4px;bottom:3px;font:800 10px system-ui;color:#ffd98e}
-@keyframes wsPulse{from{box-shadow:0 0 6px #2dd4bf55}to{box-shadow:0 0 14px #5eead4aa}}
 @keyframes wsPop{0%{transform:scale(.82)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
 @keyframes wsFloat{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-26px)}}
-@keyframes wsTranscend{from{box-shadow:0 0 8px #fde04777,0 0 16px #f472b644,inset 0 0 8px #fff3}to{box-shadow:0 0 16px #fef08acc,0 0 26px #e879f988,inset 0 0 14px #fff6}}
-@keyframes wsShine{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
