@@ -401,11 +401,12 @@ const sushi=(()=>{
   tone(600,.08,.035);save();render();
  }
 
- function addToShowcase(idx=sel){
+ function addToShowcase(k='b',idx=sel){
   if(idx==null)return;
-  const item=s.board[idx];if(!item||item.lv<14)return;
+  const item=k==='s'?s.storage[idx]:s.board[idx];if(!item||item.lv<14)return;
   if(s.showcase.length>=3){toastText='🌟 오마카세 쇼케이스(최대 3개)가 가득 찼어요!';render();return}
-  s.showcase.push({lv:item.lv});s.board[idx]=null;if(sel===idx)sel=null;
+  s.showcase.push({lv:item.lv});
+  if(k==='s')s.storage.splice(idx,1);else{s.board[idx]=null;if(sel===idx)sel=null}
   toastText=`🌟 ${sushiName(item.lv)} 전시! 모든 매출 +30% 영구 증가!`;
   tone(880,.14,.05);hub.buzz?.(14);save();render();
  }
@@ -781,13 +782,16 @@ const sushi=(()=>{
   }
   if(modal==='store'){
    const cap=storageCap();
-   const boardHigh=s.board.map((c,i)=>c&&c.lv>=14?{i,lv:c.lv}:null).filter(Boolean);
+   const boardHigh=[
+    ...s.board.map((c,i)=>c&&c.lv>=14?{k:'b',i,lv:c.lv}:null),
+    ...s.storage.map((c,i)=>c&&c.lv>=14?{k:'s',i,lv:c.lv}:null)
+   ].filter(Boolean).sort((a,b)=>b.lv-a.lv);
    const boardSorted=s.board.map((c,i)=>c?{i,lv:c.lv}:null).filter(Boolean).sort((a,b)=>b.lv-a.lv).slice(0,6);
    return `<div class="su-overlay" data-backdrop><div class="su-modal" role="dialog" aria-modal="true" aria-label="냉장 숙성고 · 쇼케이스"><div class="su-mhead"><b>🧊 숙성고 · 오마카세 쇼케이스</b><button type="button" data-close>닫기</button></div>
     <div class="su-mwallet"><span>숙성고 <b>${s.storage.length}/${cap}</b> · 쇼케이스 <b>${s.showcase.length}/3</b></span><span>진주 <b>🦪 ${s.pearls}</b></span></div>
     <div class="su-secTag">🌟 오마카세 쇼케이스 (Lv.14+ 전용 · 1개당 매출 +30%)</div>
     <div class="su-book" style="margin-bottom:8px">${[0,1,2].map(i=>{const it=s.showcase[i];return it?`<button type="button" class="su-bitem on ${tierCls(it.lv)}" data-showrm="${i}">${sushiSvg(it.lv)}<small>Lv.${it.lv} (회수)</small><b>${sushiName(it.lv)}</b></button>`:`<div class="su-bitem"><span>★</span><small>빈 슬롯</small><b>+30% 매출</b></div>`}).join('')}</div>
-    ${s.showcase.length<3&&boardHigh.length?`<div class="su-quickRow">${boardHigh.slice(0,4).map(x=>`<button type="button" class="su-chipBtn" data-showadd="${x.i}">Lv.${x.lv} 전시</button>`).join('')}</div>`:''}
+    ${s.showcase.length<3&&boardHigh.length?`<div class="su-quickRow">${boardHigh.slice(0,6).map(x=>`<button type="button" class="su-chipBtn" data-showadd="${x.k}:${x.i}">Lv.${x.lv}${x.k==='s'?'(숙성)':''} 전시</button>`).join('')}</div>`:''}
     <div class="su-secTag">🧊 냉장 숙성고 (${s.storage.length}/${cap} · 보관 중에도 초당 매출 유지)</div>
     <div class="su-book" style="margin-bottom:8px">${Array.from({length:cap},(_,i)=>{const it=s.storage[i];return it?`<button type="button" class="su-bitem on ${tierCls(it.lv)}" data-withdraw="${i}">${sushiSvg(it.lv)}<small>Lv.${it.lv} (꺼내기)</small><b>${sushiName(it.lv)}</b></button>`:`<div class="su-bitem"><span>🧊</span><small>빈 칸</small><b>보관 가능</b></div>`}).join('')}</div>
     <div class="su-secTag">✨ 만능 와사비 승급 (진주로 도마 위 초밥 +1단계)</div>
@@ -869,7 +873,7 @@ const sushi=(()=>{
   if('reroll' in d){rerollOrders();return}
   if('storebtn' in d){if(sel!=null)storeSelected();else{modal='store';render()}return}
   if('withdraw' in d){withdrawStored(+d.withdraw);return}
-  if('showadd' in d){addToShowcase(+d.showadd);return}
+  if('showadd' in d){const [k,i]=d.showadd.split(':');addToShowcase(k,+i);return}
   if('showrm' in d){removeFromShowcase(+d.showrm);return}
   if('wasabi' in d){promoteSelected(+d.wasabi);return}
   if('tip' in d){collectTips();return}

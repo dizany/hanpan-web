@@ -454,10 +454,10 @@ const workshop=(()=>{
   tone(988,.25,.06);hub.buzz?.(24);modal=null;sel=null;save();render();
  }
 
- function addToShowcase(idx){
-  const t=T(),item=t.board[idx];if(!item||item.lv<13)return;
+ function addToShowcase(k,idx){
+  const t=T(),arr=k==='s'?t.storage:t.board,item=arr[idx];if(!item||item.lv<13)return;
   if(t.showcase.length>=3){toastText='🌟 초월 전시대(최대 3개)가 가득 찼어요!';render();return}
-  t.showcase.push({lv:item.lv});t.board[idx]=null;if(sel&&sel.k==='b'&&sel.i===idx)sel=null;
+  t.showcase.push({lv:item.lv});arr[idx]=null;if(sel&&sel.k===k&&sel.i===idx)sel=null;
   toastText=`🌟 ${itemName(data.active,item.lv)} 전시! 모든 수익 +35% 영구 증가!`;
   tone(880,.14,.05);hub.buzz?.(14);save();render();
  }
@@ -617,13 +617,16 @@ const workshop=(()=>{
    }).join('')}</div></div></div>`;
   }
   if(modal==='vault'){
-   const boardHigh=t.board.map((c,i)=>c&&c.lv>=13?{i,lv:c.lv}:null).filter(Boolean);
+   const boardHigh=[
+    ...t.board.map((c,i)=>c&&c.lv>=13?{k:'b',i,lv:c.lv}:null),
+    ...t.storage.map((c,i)=>c&&c.lv>=13?{k:'s',i,lv:c.lv}:null)
+   ].filter(Boolean).sort((a,b)=>b.lv-a.lv);
    const boardSorted=t.board.map((c,i)=>c?{i,lv:c.lv}:null).filter(Boolean).sort((a,b)=>b.lv-a.lv).slice(0,6);
    return `<div class="ws-overlay" data-backdrop><div class="ws-modal" role="dialog" aria-modal="true" aria-label="초월 전시대 · 연금 촉매"><div class="ws-mhead"><b>🏛 초월 전시대 · 연금 촉매</b><button type="button" data-close>닫기</button></div>
    <div class="ws-mwallet"><span>전시 보너스 <b>+${(t.showcase?.length||0)*35}%</b> (${t.showcase?.length||0}/3)</span><span>별조각 <b>✦ ${t.stars}</b></span></div>
    <div class="ws-secTag on">🌟 초월 전시대 (Lv.13+ 전용 · 1개당 모든 수익 +35%)</div>
    <div class="ws-book" style="margin-bottom:8px">${[0,1,2].map(i=>{const it=t.showcase?.[i];return it?`<button type="button" class="ws-bitem on ${tierCls(it.lv)}" data-showrm="${i}">${itemSvg(data.active,it.lv)}<small>Lv.${it.lv} (회수)</small><b>${itemName(data.active,it.lv)}</b></button>`:`<div class="ws-bitem"><span>★</span><small>빈 슬롯</small><b>+35% 수익</b></div>`}).join('')}</div>
-   ${(t.showcase?.length||0)<3&&boardHigh.length?`<div class="ws-quickRow">${boardHigh.slice(0,4).map(x=>`<button type="button" class="ws-chipBtn" data-showadd="${x.i}">Lv.${x.lv} 전시</button>`).join('')}</div>`:''}
+   ${(t.showcase?.length||0)<3&&boardHigh.length?`<div class="ws-quickRow">${boardHigh.slice(0,6).map(x=>`<button type="button" class="ws-chipBtn" data-showadd="${x.k}:${x.i}">Lv.${x.lv}${x.k==='s'?'(보관)':''} 전시</button>`).join('')}</div>`:''}
    <div class="ws-secTag">✨ 연금 촉매 (별조각으로 작업대 재료 +1단계 즉시 승급)</div>
    ${boardSorted.length?boardSorted.map(x=>{const cost=promoCost(x.lv);return `<div class="ws-uprow"><div><b>${itemName(data.active,x.lv)} <small>Lv.${x.lv} → Lv.${x.lv+1}</small></b><span>짝이 안 맞는 고레벨 즉시 승급</span></div><button type="button" data-catalyst="${x.i}" ${t.stars<cost?'disabled':''}>✦ ${cost.toLocaleString()}</button></div>`}).join(''):'<p class="ws-bookNote">작업대에 승급할 재료가 없어요.</p>'}
    </div></div>`;
@@ -798,7 +801,7 @@ const workshop=(()=>{
   if('order' in d){fulfill(+d.order);return}
   if('sell' in d){sellSelected();return}
   if('refill' in d){refillEnergy();return}
-  if('showadd' in d){addToShowcase(+d.showadd);return}
+  if('showadd' in d){const [k,i]=d.showadd.split(':');addToShowcase(k,+i);return}
   if('showrm' in d){removeFromShowcase(+d.showrm);return}
   if('catalyst' in d){catalystPromote(+d.catalyst);return}
   if('awaken' in d){awaken();return}
