@@ -49,8 +49,10 @@
 #workshop .ws-cell.t5 sup{background:linear-gradient(120deg,#fef08a,#f472b6);color:#1a1028;border-color:#fff}
 #workshop .ws-cell.t6 sup{background:linear-gradient(120deg,#fef08a,#f472b6,#67e8f9);color:#120a24;border-color:#fff;box-shadow:0 0 8px #fff9}
 #workshop .ws-float{position:absolute;left:50%;top:6px;transform:translateX(-50%);font:800 11.5px system-ui;font-style:normal;color:#fef08a;text-shadow:0 2px 6px #000;pointer-events:none;white-space:nowrap;animation:wsFloat .75s ease-out forwards;z-index:5}
-#workshop .ws-storeWrap{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-#workshop .ws-storeWrap>small{font:700 11.5px system-ui;color:#bfb5da;white-space:nowrap}
+#workshop .ws-storeWrap{display:flex;align-items:flex-start;gap:8px;margin-bottom:10px}
+#workshop .ws-storeSide{display:grid;gap:4px;min-width:68px}
+#workshop .ws-storeSide>small{font:700 11.5px system-ui;color:#bfb5da;white-space:nowrap}
+#workshop .ws-vaultBtn{min-height:26px;padding:3px 7px;border-radius:9px;border:1px solid #ffd98e55;background:#261c42;color:#ffe6b3;font:700 10.5px system-ui;cursor:pointer;white-space:nowrap}
 #workshop .ws-store{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:1}
 #workshop .ws-store .ws-cell{aspect-ratio:auto;height:50px}
 #workshop .ws-genRow{display:flex;gap:6px;height:56px;align-items:stretch;margin-bottom:8px}
@@ -98,6 +100,8 @@
 #workshop .ws-awaken button{min-height:36px;padding:6px 12px;border-radius:10px;border:0;background:linear-gradient(120deg,#ffeeb5,#f59e0b);color:#26172d;font:800 12px system-ui;cursor:pointer;white-space:nowrap}
 #workshop .ws-awaken button:disabled{background:#292d4a;color:#7e85a6;cursor:default}
 #workshop .ws-bookNote{margin:0 0 10px;font-size:12px;color:#d6cee8;line-height:1.5}
+#workshop .ws-quickRow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#workshop .ws-chipBtn{min-height:28px;padding:4px 10px;border-radius:999px;border:1px solid #fde04788;background:#2e1d52;color:#fde047;font:700 11.5px system-ui;cursor:pointer}
 #workshop .ws-book{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #workshop .ws-bitem{padding:8px 6px;border-radius:12px;background:#1b1e38;border:1px solid #bca8f224;display:grid;place-items:center;gap:3px;text-align:center}
 #workshop .ws-bitem.on{border-color:#ffd98e55}

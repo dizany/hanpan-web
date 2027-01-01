@@ -18,9 +18,10 @@ main:has(#view.sushi-view){padding:0;max-width:540px;height:100dvh;overflow:hidd
 #sushi .su-toast.on{background:#331e19;border-color:#fb923c66;color:#ffedd5}
 #sushi .su-stage{position:relative;flex:1 1 0;min-height:130px;border-radius:16px;background:linear-gradient(180deg,#1a141d,#231817);border:1px solid #f59e0b44;overflow:hidden}
 #sushi #suCanvas{width:100%;height:100%;display:block}
-#sushi .su-tipBtn,#sushi .su-rerollBtn{position:absolute;bottom:8px;min-height:28px;padding:4px 10px;border-radius:999px;border:1px solid #fde047;background:#14532d;color:#dcfce7;font:800 11px system-ui;cursor:pointer;box-shadow:0 4px 12px #0006}
+#sushi .su-tipBtn,#sushi .su-rerollBtn,#sushi .su-storeBtn{position:absolute;bottom:8px;min-height:28px;padding:4px 10px;border-radius:999px;border:1px solid #fde047;background:#14532d;color:#dcfce7;font:800 11px system-ui;cursor:pointer;box-shadow:0 4px 12px #0006}
 #sushi .su-tipBtn{right:8px}
 #sushi .su-rerollBtn{left:8px;border-color:#93c5fd88;background:#1e293be6;color:#e0f2fe}
+#sushi .su-storeBtn{left:102px;border-color:#67e8f988;background:#163138e6;color:#cffafe}
 #sushi .su-board{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:6px;border-radius:16px;background:linear-gradient(160deg,#3d2618,#261812);border:2px solid #92400e88;touch-action:none}
 #sushi .su-cell{position:relative;aspect-ratio:auto;height:clamp(50px,7.2dvh,64px);border-radius:11px;border:1px solid #ffffff18;background:#1e1618cc;display:flex;align-items:center;justify-content:center;padding:1px;cursor:pointer;touch-action:none}
 #sushi .su-cell.has{background:radial-gradient(circle at 50% 46%,#232938 56%,#394256 62%,#161a24 68%,#141016 100%);border-color:#fde68a55}
@@ -81,6 +82,9 @@ main:has(#view.sushi-view){padding:0;max-width:540px;height:100dvh;overflow:hidd
 #sushi .su-bitem span{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#18121a;color:#8a7f91;font-weight:800}
 #sushi .su-bitem small{font-size:10.5px;color:#fde047}
 #sushi .su-bitem b{font-size:11.5px;color:#fff7ed}
+#sushi .su-secTag{margin:10px 0 6px;padding:4px 8px;border-radius:8px;background:#2a202d;color:#fed7aa;font:700 11.5px system-ui}
+#sushi .su-quickRow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+#sushi .su-chipBtn{min-height:28px;padding:4px 10px;border-radius:999px;border:1px solid #fde04788;background:#3d2214;color:#fde047;font:700 11.5px system-ui;cursor:pointer}
 #sushi .su-resetActs{display:grid;gap:8px;margin-top:10px}
 #sushi .su-resetActs button{min-height:40px;border-radius:12px;border:1px solid #f59e0b3a;background:#2b202e;color:#fff7ed;font:700 13px system-ui;cursor:pointer}
 #sushi .su-resetActs .su-danger{border-color:#ef444488;background:#7f1d1d;color:#fee2e2}

@@ -82,8 +82,8 @@ const sushi=(()=>{
  const init=()=>{
   const b=Array(20).fill(null);b[6]={lv:1};b[7]={lv:1};
   return {
-   gold:100,pearls:0,xp:0,lv:1,energy:30,board:b,belt:[],
-   seen:[1],roundMaxLv:1,up:{mat:0,seats:0,belt:0,price:0,luck:0,chef:0,hall:0},
+   gold:100,pearls:0,xp:0,lv:1,energy:30,board:b,belt:[],storage:[],showcase:[],
+   seen:[1],roundMaxLv:1,up:{mat:0,seats:0,belt:0,price:0,luck:0,chef:0,hall:0,store:0},
    awaken:0,feverUntil:0,feverMeter:0,totalMerges:0,totalServed:0,lastSeen:Date.now()
   };
  };
@@ -95,11 +95,13 @@ const sushi=(()=>{
    const def=init();
    const board=Array(20).fill(null);
    raw.board.forEach((c,i)=>{if(i<20&&c&&Number.isInteger(c.lv)&&c.lv>=1)board[i]={lv:c.lv}});
-   const curMax=Math.max(1,...board.filter(Boolean).map(c=>c.lv));
    const belt=Array.isArray(raw.belt)?raw.belt.filter(p=>p&&Number.isInteger(p.lv)&&Number.isFinite(p.t)).map(p=>({id:p.id||1,lv:p.lv,t:p.t%1})):[];
+   const storage=Array.isArray(raw.storage)?raw.storage.filter(c=>c&&Number.isInteger(c.lv)&&c.lv>=1).map(c=>({lv:c.lv})):[];
+   const showcase=Array.isArray(raw.showcase)?raw.showcase.filter(c=>c&&Number.isInteger(c.lv)&&c.lv>=14).slice(0,3).map(c=>({lv:c.lv})):[];
+   const curMax=Math.max(1,...board.filter(Boolean).map(c=>c.lv),...storage.map(c=>c.lv),...showcase.map(c=>c.lv));
    const seen=Array.isArray(raw.seen)&&raw.seen.length?[...raw.seen]:[1];
-   board.forEach(c=>{if(c&&!seen.includes(c.lv))seen.push(c.lv)});
-   s={...def,...raw,board,belt,roundMaxLv:Math.max(raw.roundMaxLv||1,curMax),seen,up:{...def.up,...(raw.up||{})}};
+   board.concat(storage,showcase).forEach(c=>{if(c&&!seen.includes(c.lv))seen.push(c.lv)});
+   s={...def,...raw,board,belt,storage,showcase,roundMaxLv:Math.max(raw.roundMaxLv||1,curMax),seen,up:{...def.up,...(raw.up||{})}};
   }
  }catch{}
 
@@ -114,13 +116,15 @@ const sushi=(()=>{
  const beltSpeed=()=>0.12+s.up.belt*0.025;
  const maxEnergy=()=>30+s.up.mat*3;
  const maxSpawnLv=()=>Math.min(10,1+Math.floor(s.up.mat/3));
+ const storageCap=()=>4+(s.up.store||0)*2;
  const seatBonus=()=>1+(seatCount()-2)*0.25;
- const multAll=()=>(1+s.awaken)*(1+s.up.price*0.35)*seatBonus();
+ const showcaseBonus=()=>1+(s.showcase?.length||0)*0.3;
+ const multAll=()=>(1+s.awaken)*(1+s.up.price*0.35)*seatBonus()*showcaseBonus();
  const needXp=lv=>40+lv*25;
  const feverOn=()=>Date.now()<s.feverUntil;
  const dishPrice=lv=>Math.round((18+Math.pow(1.96,lv)*4.2)*multAll());
  const idlePps=()=>{
-  const boardPps=s.board.reduce((sum,c)=>sum+(c?Math.pow(1.85,Math.max(0,c.lv-1))*0.6:0),0);
+  const boardPps=s.board.concat(s.storage||[]).reduce((sum,c)=>sum+(c?Math.pow(1.85,Math.max(0,c.lv-1))*0.6:0),0);
   const seatPps=seatCount()*(2.5+Math.max(1,s.roundMaxLv||1)*1.4);
   return (boardPps+seatPps)*multAll()*(feverOn()?2:1);
  };
@@ -326,6 +330,8 @@ const sushi=(()=>{
   }
   const bookBtn=view.querySelector('[data-modal="book"]');
   if(bookBtn)bookBtn.textContent=`초밥 도감 (${s.seen.length}/${maxBook})`;
+  const storeBtn=view.querySelector('[data-storebtn]');
+  if(storeBtn)storeBtn.textContent=`${selItem?'🧊 보관':'🧊 숙성고'} (${s.storage.length}/${storageCap()})`;
  }
 
  function collectTips(){
@@ -372,6 +378,61 @@ const sushi=(()=>{
   sel=null;save();refreshBoardDom();
  }
 
+ function storeSelected(){
+  if(sel==null)return;
+  const item=s.board[sel];if(!item)return;
+  if(s.storage.length>=storageCap()){
+   toastText=`🧊 숙성고가 가득 찼어요! (${s.storage.length}/${storageCap()})`;
+   if(modal)render();else refreshBoardDom();
+   return;
+  }
+  s.storage.push({lv:item.lv});s.board[sel]=null;sel=null;
+  toastText=`🧊 ${sushiName(item.lv)} (Lv.${item.lv})를 숙성고에 보관했어요!`;
+  tone(540,.08,.035);hub.buzz?.(8);save();
+  if(modal)render();else refreshBoardDom();
+ }
+
+ function withdrawStored(idx){
+  const item=s.storage[idx];if(!item)return;
+  const empty=s.board.findIndex(c=>!c);
+  if(empty<0){toastText='도마가 꽉 찼어요! 빈 칸을 만든 후 꺼내세요.';render();return}
+  s.storage.splice(idx,1);s.board[empty]={lv:item.lv};
+  toastText=`🍣 ${sushiName(item.lv)} (Lv.${item.lv})를 도마로 꺼냈어요!`;
+  tone(600,.08,.035);save();render();
+ }
+
+ function addToShowcase(idx=sel){
+  if(idx==null)return;
+  const item=s.board[idx];if(!item||item.lv<14)return;
+  if(s.showcase.length>=3){toastText='🌟 오마카세 쇼케이스(최대 3개)가 가득 찼어요!';render();return}
+  s.showcase.push({lv:item.lv});s.board[idx]=null;if(sel===idx)sel=null;
+  toastText=`🌟 ${sushiName(item.lv)} 전시! 모든 매출 +30% 영구 증가!`;
+  tone(880,.14,.05);hub.buzz?.(14);save();render();
+ }
+
+ function removeFromShowcase(idx){
+  const item=s.showcase[idx];if(!item)return;
+  const empty=s.board.findIndex(c=>!c);
+  if(empty<0){toastText='도마가 꽉 찼어요! 빈 칸을 만든 후 회수하세요.';render();return}
+  s.showcase.splice(idx,1);s.board[empty]={lv:item.lv};
+  toastText=`🌟 ${sushiName(item.lv)}를 도마로 회수했어요.`;
+  tone(480,.08,.035);save();render();
+ }
+
+ function promoteSelected(idx=sel){
+  if(idx==null)return;
+  const item=s.board[idx];if(!item)return;
+  const cost=Math.max(3,Math.ceil(item.lv/2));
+  if(s.pearls<cost){toastText=`진주(🦪)가 ${cost}개 필요해요!`;render();return}
+  s.pearls-=cost;
+  const nextLv=item.lv+1;
+  s.board[idx]={lv:nextLv};
+  s.roundMaxLv=Math.max(s.roundMaxLv||1,nextLv);
+  if(!s.seen.includes(nextLv)){s.seen.push(nextLv);s.pearls+=(nextLv>=21?3:nextLv>14?2:1)}
+  toastText=`✨ 만능 와사비 승급! 「${sushiName(nextLv)}」 (Lv.${nextLv}) 달성!`;
+  tone(920,.16,.05);hub.buzz?.(16);save();render();
+ }
+
  function splitSelected(){
   if(sel==null)return;
   const item=s.board[sel];if(!item||item.lv<2)return;
@@ -403,8 +464,8 @@ const sushi=(()=>{
   if((s.roundMaxLv||1)<12){toastText='이번 회차에서 12단계 이상 초밥을 만들면 미슐랭 승급을 할 수 있어요!';render();return}
   const b=Array(20).fill(null);b[6]={lv:2};b[7]={lv:2};
   s.awaken++;s.gold=150;s.pearls+=12;s.roundMaxLv=2;
-  s.up={mat:0,seats:0,belt:0,price:0,luck:0,chef:0,hall:0};
-  s.energy=maxEnergy();s.board=b;beltPlates=[];seats=[];syncSeats();
+  s.up={mat:0,seats:0,belt:0,price:0,luck:0,chef:0,hall:0,store:0};
+  s.energy=maxEnergy();s.board=b;s.storage=[];s.showcase=[];beltPlates=[];seats=[];syncSeats();
   toastText=`★ 미슐랭 ${s.awaken}성 승급! 영구 매출 ×${multAll().toFixed(1)} · 진주 +12!`;
   tone(988,.22,.06);hub.buzz?.(24);modal=null;sel=null;save();render();
  }
@@ -418,6 +479,7 @@ const sushi=(()=>{
  const UPG=[
   ['seats','카운터 좌석 증설','좌석 +1석 · 모든 매출 +25% (최대 6석)',lv=>Math.round(140*Math.pow(2.4,lv)),4],
   ['belt','회전 레일 확장','레일 접시 용량 +2 & 속도 증가',lv=>Math.round(110*Math.pow(1.85,lv)),10],
+  ['store','숙성고 확장','냉장 숙성고 +2칸 (최대 12칸)',lv=>Math.round(250*Math.pow(2.2,lv)),4],
   ['mat','신선한 재료','도마 생성 기본 레벨 & 밥통 증가',lv=>Math.round(90*Math.pow(1.82,lv)),999],
   ['price','프리미엄 네타','모든 초밥 접시 가격 영구 +35%',lv=>Math.round(120*Math.pow(1.75,lv)),999],
   ['luck','신의 손놀림','합체 시 2단계 점프 확률 증가',lv=>Math.round(100*Math.pow(1.75,lv)),14],
@@ -715,6 +777,21 @@ const sushi=(()=>{
    <p style="margin:0 0 10px;font-size:12px;color:#fed7aa">1~20단계 고유 초밥과 <b>21단계+ 신화 초밥</b>을 개발해 도감을 채워보세요! (두 번 누르거나 레일로 드래그해 서빙)</p>
    <div class="su-book">${list.map(lv=>{const has=s.seen.includes(lv);return `<div class="su-bitem ${has?'on '+tierCls(lv):''}">${has?sushiSvg(lv):'<span>?</span>'}<small>Lv.${lv}</small><b>${has?sushiName(lv):'미개발'}</b></div>`}).join('')}</div></div></div>`;
   }
+  if(modal==='store'){
+   const cap=storageCap();
+   const boardHigh=s.board.map((c,i)=>c&&c.lv>=14?{i,lv:c.lv}:null).filter(Boolean);
+   const boardSorted=s.board.map((c,i)=>c?{i,lv:c.lv}:null).filter(Boolean).sort((a,b)=>b.lv-a.lv).slice(0,6);
+   return `<div class="su-overlay" data-backdrop><div class="su-modal" role="dialog" aria-modal="true" aria-label="냉장 숙성고 · 쇼케이스"><div class="su-mhead"><b>🧊 숙성고 · 오마카세 쇼케이스</b><button type="button" data-close>닫기</button></div>
+    <div class="su-mwallet"><span>숙성고 <b>${s.storage.length}/${cap}</b> · 쇼케이스 <b>${s.showcase.length}/3</b></span><span>진주 <b>🦪 ${s.pearls}</b></span></div>
+    <div class="su-secTag">🌟 오마카세 쇼케이스 (Lv.14+ 전용 · 1개당 매출 +30%)</div>
+    <div class="su-book" style="margin-bottom:8px">${[0,1,2].map(i=>{const it=s.showcase[i];return it?`<button type="button" class="su-bitem on ${tierCls(it.lv)}" data-showrm="${i}">${sushiSvg(it.lv)}<small>Lv.${it.lv} (회수)</small><b>${sushiName(it.lv)}</b></button>`:`<div class="su-bitem"><span>★</span><small>빈 슬롯</small><b>+30% 매출</b></div>`}).join('')}</div>
+    ${s.showcase.length<3&&boardHigh.length?`<div class="su-quickRow">${boardHigh.slice(0,4).map(x=>`<button type="button" class="su-chipBtn" data-showadd="${x.i}">Lv.${x.lv} 전시</button>`).join('')}</div>`:''}
+    <div class="su-secTag">🧊 냉장 숙성고 (${s.storage.length}/${cap} · 보관 중에도 초당 매출 유지)</div>
+    <div class="su-book" style="margin-bottom:8px">${Array.from({length:cap},(_,i)=>{const it=s.storage[i];return it?`<button type="button" class="su-bitem on ${tierCls(it.lv)}" data-withdraw="${i}">${sushiSvg(it.lv)}<small>Lv.${it.lv} (꺼내기)</small><b>${sushiName(it.lv)}</b></button>`:`<div class="su-bitem"><span>🧊</span><small>빈 칸</small><b>보관 가능</b></div>`}).join('')}</div>
+    <div class="su-secTag">✨ 만능 와사비 승급 (진주로 도마 위 초밥 +1단계)</div>
+    ${boardSorted.length?boardSorted.map(x=>{const cost=Math.max(3,Math.ceil(x.lv/2));return `<div class="su-uprow"><div><b>${sushiName(x.lv)} <small>Lv.${x.lv} → Lv.${x.lv+1}</small></b><span>짝이 안 맞는 고레벨 즉시 승급</span></div><button type="button" data-wasabi="${x.i}" ${s.pearls<cost?'disabled':''}>🦪 ${cost}</button></div>`}).join(''):'<p style="font-size:12px;color:#fed7aa;margin:6px 0">도마에 승급할 초밥이 없어요.</p>'}
+   </div></div>`;
+  }
   if(modal==='reset')return `<div class="su-overlay" data-backdrop><div class="su-modal" role="dialog" aria-modal="true" aria-label="초기화"><div class="su-mhead"><b>⚠ 처음부터 다시 시작</b><button type="button" data-close>닫기</button></div>
    <p style="margin:0 0 10px;font-size:13px;color:#ffedd5">매출, 진주, 좌석, 업그레이드, 도감, 미슐랭 등급이 모두 초기화되고 <b>Lv.1</b>부터 새로 시작합니다.</p>
    <div class="su-resetActs"><button type="button" class="su-danger" data-reset>네, 처음부터 초기화할게요</button><button type="button" data-close>취소</button></div></div></div>`;
@@ -738,6 +815,7 @@ const sushi=(()=>{
    <div class="su-stage">
     <canvas id="suCanvas"></canvas>
     <button type="button" class="su-rerollBtn" data-reroll title="손님 주문을 현재 초밥에 맞춰 새로고침">🔄 주문 변경</button>
+    <button type="button" class="su-storeBtn" data-storebtn title="선택한 초밥 보관 또는 숙성고·쇼케이스 열기">${selItem?'🧊 보관':'🧊 숙성고'} (${s.storage.length}/${storageCap()})</button>
     ${tipSum>0?`<button type="button" class="su-tipBtn" data-tip>💰 팁 수거 +${tipSum.toLocaleString()}엔</button>`:''}
    </div>
    <div class="su-board">${s.board.map((c,i)=>{
@@ -787,6 +865,11 @@ const sushi=(()=>{
   if('discard' in d){discardSelected();return}
   if('split' in d){splitSelected();return}
   if('reroll' in d){rerollOrders();return}
+  if('storebtn' in d){if(sel!=null)storeSelected();else{modal='store';render()}return}
+  if('withdraw' in d){withdrawStored(+d.withdraw);return}
+  if('showadd' in d){addToShowcase(+d.showadd);return}
+  if('showrm' in d){removeFromShowcase(+d.showrm);return}
+  if('wasabi' in d){promoteSelected(+d.wasabi);return}
   if('tip' in d){collectTips();return}
   if('refill' in d){refillEnergy();return}
   if('awaken' in d){awaken();return}

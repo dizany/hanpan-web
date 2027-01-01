@@ -195,8 +195,8 @@ const workshop=(()=>{
  const initTheme=()=>{
   const b=Array(20).fill(null);b[6]={lv:1};b[7]={lv:1};
   return {
-   gold:60,stars:0,xp:0,lv:1,energy:30,board:b,storage:[null,null,null,null],
-   orders:[null,null],seen:[1],roundMaxLv:1,up:{spawn:0,speed:0,luck:0,price:0,auto:0,gold:0,fev:0,star:0},
+   gold:60,stars:0,xp:0,lv:1,energy:30,board:b,storage:[null,null,null,null],showcase:[],
+   orders:[null,null],seen:[1],roundMaxLv:1,up:{spawn:0,speed:0,luck:0,price:0,store:0,auto:0,gold:0,fev:0,star:0},
    awaken:0,feverUntil:0,feverMeter:0,totalMerges:0,totalOrders:0
   };
  };
@@ -210,18 +210,21 @@ const workshop=(()=>{
    data.themes=raw.themes.map(t=>{
     const def=initTheme();
     if(!t||!Array.isArray(t.board)||t.board.length!==20)return def;
+    const up={...def.up,...(t.up||{})};
+    const cap=Math.min(12,4+(up.store||0)*2);
     const board=t.board.map(c=>c&&Number.isInteger(c.lv)&&c.lv>=1?{lv:c.lv}:null);
-    const storage=Array.isArray(t.storage)&&t.storage.length===4?t.storage.map(c=>c&&Number.isInteger(c.lv)&&c.lv>=1?{lv:c.lv}:null):def.storage;
-    const curMax=Math.max(1,...board.filter(Boolean).map(c=>c.lv),...storage.filter(Boolean).map(c=>c.lv));
+    const storage=Array.from({length:cap},(_,i)=>{const c=Array.isArray(t.storage)?t.storage[i]:null;return c&&Number.isInteger(c.lv)&&c.lv>=1?{lv:c.lv}:null});
+    const showcase=Array.isArray(t.showcase)?t.showcase.filter(c=>c&&Number.isInteger(c.lv)&&c.lv>=13).slice(0,3).map(c=>({lv:c.lv})):[];
+    const curMax=Math.max(1,...board.filter(Boolean).map(c=>c.lv),...storage.filter(Boolean).map(c=>c.lv),...showcase.map(c=>c.lv));
     const seen=Array.isArray(t.seen)&&t.seen.length?[...t.seen]:[1];
-    board.concat(storage).forEach(c=>{if(c&&!seen.includes(c.lv))seen.push(c.lv)});
+    board.concat(storage,showcase).forEach(c=>{if(c&&!seen.includes(c.lv))seen.push(c.lv)});
     return {
      ...def,...t,
-     board,storage,
+     board,storage,showcase,
      roundMaxLv:Number.isInteger(t.roundMaxLv)?Math.max(t.roundMaxLv,curMax):curMax,
      orders:Array.isArray(t.orders)&&t.orders.length===2?t.orders:def.orders,
      seen,
-     up:{...def.up,...(t.up||{})}
+     up
     };
    });
   }
@@ -235,8 +238,10 @@ const workshop=(()=>{
  const T=()=>data.themes[data.active];
  const maxEnergy=t=>30+t.up.speed*6;
  const maxSpawnLv=t=>Math.min(12,1+Math.floor(t.up.spawn/3));
+ const storageCap=t=>Math.min(12,4+(t.up.store||0)*2);
  const needXp=lv=>40+lv*25;
- const multAll=t=>(1+t.awaken*1.0)*(1+t.up.gold*0.35);
+ const multAll=t=>(1+t.awaken*1.0)*(1+t.up.gold*0.35)*(1+(t.showcase?.length||0)*0.35);
+ const calcPps=t=>t.board.concat(t.storage).reduce((s,c)=>s+(c&&c.lv>=2?Math.pow(1.9,c.lv-2)*0.5*multAll(t):0),0);
  const tier2Unlocked=t=>t.up.spawn>=4&&t.up.speed>=4&&t.up.luck>=3&&t.up.price>=4;
 
  function makeOrder(t,preferHigh=false){
@@ -277,7 +282,7 @@ const workshop=(()=>{
   const capSec=Math.min(sec,8*3600);
   let totalG=0;
   data.themes.forEach(t=>{
-   const pps=t.board.reduce((s,c)=>s+(c&&c.lv>=2?Math.pow(1.9,c.lv-2)*0.5*multAll(t):0),0);
+   const pps=calcPps(t);
    const g=Math.floor(pps*capSec);
    t.gold+=g;
    if(t===T())totalG=g;
@@ -441,12 +446,42 @@ const workshop=(()=>{
   const b=Array(20).fill(null);b[6]={lv:2};b[7]={lv:2};
   t.awaken++;
   t.gold=120;t.stars+=10;t.roundMaxLv=2;
-  t.up={spawn:0,speed:0,luck:0,price:0,auto:0,gold:0,fev:0,star:0};
+  t.up={spawn:0,speed:0,luck:0,price:0,store:0,auto:0,gold:0,fev:0,star:0};
   t.energy=maxEnergy(t);
-  t.board=b;t.storage=[null,null,null,null];t.orders=[null,null];
+  t.board=b;t.storage=[null,null,null,null];t.showcase=[];t.orders=[null,null];
   ensureOrders(t);
   toastText=`✦ 제${t.awaken}차 별빛 각성 완료! 영구 수익 배율 ×${multAll(t).toFixed(1)} · 별조각 +10!`;
   tone(988,.25,.06);hub.buzz?.(24);modal=null;sel=null;save();render();
+ }
+
+ function addToShowcase(idx){
+  const t=T(),item=t.board[idx];if(!item||item.lv<13)return;
+  if(t.showcase.length>=3){toastText='🌟 초월 전시대(최대 3개)가 가득 찼어요!';render();return}
+  t.showcase.push({lv:item.lv});t.board[idx]=null;if(sel&&sel.k==='b'&&sel.i===idx)sel=null;
+  toastText=`🌟 ${itemName(data.active,item.lv)} 전시! 모든 수익 +35% 영구 증가!`;
+  tone(880,.14,.05);hub.buzz?.(14);save();render();
+ }
+
+ function removeFromShowcase(idx){
+  const t=T(),item=t.showcase[idx];if(!item)return;
+  const empty=t.board.findIndex(c=>!c);
+  if(empty<0){toastText='작업대가 꽉 찼어요! 빈 칸을 만든 후 회수하세요.';render();return}
+  t.showcase.splice(idx,1);t.board[empty]={lv:item.lv};
+  toastText=`🌟 ${itemName(data.active,item.lv)}를 작업대로 회수했어요.`;
+  tone(480,.08,.035);save();render();
+ }
+
+ function catalystPromote(idx){
+  const t=T(),item=t.board[idx];if(!item)return;
+  const cost=Math.max(3,Math.ceil(item.lv/2));
+  if(t.stars<cost){toastText=`별조각(✦)이 ${cost}개 필요해요!`;render();return}
+  t.stars-=cost;
+  const nextLv=item.lv+1;
+  t.board[idx]={lv:nextLv};
+  t.roundMaxLv=Math.max(t.roundMaxLv||1,nextLv);
+  if(!t.seen.includes(nextLv)){t.seen.push(nextLv);t.stars+=(nextLv>=21?3:nextLv>12?2:1)}
+  toastText=`✨ 연금 촉매 승급! 「${itemName(data.active,nextLv)}」 (Lv.${nextLv}) 달성!`;
+  tone(920,.16,.05);hub.buzz?.(16);save();render();
  }
 
  function resetWorkshop(all){
@@ -469,7 +504,8 @@ const workshop=(()=>{
   ['spawn','가마솥 강화','더 높은 등급 재료 출현',lv=>Math.round(90*Math.pow(1.85,lv)),999],
   ['speed','에너지 충전','최대 에너지 & 회복 속도 증가',lv=>Math.round(65*Math.pow(1.6,lv)),999],
   ['luck','행운의 합체','합체 시 2단계 점프 확률 증가',lv=>Math.round(90*Math.pow(1.75,lv)),15],
-  ['price','단골 입소문','손님 주문 납품 골드 +25%',lv=>Math.round(85*Math.pow(1.62,lv)),999]
+  ['price','단골 입소문','손님 주문 납품 골드 +25%',lv=>Math.round(85*Math.pow(1.62,lv)),999],
+  ['store','보관함 확장','보관함 +2칸 (최대 12칸)',lv=>Math.round(450*Math.pow(2.3,lv)),4]
  ];
  const UPG2=[
   ['auto','자동 소환진','주기적으로 빈 칸에 재료 자동 생성',lv=>Math.round(1200*Math.pow(1.9,lv)),10],
@@ -485,6 +521,7 @@ const workshop=(()=>{
   if(t.gold<cost){toastText='골드가 부족해요!';render();return}
   t.gold-=cost;t.up[k]++;
   if(k==='speed')t.energy=maxEnergy(t);
+  if(k==='store')while(t.storage.length<storageCap(t))t.storage.push(null);
   toastText=`${u[1]} Lv.${t.up[k]} 달성!`;tone(760,.14,.05);save();render();
  }
 
@@ -577,6 +614,18 @@ const workshop=(()=>{
     return `<div class="ws-bitem ${has?'on '+tierCls(lv):''}">${has?itemSvg(data.active,lv):'<span>?</span>'}<small>Lv.${lv}</small><b>${has?itemName(data.active,lv):'미발견'}</b></div>`;
    }).join('')}</div></div></div>`;
   }
+  if(modal==='vault'){
+   const boardHigh=t.board.map((c,i)=>c&&c.lv>=13?{i,lv:c.lv}:null).filter(Boolean);
+   const boardSorted=t.board.map((c,i)=>c?{i,lv:c.lv}:null).filter(Boolean).sort((a,b)=>b.lv-a.lv).slice(0,6);
+   return `<div class="ws-overlay" data-backdrop><div class="ws-modal" role="dialog" aria-modal="true" aria-label="초월 전시대 · 연금 촉매"><div class="ws-mhead"><b>🏛 초월 전시대 · 연금 촉매</b><button type="button" data-close>닫기</button></div>
+   <div class="ws-mwallet"><span>전시 보너스 <b>+${(t.showcase?.length||0)*35}%</b> (${t.showcase?.length||0}/3)</span><span>별조각 <b>✦ ${t.stars}</b></span></div>
+   <div class="ws-secTag on">🌟 초월 전시대 (Lv.13+ 전용 · 1개당 모든 수익 +35%)</div>
+   <div class="ws-book" style="margin-bottom:8px">${[0,1,2].map(i=>{const it=t.showcase?.[i];return it?`<button type="button" class="ws-bitem on ${tierCls(it.lv)}" data-showrm="${i}">${itemSvg(data.active,it.lv)}<small>Lv.${it.lv} (회수)</small><b>${itemName(data.active,it.lv)}</b></button>`:`<div class="ws-bitem"><span>★</span><small>빈 슬롯</small><b>+35% 수익</b></div>`}).join('')}</div>
+   ${(t.showcase?.length||0)<3&&boardHigh.length?`<div class="ws-quickRow">${boardHigh.slice(0,4).map(x=>`<button type="button" class="ws-chipBtn" data-showadd="${x.i}">Lv.${x.lv} 전시</button>`).join('')}</div>`:''}
+   <div class="ws-secTag">✨ 연금 촉매 (별조각으로 작업대 재료 +1단계 즉시 승급)</div>
+   ${boardSorted.length?boardSorted.map(x=>{const cost=Math.max(3,Math.ceil(x.lv/2));return `<div class="ws-uprow"><div><b>${itemName(data.active,x.lv)} <small>Lv.${x.lv} → Lv.${x.lv+1}</small></b><span>짝이 안 맞는 고레벨 즉시 승급</span></div><button type="button" data-catalyst="${x.i}" ${t.stars<cost?'disabled':''}>✦ ${cost}</button></div>`}).join(''):'<p class="ws-bookNote">작업대에 승급할 재료가 없어요.</p>'}
+   </div></div>`;
+  }
   if(modal==='reset')return `<div class="ws-overlay" data-backdrop><div class="ws-modal" role="dialog" aria-modal="true" aria-label="공방 초기화"><div class="ws-mhead"><b>⚠ 처음부터 다시 시작</b><button type="button" data-close>닫기</button></div>
    <p class="ws-resetNote">초기화하면 <b>골드, 별조각, 업그레이드, 도감, 환생 기록</b>이 모두 삭제되고 <b>Lv.1</b>부터 새로 시작합니다.</p>
    <div class="ws-resetActs">
@@ -613,11 +662,11 @@ const workshop=(()=>{
  function refreshDom(ordersChanged=false){
   if(screen!=='workshop'||modal||!view.querySelector('.ws-board')){render();return}
   const t=T(),th=THEMES[data.active],fev=feverOn(t),selItem=sel?(sel.k==='b'?t.board[sel.i]:t.storage[sel.i]):null;
-  const pps=t.board.reduce((s,c)=>s+(c&&c.lv>=2?Math.pow(1.9,c.lv-2)*0.5*multAll(t):0),0);
+  const pps=calcPps(t);
   const maxBook=Math.max(20,...t.seen);
   const fx=floatFX;floatFX=null;
   for(let i=0;i<20;i++)updateSlotDom('b',i,fx);
-  for(let i=0;i<4;i++)updateSlotDom('s',i,null);
+  for(let i=0;i<t.storage.length;i++)updateSlotDom('s',i,null);
   const navLv=view.querySelector('.ws-lv');
   if(navLv)navLv.textContent=`${t.awaken?`★환생 ${t.awaken} · `:''}Lv.${t.lv}`;
   const hudBoxes=view.querySelectorAll('.ws-hud>div');
@@ -681,7 +730,7 @@ const workshop=(()=>{
  function render(){
   if(screen!=='workshop')return;
   const t=T(),th=THEMES[data.active],fev=feverOn(t),selItem=sel?(sel.k==='b'?t.board[sel.i]:t.storage[sel.i]):null;
-  const pps=t.board.reduce((s,c)=>s+(c&&c.lv>=2?Math.pow(1.9,c.lv-2)*0.5*multAll(t):0),0);
+  const pps=calcPps(t);
   const maxBook=Math.max(20,...t.seen);
   const fx=floatFX;floatFX=null;
   const body=`<div id="workshop" style="--ws-acc:${th.accent};--ws-gold:${th.gold};--ws-bg:${th.bg}">
@@ -712,7 +761,7 @@ const workshop=(()=>{
      ${pop?`<i class="ws-float">${fx.text}</i>`:''}
     </button>`;
    }).join('')}</div>
-   <div class="ws-storeWrap"><small>보관함</small><div class="ws-store">${t.storage.map((c,i)=>{
+   <div class="ws-storeWrap"><div class="ws-storeSide"><small>보관함 (${t.storage.length})</small><button type="button" class="ws-vaultBtn" data-modal="vault">🏛 전시·촉매</button></div><div class="ws-store">${t.storage.map((c,i)=>{
     const isSel=sel&&sel.k==='s'&&sel.i===i;
     return `<button type="button" class="ws-cell ${c?'has '+tierCls(c.lv):''} ${isSel?'sel':''}" data-slot data-k="s" data-i="${i}" data-lv="${c?c.lv:0}" aria-label="보관함 ${i+1}">
      ${c?`${itemSvg(data.active,c.lv)}<sup>${c.lv}</sup>`:''}
@@ -747,6 +796,9 @@ const workshop=(()=>{
   if('order' in d){fulfill(+d.order);return}
   if('sell' in d){sellSelected();return}
   if('refill' in d){refillEnergy();return}
+  if('showadd' in d){addToShowcase(+d.showadd);return}
+  if('showrm' in d){removeFromShowcase(+d.showrm);return}
+  if('catalyst' in d){catalystPromote(+d.catalyst);return}
   if('awaken' in d){awaken();return}
   if('reset' in d){resetWorkshop(d.reset==='all');return}
   if('modal' in d){modal=d.modal;render();return}
@@ -766,7 +818,7 @@ const workshop=(()=>{
   ticker=setInterval(()=>{
    if(screen!=='workshop'||document.hidden)return;
    const t=T();
-   const pps=t.board.reduce((s,c)=>s+(c&&c.lv>=2?Math.pow(1.9,c.lv-2)*0.5*multAll(t):0),0);
+   const pps=calcPps(t);
    t.gold+=pps;
    secCount++;
    const regenEvery=Math.max(2,Math.round(4-t.up.speed*0.35));
