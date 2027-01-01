@@ -96,6 +96,11 @@ const sushi=(()=>{
  const needXp=lv=>40+lv*25;
  const feverOn=()=>Date.now()<s.feverUntil;
  const dishPrice=lv=>Math.round((18+Math.pow(1.96,lv)*4.2)*multAll());
+ const idlePps=()=>{
+  const boardPps=s.board.reduce((sum,c)=>sum+(c?Math.pow(1.85,Math.max(0,c.lv-1))*0.6:0),0);
+  const seatPps=seatCount()*1.2;
+  return (boardPps+seatPps)*multAll()*(feverOn()?2:1);
+ };
 
  // Live Conveyor Belt & Seated Customers State
  // Belt loop normalized t in [0, 1)
@@ -137,8 +142,7 @@ const sushi=(()=>{
   const now=Date.now(),sec=Math.floor((now-s.lastSeen)/1000);
   if(sec<15)return;
   const cap=Math.min(sec,8*3600);
-  const rate=seatCount()*0.25*dishPrice(Math.max(1,Math.floor((s.roundMaxLv||1)*0.55)));
-  const g=Math.floor(rate*cap*0.18);
+  const g=Math.floor(idlePps()*cap*0.6);
   if(g>0){s.gold+=g;toastText=`부재중 회전초밥 매출 +${g.toLocaleString()}엔!`}
   s.energy=Math.min(maxEnergy(),s.energy+Math.floor(cap/3));
   s.lastSeen=now;save();
@@ -246,7 +250,7 @@ const sushi=(()=>{
  function updateHudDom(){
   const hg=view.querySelector('.su-hud b');if(hg)hg.textContent=Math.floor(s.gold).toLocaleString()+'엔';
   const beltInfo=view.querySelector('.su-beltInfo');
-  if(beltInfo)beltInfo.textContent=`레일 ${beltPlates.length}/${beltCapacity()}접시 · 좌석 ${seatCount()}석`;
+  if(beltInfo)beltInfo.textContent=`+${idlePps().toFixed(1)}/초 · 레일 ${beltPlates.length}/${beltCapacity()} · ${seatCount()}석`;
   const gs=view.querySelector('.su-gen span');
   if(gs)gs.textContent=feverOn()?`재료 무제한 (${Math.ceil((s.feverUntil-Date.now())/1000)}s)`:`도마에 새 초밥 만들기 · 🍚 ${s.energy}/${maxEnergy()}`;
  }
@@ -550,7 +554,7 @@ const sushi=(()=>{
    <nav><button type="button" data-back>‹ 한판</button><strong>🍣 스시 마스터</strong><span class="su-rank">${s.awaken?`★${s.awaken}성 · `:''}Lv.${s.lv}</span></nav>
    ${saved?'':'<p style="color:#fda4af;font-size:12px">저장 공간 부족으로 진행이 남지 않을 수 있어요.</p>'}
    <div class="su-hud">
-    <div><small>가게 매출 (총 ×${multAll().toFixed(1)})</small><b>${Math.floor(s.gold).toLocaleString()}엔</b><em class="su-beltInfo">레일 ${beltPlates.length}/${beltCapacity()}접시 · 좌석 ${seatCount()}석</em></div>
+    <div><small>가게 매출 (총 ×${multAll().toFixed(1)})</small><b>${Math.floor(s.gold).toLocaleString()}엔</b><em class="su-beltInfo">+${idlePps().toFixed(1)}/초 · 레일 ${beltPlates.length}/${beltCapacity()} · ${seatCount()}석</em></div>
     <div><small>진주</small><b>🦪 ${s.pearls}</b><em>도감 ${s.seen.length}/14 · 서빙 ${s.totalServed}</em></div>
    </div>
    ${s.awaken?`<div class="su-reborn"><span>★ <b>미슐랭 ${s.awaken}성</b> 매장</span><b>승급 보너스 +${s.awaken*100}% (×${(1+s.awaken).toFixed(1)})</b></div>`:''}
@@ -618,6 +622,7 @@ const sushi=(()=>{
   lastFrame=now;
   if(!modal){
    drawStage(dt);
+   s.gold+=idlePps()*dt;
    secAccum+=dt;regenAccum+=dt;autoAccum+=dt;
    const regenEvery=Math.max(2,Math.round(4-s.up.mat*0.15));
    if(regenAccum>=regenEvery){regenAccum=0;if(s.energy<maxEnergy())s.energy++}
