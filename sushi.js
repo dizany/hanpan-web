@@ -1,77 +1,84 @@
-// 스시 마스터 (회전초밥 머지 타이쿤)
+// 스시 마스터 (실시간 회전초밥 머지 타이쿤)
 const sushi=(()=>{
- const key='hanpan.sushi.v1';
+ const key='hanpan.sushi.v2';
  const ITEMS=[
   '계란초밥','유부초밥','새우초밥','연어초밥','참치초밥','광어지느러미','문어초밥',
   '장어초밥','연어알 군함','성게알 군함','참다랑어 대뱃살','와규 트러플','황금 전복·캐비어','오마카세 황제 모듬'
  ];
- const GUESTS=[
-  ['🧑‍💼','단골 회사원'],['🐱','미식가 고양이'],['🧳','여행객'],['👨‍🍳','요리 평론가'],['🦦','해달 선장'],['👑','VIP 미식가']
+ const GUEST_TYPES=[
+  {name:'회사원',col:'#60a5fa',hair:'#1e293b'},
+  {name:'고양이',col:'#f472b6',hair:'#fbbf24'},
+  {name:'여행객',col:'#34d399',hair:'#92400e'},
+  {name:'미식가',col:'#c084fc',hair:'#312e81'},
+  {name:'해달선장',col:'#fb923c',hair:'#78350f'},
+  {name:'VIP',col:'#fde047',hair:'#991b1b'}
  ];
 
- function sushiName(lv){
-  return ITEMS[Math.min(13,lv-1)];
- }
+ function sushiName(lv){return ITEMS[Math.min(13,lv-1)]}
 
  function sushiSvg(lv){
   const b=Math.min(14,lv),gid=`su_${lv}`;
   const h=lv<=14?[45,32,20,16,352,48,325,28,14,42,345,15,50,280][b-1]:(40+(lv-14)*55)%360;
   const c1=`hsl(${h},88%,66%)`,c2=`hsl(${(h+24)%360},78%,40%)`;
-  const defs=`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".45"/><stop offset="45%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>`;
+  const defs=`<defs>
+   <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".45"/><stop offset="45%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient>
+   <linearGradient id="${gid}_r" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#f3efe6"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient>
+   <linearGradient id="${gid}_g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient>
+  </defs>`;
   const aura=lv>=14?`<circle cx="24" cy="24" r="22" fill="none" stroke="${c1}" stroke-width="1.6" stroke-dasharray="4 2"/><path d="M9 10l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1zM39 10l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" fill="#fef08a"/>`:'';
-  const rice=`<ellipse cx="24" cy="31" rx="14" ry="7.5" fill="#fff7ed" stroke="#e2e8f0" stroke-width="1"/>`;
-  const nori=`<rect x="20" y="18" width="8" height="19" rx="2" fill="#1e293b"/>`;
-  const gunkan=`<path d="M11 22h26l-2 15c-4 3-18 3-22 0z" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/><ellipse cx="24" cy="22" rx="13" ry="5" fill="#334155"/>`;
+  const rice=`<ellipse cx="24" cy="36" rx="14" ry="3.5" fill="#0006"/><path d="M11 31c0-6 26-6 26 0 0 5-5 7-13 7s-13-2-13-7z" fill="url(#${gid}_r)" stroke="#94a3b8" stroke-width=".9"/><path d="M16 33q2 1 4 0M23 34q2 1 4 0M29 33q2 1 3 0" stroke="#cbd5e1" stroke-width="1" stroke-linecap="round"/>`;
+  const nori=`<rect x="20.5" y="18" width="7" height="20" rx="1.6" fill="#0f172a" stroke="#334155" stroke-width=".7"/><line x1="22.5" y1="19" x2="22.5" y2="37" stroke="#1e293b" stroke-width="1"/>`;
+  const gunkan=`<ellipse cx="24" cy="37" rx="13" ry="3" fill="#0006"/><path d="M11 22c4-2 22-2 26 0l-2 14c-4 3-18 3-22 0z" fill="#0f172a" stroke="#334155" stroke-width="1"/><ellipse cx="24" cy="22" rx="12.5" ry="4.5" fill="#1e293b"/>`;
   const shapes=[
-   // 1. 계란초밥
-   `${rice}<rect x="9" y="18" width="30" height="12" rx="5" fill="#fde047" stroke="#eab308" stroke-width="1.2"/>${nori}`,
-   // 2. 유부초밥
-   `<path d="M10 21c0-6 28-6 28 0v12c0 5-28 5-28 0z" fill="#d97706" stroke="#92400e" stroke-width="1.3"/><ellipse cx="24" cy="22" rx="11" ry="4" fill="#fff7ed"/><circle cx="21" cy="22" r="1" fill="#78350f"/><circle cx="26" cy="21" r="1" fill="#78350f"/><circle cx="24" cy="24" r="1" fill="#78350f"/>`,
-   // 3. 새우초밥
-   `${rice}<path d="M9 26c4-11 23-12 29-3-6 7-22 8-29 3z" fill="#fb923c" stroke="#fff7ed" stroke-width="1"/><path d="M36 22l5-4v9z" fill="#ea580c"/><path d="M16 20l2 6M22 18l2 7M28 19l2 6" stroke="#fff7edaa" stroke-width="1.6" stroke-linecap="round"/>`,
-   // 4. 연어초밥
-   `${rice}<path d="M8 26c5-12 27-12 32 0-6 6-26 6-32 0z" fill="#fb7185" stroke="#fecdd3" stroke-width="1"/><path d="M14 21l4 6M21 19l4 7M28 20l4 6" stroke="#fff7ed99" stroke-width="1.8" stroke-linecap="round"/>`,
-   // 5. 참치초밥
-   `${rice}<path d="M8 26c5-12 27-12 32 0-6 6-26 6-32 0z" fill="#e11d48" stroke="#fda4af" stroke-width="1"/><ellipse cx="20" cy="21" rx="6" ry="1.8" fill="#fff4"/>`,
-   // 6. 광어지느러미
-   `${rice}<path d="M9 26c4-11 26-11 30 0-5 6-25 6-30 0z" fill="#fef3c7" stroke="#fde68a" stroke-width="1.2"/><path d="M15 21q9-3 18 0" fill="none" stroke="#d9770688" stroke-width="2" stroke-linecap="round"/>`,
-   // 7. 문어초밥
-   `${rice}<path d="M9 26c4-11 26-11 30 0-6 5-24 5-30 0z" fill="#be185d" stroke="#fbcfe8" stroke-width="1"/><circle cx="16" cy="22" r="1.7" fill="#fff7ed"/><circle cx="24" cy="20" r="1.7" fill="#fff7ed"/><circle cx="32" cy="22" r="1.7" fill="#fff7ed"/>${nori}`,
-   // 8. 장어초밥
-   `${rice}<path d="M8 26c4-12 28-12 32 0-6 6-26 6-32 0z" fill="#78350f" stroke="#b45309" stroke-width="1.3"/><path d="M15 21q9-2 18 0" fill="none" stroke="#fde04788" stroke-width="1.8"/>${nori}<circle cx="17" cy="23" r="1" fill="#fef08a"/><circle cx="31" cy="23" r="1" fill="#fef08a"/>`,
-   // 9. 연어알 군함
-   `${gunkan}<circle cx="18" cy="21" r="3" fill="#fb923c"/><circle cx="24" cy="20" r="3.2" fill="#f97316"/><circle cx="30" cy="21" r="3" fill="#fb923c"/><circle cx="21" cy="24" r="2.8" fill="#ea580c"/><circle cx="27" cy="24" r="2.8" fill="#f97316"/><circle cx="23.5" cy="19" r="1" fill="#fff9"/>`,
-   // 10. 성게알 군함
-   `${gunkan}<path d="M14 23c1-6 7-8 10-4 3-4 9-2 10 4-4 3-16 3-20 0z" fill="#f59e0b" stroke="#fde047" stroke-width="1.2"/><path d="M29 15l5-3-1 6z" fill="#22c55e"/>`,
-   // 11. 참다랑어 대뱃살
-   `${rice}<path d="M8 26c5-13 27-13 32 0-6 6-26 6-32 0z" fill="#fda4af" stroke="#ffe4e6" stroke-width="1.2"/><path d="M13 21l5 6M20 19l5 7M27 19l5 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><polygon points="24,14 26,18 22,18" fill="#fde047"/>`,
-   // 12. 와규 트러플
-   `${rice}<path d="M8 26c5-12 27-12 32 0-6 6-26 6-32 0z" fill="#7f1d1d" stroke="#fca5a5" stroke-width="1.2"/><circle cx="24" cy="20" r="4" fill="#18181b" stroke="#fde047" stroke-width="1"/><circle cx="17" cy="22" r="1.4" fill="#fde047"/><circle cx="31" cy="22" r="1.4" fill="#fde047"/>`,
-   // 13. 황금 전복·캐비어
-   `${rice}<ellipse cx="24" cy="22" rx="14" ry="7" fill="#d97706" stroke="#fef08a" stroke-width="1.5"/><circle cx="24" cy="20" r="4.5" fill="#0f172a" stroke="#fde047" stroke-width="1.2"/><circle cx="22.5" cy="18.5" r="1.2" fill="#fff8"/>`,
-   // 14+. 오마카세 황제 모듬
-   `<ellipse cx="24" cy="34" rx="16" ry="5" fill="url(#${gid})" stroke="#fef08a" stroke-width="1.5"/><path d="M11 29c3-11 23-11 26 0z" fill="url(#${gid})"/><path d="M15 21l3-7 6 4 6-4 3 7z" fill="#fde047" stroke="#fff" stroke-width="1"/><circle cx="24" cy="12" r="2.2" fill="#fb7185"/>`
+   // 1. 계란초밥 (폭신한 겹달걀 + 김띠)
+   `${rice}<rect x="9" y="18" width="30" height="12" rx="4.5" fill="#facc15" stroke="#ca8a04" stroke-width="1.1"/><path d="M11 22h26M11 26h26" stroke="#eab308" stroke-width="1"/><ellipse cx="17" cy="20.5" rx="4.5" ry="1.3" fill="#fef9c3aa"/>${nori}`,
+   // 2. 유부초밥 (주름진 달콤 유부 + 초밥밥 + 검은깨)
+   `<ellipse cx="24" cy="38" rx="13" ry="3" fill="#0006"/><path d="M10 21c0-6 28-6 28 0v12c0 5-28 5-28 0z" fill="#d97706" stroke="#78350f" stroke-width="1.2"/><path d="M11 27q13 4 26 0" fill="none" stroke="#92400e66" stroke-width="1.5"/><ellipse cx="24" cy="21.5" rx="10.5" ry="3.8" fill="url(#${gid}_r)"/><circle cx="20" cy="21" r=".9" fill="#1e293b"/><circle cx="25" cy="20" r=".9" fill="#1e293b"/><circle cx="27" cy="22.5" r=".9" fill="#1e293b"/>`,
+   // 3. 새우초밥 (분홍-주황 줄무늬 찐새우 + 부채꼴 꼬리)
+   `${rice}<path d="M9 27c3-11 22-12 28-3-6 7-21 8-28 3z" fill="#fb923c" stroke="#fed7aa" stroke-width="1"/><path d="M35 23l7-5c1 3 1 6-1 9z" fill="#ea580c" stroke="#fed7aa" stroke-width=".8"/><path d="M15 21l2 6M21 19l2 7M27 19l2 7" stroke="#fff7edcc" stroke-width="2" stroke-linecap="round"/><ellipse cx="21" cy="20.5" rx="5" ry="1.5" fill="#fff5"/>`,
+   // 4. 연어초밥 (선명한 오렌지 연어 + 백색 지방결 + 윤기)
+   `${rice}<path d="M7 27c5-13 29-13 34 0-6 6-28 6-34 0z" fill="#fb7185" stroke="#fecdd3" stroke-width="1"/><path d="M12 22l5 6M19 19l5 8M26 19l5 8M32 21l4 5" stroke="#fff7edcc" stroke-width="2.1" stroke-linecap="round"/><ellipse cx="20" cy="20" rx="6" ry="1.8" fill="#fff6"/>`,
+   // 5. 참치초밥 (깊은 아카미 홍색 + 윤기)
+   `${rice}<path d="M7 27c5-13 29-13 34 0-6 6-28 6-34 0z" fill="#dc2626" stroke="#fca5a5" stroke-width=".9"/><path d="M14 21q10-4 20 0" fill="none" stroke="#991b1b66" stroke-width="1.6"/><ellipse cx="19" cy="20" rx="6.5" ry="2" fill="#fff5"/>`,
+   // 6. 광어지느러미 (반투명 크림빛 + 토치 그을림)
+   `${rice}<path d="M8 27c4-12 28-12 32 0-5 6-27 6-32 0z" fill="#fef3c7" stroke="#fde68a" stroke-width="1.1"/><path d="M14 21q5-3 10 0t10 0" fill="none" stroke="#b45309aa" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24l18 1" stroke="#cbd5e166" stroke-width="1.2"/>`,
+   // 7. 문어초밥 (자주빛 껍질 + 하얀 속살 + 빨판 + 김띠)
+   `${rice}<path d="M9 27c4-11 26-11 30 0-6 5-24 5-30 0z" fill="#be185d" stroke="#fbcfe8" stroke-width="1"/><path d="M12 25c4-4 20-4 24 0" fill="#fce7f344"/><circle cx="15.5" cy="22.5" r="1.8" fill="#fff" stroke="#9d174d" stroke-width=".7"/><circle cx="24" cy="20.5" r="1.9" fill="#fff" stroke="#9d174d" stroke-width=".7"/><circle cx="32.5" cy="22.5" r="1.8" fill="#fff" stroke="#9d174d" stroke-width=".7"/>${nori}`,
+   // 8. 장어초밥 (데리야끼 윤기 + 그릴 자국 + 참깨 + 김띠)
+   `${rice}<path d="M7 27c4-12 30-12 34 0-6 6-28 6-34 0z" fill="#78350f" stroke="#d97706" stroke-width="1.1"/><path d="M13 21l4 5M21 19l4 7M29 20l4 6" stroke="#451a03" stroke-width="2" stroke-linecap="round"/><ellipse cx="20" cy="20" rx="6" ry="1.4" fill="#fde68a55"/>${nori}<circle cx="16" cy="23" r=".9" fill="#fef08a"/><circle cx="32" cy="23" r=".9" fill="#fef08a"/>`,
+   // 9. 연어알 군함 (빛나는 주황 이쿠라 + 오이)
+   `${gunkan}<path d="M14 19l5-3 3 5z" fill="#22c55e"/><circle cx="17" cy="21" r="3" fill="#f97316"/><circle cx="23" cy="19.5" r="3.2" fill="#ea580c"/><circle cx="29" cy="20.5" r="3" fill="#f97316"/><circle cx="20" cy="24" r="2.9" fill="#fb923c"/><circle cx="26.5" cy="24" r="2.9" fill="#ea580c"/><circle cx="31.5" cy="23" r="2.5" fill="#fb923c"/><circle cx="16" cy="20" r="1" fill="#fffb"/><circle cx="22" cy="18.5" r="1.1" fill="#fffb"/><circle cx="28" cy="19.5" r="1" fill="#fffb"/>`,
+   // 10. 성게알 군함 (진한 황금 우니 + 시소 잎)
+   `${gunkan}<path d="M30 16l6-4-2 7z" fill="#16a34a" stroke="#86efac" stroke-width=".7"/><path d="M13 23c1-6 6-8 11-5 5-3 10-1 11 5-4 3-18 3-22 0z" fill="#f59e0b" stroke="#fde047" stroke-width="1.1"/><path d="M16 21q8-3 16 0M17 24q7-2 14 0" fill="none" stroke="#b4530999" stroke-width="1.2"/>`,
+   // 11. 참다랑어 대뱃살 (분홍 오토로 + 촘촘한 마블링 + 금박)
+   `${rice}<path d="M7 27c5-13 29-13 34 0-6 6-28 6-34 0z" fill="#fda4af" stroke="#ffe4e6" stroke-width="1.1"/><path d="M12 22l4 6M17 20l4 7M22 19l4 8M27 19l4 8M32 21l4 5" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/><polygon points="24,14 26.5,18.5 21.5,18.5" fill="#fde047" stroke="#fff" stroke-width=".6"/>`,
+   // 12. 와규 트러플 (토치 구운 와규 + 블랙 트러플 + 금가루)
+   `${rice}<path d="M7 27c5-12 29-12 34 0-6 6-28 6-34 0z" fill="#7f1d1d" stroke="#fca5a5" stroke-width="1.1"/><path d="M13 21l4 5M29 21l4 5" stroke="#fca5a588" stroke-width="1.6" stroke-linecap="round"/><circle cx="24" cy="19.5" r="4.5" fill="#18181b" stroke="#fde047" stroke-width="1.1"/><path d="M22 19.5q2-2 4 0" stroke="#52525b" stroke-width="1"/><circle cx="16" cy="21" r="1.2" fill="#fde047"/><circle cx="32" cy="21" r="1.2" fill="#fde047"/>`,
+   // 13. 황금 전복·캐비어 (결이 살아있는 전복 + 캐비어 진주)
+   `${rice}<ellipse cx="24" cy="22" rx="15" ry="7.5" fill="url(#${gid}_g)" stroke="#fef08a" stroke-width="1.3"/><path d="M13 22q11-5 22 0" fill="none" stroke="#78350f88" stroke-width="1.5"/><circle cx="24" cy="19.5" r="4.8" fill="#0f172a" stroke="#fde047" stroke-width="1.2"/><circle cx="22.5" cy="18" r="1.3" fill="#fffb"/><circle cx="25.5" cy="20.5" r=".9" fill="#fff8"/>`,
+   // 14+. 오마카세 황제 모듬 (오케 나무 통 + 왕관 + 보석 네타)
+   `<ellipse cx="24" cy="36" rx="17" ry="4" fill="#0007"/><path d="M8 27h32l-3 9c-4 3-22 3-26 0z" fill="#78350f" stroke="#fde047" stroke-width="1.3"/><ellipse cx="24" cy="27" rx="16" ry="5" fill="url(#${gid})"/><path d="M14 23l4-9 6 5 6-5 4 9z" fill="url(#${gid}_g)" stroke="#fff" stroke-width="1.1"/><circle cx="24" cy="13" r="2.5" fill="#fb7185" stroke="#fff" stroke-width=".8"/>`
   ];
   return `<svg viewBox="0 0 48 48" aria-hidden="true">${defs}${aura}${shapes[b-1]}</svg>`;
  }
 
  const init=()=>{
-  const b=Array(16).fill(null);b[5]={lv:1};b[6]={lv:1};
+  const b=Array(12).fill(null);b[4]={lv:1};b[5]={lv:1};
   return {
-   gold:80,pearls:0,xp:0,lv:1,energy:28,board:b,guests:[null,null,null],
-   seen:[1],roundMaxLv:1,up:{mat:0,rice:0,price:0,luck:0,chef:0,vip:0},
-   awaken:0,feverUntil:0,feverMeter:0,combo:0,lastServe:0,totalMerges:0,totalServes:0,lastSeen:Date.now()
+   gold:100,pearls:0,xp:0,lv:1,energy:30,board:b,
+   seen:[1],roundMaxLv:1,up:{mat:0,seats:0,belt:0,price:0,luck:0,chef:0,hall:0},
+   awaken:0,feverUntil:0,feverMeter:0,totalMerges:0,totalServed:0,lastSeen:Date.now()
   };
  };
 
  let s=init(),saved=true;
  try{
   const raw=JSON.parse(localStorage.getItem(key));
-  if(raw&&Array.isArray(raw.board)&&raw.board.length===16){
+  if(raw&&Array.isArray(raw.board)&&raw.board.length===12){
    const def=init();
    const board=raw.board.map(c=>c&&Number.isInteger(c.lv)&&c.lv>=1&&c.lv<=99?{lv:c.lv}:null);
    const curMax=Math.max(1,...board.filter(Boolean).map(c=>c.lv));
-   s={...def,...raw,board,roundMaxLv:Math.max(raw.roundMaxLv||1,curMax),seen:Array.isArray(raw.seen)&&raw.seen.length?raw.seen:[1],up:{...def.up,...(raw.up||{})},guests:Array.isArray(raw.guests)&&raw.guests.length===3?raw.guests:def.guests};
+   s={...def,...raw,board,roundMaxLv:Math.max(raw.roundMaxLv||1,curMax),seen:Array.isArray(raw.seen)&&raw.seen.length?raw.seen:[1],up:{...def.up,...(raw.up||{})}};
   }
  }catch{}
 
@@ -80,30 +87,40 @@ const sushi=(()=>{
   try{localStorage.setItem(key,JSON.stringify(s));saved=true}catch{saved=false}
  }
 
- const maxEnergy=()=>28+s.up.rice*6;
+ const seatCount=()=>Math.min(6,2+s.up.seats);
+ const beltCapacity=()=>6+s.up.belt*2;
+ const beltSpeed=()=>0.12+s.up.belt*0.025;
+ const maxEnergy=()=>30+s.up.mat*3;
  const maxSpawnLv=()=>Math.min(10,1+Math.floor(s.up.mat/3));
- const multAll=()=>(1+s.awaken)*(1+s.up.price*0.3);
+ const multAll=()=>(1+s.awaken)*(1+s.up.price*0.35);
  const needXp=lv=>40+lv*25;
  const feverOn=()=>Date.now()<s.feverUntil;
+ const dishPrice=lv=>Math.round((18+Math.pow(1.96,lv)*4.2)*multAll());
 
- function makeGuest(idx){
+ // Live Conveyor Belt & Seated Customers State
+ // Belt loop normalized t in [0, 1)
+ let beltPlates=[]; // {id, lv, t}
+ let seats=[];      // {wantLv, type, plates, tip, cooldown, moodTimer}
+ let floats=[];     // {x, y, text, life, col}
+ let nextPlateId=1;
+ let modal=null,sel=null,toastText='',raf=0,lastFrame=0,secAccum=0,autoAccum=0,regenAccum=0,audioCtx=null,isDragging=false;
+
+ function makeSeat(idx){
   const curMax=Math.max(1,...s.board.filter(Boolean).map(c=>c.lv));
   const top=Math.min(99,Math.max(2,s.roundMaxLv||1,curMax,...s.seen));
-  const preferHigh=idx===2&&top>=6;
-  const minLv=preferHigh?Math.max(2,top-1):Math.max(2,top-3);
-  const span=Math.max(1,top-minLv+1);
-  const lv=minLv+Math.floor(Math.random()*(preferHigh?span:Math.min(4,span)));
-  const [ico,who]=GUESTS[Math.floor(Math.random()*GUESTS.length)];
-  const gold=Math.round((20+Math.pow(2.02,lv)*5.2)*multAll());
-  const pearls=(lv>=5?Math.max(1,Math.floor(lv/3)):0)+s.up.vip;
-  return {ico,who,lv,gold,pearls};
+  const minLv=Math.max(1,top-3);
+  const wantLv=minLv+Math.floor(Math.random()*Math.min(4,top-minLv+1));
+  const type=GUEST_TYPES[(idx+Math.floor(Math.random()*GUEST_TYPES.length))%GUEST_TYPES.length];
+  return {wantLv,type,plates:0,tip:0,cooldown:0.4+Math.random()*0.8,moodTimer:0};
  }
- function ensureGuests(){
-  for(let i=0;i<3;i++)if(!s.guests[i])s.guests[i]=makeGuest(i);
- }
- ensureGuests();
 
- let modal=null,sel=null,toastText='',floatFX=null,ticker=0,audioCtx=null,isDragging=false;
+ function syncSeats(){
+  const n=seatCount();
+  while(seats.length<n)seats.push(makeSeat(seats.length));
+  if(seats.length>n)seats.length=n;
+ }
+ syncSeats();
+
  function tone(hz,dur=.08,vol=.04){
   if(!hub.sound())return;
   try{
@@ -120,34 +137,52 @@ const sushi=(()=>{
   const now=Date.now(),sec=Math.floor((now-s.lastSeen)/1000);
   if(sec<15)return;
   const cap=Math.min(sec,8*3600);
-  const pps=s.board.reduce((sum,c)=>sum+(c&&c.lv>=2?Math.pow(1.85,c.lv-2)*0.45*multAll():0),0);
-  const g=Math.floor(pps*cap);
-  s.gold+=g;
-  const regen=Math.floor(cap/Math.max(2,4-s.up.rice*0.3));
-  s.energy=Math.min(maxEnergy(),s.energy+regen);
+  const rate=seatCount()*0.25*dishPrice(Math.max(1,Math.floor((s.roundMaxLv||1)*0.55)));
+  const g=Math.floor(rate*cap*0.18);
+  if(g>0){s.gold+=g;toastText=`부재중 회전초밥 매출 +${g.toLocaleString()}엔!`}
+  s.energy=Math.min(maxEnergy(),s.energy+Math.floor(cap/3));
   s.lastSeen=now;save();
-  if(g>0)toastText=`영업 수익 정산! +${g.toLocaleString()}엔`;
  }
 
- function hasSushi(lv){
-  return s.board.some(c=>c&&(c.lv===lv||(lv>=12&&c.lv>=lv)));
- }
- function consumeSushi(lv){
-  const bi=s.board.findIndex(c=>c&&c.lv===lv);
-  if(bi>=0){s.board[bi]=null;return lv}
-  if(lv>=12){
-   let best=-1,bestLv=999;
-   s.board.forEach((c,i)=>{if(c&&c.lv>=lv&&c.lv<bestLv){bestLv=c.lv;best=i}});
-   if(best>=0){s.board[best]=null;return bestLv}
-  }
-  return 0;
- }
  function addXp(amt){
   s.xp+=amt;
   while(s.xp>=needXp(s.lv)){
    s.xp-=needXp(s.lv);s.lv++;s.pearls+=2;
    toastText=`가게 Lv.${s.lv} 승급! 진주 +2`;tone(880,.16,.05);
   }
+ }
+
+ // Seat positions around U-shaped oval belt (top + left + right)
+ // Normalized t on belt [0..1): top-left(0) -> top-right(0.5) -> bottom-right(0.75) -> bottom-left(1.0)
+ function beltPoint(t,w,h){
+  const padX=54,padY=46,bw=w-padX*2,bh=h-padY*2-10;
+  const cx=w/2,cy=padY+bh/2+10,rx=bw/2,ry=bh/2;
+  const ang=t*Math.PI*2-Math.PI;
+  return {x:cx+Math.cos(ang)*rx,y:cy+Math.sin(ang)*ry};
+ }
+
+ function seatAnchor(idx,total,w,h){
+  // Distribute seats evenly along the upper/side rim of the oval belt
+  const span=total<=2?[0.2,0.4]:total===3?[0.14,0.3,0.46]:total===4?[0.1,0.23,0.37,0.5]:total===5?[0.08,0.19,0.3,0.41,0.52]:[0.06,0.16,0.26,0.36,0.46,0.56];
+  const bt=span[idx]||0.3;
+  const p=beltPoint(bt,w,h);
+  const ang=bt*Math.PI*2-Math.PI;
+  const sx=p.x+Math.cos(ang)*34;
+  const sy=p.y+Math.sin(ang)*28-6;
+  return {bt,sx,sy,px:p.x,py:p.y};
+ }
+
+ function sendToBelt(slotIdx){
+  const item=s.board[slotIdx];if(!item)return false;
+  if(beltPlates.length>=beltCapacity()){
+   toastText='회전 레일이 꽉 찼어요! 손님이 먹을 때까지 기다리거나 레일을 확장하세요.';render();return false;
+  }
+  s.board[slotIdx]=null;
+  beltPlates.push({id:nextPlateId++,lv:item.lv,t:0.02});
+  tone(580,.08,.04);hub.buzz?.(10);sel=null;save();
+  updateBoardSlotDom(slotIdx);
+  updateHudDom();
+  return true;
  }
 
  function tryMergeOrMove(from,to){
@@ -160,22 +195,18 @@ const sushi=(()=>{
    const nextLv=Math.min(99,a.lv+(crit?2:1));
    s.board[to]={lv:nextLv};s.board[from]=null;
    s.totalMerges++;s.roundMaxLv=Math.max(s.roundMaxLv||1,nextLv);
-   const fevMult=feverOn()?2:1;
-   const gain=Math.round((6+nextLv*5)*multAll()*fevMult);
-   s.gold+=gain;addXp(5+nextLv*2);
    if(!feverOn()){
-    s.feverMeter=Math.min(100,s.feverMeter+16);
+    s.feverMeter=Math.min(100,s.feverMeter+14);
     if(s.feverMeter>=100){
      s.feverMeter=0;s.feverUntil=Date.now()+12000;
-     toastText='✦ 러시아워 피버! 재료 무료 + 매출 2배!';tone(988,.2,.06);
+     toastText='✦ 오마카세 러시! 재료 무료 + 손님 식사 2배!';tone(988,.2,.06);
     }
    }
-   floatFX={i:to,text:(crit?'대성공! ':'+')+gain+'엔'};
    if(nextLv<=14&&!s.seen.includes(nextLv)){
     s.seen.push(nextLv);s.pearls+=1;
-    toastText=`NEW! 「${sushiName(nextLv)}」 개발 완료! 진주 +1`;tone(784,.16,.05);
+    toastText=`NEW! 「${sushiName(nextLv)}」 개발! 진주 +1 (레일에 올려보세요!)`;tone(784,.16,.05);
    }else if(crit){
-    toastText=`신의 손놀림! 2단계 점프 (+${gain.toLocaleString()}엔)`;tone(740,.14,.05);
+    toastText=`신의 손놀림! Lv.${nextLv} 대성공!`;tone(740,.14,.05);
    }else{
     tone(440+Math.min(14,nextLv)*35,.09,.04);
    }
@@ -187,9 +218,9 @@ const sushi=(()=>{
  function spawn(free=false){
   if(free&&isDragging)return false;
   const empty=s.board.map((c,i)=>c?-1:i).filter(i=>i>=0);
-  if(!empty.length){if(!free){toastText='도마가 꽉 찼어요! 초밥을 합치거나 손님께 서빙하세요.';render()}return false}
+  if(!empty.length){if(!free){toastText='도마가 꽉 찼어요! 합치거나 초밥을 레일에 올리세요.';render()}return false}
   if(!free&&!feverOn()){
-   if(s.energy<=0){toastText='밥통 충전 중이에요. 진주(🦪)로 즉시 충전하거나 잠시 기다려 보세요!';render();return false}
+   if(s.energy<=0){toastText='밥통 충전 중이에요. 진주(🦪)로 즉시 채우거나 기다려 보세요!';render();return false}
    s.energy--;
   }
   const slot=empty[Math.floor(Math.random()*empty.length)];
@@ -199,51 +230,35 @@ const sushi=(()=>{
   if(lv<=14&&!s.seen.includes(lv))s.seen.push(lv);
   if(!free){tone(520,.06,.035);hub.buzz?.(8);save();render();return true}
   save();
-  if(!modal){
-   const cell=view.querySelector(`.su-board .su-cell[data-i="${slot}"]`);
-   if(cell){
-    const selItem=sel!=null?s.board[sel]:null;
-    const match=selItem&&lv===selItem.lv&&lv<99;
-    cell.className=`su-cell has ${tierCls(lv)} ${match?'match':''} pop`;
-    cell.setAttribute('aria-label',`${sushiName(lv)} 레벨 ${lv}`);
-    cell.innerHTML=`${sushiSvg(lv)}<sup>${lv}</sup>`;
-   }
-  }
+  if(!modal)updateBoardSlotDom(slot,true);
   return true;
  }
 
- function serveGuest(gi,fromSlot=null){
-  const g=s.guests[gi];if(!g)return false;
-  let usedLv=0;
-  if(fromSlot!=null){
-   const item=s.board[fromSlot];
-   if(!item||!(item.lv===g.lv||(g.lv>=12&&item.lv>=g.lv)))return false;
-   usedLv=item.lv;s.board[fromSlot]=null;
-  }else{
-   usedLv=consumeSushi(g.lv);
-   if(!usedLv)return false;
-  }
-  const now=Date.now();
-  s.combo=(now-s.lastServe<8000)?Math.min(10,s.combo+1):1;
-  s.lastServe=now;
-  const comboMult=1+(s.combo-1)*0.1;
-  const fevMult=feverOn()?2:1;
-  const extra=usedLv>g.lv?1+(usedLv-g.lv)*0.2:1;
-  const gain=Math.round(g.gold*comboMult*fevMult*extra);
-  s.gold+=gain;s.pearls+=g.pearls;s.totalServes++;
-  addXp(16+g.lv*4);
-  s.guests[gi]=makeGuest(gi);
-  toastText=`${g.who} 서빙 완료!${s.combo>1?` (${s.combo}콤보!)`:''} +${gain.toLocaleString()}엔${g.pearls?` · 진주 +${g.pearls}`:''}`;
-  tone(660,.12,.05);setTimeout(()=>tone(880,.14,.05),75);
-  hub.buzz?.(16);sel=null;save();render();return true;
+ function updateBoardSlotDom(slot,pop=false){
+  const cell=view.querySelector(`.su-board .su-cell[data-i="${slot}"]`);
+  if(!cell)return;
+  const c=s.board[slot],selItem=sel!=null?s.board[sel]:null;
+  const match=c&&selItem&&c.lv===selItem.lv&&sel!==slot&&c.lv<99;
+  cell.className=`su-cell ${c?'has '+tierCls(c.lv):''} ${sel===slot?'sel':''} ${match?'match':''} ${pop?'pop':''}`;
+  cell.setAttribute('aria-label',c?`${sushiName(c.lv)} 레벨 ${c.lv}`:'빈 도마');
+  cell.innerHTML=c?`${sushiSvg(c.lv)}<sup>${c.lv}</sup>`:'';
  }
 
- function sellSelected(){
-  if(sel==null)return;
-  const item=s.board[sel];if(!item)return;
-  const gain=Math.max(5,Math.round(item.lv*6*multAll()));
-  s.board[sel]=null;s.gold+=gain;sel=null;
-  toastText=`레일 판매 +${gain.toLocaleString()}엔`;tone(420,.08,.03);save();render();
+ function updateHudDom(){
+  const hg=view.querySelector('.su-hud b');if(hg)hg.textContent=Math.floor(s.gold).toLocaleString()+'엔';
+  const beltInfo=view.querySelector('.su-beltInfo');
+  if(beltInfo)beltInfo.textContent=`레일 ${beltPlates.length}/${beltCapacity()}접시 · 좌석 ${seatCount()}석`;
+  const gs=view.querySelector('.su-gen span');
+  if(gs)gs.textContent=feverOn()?`재료 무제한 (${Math.ceil((s.feverUntil-Date.now())/1000)}s)`:`도마에 새 초밥 만들기 · 🍚 ${s.energy}/${maxEnergy()}`;
+ }
+
+ function collectTips(){
+  let total=0;
+  seats.forEach(st=>{if(st.tip>0){total+=st.tip;st.tip=0;st.plates=0}});
+  if(total>0){
+   s.gold+=total;toastText=`테이블 팁 정산! +${total.toLocaleString()}엔`;
+   tone(780,.12,.05);save();updateHudDom();
+  }
  }
 
  function refillEnergy(){
@@ -254,38 +269,39 @@ const sushi=(()=>{
  }
 
  function awaken(){
-  if((s.roundMaxLv||1)<12){toastText='이번 회차에서 12단계(와규 트러플) 이상을 만들면 미슐랭 승급을 할 수 있어요!';render();return}
-  const b=Array(16).fill(null);b[5]={lv:2};b[6]={lv:2};
+  if((s.roundMaxLv||1)<12){toastText='이번 회차에서 12단계 이상 초밥을 만들면 미슐랭 승급을 할 수 있어요!';render();return}
+  const b=Array(12).fill(null);b[4]={lv:2};b[5]={lv:2};
   s.awaken++;s.gold=150;s.pearls+=12;s.roundMaxLv=2;
-  s.up={mat:0,rice:0,price:0,luck:0,chef:0,vip:0};
-  s.energy=maxEnergy();s.board=b;s.guests=[null,null,null];
-  ensureGuests();
+  s.up={mat:0,seats:0,belt:0,price:0,luck:0,chef:0,hall:0};
+  s.energy=maxEnergy();s.board=b;beltPlates=[];seats=[];syncSeats();
   toastText=`★ 미슐랭 ${s.awaken}성 승급! 영구 매출 ×${multAll().toFixed(1)} · 진주 +12!`;
   tone(988,.22,.06);hub.buzz?.(24);modal=null;sel=null;save();render();
  }
 
  function resetGame(){
-  s=init();ensureGuests();
+  s=init();beltPlates=[];seats=[];syncSeats();
   modal=null;sel=null;toastText='초밥 가게를 처음부터 새로 시작했어요!';
   tone(360,.1,.04);save();render();
  }
 
  const UPG=[
-  ['mat','신선한 재료','초밥 생성 기본 레벨 상승',lv=>Math.round(90*Math.pow(1.82,lv)),999],
-  ['rice','대형 밥솥','최대 밥통 & 회복 속도 증가',lv=>Math.round(70*Math.pow(1.6,lv)),999],
-  ['price','프리미엄 레시피','모든 초밥 매출 영구 +30%',lv=>Math.round(110*Math.pow(1.7,lv)),999],
+  ['seats','카운터 좌석 증설','손님 좌석 +1석 (최대 6석)',lv=>Math.round(140*Math.pow(2.4,lv)),4],
+  ['belt','회전 레일 확장','레일 접시 용량 +2 & 속도 증가',lv=>Math.round(110*Math.pow(1.85,lv)),10],
+  ['mat','신선한 재료','도마 생성 기본 레벨 & 밥통 증가',lv=>Math.round(90*Math.pow(1.82,lv)),999],
+  ['price','프리미엄 네타','모든 초밥 접시 가격 영구 +35%',lv=>Math.round(120*Math.pow(1.75,lv)),999],
   ['luck','신의 손놀림','합체 시 2단계 점프 확률 증가',lv=>Math.round(100*Math.pow(1.75,lv)),14],
-  ['chef','보조 셰프 고용','주기적으로 도마에 초밥 자동 생성',lv=>Math.round(650*Math.pow(1.85,lv)),10],
-  ['vip','VIP 단골 우대','손님 서빙 시 진주 추가 획득',lv=>Math.round(900*Math.pow(1.95,lv)),10]
+  ['chef','보조 셰프 고용','도마에 자동으로 초밥 생성',lv=>Math.round(600*Math.pow(1.85,lv)),10],
+  ['hall','홀 스태프 고용','손님 팁 자동 수거 & 진주 보너스',lv=>Math.round(850*Math.pow(2.0,lv)),8]
  ];
 
  function buyUpgrade(k){
   const u=UPG.find(x=>x[0]===k);if(!u)return;
   const lv=s.up[k];if(lv>=u[4])return;
   const cost=u[3](lv);
-  if(s.gold<cost){toastText='엔(매출)이 부족해요!';render();return}
+  if(s.gold<cost){toastText='매출(엔)이 부족해요!';render();return}
   s.gold-=cost;s.up[k]++;
-  if(k==='rice')s.energy=maxEnergy();
+  if(k==='seats')syncSeats();
+  if(k==='mat')s.energy=maxEnergy();
   toastText=`${u[1]} Lv.${s.up[k]} 달성!`;tone(760,.12,.05);save();render();
  }
 
@@ -318,10 +334,8 @@ const sushi=(()=>{
      drag.ghost?.remove();el.classList.remove('dragging');
      if(drag.moved){
       const elAt=document.elementFromPoint(ev.clientX,ev.clientY);
-      const guest=elAt?.closest('[data-guest]');
-      if(guest){
-       const ok=serveGuest(+guest.dataset.guest,drag.i);
-       drag=null;if(!ok)render();return;
+      if(elAt?.closest('.su-stage')){
+       sendToBelt(drag.i);drag=null;return;
       }
       const hit=elAt?.closest('.su-board [data-slot]');
       if(hit){sel=null;tryMergeOrMove(drag.i,+hit.dataset.i)}
@@ -342,11 +356,113 @@ const sushi=(()=>{
   });
  }
 
+ function drawStage(dt){
+  const cv=view.querySelector('#suCanvas');if(!cv)return;
+  const ctx=cv.getContext('2d');
+  const w=cv.clientWidth||380,h=cv.clientHeight||210;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+
+  // Update belt & seats simulation
+  const spd=beltSpeed()*(feverOn()?1.4:1);
+  beltPlates.forEach(p=>{p.t=(p.t+spd*dt)%1});
+
+  const n=seats.length;
+  for(let idx=0;idx<n;idx++){
+   const st=seats[idx],anc=seatAnchor(idx,n,w,h);
+   if(st.cooldown>0)st.cooldown=Math.max(0,st.cooldown-dt);
+   if(st.moodTimer>0)st.moodTimer=Math.max(0,st.moodTimer-dt);
+   if(st.cooldown<=0&&beltPlates.length){
+    // Look for a plate near this seat's belt position
+    let hitIdx=-1,bestDist=0.075;
+    for(let pi=0;pi<beltPlates.length;pi++){
+     const p=beltPlates[pi];
+     let dist=Math.abs(p.t-anc.bt);
+     if(dist>0.5)dist=1-dist;
+     if(dist<bestDist){
+      if(p.lv>=st.wantLv||Math.random()<0.35){bestDist=dist;hitIdx=pi}
+     }
+    }
+    if(hitIdx>=0){
+     const eaten=beltPlates.splice(hitIdx,1)[0];
+     const exact=eaten.lv>=st.wantLv;
+     const gain=Math.round(dishPrice(eaten.lv)*(exact?1.5:1)*(feverOn()?2:1));
+     s.gold+=gain;s.totalServed++;addXp(10+eaten.lv*3);
+     st.plates++;
+     if(s.up.hall>0){s.gold+=Math.round(gain*0.15)}else{st.tip+=Math.round(gain*0.2)}
+     if(exact&&eaten.lv>=5&&Math.random()<(0.25+s.up.hall*0.08)){s.pearls++;floats.push({x:anc.sx,y:anc.sy-24,text:'🦪+1',life:1.1,col:'#a5f3fc'})}
+     floats.push({x:anc.sx,y:anc.sy-10,text:(exact?'★ ':'+')+gain.toLocaleString()+'엔',life:1.0,col:exact?'#fde047':'#fef3c7'});
+     st.cooldown=feverOn()?1.0:2.1;st.moodTimer=1.2;
+     if(st.plates>=3){seats[idx]=makeSeat(idx)}
+     else if(exact){seats[idx].wantLv=Math.max(1,seats[idx].wantLv)}
+     tone(exact?760:540,.07,.025);
+    }
+   }
+  }
+
+  // Draw wood counter & oval conveyor belt
+  const padX=54,padY=46,bw=w-padX*2,bh=h-padY*2-10,cx=w/2,cy=padY+bh/2+10,rx=bw/2,ry=bh/2;
+  ctx.fillStyle='#2a1a14';ctx.beginPath();ctx.ellipse(cx,cy,rx+22,ry+20,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#b45309';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#1b1520';ctx.beginPath();ctx.ellipse(cx,cy,rx-16,ry-15,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#475569';ctx.lineWidth=18;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle='#64748b';ctx.lineWidth=1.5;ctx.setLineDash([6,6]);ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+
+  // Center Chef Label
+  ctx.fillStyle='#fed7aa';ctx.font='700 12px system-ui';ctx.textAlign='center';
+  ctx.fillText(feverOn()?'✦ 오마카세 피버!':'회전초밥 레일',cx,cy-2);
+  ctx.fillStyle='#fde047';ctx.font='600 11px system-ui';
+  ctx.fillText(`${beltPlates.length}/${beltCapacity()}접시`,cx,cy+14);
+
+  // Draw Seated Customers
+  for(let idx=0;idx<n;idx++){
+   const st=seats[idx],anc=seatAnchor(idx,n,w,h);
+   // Stool / body
+   ctx.fillStyle=st.type.col;ctx.beginPath();ctx.arc(anc.sx,anc.sy,12,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#fff7ed';ctx.beginPath();ctx.arc(anc.sx,anc.sy-6,8,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=st.type.hair;ctx.beginPath();ctx.arc(anc.sx,anc.sy-9,8,Math.PI,Math.PI*2);ctx.fill();
+   // Craving bubble
+   ctx.fillStyle=st.moodTimer>0?'#fde047':'#1f1726ee';
+   ctx.strokeStyle='#f59e0b88';ctx.lineWidth=1;
+   ctx.beginPath();ctx.roundRect(anc.sx-17,anc.sy-31,34,16,6);ctx.fill();ctx.stroke();
+   ctx.fillStyle=st.moodTimer>0?'#2b160c':'#fde047';
+   ctx.font='800 10px system-ui';ctx.textAlign='center';
+   ctx.fillText(st.moodTimer>0?'최고!':'Lv.'+st.wantLv,anc.sx,anc.sy-19);
+   if(st.tip>0){
+    ctx.fillStyle='#4ade80';ctx.font='800 10px system-ui';
+    ctx.fillText('💰',anc.sx+14,anc.sy+4);
+   }
+  }
+
+  // Draw Moving Plates on Belt
+  const plateCols=['#fde047','#fb923c','#fb7185','#38bdf8','#c084fc','#f43f5e'];
+  beltPlates.forEach(p=>{
+   const pt=beltPoint(p.t,w,h);
+   ctx.fillStyle='#fff7ed';ctx.beginPath();ctx.arc(pt.x,pt.y,11,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle=plateCols[(p.lv-1)%plateCols.length];ctx.lineWidth=2.5;ctx.stroke();
+   ctx.fillStyle=plateCols[(p.lv-1)%plateCols.length];ctx.beginPath();ctx.arc(pt.x,pt.y,5.5,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#1e1b24';ctx.font='800 8.5px system-ui';ctx.textAlign='center';
+   ctx.fillText(String(p.lv),pt.x,pt.y+3);
+  });
+
+  // Floating rewards
+  for(let fi=floats.length-1;fi>=0;fi--){
+   const f=floats[fi];f.y-=22*dt;f.life-=dt;
+   if(f.life<=0){floats.splice(fi,1);continue}
+   ctx.globalAlpha=Math.min(1,f.life);
+   ctx.fillStyle=f.col;ctx.font='800 11.5px system-ui';ctx.textAlign='center';
+   ctx.fillText(f.text,f.x,f.y);
+   ctx.globalAlpha=1;
+  }
+ }
+
  function tierCls(lv){return lv>=14?'t5':lv>=11?'t4':lv>=8?'t3':lv>=5?'t2':'t1'}
 
  function modalHtml(){
   if(!modal)return '';
-  if(modal==='up')return `<div class="su-overlay" data-backdrop><div class="su-modal" role="dialog" aria-modal="true" aria-label="주방 업그레이드"><div class="su-mhead"><b>🍣 주방 업그레이드</b><button type="button" data-close>닫기</button></div>
+  if(modal==='up')return `<div class="su-overlay" data-backdrop><div class="su-modal" role="dialog" aria-modal="true" aria-label="매장 업그레이드"><div class="su-mhead"><b>🍣 매장·주방 업그레이드</b><button type="button" data-close>닫기</button></div>
    <div class="su-mwallet"><span>보유 매출 <b class="su-mgold">${Math.floor(s.gold).toLocaleString()}엔</b></span><span>진주 <b>🦪 ${s.pearls}</b></span></div>
    ${UPG.map(([k,name,sub,costFn,cap])=>{
     const lv=s.up[k],cost=costFn(lv),done=lv>=cap;
@@ -355,10 +471,10 @@ const sushi=(()=>{
    }).join('')}
    <div class="su-awaken"><div><b>★ 미슐랭 승급 (현재 ${s.awaken}성)</b><span>승급 보너스: <b>매출 ×${(1+s.awaken).toFixed(1)}</b>${s.awaken?` (+${s.awaken*100}%)`:''}<br>다음 승급 시: +100% 영구 배율 · 진주 +12</span></div><button type="button" data-awaken ${(s.roundMaxLv||1)>=12?'':'disabled'}>${(s.roundMaxLv||1)>=12?'승급하기':'Lv.'+(s.roundMaxLv||1)+'/12'}</button></div></div></div>`;
   if(modal==='book')return `<div class="su-overlay" data-backdrop><div class="su-modal" role="dialog" aria-modal="true" aria-label="초밥 도감"><div class="su-mhead"><b>📖 초밥 도감 (${s.seen.length}/14)</b><button type="button" data-close>닫기</button></div>
-   <p style="margin:0 0 10px;font-size:12px;color:#fed7aa">14단계 이후에도 같은 초밥을 합치면 <b>15, 16, 17… 단계</b>로 끝없이 진화합니다!</p>
+   <p style="margin:0 0 10px;font-size:12px;color:#fed7aa">도마에서 합친 초밥을 <b>위 회전 레일로 드래그</b>하거나 <b>레일 올리기</b>를 눌러 손님께 서빙하세요!</p>
    <div class="su-book">${ITEMS.map((name,idx)=>{const lv=idx+1,has=s.seen.includes(lv);return `<div class="su-bitem ${has?'on':''}">${has?sushiSvg(lv):'<span>?</span>'}<small>Lv.${lv}</small><b>${has?name:'미개발'}</b></div>`}).join('')}</div></div></div>`;
   if(modal==='reset')return `<div class="su-overlay" data-backdrop><div class="su-modal" role="dialog" aria-modal="true" aria-label="초기화"><div class="su-mhead"><b>⚠ 처음부터 다시 시작</b><button type="button" data-close>닫기</button></div>
-   <p style="margin:0 0 10px;font-size:13px;color:#ffedd5">매출, 진주, 업그레이드, 도감, 미슐랭 등급이 모두 초기화되고 <b>Lv.1</b>부터 새로 시작합니다.</p>
+   <p style="margin:0 0 10px;font-size:13px;color:#ffedd5">매출, 진주, 좌석, 업그레이드, 도감, 미슐랭 등급이 모두 초기화되고 <b>Lv.1</b>부터 새로 시작합니다.</p>
    <div class="su-resetActs"><button type="button" class="su-danger" data-reset>네, 처음부터 초기화할게요</button><button type="button" data-close>취소</button></div></div></div>`;
   return '';
  }
@@ -366,43 +482,36 @@ const sushi=(()=>{
  function render(){
   if(screen!=='sushi')return;
   const fev=feverOn(),selItem=sel!=null?s.board[sel]:null;
-  const pps=s.board.reduce((sum,c)=>sum+(c&&c.lv>=2?Math.pow(1.85,c.lv-2)*0.45*multAll():0),0);
-  const fx=floatFX;floatFX=null;
+  const tipSum=seats.reduce((a,st)=>a+st.tip,0);
   const body=`<div id="sushi">
    <nav><button type="button" data-back>‹ 한판</button><strong>🍣 스시 마스터</strong><span class="su-rank">${s.awaken?`★${s.awaken}성 · `:''}Lv.${s.lv}</span></nav>
    ${saved?'':'<p style="color:#fda4af;font-size:12px">저장 공간 부족으로 진행이 남지 않을 수 있어요.</p>'}
    <div class="su-hud">
-    <div><small>가게 매출 (총 ×${multAll().toFixed(1)})</small><b>${Math.floor(s.gold).toLocaleString()}엔</b><em>+${pps.toFixed(1)}/초${s.awaken?` · 승급 +${s.awaken*100}%`:''}</em></div>
-    <div><small>진주</small><b>🦪 ${s.pearls}</b><em>도감 ${s.seen.length}/14</em></div>
+    <div><small>가게 매출 (총 ×${multAll().toFixed(1)})</small><b>${Math.floor(s.gold).toLocaleString()}엔</b><em class="su-beltInfo">레일 ${beltPlates.length}/${beltCapacity()}접시 · 좌석 ${seatCount()}석</em></div>
+    <div><small>진주</small><b>🦪 ${s.pearls}</b><em>도감 ${s.seen.length}/14 · 서빙 ${s.totalServed}</em></div>
    </div>
    ${s.awaken?`<div class="su-reborn"><span>★ <b>미슐랭 ${s.awaken}성</b> 매장</span><b>승급 보너스 +${s.awaken*100}% (×${(1+s.awaken).toFixed(1)})</b></div>`:''}
    ${toastText?`<div class="su-toast" role="status">${toastText}</div>`:''}
-   <div class="su-belt">${s.guests.map((g,i)=>{
-    const ready=hasSushi(g.lv);
-    return `<div class="su-guest ${ready?'ready':''}" data-guest="${i}">
-     <div class="su-guestTop">${g.ico} ${g.who}</div>
-     <div class="su-guestArt">${sushiSvg(g.lv)}</div>
-     <b>Lv.${g.lv} ${sushiName(g.lv)}</b>
-     <span>+${g.gold.toLocaleString()}엔${g.pearls?` · 🦪${g.pearls}`:''}</span>
-     <button type="button" data-serve="${i}" ${ready?'':'disabled'}>${ready?'서빙':'대기중'}</button>
-    </div>`;
-   }).join('')}</div>
+   <div class="su-stage">
+    <canvas id="suCanvas"></canvas>
+    ${tipSum>0?`<button type="button" class="su-tipBtn" data-tip>💰 팁 수거 +${tipSum.toLocaleString()}엔</button>`:''}
+   </div>
    <div class="su-board">${s.board.map((c,i)=>{
-    const isSel=sel===i,match=selItem&&c&&c.lv===selItem.lv&&!isSel&&c.lv<99,pop=fx&&fx.i===i;
-    return `<button type="button" class="su-cell ${c?'has '+tierCls(c.lv):''} ${isSel?'sel':''} ${match?'match':''} ${pop?'pop':''}" data-slot data-i="${i}" aria-label="${c?sushiName(c.lv)+' 레벨 '+c.lv:'빈 접시'}">
-     ${c?`${sushiSvg(c.lv)}<sup>${c.lv}</sup>`:''}${pop?`<i class="su-float">${fx.text}</i>`:''}
+    const isSel=sel===i,match=selItem&&c&&c.lv===selItem.lv&&!isSel&&c.lv<99;
+    return `<button type="button" class="su-cell ${c?'has '+tierCls(c.lv):''} ${isSel?'sel':''} ${match?'match':''}" data-slot data-i="${i}" aria-label="${c?sushiName(c.lv)+' 레벨 '+c.lv:'빈 도마'}">
+     ${c?`${sushiSvg(c.lv)}<sup>${c.lv}</sup>`:''}
     </button>`;
    }).join('')}</div>
    <div class="su-genRow">
     <button type="button" class="su-gen ${fev?'fever':''}" data-spawn>
-     <div class="su-genTxt"><b>${fev?'✦ 러시아워 무료!':'🍣 초밥 만들기'}</b>
-     <span>${fev?'재료 무제한 ('+Math.ceil((s.feverUntil-Date.now())/1000)+'s)':`터치해서 새 초밥 올리기 · 🍚 ${s.energy}/${maxEnergy()}`}</span></div>
+     <div class="su-genTxt"><b>${fev?'✦ 오마카세 피버!':'🍣 초밥 만들기'}</b>
+     <span>${fev?'재료 무제한 ('+Math.ceil((s.feverUntil-Date.now())/1000)+'s)':`도마에 새 초밥 만들기 · 🍚 ${s.energy}/${maxEnergy()}`}</span></div>
     </button>
-    ${selItem?`<button type="button" class="su-sell" data-sell>레일 판매<small>+${Math.max(5,Math.round(selItem.lv*6*multAll())).toLocaleString()}엔</small></button>`:`<button type="button" class="su-refill" data-refill>🍚 밥통<small>🦪 2</small></button>`}
+    ${selItem?`<button type="button" class="su-serveBtn" data-serve-sel>레일 올리기<small>${dishPrice(selItem.lv).toLocaleString()}엔~</small></button>`:`<button type="button" class="su-refill" data-refill>🍚 밥통<small>🦪 2</small></button>`}
    </div>
-   <div class="su-fever"><i style="width:${fev?100:s.feverMeter}%"></i><span>${fev?'러시아워 피버! 매출 2배 중':'피버 게이지 '+s.feverMeter+'%'}</span></div>
+   <div class="su-fever"><i style="width:${fev?100:s.feverMeter}%"></i><span>${fev?'오마카세 피버! 식사 2배속 · 매출 2배':'피버 게이지 '+s.feverMeter+'% (도마 합체로 충전)'}</span></div>
    <div class="su-foot">
-    <button type="button" data-modal="up">주방 업글</button>
+    <button type="button" data-modal="up">매장 업글</button>
     <button type="button" data-modal="book">초밥 도감 (${s.seen.length}/14)</button>
     <button type="button" class="su-resetBtn" data-modal="reset">초기화</button>
    </div>
@@ -415,6 +524,7 @@ const sushi=(()=>{
   const root=view.firstElementChild;
   root.onclick=handle;
   bindDrag(root);
+  drawStage(0);
  }
 
  function handle(e){
@@ -423,8 +533,8 @@ const sushi=(()=>{
   const d=b.dataset;
   if('back' in d)return back();
   if('spawn' in d){toastText='';spawn();return}
-  if('serve' in d){serveGuest(+d.serve);return}
-  if('sell' in d){sellSelected();return}
+  if('serveSel' in d&&sel!=null){sendToBelt(sel);return}
+  if('tip' in d){collectTips();return}
   if('refill' in d){refillEnergy();return}
   if('awaken' in d){awaken();return}
   if('reset' in d){resetGame();return}
@@ -437,40 +547,50 @@ const sushi=(()=>{
   }
  }
 
- function startTick(){
-  clearInterval(ticker);
-  let sec=0;
-  ticker=setInterval(()=>{
-   if(screen!=='sushi'||document.hidden)return;
-   const pps=s.board.reduce((sum,c)=>sum+(c&&c.lv>=2?Math.pow(1.85,c.lv-2)*0.45*multAll():0),0);
-   s.gold+=pps;sec++;
-   const regenEvery=Math.max(2,Math.round(4-s.up.rice*0.3));
-   if(sec%regenEvery===0&&s.energy<maxEnergy())s.energy++;
+ function loop(now){
+  if(screen!=='sushi')return;
+  raf=requestAnimationFrame(loop);
+  if(document.hidden){lastFrame=now;return}
+  const dt=Math.min(0.1,(now-(lastFrame||now))/1000);
+  lastFrame=now;
+  if(!modal){
+   drawStage(dt);
+   secAccum+=dt;regenAccum+=dt;autoAccum+=dt;
+   const regenEvery=Math.max(2,Math.round(4-s.up.mat*0.15));
+   if(regenAccum>=regenEvery){regenAccum=0;if(s.energy<maxEnergy())s.energy++}
    if(s.up.chef>0){
     const autoEvery=Math.max(2,12-s.up.chef);
-    if(sec%autoEvery===0)spawn(true);
+    if(autoAccum>=autoEvery){autoAccum=0;spawn(true)}
    }
-   if(sec%5===0)save();
-   if(!modal){
-    const hg=view.querySelector('.su-hud b');if(hg)hg.textContent=Math.floor(s.gold).toLocaleString()+'엔';
-    const gs=view.querySelector('.su-gen span');
-    if(gs)gs.textContent=feverOn()?`재료 무제한 (${Math.ceil((s.feverUntil-Date.now())/1000)}s)`:`터치해서 새 초밥 올리기 · 🍚 ${s.energy}/${maxEnergy()}`;
-   }else{
-    const mg=view.querySelector('.su-mgold');if(mg)mg.textContent=Math.floor(s.gold).toLocaleString()+'엔';
+   if(secAccum>=1){
+    secAccum=0;
+    updateHudDom();
+    const tipSum=seats.reduce((a,st)=>a+st.tip,0);
+    const tipBtn=view.querySelector('.su-tipBtn');
+    if(tipSum>0&&!tipBtn){
+     const stg=view.querySelector('.su-stage');
+     if(stg){const btn=document.createElement('button');btn.type='button';btn.className='su-tipBtn';btn.dataset.tip='';btn.textContent=`💰 팁 수거 +${tipSum.toLocaleString()}엔`;stg.appendChild(btn)}
+    }else if(tipBtn){
+     if(tipSum>0)tipBtn.textContent=`💰 팁 수거 +${tipSum.toLocaleString()}엔`;else tipBtn.remove();
+    }
+    if(Math.random()<0.2)save();
    }
-  },1000);
+  }else{
+   const mg=view.querySelector('.su-mgold');if(mg)mg.textContent=Math.floor(s.gold).toLocaleString()+'엔';
+  }
  }
 
  function open(){
   screen='sushi';view.className='sushi-view';
   modal=null;sel=null;toastText='';isDragging=false;
-  settleOffline();render();startTick();
+  syncSeats();settleOffline();render();
+  cancelAnimationFrame(raf);lastFrame=0;raf=requestAnimationFrame(loop);
  }
  function back(){
   if(modal){modal=null;render();return true}
-  isDragging=false;clearInterval(ticker);save();home();return true;
+  isDragging=false;cancelAnimationFrame(raf);save();home();return true;
  }
- const card=()=>collectionCard('sushiOpen','스시 마스터','회전초밥 머지 · 손님 서빙 타이쿤','sushi.open()','').replace('종목 선택','가게 열기');
- const unfinished=()=>s.totalMerges>0||s.gold>80||s.awaken>0||s.board.filter(Boolean).length>2;
+ const card=()=>collectionCard('sushiOpen','스시 마스터','움직이는 회전초밥 레일 · 머지 타이쿤','sushi.open()','').replace('종목 선택','가게 열기');
+ const unfinished=()=>s.totalMerges>0||s.totalServed>0||s.gold>100||s.awaken>0||s.board.filter(Boolean).length>2;
  return {card,open,back,playing:()=>false,unfinished};
 })();
