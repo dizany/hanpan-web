@@ -28,7 +28,6 @@ main:has(#view.sushi-view){padding:0;max-width:540px;height:100dvh;overflow:hidd
 #sushi .su-cell.t5{border-color:#fef08a;box-shadow:0 0 10px #fb923c66,inset 0 0 8px #fde04744}
 #sushi .su-cell.sel{border-color:#fff;box-shadow:0 0 0 2px #fde047}
 #sushi .su-cell.match{border-color:#5eead4;box-shadow:0 0 0 2px #2dd4bf88}
-#sushi .su-cell.pop{animation:suPop .26s ease-out}
 #sushi .su-cell.dragging{opacity:.3}
 #sushi .su-cell svg{width:82%;height:82%;pointer-events:none}
 #sushi .su-cell sup{position:absolute;right:4px;bottom:3px;padding:1px 5px;border-radius:6px;background:#18121ed9;color:#fde047;font:800 10px/1.1 system-ui;pointer-events:none;border:1px solid #fff2}
@@ -81,4 +80,3 @@ main:has(#view.sushi-view){padding:0;max-width:540px;height:100dvh;overflow:hidd
 .su-ghost{position:fixed;z-index:9999;pointer-events:none;border-radius:14px;background:#3a241add;border:2px solid #fde047;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px #0008}
 .su-ghost svg{width:76%;height:76%}
 .su-ghost span{position:absolute;right:4px;bottom:3px;font:800 10px system-ui;color:#fde047}
-@keyframes suPop{0%{transform:scale(.82)}60%{transform:scale(1.1)}100%{transform:scale(1)}}

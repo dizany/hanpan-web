@@ -249,18 +249,18 @@ const sushi=(()=>{
   const lv=Math.random()<bonus?Math.min(11,maxSpawnLv()+1):maxSpawnLv();
   s.board[slot]={lv};s.roundMaxLv=Math.max(s.roundMaxLv||1,lv);
   if(lv<=14&&!s.seen.includes(lv))s.seen.push(lv);
-  if(!free){tone(520,.06,.035);hub.buzz?.(8);save();render();return true}
+  if(!free){tone(520,.06,.035);hub.buzz?.(8);save();refreshBoardDom();return true}
   save();
-  if(!modal)updateBoardSlotDom(slot,true);
+  if(!modal)updateBoardSlotDom(slot);
   return true;
  }
 
- function updateBoardSlotDom(slot,pop=false){
+ function updateBoardSlotDom(slot){
   const cell=view.querySelector(`.su-board .su-cell[data-i="${slot}"]`);
   if(!cell)return;
   const c=s.board[slot],selItem=sel!=null?s.board[sel]:null;
   const match=c&&selItem&&c.lv===selItem.lv&&sel!==slot&&c.lv<99;
-  cell.className=`su-cell ${c?'has '+tierCls(c.lv):''} ${sel===slot?'sel':''} ${match?'match':''} ${pop?'pop':''}`;
+  cell.className=`su-cell ${c?'has '+tierCls(c.lv):''} ${sel===slot?'sel':''} ${match?'match':''}`;
   cell.setAttribute('aria-label',c?`${sushiName(c.lv)} 레벨 ${c.lv}`:'빈 도마');
   cell.innerHTML=c?`${sushiSvg(c.lv)}<sup>${c.lv}</sup>`:'';
  }
@@ -271,6 +271,37 @@ const sushi=(()=>{
   if(beltInfo)beltInfo.textContent=`+${idlePps().toFixed(1)}/초 · 레일 ${beltPlates.length}/${beltCapacity()} · ${seatCount()}석`;
   const gs=view.querySelector('.su-gen span');
   if(gs)gs.textContent=feverOn()?`재료 무제한 (${Math.ceil((s.feverUntil-Date.now())/1000)}s)`:`도마에 새 초밥 만들기 · 🍚 ${s.energy}/${maxEnergy()}`;
+ }
+
+ function refreshBoardDom(){
+  if(screen!=='sushi'||modal||!view.querySelector('.su-board')){render();return}
+  for(let idx=0;idx<20;idx++)updateBoardSlotDom(idx);
+  updateHudDom();
+  const hudBoxes=view.querySelectorAll('.su-hud>div');
+  if(hudBoxes[1]){
+   const pb=hudBoxes[1].querySelector('b'),pe=hudBoxes[1].querySelector('em');
+   if(pb)pb.textContent=`🦪 ${s.pearls}`;
+   if(pe)pe.textContent=`도감 ${s.seen.length}/14 · 서빙 ${s.totalServed}`;
+  }
+  const toast=view.querySelector('.su-toast');
+  if(toast){toast.className=`su-toast ${toastText?'on':''}`;toast.textContent=toastText||''}
+  const fev=feverOn(),selItem=sel!=null?s.board[sel]:null;
+  const genRow=view.querySelector('.su-genRow');
+  if(genRow){
+   genRow.innerHTML=`<button type="button" class="su-gen ${fev?'fever':''}" data-spawn>
+    <div class="su-genTxt"><b>${fev?'✦ 오마카세 피버!':'🍣 초밥 만들기'}</b>
+    <span>${fev?'재료 무제한 ('+Math.ceil((s.feverUntil-Date.now())/1000)+'s)':`도마에 새 초밥 만들기 · 🍚 ${s.energy}/${maxEnergy()}`}</span></div>
+   </button>
+   ${selItem?`<button type="button" class="su-discardBtn" data-discard>🗑 초밥 제거<small>도마 비우기</small></button>${selItem.lv>=2?`<button type="button" class="su-splitBtn" data-split>✂ 쪼개기<small>Lv.${selItem.lv-1}×2</small></button>`:''}`:`<button type="button" class="su-refill" data-refill>🍚 밥통<small>🦪 2</small></button>`}`;
+  }
+  const fevBar=view.querySelector('.su-fever');
+  if(fevBar){
+   const fi=fevBar.querySelector('i'),fs=fevBar.querySelector('span');
+   if(fi)fi.style.width=(fev?100:s.feverMeter)+'%';
+   if(fs)fs.textContent=fev?'오마카세 피버! 식사 2배속 · 매출 2배':'피버 게이지 '+s.feverMeter+'% (도마 합체로 충전)';
+  }
+  const bookBtn=view.querySelector('[data-modal="book"]');
+  if(bookBtn)bookBtn.textContent=`초밥 도감 (${s.seen.length}/14)`;
  }
 
  function collectTips(){
@@ -381,15 +412,15 @@ const sushi=(()=>{
       }
       const hit=elAt?.closest('.su-board [data-slot]');
       if(hit){sel=null;tryMergeOrMove(drag.i,+hit.dataset.i)}
-      drag=null;render();return;
+      drag=null;refreshBoardDom();return;
      }
      drag=null;
      if(sel!=null){
       if(sel===i){sendToBelt(i);return}
       const ok=tryMergeOrMove(sel,i);
-      sel=null;if(ok){render();return}
+      sel=null;if(ok){refreshBoardDom();return}
      }
-     sel=i;render();
+     sel=i;refreshBoardDom();
     };
     window.addEventListener('pointermove',onMove);
     window.addEventListener('pointerup',onUp);

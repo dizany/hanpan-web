@@ -37,7 +37,7 @@ const workshop=(()=>{
    <radialGradient id="${gid}_r" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#fff" stop-opacity=".82"/><stop offset="45%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></radialGradient>
    <linearGradient id="${gid}_g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff7c2"/><stop offset="50%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
   </defs>`;
-  const aura=lv>=21?`<circle cx="24" cy="24" r="22.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3" opacity=".95"><animateTransform attributeName="transform" type="rotate" from="0 24 24" to="360 24 24" dur="4s" repeatCount="indefinite"/></circle><circle cx="24" cy="24" r="19.8" fill="none" stroke="${c1}" stroke-width="1.6" stroke-dasharray="2.5 3.5" opacity=".95"><animateTransform attributeName="transform" type="rotate" from="360 24 24" to="0 24 24" dur="5.5s" repeatCount="indefinite"/></circle><path d="M8 10l1.1 2.7 2.7 1.1-2.7 1.1-1.1 2.7-1.1-2.7-2.7-1.1 2.7-1.1zM40 9l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1zM39 36l1.1 2.5 2.5 1.1-2.5 1.1-1.1 2.5-1.1-2.5-2.5-1.1 2.5-1.1zM9 36l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="#fff"><animate attributeName="opacity" values="1;.35;1" dur="1.4s" repeatCount="indefinite"/></path>`:
+  const aura=lv>=21?`<circle cx="24" cy="24" r="22.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3" opacity=".95"><animateTransform attributeName="transform" type="rotate" from="0 24 24" to="360 24 24" dur="6s" repeatCount="indefinite"/></circle><circle cx="24" cy="24" r="19.8" fill="none" stroke="${c1}" stroke-width="1.6" stroke-dasharray="2.5 3.5" opacity=".95"><animateTransform attributeName="transform" type="rotate" from="360 24 24" to="0 24 24" dur="8s" repeatCount="indefinite"/></circle><path d="M8 10l1.1 2.7 2.7 1.1-2.7 1.1-1.1 2.7-1.1-2.7-2.7-1.1 2.7-1.1zM40 9l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1zM39 36l1.1 2.5 2.5 1.1-2.5 1.1-1.1 2.5-1.1-2.5-2.5-1.1 2.5-1.1zM9 36l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="#fff"/>`:
              lv>=13?`<circle cx="24" cy="24" r="22" fill="none" stroke="${c1}" stroke-width="1.8" opacity=".95"/><circle cx="24" cy="24" r="19.5" fill="none" stroke="#fef08a" stroke-width="1.3" stroke-dasharray="${lv%2?'3 2.5':'5 2'}" opacity=".9"/><path d="M8 10l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1zM40 9l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9zM39 36l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" fill="#fef08a"/>`:
              lv>=12?'<circle cx="24" cy="24" r="21.5" fill="none" stroke="#fde047" stroke-width="1.4" stroke-dasharray="3 3" opacity=".85"/>':
              lv>=8?'<circle cx="24" cy="24" r="20.5" fill="none" stroke="#fff" stroke-width=".9" opacity=".28"/>':'';
@@ -388,7 +388,7 @@ const workshop=(()=>{
    if(cell){
     const selItem=sel?(sel.k==='b'?t.board[sel.i]:t.storage[sel.i]):null;
     const match=selItem&&lv===selItem.lv;
-    cell.className=`ws-cell has ${tierCls(lv)} ${match?'match':''} pop`;
+    cell.className=`ws-cell has ${tierCls(lv)} ${match?'match':''}`;
     cell.setAttribute('aria-label',`${itemName(data.active,lv)} 레벨 ${lv}`);
     cell.innerHTML=`${itemSvg(data.active,lv)}<sup>${lv}</sup>`;
    }
@@ -613,7 +613,7 @@ const workshop=(()=>{
     const isSel=sel&&sel.k==='b'&&sel.i===i;
     const match=selItem&&c&&c.lv===selItem.lv&&!isSel;
     const pop=fx&&fx.i===i;
-    return `<button type="button" class="ws-cell ${c?'has '+tierCls(c.lv):''} ${isSel?'sel':''} ${match?'match':''} ${pop?'pop':''}" data-slot data-k="b" data-i="${i}" aria-label="${c?itemName(data.active,c.lv)+' 레벨 '+c.lv:'빈 칸'}">
+    return `<button type="button" class="ws-cell ${c?'has '+tierCls(c.lv):''} ${isSel?'sel':''} ${match?'match':''}" data-slot data-k="b" data-i="${i}" aria-label="${c?itemName(data.active,c.lv)+' 레벨 '+c.lv:'빈 칸'}">
      ${c?`${itemSvg(data.active,c.lv)}<sup>${c.lv}</sup>`:''}
      ${pop?`<i class="ws-float">${fx.text}</i>`:''}
     </button>`;
