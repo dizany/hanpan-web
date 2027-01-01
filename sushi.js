@@ -93,13 +93,14 @@ const sushi=(()=>{
  const beltSpeed=()=>0.12+s.up.belt*0.025;
  const maxEnergy=()=>30+s.up.mat*3;
  const maxSpawnLv=()=>Math.min(10,1+Math.floor(s.up.mat/3));
- const multAll=()=>(1+s.awaken)*(1+s.up.price*0.35);
+ const seatBonus=()=>1+(seatCount()-2)*0.25;
+ const multAll=()=>(1+s.awaken)*(1+s.up.price*0.35)*seatBonus();
  const needXp=lv=>40+lv*25;
  const feverOn=()=>Date.now()<s.feverUntil;
  const dishPrice=lv=>Math.round((18+Math.pow(1.96,lv)*4.2)*multAll());
  const idlePps=()=>{
   const boardPps=s.board.reduce((sum,c)=>sum+(c?Math.pow(1.85,Math.max(0,c.lv-1))*0.6:0),0);
-  const seatPps=seatCount()*1.2;
+  const seatPps=seatCount()*(2.5+Math.max(1,s.roundMaxLv||1)*1.4);
   return (boardPps+seatPps)*multAll()*(feverOn()?2:1);
  };
 
@@ -114,9 +115,15 @@ const sushi=(()=>{
  function makeSeat(idx){
   const curMax=Math.max(1,...s.board.filter(Boolean).map(c=>c.lv));
   const top=Math.min(99,Math.max(2,s.roundMaxLv||1,curMax,...s.seen));
-  const minLv=Math.max(1,top-3);
-  const orphan=beltPlates.find(p=>!seats.some((st,si)=>si!==idx&&st.wantLv===p.lv));
-  const wantLv=(orphan&&Math.random()<0.65)?orphan.lv:minLv+Math.floor(Math.random()*Math.min(4,top-minLv+1));
+  const minLv=Math.max(1,top-Math.max(3,seatCount()));
+  const used=new Set(seats.filter((_,si)=>si!==idx).map(st=>st.wantLv));
+  const orphan=beltPlates.find(p=>!used.has(p.lv));
+  let wantLv=orphan?orphan.lv:minLv;
+  if(!orphan){
+   const pool=[];
+   for(let lv=minLv;lv<=top;lv++)if(!used.has(lv))pool.push(lv);
+   wantLv=pool.length?pool[Math.floor(Math.random()*pool.length)]:minLv+Math.floor(Math.random()*(top-minLv+1));
+  }
   const type=GUEST_TYPES[(idx+Math.floor(Math.random()*GUEST_TYPES.length))%GUEST_TYPES.length];
   return {wantLv,type,plates:0,tip:0,cooldown:0.4+Math.random()*0.8,moodTimer:0};
  }
@@ -290,7 +297,7 @@ const sushi=(()=>{
  }
 
  const UPG=[
-  ['seats','카운터 좌석 증설','손님 좌석 +1석 (최대 6석)',lv=>Math.round(140*Math.pow(2.4,lv)),4],
+  ['seats','카운터 좌석 증설','좌석 +1석 · 모든 매출 +25% (최대 6석)',lv=>Math.round(140*Math.pow(2.4,lv)),4],
   ['belt','회전 레일 확장','레일 접시 용량 +2 & 속도 증가',lv=>Math.round(110*Math.pow(1.85,lv)),10],
   ['mat','신선한 재료','도마 생성 기본 레벨 & 밥통 증가',lv=>Math.round(90*Math.pow(1.82,lv)),999],
   ['price','프리미엄 네타','모든 초밥 접시 가격 영구 +35%',lv=>Math.round(120*Math.pow(1.75,lv)),999],
@@ -348,7 +355,7 @@ const sushi=(()=>{
      }
      drag=null;
      if(sel!=null){
-      if(sel===i){sel=null;render();return}
+      if(sel===i){sendToBelt(i);return}
       const ok=tryMergeOrMove(sel,i);
       sel=null;if(ok){render();return}
      }
@@ -424,7 +431,7 @@ const sushi=(()=>{
   ctx.fillStyle='#dc2626';ctx.fillRect(cx-9,cy-9,18,2);
   ctx.fillStyle='#1e293b';ctx.beginPath();ctx.arc(cx-3,cy-4,1.2,0,Math.PI*2);ctx.arc(cx+3,cy-4,1.2,0,Math.PI*2);ctx.fill();
   ctx.fillStyle=beltPlates.length?'#fde047':'#fed7aa';ctx.font='700 10.5px system-ui';ctx.textAlign='center';
-  ctx.fillText(beltPlates.length?`${feverOn()?'✦ 피버! ':''}회전 레일 ${beltPlates.length}/${beltCapacity()}`:'초밥을 위로 드래그해 올리세요!',cx,cy+22);
+  ctx.fillText(beltPlates.length?`${feverOn()?'✦ 피버! ':''}회전 레일 ${beltPlates.length}/${beltCapacity()}`:'초밥을 두 번 누르거나 위로 드래그!',cx,cy+22);
 
   const plateCols=['#facc15','#d97706','#fb923c','#fb7185','#dc2626','#fef3c7','#be185d','#78350f','#f97316','#f59e0b','#fda4af','#7f1d1d','#eab308','#c084fc'];
   const drawMiniSushi=(x,y,lv,sc=1)=>{
