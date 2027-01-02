@@ -117,12 +117,16 @@
 #workshop .ws-bitem span{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#121426;color:#7a82a3;font-weight:800}
 #workshop .ws-bitem small{font-size:10.5px;color:var(--ws-gold);font-variant-numeric:tabular-nums}
 #workshop .ws-bitem b{font-size:11.5px;color:#ece5fa}
-#workshop .ws-bookDetail{display:flex;align-items:center;gap:10px;padding:10px 11px;margin-bottom:10px;border-radius:14px;background:#231b3d;border:1px solid #fde04766}
-#workshop .ws-bookDetailIco{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:12px;background:#161229}
-#workshop .ws-bookDetailIco svg{width:38px;height:38px}
-#workshop .ws-bookDetailInfo{min-width:0;flex:1;display:grid;gap:3px}
-#workshop .ws-bookDetailInfo b{font-size:13px;color:#fff5d6}
-#workshop .ws-bookDetailInfo span{font-size:11.5px;color:#d6cee8;line-height:1.4;font-variant-numeric:tabular-nums}
+#workshop .ws-bookPop{position:fixed;inset:0;z-index:220;background:#080a16b8;display:grid;place-items:center;padding:18px}
+#workshop .ws-bookPopCard{width:min(320px,100%);padding:16px 15px 14px;border-radius:18px;background:#231b3d;border:1px solid #fde04788;box-shadow:0 16px 38px #000a;display:grid;gap:10px;text-align:center}
+#workshop .ws-bookPopHead{display:flex;align-items:center;gap:10px;text-align:left}
+#workshop .ws-bookDetailIco{width:50px;height:50px;flex:none;display:grid;place-items:center;border-radius:14px;background:#161229;border:1px solid #bca8f233}
+#workshop .ws-bookDetailIco svg{width:40px;height:40px}
+#workshop .ws-bookPopHead b{display:block;font-size:14.5px;color:#fff5d6}
+#workshop .ws-bookPopHead small{font-size:11.5px;color:var(--ws-gold)}
+#workshop .ws-bookPopStats{display:grid;gap:6px;padding:10px;border-radius:12px;background:#161229;text-align:left;font-size:12px;color:#d6cee8;line-height:1.45;font-variant-numeric:tabular-nums}
+#workshop .ws-bookPopStats b{color:#fde047}
+#workshop .ws-bookPopClose{min-height:36px;border-radius:11px;border:0;background:linear-gradient(120deg,#fde047,#f59e0b);color:#1f1206;font:800 13px system-ui;cursor:pointer}
 .ws-ghost{position:fixed;z-index:9999;pointer-events:none;border-radius:14px;background:#2b2f56dd;border:2px solid #ffd98e;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px #0008}
 .ws-ghost svg{width:76%;height:76%}
 .ws-ghost span{position:absolute;right:4px;bottom:3px;font:800 10px system-ui;color:#ffd98e}

@@ -807,23 +807,23 @@ const sushi=(()=>{
     const curSec=perSec*(bCnt+sCnt);
     const serveG=Math.round(dishPrice(curLv)*2.5),finG=Math.round(serveG*1.5);
     const fmtS=v=>v>=100?Math.round(v).toLocaleString():v.toFixed(1);
-    detailHtml=`<div class="su-bookDetail">
-     <div class="su-bookDetailIco">${sushiSvg(curLv)}</div>
-     <div class="su-bookDetailInfo">
-      <b>Lv.${curLv} ${sushiName(curLv)}</b>
-      <span>방치 수익: <b>+${fmtS(perSec)}엔/초</b> (개당) · 보유 <b>${bCnt+sCnt+vCnt+rCnt}개</b>${bCnt+sCnt>0?` → 현재 <b>+${fmtS(curSec)}엔/초</b>`:''}${vCnt>0?` · 쇼케이스 ${vCnt}개(+${vCnt*30}%)`:''}</span>
-      <span>서빙: <b>${serveG.toLocaleString()}엔</b> (완식 <b>${finG.toLocaleString()}엔</b>)</span>
+    detailHtml=`<div class="su-bookPop" data-closebook><div class="su-bookPopCard" role="dialog" aria-modal="true">
+     <div class="su-bookPopHead"><div class="su-bookDetailIco">${sushiSvg(curLv)}</div><div><b>${sushiName(curLv)}</b><small>Lv.${curLv} · ${curLv>=21?'신화 초밥':curLv>=14?'오마카세':'일반 초밥'}</small></div></div>
+     <div class="su-bookPopStats">
+      <div>개당 도마 수익: <b>+${fmtS(perSec)}엔/초</b></div>
+      <div>현재 보유: <b>${bCnt+sCnt+vCnt+rCnt}개</b>${bCnt+sCnt>0?` (현재 합계 <b>+${fmtS(curSec)}엔/초</b>)`:''}${vCnt>0?` · 쇼케이스 ${vCnt}개(+${vCnt*30}%)`:''}</div>
+      <div>서빙 보상: <b>${serveG.toLocaleString()}엔</b> · 완식: <b>${finG.toLocaleString()}엔</b></div>
      </div>
-    </div>`;
+     <button type="button" class="su-bookPopClose" data-closebook>확인</button>
+    </div></div>`;
    }
    return `<div class="su-overlay" data-backdrop><div class="su-modal" role="dialog" aria-modal="true" aria-label="초밥 도감"><div class="su-mhead"><b>📖 초밥 도감 (${s.seen.length}/${maxBook})</b><button type="button" data-close>닫기</button></div>
    <p style="margin:0 0 10px;font-size:12px;color:#fed7aa">개발한 초밥을 누르면 수익 정보를 볼 수 있어요. (두 번 누르거나 레일로 드래그해 서빙)</p>
-   ${detailHtml}
    <div class="su-book">${list.map(lv=>{
     const has=s.seen.includes(lv);
     return has?`<button type="button" class="su-bitem on ${tierCls(lv)} ${curLv===lv?'sel':''}" data-booklv="${lv}">${sushiSvg(lv)}<small>Lv.${lv}</small><b>${sushiName(lv)}</b></button>`
      :`<div class="su-bitem"><span>?</span><small>Lv.${lv}</small><b>미개발</b></div>`;
-   }).join('')}</div></div></div>`;
+   }).join('')}</div></div>${detailHtml}</div>`;
   }
   if(modal==='store'){
    const cap=storageCap();
@@ -896,7 +896,8 @@ const sushi=(()=>{
  }
 
  function handle(e){
-  if('backdrop' in (e.target?.dataset||{})){modal=null;render();return}
+  if('closebook' in (e.target?.dataset||{})){bookLv=null;render();return}
+  if('backdrop' in (e.target?.dataset||{})){modal=null;bookLv=null;render();return}
   if(e.target?.id==='suCanvas'&&beltPlates.length){
    const r=e.target.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,w=r.width,h=r.height;
    let hit=-1,best=20;

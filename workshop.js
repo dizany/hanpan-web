@@ -624,23 +624,23 @@ const workshop=(()=>{
     const ordG=Math.round((16+Math.pow(2.05,curLv)*4.5)*(1+t.up.price*0.25)*m);
     const sellG=Math.max(4,Math.round(curLv*5*m));
     const fmtS=v=>v>=100?Math.round(v).toLocaleString():v.toFixed(1);
-    detailHtml=`<div class="ws-bookDetail">
-     <div class="ws-bookDetailIco">${itemSvg(data.active,curLv)}</div>
-     <div class="ws-bookDetailInfo">
-      <b>Lv.${curLv} ${itemName(data.active,curLv)}</b>
-      <span>방치 수익: <b>+${fmtS(perSec)}G/초</b> (개당) · 보유 <b>${bCnt+sCnt+vCnt}개</b>${bCnt+sCnt>0?` → 현재 <b>+${fmtS(curSec)}G/초</b>`:''}${vCnt>0?` · 전시 ${vCnt}개(+${vCnt*35}%)`:''}</span>
-      <span>예상 납품: <b>${ordG.toLocaleString()}G</b> · 판매: <b>${sellG.toLocaleString()}G</b></span>
+    detailHtml=`<div class="ws-bookPop" data-closebook><div class="ws-bookPopCard" role="dialog" aria-modal="true">
+     <div class="ws-bookPopHead"><div class="ws-bookDetailIco">${itemSvg(data.active,curLv)}</div><div><b>${itemName(data.active,curLv)}</b><small>Lv.${curLv} · ${curLv>=21?'신화 등급':curLv>=13?'초월 등급':'일반 등급'}</small></div></div>
+     <div class="ws-bookPopStats">
+      <div>개당 방치 수익: <b>+${fmtS(perSec)}G/초</b></div>
+      <div>현재 보유: <b>${bCnt+sCnt+vCnt}개</b>${bCnt+sCnt>0?` (현재 합계 <b>+${fmtS(curSec)}G/초</b>)`:''}${vCnt>0?` · 전시 ${vCnt}개(+${vCnt*35}%)`:''}</div>
+      <div>예상 납품 보상: <b>${ordG.toLocaleString()}G</b> · 판매: <b>${sellG.toLocaleString()}G</b></div>
      </div>
-    </div>`;
+     <button type="button" class="ws-bookPopClose" data-closebook>확인</button>
+    </div></div>`;
    }
    return `<div class="ws-overlay" data-backdrop><div class="ws-modal" role="dialog" aria-modal="true" aria-label="${th.short} 도감"><div class="ws-mhead"><b>✦ ${th.short} 도감 (${t.seen.length}/${maxBook})</b><button type="button" data-close>닫기</button></div>
    <p class="ws-bookNote">발견한 재료를 누르면 수익 정보를 볼 수 있어요. 13~20단계는 <b>초월</b>, 21단계+는 <b>신화 등급</b>입니다!</p>
-   ${detailHtml}
    <div class="ws-book">${list.map(lv=>{
     const has=t.seen.includes(lv);
     return has?`<button type="button" class="ws-bitem on ${tierCls(lv)} ${curLv===lv?'sel':''}" data-booklv="${lv}">${itemSvg(data.active,lv)}<small>Lv.${lv}</small><b>${itemName(data.active,lv)}</b></button>`
      :`<div class="ws-bitem"><span>?</span><small>Lv.${lv}</small><b>미발견</b></div>`;
-   }).join('')}</div></div></div>`;
+   }).join('')}</div></div>${detailHtml}</div>`;
   }
   if(modal==='vault'){
    const boardHigh=[
@@ -824,7 +824,8 @@ const workshop=(()=>{
  }
 
  function handle(e){
-  if('backdrop' in (e.target?.dataset||{})){modal=null;render();return}
+  if('closebook' in (e.target?.dataset||{})){bookLv=null;render();return}
+  if('backdrop' in (e.target?.dataset||{})){modal=null;bookLv=null;render();return}
   const b=e.target.closest('button');if(!b||b.disabled)return;
   const d=b.dataset;
   if('back' in d)return back();
