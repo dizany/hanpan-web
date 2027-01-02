@@ -450,13 +450,16 @@ const tarot=(()=>{
   ${pairs.length?'<h2>카드끼리 이어 읽기</h2>'+pairs.map(([i,j])=>pair(cards,i,j)).join(''):''}
   <p class="tr-fine">${notice}</p><button class="tr-gold" data-again>새 리딩 시작</button><button class="tr-link" data-remove>이 기록 삭제</button>`;
  }
- function book(){
+ function bookBody(){
   const q=bookQuery.trim().toLowerCase();
   const list=q?deck.filter(c=>(c.name+c.symbol+c.words.join(' ')).toLowerCase().includes(q)):deck.filter(c=>c.suit===filter);
+  return `${q?'':`<div class="tr-tabs">${suits.map((v,i)=>`<button data-filter="${i}" aria-pressed="${filter===i}">${v}</button>`).join('')}</div>`}
+  <div class="tr-grid">${list.map(c=>`<button data-info="${c.id}">${art(c.id)}${c.name}</button>`).join('')||'<p class="tr-fine">검색 결과가 없어요.</p>'}</div>`;
+ }
+ function book(){
   return `<h1>카드 도감</h1>
   <input id="trBookFind" class="tr-search" type="search" value="${bookQuery.replace(/"/g,'&quot;')}" placeholder="카드 이름·상징·키워드 검색..." aria-label="카드 도감 검색">
-  ${q?'':`<div class="tr-tabs">${suits.map((v,i)=>`<button data-filter="${i}" aria-pressed="${filter===i}">${v}</button>`).join('')}</div>`}
-  <div class="tr-grid">${list.map(c=>`<button data-info="${c.id}">${art(c.id)}${c.name}</button>`).join('')||'<p class="tr-fine">검색 결과가 없어요.</p>'}</div>`;
+  <div id="trBookBody">${bookBody()}</div>`;
  }
  function info(){
   const c=deck[selected];
@@ -516,7 +519,13 @@ const tarot=(()=>{
   root.querySelectorAll('canvas').forEach(c=>paint(c.getContext('2d'),+c.dataset.id));
   const bf=root.querySelector('#trBookFind');
   if(bf){
-   bf.oninput=()=>{bookQuery=bf.value;const pos=bf.selectionStart;render('book');const nb=view.querySelector('#trBookFind');if(nb){nb.focus();nb.setSelectionRange(pos,pos)}};
+   bf.oninput=()=>{
+    bookQuery=bf.value;
+    const bb=root.querySelector('#trBookBody');
+    if(!bb)return;
+    bb.innerHTML=bookBody();
+    bb.querySelectorAll('canvas').forEach(c=>paint(c.getContext('2d'),+c.dataset.id));
+   };
   }
   root.onclick=handle;window.scrollTo(0,0);
  }

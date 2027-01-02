@@ -368,7 +368,8 @@ const forest=(()=>{
   return canvas;
  }
  async function exportCard(share){
-  const {path,second}=outcome(data.last),el=document.getElementById('forestStatus');
+  const active=(fromLog&&data.log[selectedLog])?data.log[selectedLog].a:data.last;
+  const {path,second}=outcome(active),el=document.getElementById('forestStatus');
   const canvas=postcard(path,second),name='Hanpan-Forest.png';
   try{
    if(location.href.startsWith('file:///android_asset/')){
