@@ -69,9 +69,12 @@
 #workshop .ws-gen span{font-size:11.5px;line-height:1.2;color:#e4daf8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #workshop .ws-gen.fever{background:linear-gradient(120deg,#ffeeb5,#f59e0b);color:#26172d}
 #workshop .ws-gen.fever b,#workshop .ws-gen.fever span{color:#26172d}
-#workshop .ws-sell,#workshop .ws-refill,#workshop .ws-mergeAll{height:54px;min-width:68px;padding:4px 8px;border-radius:14px;border:1px solid #fb718566;background:#351929;color:#fecdd3;font:800 11.5px/1.15 system-ui;display:grid;place-items:center;cursor:pointer;white-space:nowrap}
-#workshop .ws-sell small,#workshop .ws-refill small,#workshop .ws-mergeAll small{font-size:10px;opacity:.92;font-weight:700}
-#workshop .ws-refill{min-width:80px;border-color:#5eead466;background:#163138;color:#a5f3fc}
+#workshop .ws-sell,#workshop .ws-refill,#workshop .ws-mergeAll,#workshop .ws-sortBtn{height:54px;min-width:62px;padding:4px 7px;border-radius:14px;border:1px solid #fb718566;background:#351929;color:#fecdd3;font:800 11.5px/1.15 system-ui;display:grid;place-items:center;cursor:pointer;white-space:nowrap}
+#workshop .ws-sell small,#workshop .ws-refill small,#workshop .ws-mergeAll small,#workshop .ws-sortBtn small{font-size:10px;opacity:.92;font-weight:700}
+#workshop .ws-refill{min-width:74px;border-color:#5eead466;background:#163138;color:#a5f3fc}
+#workshop .ws-sortBtn{border-color:#bca8f266;background:#232046;color:#e9d5ff}
+#workshop .ws-sortBtn.on{border-color:#5eead488;background:#15363d;color:#ccfbf1}
+#workshop .ws-sortBtn.undo{border-color:#fde04788;background:#3b2b18;color:#fef08a}
 #workshop .ws-mergeAll{border-color:#5eead4;background:linear-gradient(145deg,#134e4a,#1e3a5f);color:#ccfbf1;box-shadow:0 0 10px #2dd4bf33}
 #workshop .ws-fever{position:relative;height:16px;border-radius:999px;background:#15172b;border:1px solid #bca8f22e;overflow:hidden;margin-bottom:7px}
 #workshop .ws-fever i{display:block;height:100%;background:linear-gradient(90deg,var(--ws-acc),var(--ws-gold));transition:width .2s}

@@ -203,7 +203,8 @@ const workshop=(()=>{
  }
  data.themes.forEach(ensureOrders);
 
- let modal=null,bookLv=null,sel=null,offlineBanner='',toastText='',floatFX=null,ticker=0,audioCtx=null,isDragging=false;
+ let modal=null,bookLv=null,sel=null,offlineBanner='',toastText='',floatFX=null,ticker=0,audioCtx=null,isDragging=false,sortStep=0,sortUndo=null;
+ const clearSort=()=>{sortStep=0;sortUndo=null};
  function tone(hz,dur=.09,vol=.04){
   if(!hub.sound())return;
   try{
@@ -308,7 +309,7 @@ const workshop=(()=>{
    }
    hub.buzz?.(12);save();return true;
   }
-  dstArr[toIdx]=a;srcArr[fromIdx]=b;tone(320,.05,.02);save();return true;
+  dstArr[toIdx]=a;srcArr[fromIdx]=b;clearSort();tone(320,.05,.02);save();return true;
  }
 
  function spawn(free=false){
@@ -323,7 +324,7 @@ const workshop=(()=>{
   const slot=empty[Math.floor(Math.random()*empty.length)];
   const bonusChance=Math.min(0.35,(t.up.spawn%3)*0.1+t.up.spawn*0.015);
   const lv=Math.random()<bonusChance?Math.min(13,maxSpawnLv(t)+1):maxSpawnLv(t);
-  t.board[slot]={lv};
+  t.board[slot]={lv};clearSort();
   t.roundMaxLv=Math.max(t.roundMaxLv||1,lv);
   if(!t.seen.includes(lv))t.seen.push(lv);
   if(!free){tone(520,.07,.035);hub.buzz?.(8);save();refreshDom();return true}
@@ -369,7 +370,28 @@ const workshop=(()=>{
    tryMergeOrMove('b',idxs[k+1],'b',idxs[k]);
   }
   if(!toastText)toastText=`⚡ Lv.${targetLv} 재료 ${pairs}쌍을 한 단계 합쳤어요!`;
-  sel=null;save();refreshDom();
+  sel=null;clearSort();save();refreshDom();
+ }
+
+ function cycleSort(){
+  const t=T(),b=t.board;
+  if(sortStep===0){
+   const items=b.filter(Boolean);
+   if(items.length<2&&b.every((c,i)=>i<items.length?!!c:!c)){toastText='정렬할 재료가 부족해요.';refreshDom();return}
+   sortUndo=b.map(c=>c?{...c}:null);
+   items.sort((x,y)=>y.lv-x.lv);
+   for(let i=0;i<b.length;i++)b[i]=items[i]||null;
+   sortStep=1;toastText='높은 레벨순으로 정렬했어요. (다시 누르면 낮은순)';
+  }else if(sortStep===1){
+   const items=b.filter(Boolean);
+   items.sort((x,y)=>x.lv-y.lv);
+   for(let i=0;i<b.length;i++)b[i]=items[i]||null;
+   sortStep=2;toastText='낮은 레벨순으로 정렬했어요. (다시 누르면 취소)';
+  }else{
+   if(sortUndo)for(let i=0;i<b.length;i++)b[i]=sortUndo[i]?{...sortUndo[i]}:null;
+   clearSort();toastText='정렬을 취소하고 원래 자리로 돌렸어요.';
+  }
+  sel=null;tone(540,.07,.03);hub.sfx?.('tap');save();refreshDom();
  }
 
  function refillEnergy(){
@@ -703,7 +725,7 @@ const workshop=(()=>{
    <div class="ws-genIco">${genSvg(data.active)}</div>
    <div class="ws-genTxt"><b>${fev?'✦ 피버 생성!':th.gen}</b><span>${sub}</span></div>
   </button>
-  ${selItem?`${pairs>=1?`<button type="button" class="ws-mergeAll" data-mergeall>⚡ 전부 합치기<small>${pairs}쌍 → Lv.${selItem.lv+1}</small></button>`:''}<button type="button" class="ws-sell" data-sell>선택 판매<small>+${Math.max(4,Math.round(selItem.lv*5*multAll(t))).toLocaleString()}G</small></button>`:`<button type="button" class="ws-refill" data-refill title="별조각 2개로 에너지 충전">⚡ 충전<small>✦ 2</small></button>`}`;
+  ${selItem?`${pairs>=1?`<button type="button" class="ws-mergeAll" data-mergeall>⚡ 전부 합치기<small>${pairs}쌍 → Lv.${selItem.lv+1}</small></button>`:''}<button type="button" class="ws-sell" data-sell>선택 판매<small>+${Math.max(4,Math.round(selItem.lv*5*multAll(t))).toLocaleString()}G</small></button>`:`<button type="button" class="ws-sortBtn ${sortStep===2?'undo':sortStep?'on':''}" data-sort>${sortStep===2?'↩ 취소<small>원래대로</small>':sortStep===1?'↕ 정렬<small>낮은순</small>':'↕ 정렬<small>높은순</small>'}</button><button type="button" class="ws-refill" data-refill title="별조각 2개로 에너지 충전">⚡ 충전<small>✦ 2</small></button>`}`;
  }
 
  function render(){
@@ -771,8 +793,9 @@ const workshop=(()=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   const d=b.dataset;
   if('back' in d)return back();
-  if('theme' in d){data.active=+d.theme;sel=null;modal=null;bookLv=null;toastText='';save();hub.sfx?.('tap');render();return}
+  if('theme' in d){data.active=+d.theme;sel=null;modal=null;bookLv=null;toastText='';clearSort();save();hub.sfx?.('tap');render();return}
   if('spawn' in d){toastText='';spawn();return}
+  if('sort' in d){cycleSort();return}
   if('mergeall' in d){mergeAllSame();return}
   if('toggleauto' in d){const t=T();t.autoOn=t.autoOn===false;toastText=t.autoOn?'🤖 자동 소환진을 켰어요!':'⏸ 자동 소환진을 일시정지했어요.';save();refreshDom();return}
   if('order' in d){fulfill(+d.order);return}

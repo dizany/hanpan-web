@@ -45,9 +45,12 @@ main:has(#view.sushi-view){padding:0;max-width:540px;height:100dvh;overflow:hidd
 #sushi .su-genTxt{min-width:0;display:grid;gap:1px}
 #sushi .su-gen b{font:800 13.5px/1.2 system-ui;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sushi .su-gen span{font-size:11px;line-height:1.2;color:#fed7aa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#sushi .su-discardBtn,#sushi .su-refill,#sushi .su-splitBtn,#sushi .su-mergeAllBtn{height:50px;min-width:58px;padding:4px 7px;border-radius:13px;border:1px solid #fb718566;background:#351926;color:#fecdd3;font:800 11px/1.15 system-ui;display:grid;place-items:center;cursor:pointer;white-space:nowrap}
-#sushi .su-discardBtn small,#sushi .su-refill small,#sushi .su-splitBtn small,#sushi .su-mergeAllBtn small{color:inherit;opacity:.92;font-weight:700;font-size:10px}
-#sushi .su-refill{min-width:70px;border-color:#5eead466;background:#163138;color:#a5f3fc;font-weight:700}
+#sushi .su-discardBtn,#sushi .su-refill,#sushi .su-splitBtn,#sushi .su-mergeAllBtn,#sushi .su-sortBtn{height:50px;min-width:56px;padding:4px 6px;border-radius:13px;border:1px solid #fb718566;background:#351926;color:#fecdd3;font:800 11px/1.15 system-ui;display:grid;place-items:center;cursor:pointer;white-space:nowrap}
+#sushi .su-discardBtn small,#sushi .su-refill small,#sushi .su-splitBtn small,#sushi .su-mergeAllBtn small,#sushi .su-sortBtn small{color:inherit;opacity:.92;font-weight:700;font-size:10px}
+#sushi .su-refill{min-width:66px;border-color:#5eead466;background:#163138;color:#a5f3fc;font-weight:700}
+#sushi .su-sortBtn{border-color:#f59e0b55;background:#29202e;color:#fde68a}
+#sushi .su-sortBtn.on{border-color:#5eead488;background:#15363d;color:#ccfbf1}
+#sushi .su-sortBtn.undo{border-color:#fde04788;background:#3b2b18;color:#fef08a}
 #sushi .su-splitBtn{border-color:#c084fc88;background:#2e1d4d;color:#e9d5ff;font-weight:700}
 #sushi .su-mergeAllBtn{border-color:#5eead4;background:linear-gradient(145deg,#134e4a,#1e3a5f);color:#ccfbf1;box-shadow:0 0 10px #2dd4bf33}
 #sushi .su-fever{flex:none;position:relative;height:16px;border-radius:999px;background:#1b1522;border:1px solid #f59e0b33;overflow:hidden}

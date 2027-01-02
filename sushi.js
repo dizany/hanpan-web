@@ -107,7 +107,8 @@ const sushi=(()=>{
  let seats=[];      // {wantLv, type, plates, tip, cooldown, moodTimer}
  let floats=[];     // {x, y, text, life, col}
  let nextPlateId=Math.max(1,...beltPlates.map(p=>(p.id||0)+1));
- let modal=null,bookLv=null,sel=null,toastText='',raf=0,lastFrame=0,secAccum=0,autoAccum=0,regenAccum=0,rerollAt=0,audioCtx=null,isDragging=false;
+ let modal=null,bookLv=null,sel=null,toastText='',raf=0,lastFrame=0,secAccum=0,autoAccum=0,regenAccum=0,rerollAt=0,audioCtx=null,isDragging=false,sortStep=0,sortUndo=null;
+const clearSort=()=>{sortStep=0;sortUndo=null};
 
  function makeSeat(idx){
   const curMax=Math.max(1,...s.board.filter(Boolean).map(c=>c.lv));
@@ -197,7 +198,7 @@ const sushi=(()=>{
   if(beltPlates.length>=beltCapacity()){
    toastText='회전 레일이 꽉 찼어요! 손님이 먹을 때까지 기다리거나 레일을 확장하세요.';render();return false;
   }
-  s.board[slotIdx]=null;
+  s.board[slotIdx]=null;clearSort();
   beltPlates.push({id:nextPlateId++,lv:item.lv,t:0.02});
   tone(580,.08,.04);hub.buzz?.(10);sel=null;save();
   updateBoardSlotDom(slotIdx);
@@ -209,8 +210,9 @@ const sushi=(()=>{
   if(from===to)return false;
   const a=s.board[from],b=s.board[to];
   if(!a)return false;
-  if(!b){s.board[to]=a;s.board[from]=null;tone(360,.05,.025);save();return true}
+  if(!b){s.board[to]=a;s.board[from]=null;clearSort();tone(360,.05,.025);save();return true}
   if(b.lv===a.lv){
+   clearSort();
    const crit=Math.random()<Math.min(0.4,s.up.luck*0.055);
    const nextLv=a.lv+(crit?2:1);
    s.board[to]={lv:nextLv};s.board[from]=null;
@@ -233,7 +235,7 @@ const sushi=(()=>{
    }
    hub.buzz?.(12);save();return true;
   }
-  s.board[to]=a;s.board[from]=b;tone(320,.05,.02);save();return true;
+  s.board[to]=a;s.board[from]=b;clearSort();tone(320,.05,.02);save();return true;
  }
 
  function spawn(free=false){
@@ -248,7 +250,7 @@ const sushi=(()=>{
   const bonus=Math.min(0.35,(s.up.mat%3)*0.1+s.up.mat*0.015);
   const lv=Math.random()<bonus?Math.min(11,maxSpawnLv()+1):maxSpawnLv();
   prepUntil=performance.now()+850;
-  s.board[slot]={lv};s.roundMaxLv=Math.max(s.roundMaxLv||1,lv);
+  s.board[slot]={lv};clearSort();s.roundMaxLv=Math.max(s.roundMaxLv||1,lv);
   if(!s.seen.includes(lv))s.seen.push(lv);
   if(!free){tone(520,.06,.035);hub.buzz?.(8);save();refreshBoardDom();return true}
   save();
@@ -293,7 +295,7 @@ const sushi=(()=>{
   return `<button type="button" class="su-gen ${fev?'fever':''}" data-spawn>
    <div class="su-genTxt"><b>${fev?'✦ 오마카세 피버!':'🍣 초밥 만들기'}</b><span>${sub}</span></div>
   </button>
-  ${selItem?`${pairs>=1?`<button type="button" class="su-mergeAllBtn" data-mergeall>⚡ 전부 합치기<small>${pairs}쌍 → Lv.${selItem.lv+1}</small></button>`:''}${selItem.lv>=2?`<button type="button" class="su-splitBtn" data-split>✂ 쪼개기<small>Lv.${selItem.lv-1}×2</small></button>`:''}<button type="button" class="su-discardBtn" data-discard>🗑 제거<small>비우기</small></button>`:`<button type="button" class="su-refill" data-refill>🍚 밥통<small>🦪 2</small></button>`}`;
+  ${selItem?`${pairs>=1?`<button type="button" class="su-mergeAllBtn" data-mergeall>⚡ 전부 합치기<small>${pairs}쌍 → Lv.${selItem.lv+1}</small></button>`:''}${selItem.lv>=2?`<button type="button" class="su-splitBtn" data-split>✂ 쪼개기<small>Lv.${selItem.lv-1}×2</small></button>`:''}<button type="button" class="su-discardBtn" data-discard>🗑 제거<small>비우기</small></button>`:`<button type="button" class="su-sortBtn ${sortStep===2?'undo':sortStep?'on':''}" data-sort>${sortStep===2?'↩ 취소<small>원래대로</small>':sortStep===1?'↕ 정렬<small>낮은순</small>':'↕ 정렬<small>높은순</small>'}</button><button type="button" class="su-refill" data-refill>🍚 밥통<small>🦪 2</small></button>`}`;
  }
 
  function refreshBoardDom(){
@@ -371,7 +373,28 @@ const sushi=(()=>{
    tryMergeOrMove(idxs[k+1],idxs[k]);
   }
   if(!toastText)toastText=`⚡ Lv.${targetLv} 초밥 ${pairs}쌍을 한 단계 합쳤어요!`;
-  sel=null;save();refreshBoardDom();
+  sel=null;clearSort();save();refreshBoardDom();
+ }
+
+ function cycleSort(){
+  const b=s.board;
+  if(sortStep===0){
+   const items=b.filter(Boolean);
+   if(items.length<2&&b.every((c,i)=>i<items.length?!!c:!c)){toastText='정렬할 초밥이 부족해요.';refreshBoardDom();return}
+   sortUndo=b.map(c=>c?{...c}:null);
+   items.sort((x,y)=>y.lv-x.lv);
+   for(let i=0;i<b.length;i++)b[i]=items[i]||null;
+   sortStep=1;toastText='높은 레벨순으로 정렬했어요. (다시 누르면 낮은순)';
+  }else if(sortStep===1){
+   const items=b.filter(Boolean);
+   items.sort((x,y)=>x.lv-y.lv);
+   for(let i=0;i<b.length;i++)b[i]=items[i]||null;
+   sortStep=2;toastText='낮은 레벨순으로 정렬했어요. (다시 누르면 취소)';
+  }else{
+   if(sortUndo)for(let i=0;i<b.length;i++)b[i]=sortUndo[i]?{...sortUndo[i]}:null;
+   clearSort();toastText='정렬을 취소하고 원래 자리로 돌렸어요.';
+  }
+  sel=null;tone(540,.07,.03);hub.sfx?.('tap');save();refreshBoardDom();
  }
 
  function storeSelected(){
@@ -813,20 +836,27 @@ const sushi=(()=>{
   if('backdrop' in (e.target?.dataset||{})){modal=null;bookLv=null;render();return}
   if(e.target?.id==='suCanvas'&&beltPlates.length){
    const r=e.target.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,w=r.width,h=r.height;
-   let hit=-1,best=20;
+   let hit=-1,best=24;
    beltPlates.forEach((p,pi)=>{const pt=beltPoint(p.t,w,h),d=Math.hypot(px-pt.x,py-pt.y);if(d<best){best=d;hit=pi}});
    if(hit>=0){
-    const rm=beltPlates.splice(hit,1)[0],gain=Math.max(5,Math.round(dishPrice(rm.lv)*0.5));
-    s.gold+=gain;
-    const pt=beltPoint(rm.t,w,h);
-    floats.push({x:pt.x,y:pt.y-8,text:`+${gain.toLocaleString()}엔 (회수)`,life:0.9,col:'#cbd5e1'});
-    tone(420,.07,.03);save();updateHudDom();return;
+    const empty=s.board.indexOf(null),pt=beltPoint(beltPlates[hit].t,w,h);
+    if(empty<0){
+     toastText='도마에 빈 칸이 없어요! 자리를 비운 뒤 회수해 주세요.';
+     floats.push({x:pt.x,y:pt.y-8,text:'도마 가득 참',life:0.8,col:'#fca5a5'});
+     refreshBoardDom();return;
+    }
+    const rm=beltPlates.splice(hit,1)[0];
+    s.board[empty]={lv:rm.lv};clearSort();
+    toastText=`🍣 ${sushiName(rm.lv)} (Lv.${rm.lv})를 도마로 되돌렸어요.`;
+    floats.push({x:pt.x,y:pt.y-8,text:`Lv.${rm.lv} 도마로`,life:0.9,col:'#7dd3fc'});
+    tone(520,.07,.03);hub.buzz?.(8);save();refreshBoardDom();return;
    }
   }
   const b=e.target.closest('button');if(!b||b.disabled)return;
   const d=b.dataset;
   if('back' in d)return back();
   if('spawn' in d){toastText='';spawn();return}
+  if('sort' in d){cycleSort();return}
   if('toggleauto' in d){s.autoOn=s.autoOn===false;toastText=s.autoOn?'🤖 보조 셰프 자동 생성을 켰어요!':'⏸ 보조 셰프 자동 생성을 일시정지했어요.';save();refreshBoardDom();return}
   if('mergeall' in d){mergeAllSame();return}
   if('discard' in d){discardSelected();return}
