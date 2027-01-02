@@ -28,6 +28,24 @@ const workshop=(()=>{
   return `${lv>=41?'무한':'신화'} ${list[(lv-21)%20]}`;
  }
 
+ // Source rectangles in workshop-cafe.webp, in the same order as THEMES[1].items.
+ const cafeTiles=[
+  [0,18,278,258],[284,29,271,248],[560,25,280,248],[843,22,277,250],
+  [9,290,270,256],[290,282,268,266],[579,283,236,268],[840,284,278,267],
+  [13,557,267,268],[284,555,267,270],[568,554,248,285],[830,563,284,256],
+  [45,830,209,260],[289,830,244,261],[552,844,262,229],[820,820,298,260],
+  [16,1097,261,286],[284,1095,253,289],[547,1076,272,305],[820,1088,294,297]
+ ];
+ function cafeSvg(lv,aura){
+  const [x,y,w,h]=cafeTiles[(lv-1)%cafeTiles.length];
+  const scale=(lv>=12?40:46)/Math.max(w,h);
+  return `<svg class="ws-dessert" viewBox="0 0 48 48" aria-hidden="true">${aura}
+   <svg x="${24-w*scale/2}" y="${24-h*scale/2}" width="${w*scale}" height="${h*scale}" viewBox="${x} ${y} ${w} ${h}" overflow="hidden">
+    <image href="workshop-cafe.webp" width="1122" height="1402"/>
+   </svg>
+  </svg>`;
+ }
+
  function itemSvg(ti,lv){
   const hues=[[275,205,190,45,260,35,170,220,290,345,42,48],[35,38,32,350,320,25,335,355,305,45,50,48],[215,28,200,210,42,185,15,8,340,165,48,52]][ti];
   const h=lv<=12?(hues[lv-1]||45):(185+(lv-13)*47)%360;
@@ -36,16 +54,12 @@ const workshop=(()=>{
    <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".65"/><stop offset="42%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient>
    <radialGradient id="${gid}_r" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#fff" stop-opacity=".82"/><stop offset="45%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></radialGradient>
    <linearGradient id="${gid}_g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff7c2"/><stop offset="50%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
-   ${ti===1?`<linearGradient id="${gid}_pk" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd6e7"/><stop offset="100%" stop-color="#f472b6"/></linearGradient>
-   <linearGradient id="${gid}_cr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#fde68a"/></linearGradient>
-   <linearGradient id="${gid}_ch" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9a5b3c"/><stop offset="100%" stop-color="#4a2511"/></linearGradient>
-   <linearGradient id="${gid}_pt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
-   <linearGradient id="${gid}_mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#bbf7d0"/><stop offset="100%" stop-color="#34d399"/></linearGradient>`:''}
   </defs>`;
   const aura=lv>=21?`<circle cx="24" cy="24" r="22.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3" opacity=".95"><animateTransform attributeName="transform" type="rotate" from="0 24 24" to="360 24 24" dur="6s" repeatCount="indefinite"/></circle><circle cx="24" cy="24" r="19.8" fill="none" stroke="${c1}" stroke-width="1.6" stroke-dasharray="2.5 3.5" opacity=".95"><animateTransform attributeName="transform" type="rotate" from="360 24 24" to="0 24 24" dur="8s" repeatCount="indefinite"/></circle><path d="M8 10l1.1 2.7 2.7 1.1-2.7 1.1-1.1 2.7-1.1-2.7-2.7-1.1 2.7-1.1zM40 9l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1zM39 36l1.1 2.5 2.5 1.1-2.5 1.1-1.1 2.5-1.1-2.5-2.5-1.1 2.5-1.1zM9 36l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="#fff"/>`:
              lv>=13?`<circle cx="24" cy="24" r="22" fill="none" stroke="${c1}" stroke-width="1.8" opacity=".95"/><circle cx="24" cy="24" r="19.5" fill="none" stroke="#fef08a" stroke-width="1.3" stroke-dasharray="${lv%2?'3 2.5':'5 2'}" opacity=".9"/><path d="M8 10l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1zM40 9l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9zM39 36l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" fill="#fef08a"/>`:
              lv>=12?'<circle cx="24" cy="24" r="21.5" fill="none" stroke="#fde047" stroke-width="1.4" stroke-dasharray="3 3" opacity=".85"/>':
              lv>=8?'<circle cx="24" cy="24" r="20.5" fill="none" stroke="#fff" stroke-width=".9" opacity=".28"/>':'';
+  if(ti===1)return cafeSvg(lv,aura);
   const shapes=[
    // 0: 별빛 연금 공방 (12단계)
    [
@@ -74,33 +88,7 @@ const workshop=(()=>{
     // 12. 태양의 황금 열쇠 (태양 날개 손잡이 + 보석 코어 + 마스터 키)
     `<path d="M11 15c3-4 7-3 9 1M37 15c-3-4-7-3-9 1" fill="none" stroke="url(#${gid}_g)" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="15" r="7" fill="none" stroke="url(#${gid}_g)" stroke-width="2.8"/><circle cx="24" cy="15" r="3.5" fill="url(#${gid}_r)" stroke="#fff" stroke-width=".9"/><line x1="24" y1="22" x2="24" y2="41" stroke="url(#${gid}_g)" stroke-width="3.2" stroke-linecap="round"/><path d="M24 32h7M24 37h5" stroke="url(#${gid}_g)" stroke-width="2.6" stroke-linecap="round"/>`
    ],
-   // 1: 포근한 디저트 카페 (12단계)
-   [
-    // 1. 고운 밀가루 (핑크 리본 달린 통통 밀가루 주머니 + 하트 라벨 + 밀 이삭)
-    `<ellipse cx="24" cy="41" rx="14" ry="3" fill="#0004"/><path d="M16 11c2 3 5 4 8 4s6-1 8-4l2 5-3 3H17l-3-3z" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.2"/><path d="M12 20c0-3 24-3 24 0l3 16c0 5-30 5-30 0z" fill="url(#${gid}_cr)" stroke="#fed7aa" stroke-width="1.3"/><rect x="16" y="16.5" width="16" height="3" rx="1.5" fill="url(#${gid}_pk)"/><path d="M24 18l-4-3v5zm0 0l4-3v5z" fill="#f472b6"/><circle cx="24" cy="28" r="5.5" fill="#fff1f2" stroke="#fbcfe8" stroke-width="1"/><path d="M24 25v6M21.5 27l2.5-2 2.5 2M21.5 29.5l2.5-2 2.5 2" fill="none" stroke="#d97706" stroke-width="1.4" stroke-linecap="round"/><circle cx="14" cy="40" r="1.4" fill="#fff"/><circle cx="34" cy="40.5" r="1.1" fill="#fff"/>`,
-    // 2. 버터 반죽 (파스텔 핑크 도자기 볼 + 하트 + 몽글 휘핑크림 + 거품기)
-    `<ellipse cx="24" cy="40" rx="14" ry="3" fill="#0004"/><path d="M9 24h30c0 11-6 16-15 16S9 35 9 24z" fill="url(#${gid}_pk)" stroke="#fff" stroke-width="1.3"/><path d="M24 30c-1.5-2-4-1-4 1.2 0 2 4 4.3 4 4.3s4-2.3 4-4.3c0-2.2-2.5-3.2-4-1.2z" fill="#fff1f2"/><ellipse cx="24" cy="24" rx="14" ry="4.6" fill="#fbcfe8" stroke="#fff" stroke-width="1"/><path d="M13 24c3-5 19-5 22 0-4 3-18 3-22 0z" fill="url(#${gid}_cr)"/><path d="M19 23c2-6 8-6 10 0" fill="#fff"/><path d="M33 8l-7 15" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M26 23c-3-4 1-10 4-9s2 7-4 9c-1-4 3-8 5-7" fill="none" stroke="#f472b6" stroke-width="1.3"/>`,
-    // 3. 크루아상 (통통한 골든 버터 크루아상 + 하트 버터 + 슈가파우더)
-    `<ellipse cx="24" cy="38" rx="15" ry="3.2" fill="#0004"/><path d="M7 31c1-8 8-15 17-15s16 7 17 15c-3 5-9 4-11 1-3 3-9 3-12 0-2 3-8 4-11-1z" fill="url(#${gid}_pt)" stroke="#92400e" stroke-width="1.2"/><path d="M14 21c1 4 1 8 0 11M20 17c1 5 1 11 0 15M28 17c-1 5-1 11 0 15M34 21c-1 4-1 8 0 11" stroke="#b45309" stroke-width="1.5" stroke-linecap="round"/><path d="M17 20q7-3 14 0" fill="none" stroke="#fff9" stroke-width="2" stroke-linecap="round"/><path d="M24 23c-1.2-1.6-3.2-.8-3.2 1 0 1.6 3.2 3.4 3.2 3.4s3.2-1.8 3.2-3.4c0-1.8-2-2.6-3.2-1z" fill="#fef08a" stroke="#f59e0b" stroke-width=".7"/>`,
-    // 4. 딸기 타르트 (바삭 타르트 컵 + 생크림 물결 + 하트 딸기 + 민트)
-    `<ellipse cx="24" cy="39" rx="14" ry="3" fill="#0004"/><path d="M9 26c2-2 4 0 6-2s4 0 6-2 4 0 6-2 4 0 6 2 4 0 6 4l-3 11H12z" fill="url(#${gid}_pt)" stroke="#fde68a" stroke-width="1.2"/><path d="M12 25q3 3 6 0t6 0 6 0 6 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M24 10c6 0 8 6 6 12-2 4-10 4-12 0-2-6 0-12 6-12z" fill="#fb7185" stroke="#fff" stroke-width="1"/><path d="M24 10l5-3.5M24 10l-5-2.5" stroke="#4ade80" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="21.5" cy="15" rx="1.6" ry="2.8" fill="#fff8" transform="rotate(-15 21.5 15)"/><circle cx="26" cy="16" r=".8" fill="#fef08a"/><circle cx="23" cy="20" r=".8" fill="#fef08a"/><circle cx="27" cy="20" r=".8" fill="#fef08a"/>`,
-    // 5. 마카롱 세트 (고양이귀 민트/딸기/레몬 3단 파스텔 마카롱)
-    `<ellipse cx="24" cy="40" rx="15" ry="3" fill="#0004"/><g><ellipse cx="16" cy="35" rx="9.5" ry="3" fill="#10b981"/><rect x="7" y="31.5" width="18" height="3" rx="1.5" fill="#fff"/><ellipse cx="16" cy="31" rx="9.5" ry="3.8" fill="url(#${gid}_mt)" stroke="#fff" stroke-width=".9"/></g><g><ellipse cx="32" cy="30" rx="9.5" ry="3" fill="#db2777"/><rect x="23" y="26.5" width="18" height="3" rx="1.5" fill="#fff1f2"/><ellipse cx="32" cy="26" rx="9.5" ry="3.8" fill="url(#${gid}_pk)" stroke="#fff" stroke-width=".9"/></g><g><path d="M16 14l2-5 4 3M30 14l-2-5-4 3" fill="#fde047" stroke="#fff" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="23" cy="20" rx="9.5" ry="3" fill="#eab308"/><rect x="14" y="16.5" width="18" height="3" rx="1.5" fill="#fff"/><ellipse cx="23" cy="16" rx="9.5" ry="4" fill="url(#${gid}_cr)" stroke="#fff" stroke-width=".9"/><circle cx="20" cy="15.5" r="1" fill="#451a03"/><circle cx="26" cy="15.5" r="1" fill="#451a03"/><path d="M22 17q1 1.2 2 0" fill="none" stroke="#f472b6" stroke-width="1" stroke-linecap="round"/></g>`,
-    // 6. 티라미수 (부드러운 3층 케이크 + 코코아 토핑 + 몽글 크림 + 초코 하트)
-    `<ellipse cx="24" cy="40" rx="15" ry="3" fill="#0004"/><rect x="9" y="17" width="30" height="21" rx="5" fill="url(#${gid}_ch)" stroke="#fde68a88" stroke-width="1.2"/><rect x="9" y="23" width="30" height="4.5" fill="#fffbeb"/><rect x="9" y="30" width="30" height="4.5" fill="#fde68a"/><rect x="9" y="16" width="30" height="4.5" rx="2.2" fill="#451a03"/><path d="M13 16c2-5 6-5 8 0 2-6 6-6 8 0 2-5 6-5 8 0z" fill="#fff"/><path d="M24 9c-1.4-1.8-3.8-1-3.8 1.1 0 1.8 3.8 4 3.8 4s3.8-2.2 3.8-4c0-2.1-2.4-2.9-3.8-1.1z" fill="#78350f" stroke="#fde68a" stroke-width=".8"/>`,
-    // 7. 과일 파르페 (레이스 글라스 + 파스텔 3단 + 토끼 아이스크림 + 웨이퍼 + 체리)
-    `<ellipse cx="24" cy="41" rx="9" ry="2.4" fill="#0004"/><rect x="22" y="34" width="4" height="5" fill="#e2e8f0"/><ellipse cx="24" cy="40" rx="8" ry="2" fill="#fff" stroke="#fbcfe8" stroke-width="1"/><path d="M12 17h24l-5 17H17z" fill="#fff1f2dd" stroke="#fff" stroke-width="1.3"/><path d="M14.5 24h19l-1.5 5H16z" fill="url(#${gid}_pk)"/><path d="M16.5 29h15l-1 4h-13z" fill="url(#${gid}_mt)"/><path d="M30 8l5 2-4 10" stroke="url(#${gid}_pt)" stroke-width="3.2" stroke-linecap="round"/><path d="M17 14l-1.5-5 3.5 3M23 14l1.5-5-3.5 3" fill="#fff1f2" stroke="#fbcfe8" stroke-width=".9"/><circle cx="20" cy="14" r="5" fill="#fff" stroke="#fbcfe8" stroke-width=".9"/><circle cx="26.5" cy="12" r="4" fill="#fb7185" stroke="#fff" stroke-width=".8"/><circle cx="25" cy="10.8" r="1.1" fill="#fff8"/>`,
-    // 8. 생크림 케이크 (구름 생크림 + 딸기 시럽 드리핑 + 하트 딸기 + 별 스프링클)
-    `<ellipse cx="24" cy="39" rx="17" ry="3.4" fill="#fff" stroke="#fbcfe8" stroke-width="1.1"/><rect x="10" y="19" width="28" height="19" rx="5" fill="#fff" stroke="#fbcfe8" stroke-width="1.2"/><rect x="10" y="28" width="28" height="3.6" fill="url(#${gid}_pk)"/><path d="M10 20c2.5 5 4.5 0 7 4s4.5-2 7 3 4.5-3 7 1.5 4.5-3.5 7 0v-8.5H10z" fill="#fb7185"/><circle cx="16" cy="16" r="3" fill="#fb7185" stroke="#fff" stroke-width=".9"/><circle cx="24" cy="14" r="4.2" fill="#f43f5e" stroke="#fff" stroke-width=".9"/><circle cx="32" cy="16" r="3" fill="#fb7185" stroke="#fff" stroke-width=".9"/><path d="M24 9.5l3-2.5M24 9.5l-3-2" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="34" r="1.2" fill="#fde047"/><circle cx="24" cy="35" r="1.2" fill="#34d399"/><circle cx="32" cy="34" r="1.2" fill="#f472b6"/>`,
-    // 9. 2단 케이크 (파스텔 핑크 2단 + 큰 리본 나비매듭 + 레이스 크림 + 체리)
-    `<ellipse cx="24" cy="40" rx="17" ry="3" fill="#fde68a"/><rect x="9" y="25" width="30" height="14" rx="4" fill="url(#${gid}_pk)" stroke="#fff" stroke-width="1.2"/><rect x="9" y="34" width="30" height="3" fill="#db2777"/><path d="M24 35.5l-5-3v6zm0 0l5-3v6z" fill="#fef08a"/><circle cx="24" cy="35.5" r="2" fill="#fff"/><rect x="14" y="14" width="20" height="11" rx="3.5" fill="#fff" stroke="#fbcfe8" stroke-width="1.2"/><path d="M14 15q3 3 6 0t7 0 7 0v-2H14z" fill="#f472b6"/><circle cx="24" cy="10.5" r="3.6" fill="#fb7185" stroke="#fff" stroke-width=".9"/><path d="M24 7l3-2" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round"/>`,
-    // 10. 웨딩 케이크 (진주 레이스 3단 파스텔 케이크 + 장미 부케 + 리본)
-    `<ellipse cx="24" cy="41" rx="17.5" ry="3" fill="url(#${gid}_g)"/><rect x="8" y="30" width="32" height="10" rx="3.5" fill="url(#${gid}_cr)" stroke="#fff" stroke-width="1.1"/><rect x="12" y="21" width="24" height="9" rx="3" fill="url(#${gid}_pk)" stroke="#fff" stroke-width="1.1"/><rect x="16" y="12" width="16" height="9" rx="3" fill="#fff" stroke="#fbcfe8" stroke-width="1.1"/><path d="M10 30q3.5 3 7 0t7 0 7 0 7 0M13 21q3.5 2.5 7 0t7 0 7 0" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="24" cy="8.5" r="3.6" fill="#fb7185" stroke="#fff" stroke-width="1"/><circle cx="19" cy="10" r="2.6" fill="#f472b6" stroke="#fff" stroke-width=".7"/><circle cx="29" cy="10" r="2.6" fill="#f472b6" stroke="#fff" stroke-width=".7"/><path d="M16 11l3-1M32 11l-3-1" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round"/>`,
-    // 11. 디저트 타워 (금빛 3단 애프터눈 티 트레이 + 마카롱/컵케이크/타르트/토끼쿠키)
-    `<circle cx="24" cy="8" r="2.5" fill="none" stroke="url(#${gid}_g)" stroke-width="2"/><line x1="24" y1="10" x2="24" y2="40" stroke="url(#${gid}_g)" stroke-width="2.5"/><ellipse cx="24" cy="36" rx="16.5" ry="3.5" fill="url(#${gid}_g)" stroke="#fff9" stroke-width=".9"/><ellipse cx="24" cy="25.5" rx="12.5" ry="3" fill="url(#${gid}_g)" stroke="#fff9" stroke-width=".9"/><ellipse cx="24" cy="16" rx="8.5" ry="2.5" fill="url(#${gid}_g)" stroke="#fff9" stroke-width=".9"/><rect x="12" y="30" width="7" height="5" rx="2" fill="url(#${gid}_pk)" stroke="#fff" stroke-width=".7"/><rect x="29" y="30" width="7" height="5" rx="2" fill="url(#${gid}_mt)" stroke="#fff" stroke-width=".7"/><circle cx="18.5" cy="21" r="3" fill="#fb7185" stroke="#fff" stroke-width=".8"/><circle cx="29.5" cy="21" r="3" fill="#fde047" stroke="#fff" stroke-width=".8"/><circle cx="24" cy="12" r="3" fill="#fff" stroke="#f472b6" stroke-width=".9"/>`,
-    // 12. 파티시에 왕관 (핑크 벨벳 쿠션 + 하트/딸기 보석 파스텔 황금 왕관)
-    `<ellipse cx="24" cy="39" rx="16" ry="3.5" fill="#be185d" stroke="#fbcfe8" stroke-width=".9"/><path d="M8 35l4-18 7.5 8L24 11l4.5 14 7.5-8 4 18z" fill="url(#${gid}_g)" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/><rect x="9" y="34" width="30" height="5" rx="2.5" fill="url(#${gid}_pk)" stroke="#fff" stroke-width="1"/><path d="M24 23c-1.4-1.8-3.8-1-3.8 1.1 0 1.8 3.8 4 3.8 4s3.8-2.2 3.8-4c0-2.1-2.4-2.9-3.8-1.1z" fill="#fb7185" stroke="#fff" stroke-width=".9"/><circle cx="15" cy="29" r="2.2" fill="#34d399" stroke="#fff" stroke-width=".6"/><circle cx="33" cy="29" r="2.2" fill="#67e8f9" stroke="#fff" stroke-width=".6"/><circle cx="24" cy="10" r="2.4" fill="#fff"/>`
-   ],
+   null, // Cafe uses the dessert sheet.
    // 2: 전설의 대장간 (12단계)
    [
     // 1. 철광석 (거친 바위 + 빛나는 철맥)
@@ -149,25 +137,7 @@ const workshop=(()=>{
     // 20. 별빛 세계수 (황금 줄기 + 은하수 수관 + 빛나는 별 열매)
     `<path d="M21 39c0-6 1-11 0-15h6c-1 4 0 9 0 15l4 2H17z" fill="url(#${gid}_g)"/><circle cx="24" cy="17" r="11" fill="url(#${gid})" stroke="#fff" stroke-width="1.2"/><circle cx="16" cy="21" r="6.5" fill="url(#${gid}_r)"/><circle cx="32" cy="21" r="6.5" fill="url(#${gid}_r)"/><circle cx="24" cy="12" r="2.5" fill="#fef08a"/><circle cx="17" cy="20" r="2" fill="#67e8f9"/><circle cx="31" cy="19" r="2" fill="#fff"/>`
    ],
-   // 1: 디저트 카페 초월 8종 (13~20, 21+ 순환)
-   [
-    // 13. 에메랄드 보석 파르페 (크리스탈 컵 + 민트 에메랄드 젤리 + 별빛 아이스크림)
-    `<ellipse cx="24" cy="41" rx="9" ry="2.4" fill="#0004"/><rect x="22" y="34" width="4" height="5" fill="url(#${gid}_g)"/><ellipse cx="24" cy="40" rx="8.5" ry="2" fill="url(#${gid}_g)"/><path d="M12 17h24l-5 17H17z" fill="#ecfdf5dd" stroke="#fff" stroke-width="1.3"/><path d="M14.5 24h19l-1.5 5H16z" fill="url(#${gid}_mt)"/><path d="M16.5 29h15l-1 4h-13z" fill="#6ee7b7"/><path d="M30 8l5 2-4 10" stroke="url(#${gid}_g)" stroke-width="3" stroke-linecap="round"/><circle cx="19" cy="14" r="4.5" fill="url(#${gid}_cr)" stroke="#fff" stroke-width=".9"/><circle cx="28" cy="14" r="4.5" fill="url(#${gid}_mt)" stroke="#fff" stroke-width=".9"/><circle cx="23.5" cy="11" r="4.8" fill="#fff" stroke="#f472b6" stroke-width="1.2"/>`,
-    // 14. 로열 초코 분수 타워 (골드 3단 분수 + 달콤 초코 폭포 + 하트 딸기)
-    `<ellipse cx="24" cy="39" rx="16.5" ry="3.5" fill="url(#${gid}_g)"/><path d="M11 36c2-9 24-9 26 0z" fill="url(#${gid}_ch)" stroke="#fde68a88" stroke-width="1"/><ellipse cx="24" cy="27" rx="12" ry="3" fill="url(#${gid}_g)"/><path d="M15 25c2-7 16-7 18 0z" fill="url(#${gid}_ch)"/><path d="M18 26v8M24 27v8M30 26v8" stroke="#4a2511" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="24" cy="18" rx="7.5" ry="2.4" fill="url(#${gid}_g)"/><path d="M24 10c-1.5-2-4-1-4 1.2 0 2 4 4.3 4 4.3s4-2.3 4-4.3c0-2.2-2.5-3.2-4-1.2z" fill="#fb7185" stroke="#fff" stroke-width=".9"/><circle cx="14" cy="35" r="2.6" fill="#fb7185" stroke="#fff" stroke-width=".7"/><circle cx="34" cy="35" r="2.6" fill="#fde047" stroke="#fff" stroke-width=".7"/>`,
-    // 15. 은하수 크레페 케이크 (무지개 파스텔 크레페 5겹 + 은하수 글레이즈 + 금빛 초승달)
-    `<ellipse cx="24" cy="40" rx="16" ry="3" fill="#0004"/><rect x="9" y="20" width="30" height="18" rx="5" fill="url(#${gid}_pk)" stroke="#fff" stroke-width="1.3"/><path d="M9 24h30" stroke="#fef08a" stroke-width="1.6"/><path d="M9 28h30" stroke="#bbf7d0" stroke-width="1.6"/><path d="M9 32h30" stroke="#bfdbfe" stroke-width="1.6"/><path d="M9 21c3 4 5 0 8 3s4-2 7 2 5-3 7 1 5-3 8 0v-6H9z" fill="#4338ca"/><path d="M24 8.5a6.5 6.5 0 1 0 6.5 7.5 5 5 0 1 1-6.5-7.5z" fill="#fef08a" stroke="#fff" stroke-width=".7"/><circle cx="30" cy="14" r="2" fill="#fff"/>`,
-    // 16. 천상의 티 파티 세트 (파스텔 핑크 티포트 + 찻잔 + 하트 김)
-    `<ellipse cx="24" cy="38" rx="16.5" ry="3.2" fill="url(#${gid}_g)"/><circle cx="21" cy="26" r="9.5" fill="url(#${gid}_pk)" stroke="#fff" stroke-width="1.3"/><ellipse cx="21" cy="18" rx="5.5" ry="2" fill="url(#${gid}_g)"/><circle cx="21" cy="14.5" r="2.3" fill="#fef08a" stroke="#fff" stroke-width=".9"/><path d="M21 24c-1.2-1.5-3.2-.8-3.2 1 0 1.6 3.2 3.3 3.2 3.3s3.2-1.7 3.2-3.3c0-1.8-2-2.5-3.2-1z" fill="#fff1f2"/><path d="M30 22c5.5 0 5.5 8 0 8" fill="none" stroke="url(#${gid}_g)" stroke-width="2.4"/><path d="M12 24l-5-3" stroke="url(#${gid}_g)" stroke-width="2.8" stroke-linecap="round"/><path d="M31 32h9l-1.5 5h-6z" fill="#fff" stroke="url(#${gid}_pk)" stroke-width="1.1"/><path d="M19 10c-1-2 2-3 1-5M24 10c-1-2 2-3 1-5" fill="none" stroke="#fff9" stroke-width="1.3" stroke-linecap="round"/>`,
-    // 17. 그랑 크라운 케이크 (천사 날개 + 파스텔 케이크 + 리본 + 시안 다이아 티아라)
-    `<ellipse cx="24" cy="40" rx="15" ry="3" fill="#0004"/><path d="M11 23c-5-4-4-11 2-11 3 3 5 6 5 9M37 23c5-4 4-11-2-11-3 3-5 6-5 9" fill="#fff" stroke="#fbcfe8" stroke-width="1"/><rect x="12" y="20" width="24" height="18" rx="4.5" fill="url(#${gid}_pk)" stroke="#fff" stroke-width="1.3"/><rect x="12" y="29" width="24" height="3.5" fill="url(#${gid}_g)"/><path d="M12 21q3 3 6 0t6 0 6 0 6 0v-2H12z" fill="#fff"/><polygon points="24,6 28,14 24,18 20,14" fill="#67e8f9" stroke="#fff" stroke-width="1.1"/>`,
-    // 18. 별빛 샹들리에 케이크 (2단 파스텔 케이크 + 진주 가랜드 + 촛불 3개)
-    `<ellipse cx="24" cy="40" rx="16" ry="3" fill="#0004"/><rect x="10" y="27" width="28" height="12" rx="4" fill="url(#${gid}_pk)" stroke="#fff" stroke-width="1.2"/><rect x="15" y="17" width="18" height="10" rx="3.5" fill="url(#${gid}_cr)" stroke="#fff" stroke-width="1.2"/><path d="M11 30q6.5 4 13 0t13 0" fill="none" stroke="#fff" stroke-width="1.5"/><rect x="15" y="12" width="2.2" height="5" rx="1" fill="#f472b6"/><rect x="23" y="10" width="2.2" height="7" rx="1" fill="#34d399"/><rect x="31" y="12" width="2.2" height="5" rx="1" fill="#60a5fa"/><circle cx="16.1" cy="10.2" r="2.1" fill="#fde047"/><circle cx="24.1" cy="8" r="2.6" fill="#fff"/><circle cx="32.1" cy="10.2" r="2.1" fill="#fde047"/>`,
-    // 19. 신화의 슈가 캐슬 (솜사탕 구름 + 3첨탑 파스텔 슈가 캐슬 + 하트 문)
-    `<ellipse cx="24" cy="40" rx="17" ry="3.2" fill="#fbcfe8"/><rect x="11" y="22" width="26" height="17" rx="3" fill="url(#${gid}_pk)" stroke="#fff" stroke-width="1.3"/><polygon points="10,22 14.5,11 19,22" fill="url(#${gid}_mt)" stroke="#fff" stroke-width=".9"/><polygon points="29,22 33.5,11 38,22" fill="url(#${gid}_mt)" stroke="#fff" stroke-width=".9"/><polygon points="18.5,22 24,6 29.5,22" fill="url(#${gid}_g)" stroke="#fff" stroke-width="1.2"/><rect x="20.5" y="29" width="7" height="10" rx="3.5" fill="#fff1f2" stroke="#fff" stroke-width="1"/><circle cx="24" cy="5.5" r="2" fill="#fff"/><path d="M24 32c-.9-1.2-2.4-.6-2.4.7 0 1.2 2.4 2.5 2.4 2.5s2.4-1.3 2.4-2.5c0-1.3-1.5-1.9-2.4-.7z" fill="#fb7185"/>`,
-    // 20. 영원의 오로라 뷔페 (황금 연회 트레이 + 유리 돔 + 파스텔 보석 케이크)
-    `<ellipse cx="24" cy="38" rx="18" ry="3.8" fill="url(#${gid}_g)" stroke="#fff" stroke-width=".9"/><path d="M9 36c2-17 28-17 30 0z" fill="url(#${gid}_pk)" stroke="#fff" stroke-width="1.4"/><path d="M12 34c3-11 21-11 24 0" fill="#fff4"/><circle cx="17" cy="26" r="3.4" fill="#fef08a" stroke="#fff" stroke-width=".8"/><circle cx="31" cy="26" r="3.4" fill="#67e8f9" stroke="#fff" stroke-width=".8"/><circle cx="24" cy="29" r="3.8" fill="url(#${gid}_mt)" stroke="#fff" stroke-width=".9"/><polygon points="24,7 28,15 24,20 20,15" fill="#fff" stroke="#67e8f9" stroke-width="1"/>`
-   ],
+   null, // Cafe uses the dessert sheet.
    // 2: 전설의 대장간 초월 8종 (13~20, 21+ 순환)
    [
     // 13. 드래곤 할버드
@@ -794,7 +764,7 @@ const workshop=(()=>{
   const pps=calcPps(t);
   const maxBook=Math.max(20,...t.seen);
   const fx=floatFX;floatFX=null;
-  const body=`<div id="workshop" style="--ws-acc:${th.accent};--ws-gold:${th.gold};--ws-bg:${th.bg}">
+  const body=`<div id="workshop" data-workshop="${th.id}" style="--ws-acc:${th.accent};--ws-gold:${th.gold};--ws-bg:${th.bg}">
    <nav><button type="button" data-back>‹ 한판</button><strong>✦ ${th.name}</strong><span class="ws-lv">${t.awaken?`★환생 ${t.awaken} · `:''}Lv.${t.lv}</span></nav>
    ${saved?'':'<p class="ws-warn">저장 공간이 부족해 진행이 남지 않을 수 있어요.</p>'}
    <div class="ws-themes">${THEMES.map((x,i)=>`<button type="button" data-theme="${i}" aria-pressed="${i===data.active}">${x.short}</button>`).join('')}</div>
