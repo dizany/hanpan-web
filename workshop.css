@@ -172,7 +172,6 @@
  #workshop .ws-bookDetailIco .ws-bubbles{animation:wsRise 2.5s linear infinite}
  #workshop .ws-bookDetailIco .ws-glint{animation:wsGlint 3s ease-in-out infinite}
  #workshop .ws-bookDetailIco .ws-sand{animation:wsSand 1s linear infinite}
- #workshop .ws-bookDetailIco .ws-orbit{transform-origin:24px 24px;animation:wsOrbit 12s linear infinite}
  #workshop .ws-bookDetailIco .ws-hover{animation:wsLevitate 3s ease-in-out infinite}
 }
 @keyframes wsRise{0%{opacity:0}30%,65%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}

@@ -58,23 +58,23 @@ const workshop=(()=>{
    case 2:return '<path class="ws-glint" fill="#fff" d="M26 7l1.7 7L34 16l-6.3 1.5L26 25l-1.6-7.5L18 16l6.4-2z"/>';
    case 3:return '<g class="ws-bubbles" stroke="#d5ffff" stroke-width=".45" fill="#9affff55"><circle cx="18" cy="36" r="1.5"/><circle cx="28" cy="34" r="1"/><circle cx="24" cy="39" r=".8"/></g>';
    case 16:return '<path class="ws-sand" stroke="#fffab2" stroke-width=".85" stroke-dasharray=".8 1.4" d="M24 21v12"/>';
-   case 20:return '<g class="ws-orbit"><ellipse cx="24" cy="24" rx="23" ry="20" fill="none" stroke="#c7ebff77" stroke-width=".25"/><circle cx="1" cy="24" r="1" fill="#72faff"/><circle cx="47" cy="24" r="1" fill="#ffb477"/><circle cx="24" cy="4" r="1.6" fill="#e2baff"/></g>';
    default:return '';
   }
  }
- // Center and square crop of each simplified 1122 × 1402 atlas icon.
+ // Alchemy inventory sprites. The detailed sheet remains in the book preview.
  const iconTiles=[
-  [170,192,238],[430,187,222],[683,193,238],[955,192,238],
-  [170,445,235],[425,451,234],[688,442,235],[955,447,240],
-  [185,696,230],[430,701,220],[686,701,244],[954,697,246],
-  [177,949,234],[430,939,240],[693,949,235],[949,951,236],
-  [169,1216,230],[429,1210,250],[682,1211,250],[949,1209,250]
+  [17,12,263,264],[312,13,242,265],[601,11,223,267],[862,6,250,270],
+  [27,284,230,278],[285,285,269,270],[560,284,276,278],[883,276,204,287],
+  [50,563,232,273],[295,575,259,242],[592,564,216,270],[840,563,258,264],
+  [17,847,269,226],[314,817,221,270],[591,834,237,255],[880,827,201,260],
+  [8,1092,278,299],[328,1091,188,292],[570,1089,225,308],[825,1088,297,308]
  ];
+ const ringStart=21;
  function ringColor(lv){
-  return lv>=41?'#94eada':lv>=21?'#cfb2ff':'#f3ce83';
+  return lv>=41?'#94eada':'#cfb2ff';
  }
  function levelRing(lv){
-  if(lv<13)return '';
+  if(lv<ringStart)return '';
   const tint=ringColor(lv);
   return `<g fill="none" stroke="${tint}">
    <circle cx="24" cy="24" r="21.5" opacity=".42" stroke-width="1"/>
@@ -82,14 +82,14 @@ const workshop=(()=>{
     <path d="M7 10.83A21.5 21.5 0 0 1 24 2.5" stroke-width="1.5"/>
     <circle cx="24" cy="2.5" r="1.7" fill="#fff" stroke-width=".7"/>
     <circle cx="24" cy="45.5" r="1.15" fill="${tint}" stroke="none"/>
-    ${lv>=21?'<path d="M34 43A21.5 21.5 0 0 1 24 45.5" stroke-width="1.4"/>':''}
+    <path d="M34 43A21.5 21.5 0 0 1 24 45.5" stroke-width="1.4"/>
    </g>
   </g>`;
  }
  // Small storage and display slots use an independent HTML ring so the
  // WebView can animate it without repainting the clipped SVG sprite.
  function heldArt(lv){
-  if(lv<13)return itemSvg(data.active,lv);
+  if(lv<ringStart)return itemSvg(data.active,lv);
   return `<i class="ws-held" aria-hidden="true" style="--rim:${ringColor(lv)};--phase:-${Math.floor(performance.now()%5000)}ms">
    ${itemSvg(data.active,lv,'held')}
   </i>`;
@@ -98,9 +98,8 @@ const workshop=(()=>{
   const detail=context==='detail';
   const theme=THEMES[ti].id,tiles=sheets[theme],idx=(lv-1)%tiles.length;
   const simple=theme==='alchemy'&&!detail;
-  const [cx,cy,side]=iconTiles[idx];
-  const [x,y,w,h]=simple?[cx-side/2,cy-side/2,side,side]:tiles[idx];
-  const scale=(lv>=13?38:simple?42:46)/Math.max(w,h);
+  const [x,y,w,h]=simple?iconTiles[idx]:tiles[idx];
+  const scale=(lv>=ringStart?38:simple?42:46)/Math.max(w,h);
   return `<svg viewBox="0 0 48 48" aria-hidden="true" class="${simple?'ws-icon':''}">
    <g class="${theme==='alchemy'&&detail&&lv>=13?'ws-hover':''}">
     <svg x="${24-w*scale/2}" y="${24-h*scale/2}" width="${w*scale}" height="${h*scale}" viewBox="${x} ${y} ${w} ${h}" overflow="hidden">
