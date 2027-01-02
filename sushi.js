@@ -6,14 +6,21 @@ const sushi=(()=>{
   '장어초밥','연어알 군함','성게알 군함','참다랑어 대뱃살','와규 트러플','황금 전복·캐비어','오마카세 황제 모듬',
   '방어 뱃살 초밥','대게 다리살 초밥','도화새우 캐비어','트러플 랍스터','진주 전복 스페셜','천상의 용신 오마카세'
  ];
- const GUEST_TYPES=[
-  {name:'회사원',col:'#60a5fa',hair:'#1e293b'},
-  {name:'고양이',col:'#f472b6',hair:'#fbbf24'},
-  {name:'여행객',col:'#34d399',hair:'#92400e'},
-  {name:'미식가',col:'#c084fc',hair:'#312e81'},
-  {name:'해달선장',col:'#fb923c',hair:'#78350f'},
-  {name:'VIP',col:'#fde047',hair:'#991b1b'}
- ];
+ // Each diner has a second, eating pose one row below the first.
+ const guests=[0,1,2,3,8,9]; // 회사원, 고양이, 여행객, 미식가, 해달선장, VIP
+ const cast=new Image();
+ const chef={serve:10,fever:11,prepare:14,cheer:15};
+ let prepUntil=0,cheerUntil=0;
+ function portrait(ctx,frame,x,bottom,size){
+  const row=frame>>2,col=frame%4;
+  if(!cast.naturalWidth){
+   ctx.textAlign='center';ctx.font=Math.round(size*.72)+'px system-ui';
+   ctx.fillText(frame>=10&&col>=2?'👨‍🍳':'🙂',x,bottom-4);return;
+  }
+  // Transparent gutters between the four rows have slightly different widths.
+  const sy=[0,316,629,939][row];
+  ctx.drawImage(cast,col*313+1,sy,312,308,x-size/2,bottom-size,size,size);
+ }
 
  function sushiName(lv){
   if(lv<=20)return ITEMS[lv-1]||ITEMS[ITEMS.length-1];
@@ -121,7 +128,8 @@ const sushi=(()=>{
     wantLv=pool.length?pool[Math.floor(Math.random()*pool.length)]:minLv+Math.floor(Math.random()*Math.max(1,top-minLv+1));
    }
   }
-  const type=GUEST_TYPES[(idx+Math.floor(Math.random()*GUEST_TYPES.length))%GUEST_TYPES.length];
+  const available=guests.filter(id=>!seats.some((seat,i)=>i!==idx&&seat.type===id));
+  const type=available[Math.floor(Math.random()*available.length)];
   return {wantLv,type,plates:0,tip:0,cooldown:0.4+Math.random()*0.8,moodTimer:0};
  }
 
@@ -164,9 +172,12 @@ const sushi=(()=>{
 
  // Seat positions around U-shaped oval belt (top + left + right)
  // Normalized t on belt [0..1): top-left(0) -> top-right(0.5) -> bottom-right(0.75) -> bottom-left(1.0)
+ function beltLayout(w,h){
+  const top=Math.min(126,Math.max(84,h*.39)),bottom=h-53;
+  return {cx:w/2,cy:(top+bottom)/2,rx:Math.max(70,w/2-43),ry:(bottom-top)/2};
+ }
  function beltPoint(t,w,h){
-  const padX=48,rx=Math.max(70,w/2-padX),ry=Math.max(28,h*0.24);
-  const cx=w/2,cy=h*0.62;
+  const {cx,cy,rx,ry}=beltLayout(w,h);
   const ang=t*Math.PI*2-Math.PI;
   return {x:cx+Math.cos(ang)*rx,y:cy+Math.sin(ang)*ry};
  }
@@ -174,11 +185,11 @@ const sushi=(()=>{
  function seatAnchor(idx,total,w,h){
   const span=total<=2?[0.18,0.34]:total===3?[0.12,0.25,0.38]:total===4?[0.09,0.2,0.31,0.42]:total===5?[0.07,0.16,0.25,0.34,0.43]:[0.05,0.13,0.21,0.29,0.37,0.45];
   const bt=span[idx]||0.25;
-  const p=beltPoint(bt,w,h);
-  const ang=bt*Math.PI*2-Math.PI;
-  const sx=Math.max(32,Math.min(w-32,p.x+Math.cos(ang)*28));
-  const sy=Math.max(44,p.y+Math.sin(ang)*26);
-  return {bt,sx,sy,px:p.x,py:p.y};
+  const {cy,ry}=beltLayout(w,h);
+  const spacing=Math.min(104,(w-6)/total);
+  const sx=w/2+(idx-(total-1)/2)*spacing;
+  const sy=cy-ry-24;
+  return {bt,sx,sy};
  }
 
  function sendToBelt(slotIdx){
@@ -236,6 +247,7 @@ const sushi=(()=>{
   const slot=empty[Math.floor(Math.random()*empty.length)];
   const bonus=Math.min(0.35,(s.up.mat%3)*0.1+s.up.mat*0.015);
   const lv=Math.random()<bonus?Math.min(11,maxSpawnLv()+1):maxSpawnLv();
+  prepUntil=performance.now()+850;
   s.board[slot]={lv};s.roundMaxLv=Math.max(s.roundMaxLv||1,lv);
   if(!s.seen.includes(lv))s.seen.push(lv);
   if(!free){tone(520,.06,.035);hub.buzz?.(8);save();refreshBoardDom();return true}
@@ -574,50 +586,43 @@ const sushi=(()=>{
      const finish=st.plates+1>=3;
      const gain=Math.round(dishPrice(eaten.lv)*2.5*(finish?1.5:1)*(feverOn()?2:1));
      s.gold+=gain;s.totalServed++;addXp(10+eaten.lv*4);
-     st.plates++;
+     st.plates++;cheerUntil=performance.now()+950;
      if(s.up.hall>0){s.gold+=Math.round(gain*(0.15+s.up.hall*0.05))}else{st.tip+=Math.round(gain*0.2)}
      const pearlGain=(eaten.lv>=5?(eaten.lv>=16?4:eaten.lv>=12?3:eaten.lv>=8?2:1):0)+(s.up.hall>0&&Math.random()<s.up.hall*0.08?1:0);
-     if(pearlGain>0){s.pearls+=pearlGain;floats.push({x:anc.sx,y:anc.sy-24,text:`🦪+${pearlGain}`,life:1.2,col:'#a5f3fc'})}
-     floats.push({x:anc.sx,y:anc.sy-10,text:`${finish?'완식! ':''}★ +`+gain.toLocaleString()+'엔',life:1.0,col:'#fde047'});
-     st.cooldown=feverOn()?1.0:2.1;st.moodTimer=1.2;
-     if(st.plates>=3){seats[idx]=makeSeat(idx)}
-     else{st.wantLv=makeSeat(idx).wantLv}
+     s.pearls+=pearlGain;
+     st.cooldown=feverOn()?1.0:2.1;
+     if(finish)seats[idx]=makeSeat(idx);
+     else st.wantLv=makeSeat(idx).wantLv;
+     // Keep the payout inside the speech bubble and off the diner's face.
+     const guest=seats[idx];
+     guest.reward=(finish?'완식! ':'')+'+'+gain.toLocaleString()+'엔';
+     guest.bonus=pearlGain;
+     guest.moodTimer=guest.cooldown;
      tone(760,.07,.025);
     }
    }
   }
 
   // Draw wood counter & oval conveyor belt
-  const padX=48,rx=Math.max(70,w/2-padX),ry=Math.max(28,h*0.24),cx=w/2,cy=h*0.62;
+  const {cx,cy,rx,ry}=beltLayout(w,h);
+  const now=performance.now(),fever=feverOn();
   ctx.fillStyle='#2a1a14';ctx.beginPath();ctx.ellipse(cx,cy,rx+20,ry+18,0,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle='#b45309';ctx.lineWidth=2;ctx.stroke();
   ctx.fillStyle='#1b1520';ctx.beginPath();ctx.ellipse(cx,cy,rx-15,ry-14,0,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle='#475569';ctx.lineWidth=18;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.stroke();
   ctx.strokeStyle='#94a3b866';ctx.lineWidth=1.5;ctx.setLineDash([6,6]);ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
 
-  // Center Master Sushi Chef behind hinoki counter
-  ctx.fillStyle='#0f172a';ctx.beginPath();ctx.ellipse(cx,cy+10,18,10,0,Math.PI,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#f8fafc';ctx.beginPath();ctx.ellipse(cx,cy+10,16.5,9,0,Math.PI,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#1e293b';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(cx-5,cy+2);ctx.lineTo(cx,cy+9);ctx.lineTo(cx+5,cy+2);ctx.stroke();
-  ctx.fillStyle='#e2b488';ctx.fillRect(cx-3,cy-1,6,4);
-  // Chef ears & head
-  ctx.fillStyle='#f4c69c';ctx.beginPath();ctx.arc(cx-10.5,cy-6,2.3,0,Math.PI*2);ctx.arc(cx+10.5,cy-6,2.3,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#fed7aa';ctx.beginPath();ctx.arc(cx,cy-7,10.5,0,Math.PI*2);ctx.fill();
-  // Hair & hachimaki headband
-  ctx.fillStyle='#1e293b';ctx.beginPath();ctx.arc(cx,cy-9.5,10.5,Math.PI*0.95,Math.PI*2.05);ctx.fill();
-  ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(cx-10.5,cy-14,21,4.2,2);ctx.fill();
-  ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(cx+9.5,cy-12,2.2,0,Math.PI*2);ctx.fill();
-  // Eyebrows, eyes with catchlight, nose & friendly smile
-  ctx.strokeStyle='#1e293b';ctx.lineWidth=1.2;
-  ctx.beginPath();ctx.moveTo(cx-5.5,cy-9);ctx.lineTo(cx-2,cy-9.4);ctx.moveTo(cx+2,cy-9.4);ctx.lineTo(cx+5.5,cy-9);ctx.stroke();
-  ctx.fillStyle='#1e293b';ctx.beginPath();ctx.arc(cx-3.5,cy-6.5,1.4,0,Math.PI*2);ctx.arc(cx+3.5,cy-6.5,1.4,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx-3.9,cy-7,0.5,0,Math.PI*2);ctx.arc(cx+3.1,cy-7,0.5,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#78350f';ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(cx,cy-3.5,2.8,0.15,Math.PI-0.15);ctx.stroke();
-  // Hinoki cutting board in front of chef
-  ctx.fillStyle='#d97706';ctx.beginPath();ctx.roundRect(cx-20,cy+9,40,6,2);ctx.fill();
-  ctx.fillStyle='#fde68a';ctx.fillRect(cx-18,cy+10,36,2);
+  // Keep the chef and rail instructions inside the conveyor even on short screens.
+  const compact=ry<48,side=Math.min(85,2*ry-(compact?26:46));
+  const chefX=compact?cx-38:cx;
+  const pose=fever?chef.fever:now<prepUntil?chef.prepare:now<cheerUntil?chef.cheer:chef.serve;
+  const base=cy+side/2-(compact?0:8);
+  portrait(ctx,pose,chefX,base,side);
+  ctx.fillStyle='#c16b38';ctx.beginPath();ctx.roundRect(chefX-side*.5,base-2,side,4,2);ctx.fill();
+  ctx.fillStyle='#ffdc92';ctx.fillRect(chefX-side*.48,base-2,side*.96,1.5);
   ctx.fillStyle=beltPlates.length?'#fde047':'#fed7aa';ctx.font='700 10.5px system-ui';ctx.textAlign='center';
-  ctx.fillText(beltPlates.length?`${feverOn()?'✦ 피버! ':''}회전 레일 ${beltPlates.length}/${beltCapacity()}`:'초밥을 두 번 누르거나 위로 드래그!',cx,cy+24);
+  const label=beltPlates.length?`${fever?'✦ 피버! ':''}회전 레일 ${beltPlates.length}/${beltCapacity()}`:compact?'두 번 눌러 서빙':'초밥을 두 번 누르거나 위로 드래그!';
+  ctx.fillText(label,compact?cx+29:cx,compact?cy+4:base+14,compact?83:2*rx-55);
 
   const plateCols=['#facc15','#d97706','#fb923c','#fb7185','#dc2626','#fef3c7','#be185d','#78350f','#f97316','#f59e0b','#fda4af','#7f1d1d','#eab308','#c084fc','#fbcfe8','#ef4444','#f43f5e','#ea580c','#10b981','#a855f7'];
   const drawMiniSushi=(x,y,lv,sc=1)=>{
@@ -632,75 +637,25 @@ const sushi=(()=>{
    const st=seats[idx],anc=seatAnchor(idx,n,w,h),hungry=st.cooldown<=0;
    const hasMatch=s.board.some(c=>c&&c.lv===st.wantLv)||beltPlates.some(p=>p.lv===st.wantLv);
    const x=anc.sx,y=anc.sy;
-   // Shoulders, shirt collar & outfit details
-   ctx.fillStyle=st.type.col;ctx.beginPath();ctx.ellipse(x,y+6,13.5,8,0,Math.PI,Math.PI*2);ctx.fill();
-   if(st.type.name==='회사원'){
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(x-4,y);ctx.lineTo(x,y+5.5);ctx.lineTo(x+4,y);ctx.fill();
-    ctx.fillStyle='#dc2626';ctx.fillRect(x-1.3,y+1,2.6,5);
-   }else if(st.type.name==='여행객'){
-    ctx.strokeStyle='#78350f';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x-7,y);ctx.lineTo(x-5,y+6);ctx.moveTo(x+7,y);ctx.lineTo(x+5,y+6);ctx.stroke();
-   }else if(st.type.name==='해달선장'){
-    ctx.fillStyle='#fde047';ctx.fillRect(x-11,y+1,4,2);ctx.fillRect(x+7,y+1,4,2);
-   }
-   // Neck & ears
-   ctx.fillStyle='#e5b887';ctx.fillRect(x-2.5,y-1,5,3);
-   ctx.fillStyle='#f7cfa0';ctx.beginPath();ctx.arc(x-9.5,y-4,2,0,Math.PI*2);ctx.arc(x+9.5,y-4,2,0,Math.PI*2);ctx.fill();
-   // Head
-   ctx.fillStyle='#fed7aa';ctx.beginPath();ctx.arc(x,y-4.5,9,0,Math.PI*2);ctx.fill();
-   // Hair / Hat / Ears per character
-   if(st.type.name==='고양이'){
-    ctx.fillStyle='#1e293b';ctx.beginPath();ctx.arc(x,y-7,9,Math.PI*0.95,Math.PI*2.05);ctx.fill();
-    ctx.fillStyle='#fbbf24';
-    ctx.beginPath();ctx.moveTo(x-8,y-8);ctx.lineTo(x-5,y-16);ctx.lineTo(x-1,y-11);ctx.fill();
-    ctx.beginPath();ctx.moveTo(x+8,y-8);ctx.lineTo(x+5,y-16);ctx.lineTo(x+1,y-11);ctx.fill();
-    ctx.fillStyle='#f472b6';
-    ctx.beginPath();ctx.moveTo(x-6.5,y-9.5);ctx.lineTo(x-5,y-14);ctx.lineTo(x-2.5,y-10.5);ctx.fill();
-    ctx.beginPath();ctx.moveTo(x+6.5,y-9.5);ctx.lineTo(x+5,y-14);ctx.lineTo(x+2.5,y-10.5);ctx.fill();
-   }else if(st.type.name==='VIP'){
-    ctx.fillStyle='#451a03';ctx.beginPath();ctx.arc(x,y-7,9,Math.PI*0.95,Math.PI*2.05);ctx.fill();
-    ctx.fillStyle='#fde047';ctx.strokeStyle='#b45309';ctx.lineWidth=.8;
-    ctx.beginPath();ctx.moveTo(x-6.5,y-11.5);ctx.lineTo(x-6.5,y-17);ctx.lineTo(x-2.5,y-13.5);ctx.lineTo(x,y-18.5);ctx.lineTo(x+2.5,y-13.5);ctx.lineTo(x+6.5,y-17);ctx.lineTo(x+6.5,y-11.5);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(x,y-14.5,1.2,0,Math.PI*2);ctx.fill();
-   }else if(st.type.name==='해달선장'){
-    ctx.fillStyle='#78350f';ctx.beginPath();ctx.arc(x,y-7,9,Math.PI*0.95,Math.PI*2.05);ctx.fill();
-    ctx.fillStyle='#f8fafc';ctx.beginPath();ctx.roundRect(x-9,y-15.5,18,5.5,2.5);ctx.fill();
-    ctx.fillStyle='#0f172a';ctx.fillRect(x-9,y-11,18,2);
-    ctx.fillStyle='#fde047';ctx.beginPath();ctx.arc(x,y-13,1.5,0,Math.PI*2);ctx.fill();
-   }else if(st.type.name==='여행객'){
-    ctx.fillStyle='#15803d';ctx.beginPath();ctx.arc(x,y-8,9,Math.PI,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#22c55e';ctx.beginPath();ctx.ellipse(x,y-8.5,11,2.5,0,0,Math.PI*2);ctx.fill();
-   }else{
-    ctx.fillStyle=st.type.hair;ctx.beginPath();ctx.arc(x,y-7.2,9,Math.PI*0.92,Math.PI*2.08);ctx.fill();
-    if(st.type.name==='미식가'){
-     ctx.fillStyle='#581c87';ctx.beginPath();ctx.ellipse(x-1,y-12.5,9.5,4,-.15,0,Math.PI*2);ctx.fill();
-     ctx.strokeStyle='#fbbf24';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x-3.5,y-4.5,2.5,0,Math.PI*2);ctx.arc(x+3.5,y-4.5,2.5,0,Math.PI*2);ctx.stroke();
-    }
-   }
-   // Eyes & expression: happy closed eyes when eating/full, bright catchlight eyes when hungry
-   if(!hungry){
-    ctx.strokeStyle='#1e293b';ctx.lineWidth=1.4;
-    ctx.beginPath();ctx.arc(x-3,y-4,2,Math.PI,0);ctx.stroke();
-    ctx.beginPath();ctx.arc(x+3,y-4,2,Math.PI,0);ctx.stroke();
-    ctx.fillStyle='#fb718566';ctx.beginPath();ctx.arc(x-5.5,y-2,1.8,0,Math.PI*2);ctx.arc(x+5.5,y-2,1.8,0,Math.PI*2);ctx.fill();
-   }else{
-    ctx.fillStyle='#1e293b';ctx.beginPath();ctx.arc(x-3,y-4.5,1.3,0,Math.PI*2);ctx.arc(x+3,y-4.5,1.3,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x-3.4,y-4.9,.45,0,Math.PI*2);ctx.arc(x+2.6,y-4.9,.45,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#be123c';ctx.beginPath();ctx.arc(x,y-1,1.6,0,Math.PI);ctx.fill();
-   }
+   const size=Math.min(76,w/n-3,y-25);
+   const eating=!hungry&&st.plates>0;
+   const bounce=eating?Math.sin(st.cooldown*13)*1.5:0;
+   portrait(ctx,st.type+(eating?4:0),x,y+4+bounce,size);
    // Plate progress dots (0..3)
    for(let d=0;d<3;d++){
     ctx.fillStyle=d<st.plates?'#fde047':'#475569';
     ctx.beginPath();ctx.arc(x-5+d*5,y+8.5,1.5,0,Math.PI*2);ctx.fill();
    }
    // Craving / Mood Speech Bubble
-   const bx=anc.sx-24,by=anc.sy-38,bw=48,bh=20;
+   const bw=Math.min(52,(w-6)/n-3),bh=20,bx=x-bw/2,by=y-size-19;
    ctx.fillStyle=!hungry?'#fde047':hasMatch?'#1e293b':'#18121eee';
    ctx.strokeStyle=!hungry?'#fff':hasMatch?'#4ade80':'#f59e0b99';
    ctx.lineWidth=hasMatch&&hungry?1.6:1;
    ctx.beginPath();ctx.roundRect(bx,by,bw,bh,7);ctx.fill();ctx.stroke();
    if(!hungry){
     ctx.fillStyle='#2b160c';ctx.font='800 9.5px system-ui';ctx.textAlign='center';
-    ctx.fillText('냠냠!',anc.sx,by+12.5);
+    const message=st.moodTimer>0?(st.bonus&&st.moodTimer<maxCd*.45?'🦪 +'+st.bonus:st.reward):'안녕!';
+    ctx.fillText(message,x,by+12.5,bw-5);
     const pct=Math.max(0,Math.min(1,st.cooldown/maxCd));
     ctx.fillStyle='#92400e44';ctx.fillRect(bx+6,by+bh-4,bw-12,2.2);
     ctx.fillStyle='#b45309';ctx.fillRect(bx+6,by+bh-4,(bw-12)*pct,2.2);
@@ -708,7 +663,7 @@ const sushi=(()=>{
     drawMiniSushi(bx+14,by+10.5,st.wantLv,1.12);
     ctx.fillStyle=hasMatch?'#4ade80':'#fde047';
     ctx.font='800 9.5px system-ui';ctx.textAlign='left';
-    ctx.fillText('Lv.'+st.wantLv,bx+25,by+13.5);
+    ctx.fillText('Lv.'+st.wantLv,bx+24,by+13.5,bw-26);
    }
    if(st.tip>0){
     ctx.fillStyle='#4ade80';ctx.font='800 10px system-ui';ctx.textAlign='center';
@@ -733,6 +688,7 @@ const sushi=(()=>{
    if(f.life<=0){floats.splice(fi,1);continue}
    ctx.globalAlpha=Math.min(1,f.life);
    ctx.fillStyle=f.col;ctx.font='800 11.5px system-ui';ctx.textAlign='center';
+   ctx.lineWidth=3;ctx.strokeStyle='#271612';ctx.strokeText(f.text,f.x,f.y);
    ctx.fillText(f.text,f.x,f.y);
    ctx.globalAlpha=1;
   }
@@ -930,6 +886,7 @@ const sushi=(()=>{
  }
 
  function open(){
+  if(!cast.src)cast.src='sushi-cast.webp';
   if(!menu.src)menu.src='sushi-menu.webp';
   screen='sushi';view.className='sushi-view';
   modal=null;sel=null;toastText='';isDragging=false;
