@@ -137,10 +137,50 @@
 .ws-ghost span{position:absolute;right:4px;bottom:3px;font:800 10px system-ui;color:#ffd98e}
 @keyframes wsFloat{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-26px)}}
 
-#workshop:is([data-workshop="cafe"],[data-workshop="forge"]) .ws-cell>svg{width:95%;height:95%}
-#workshop:is([data-workshop="cafe"],[data-workshop="forge"]) .ws-bitem>svg{width:54px;height:54px}
-#workshop:is([data-workshop="cafe"],[data-workshop="forge"]) .ws-bookPopHead{display:grid;text-align:center}
-#workshop:is([data-workshop="cafe"],[data-workshop="forge"]) .ws-bookDetailIco{width:100%;height:clamp(90px,21dvh,180px);background:radial-gradient(ellipse at center,#683546,#291824)}
-#workshop:is([data-workshop="cafe"],[data-workshop="forge"]) .ws-bookDetailIco>svg{width:100%;height:96%;min-height:0}
-#workshop:is([data-workshop="cafe"],[data-workshop="forge"]) .ws-bookPopCard{max-height:90dvh;overflow-y:auto}
+#workshop[data-workshop] .ws-cell>svg{width:95%;height:95%}
+#workshop[data-workshop] .ws-bitem>svg{width:54px;height:54px}
+#workshop[data-workshop] .ws-bookPopHead{display:grid;text-align:center}
+#workshop[data-workshop] .ws-bookDetailIco{width:100%;height:clamp(90px,21dvh,180px);background:radial-gradient(ellipse at center,#683546,#291824)}
+#workshop[data-workshop] .ws-bookDetailIco>svg{width:100%;height:96%;min-height:0}
+#workshop[data-workshop] .ws-bookPopCard{max-height:90dvh;overflow-y:auto}
 #workshop[data-workshop="forge"] .ws-bookDetailIco{background:radial-gradient(ellipse at center,#593126,#1f1620)}
+#workshop[data-workshop="alchemy"] .ws-bookDetailIco{background:#142548 url(workshop-glass.svg) center/cover}
+#workshop[data-workshop="alchemy"] .ws-board{background:#0d2432 url(workshop-glass.svg) center/cover;border-color:#74d3cb88}
+#workshop[data-workshop="alchemy"] .ws-board .ws-cell:not(.has){background:#08182c69;border-color:#89ede72e}
+#workshop[data-workshop="alchemy"] .ws-toast:not(.on){color:#a3dedb;letter-spacing:.04em}
+#workshop[data-workshop="alchemy"] .ws-fused::after{
+ content:"";position:absolute;inset:2%;pointer-events:none;border-radius:50%;
+ background:repeating-conic-gradient(#fff1a7 0 3deg,transparent 3deg 30deg),radial-gradient(circle,#d5fffc66,transparent 60%);
+ border:1px solid #f9ea98;box-shadow:0 0 10px #80ffff,inset 0 0 7px cyan;
+ animation:wsSigil .68s ease-out both
+}
+#workshop[data-workshop="alchemy"] .ws-fused::before{
+ content:"";position:absolute;z-index:2;pointer-events:none;width:3px;height:3px;border-radius:50%;background:white;
+ box-shadow:-14px 11px #ffe792,5px -20px #fff,19px 4px #89fff6,15px -14px #fff2aa,-16px -12px cyan,0 18px white,-21px 2px white,11px 15px #ffbaef;
+ animation:wsStars .65s ease-out both
+}
+@keyframes wsSigil{from{transform:scale(.35) rotate(-60deg)}65%{opacity:.95}to{transform:scale(1.12) rotate(60deg);opacity:0}}
+@keyframes wsStars{from{transform:scale(.1)}60%{opacity:1}to{transform:scale(1.5);opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ #workshop :is(.ws-bookDetailIco,.ws-board) .ws-bubbles{animation:wsRise 2.5s linear infinite}
+ #workshop :is(.ws-bookDetailIco,.ws-board) .ws-glint{animation:wsGlint 3s ease-in-out infinite}
+ #workshop :is(.ws-bookDetailIco,.ws-board) .ws-sand{animation:wsSand 1s linear infinite}
+ #workshop :is(.ws-bookDetailIco,.ws-board) .ws-orbit{transform-origin:24px 24px;animation:wsOrbit 12s linear infinite}
+ #workshop :is(.ws-bookDetailIco,.ws-board .sel) .ws-hover{animation:wsLevitate 3s ease-in-out infinite}
+}
+@keyframes wsRise{0%{opacity:0}30%,65%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+@keyframes wsGlint{0%,100%{opacity:.12}50%{opacity:1}}
+@keyframes wsSand{to{stroke-dashoffset:-11}}
+@keyframes wsOrbit{to{transform:rotate(360deg)}}
+@keyframes wsLevitate{50%{transform:translateY(-1.4px)}}
+@media(prefers-reduced-motion:reduce){
+ #workshop[data-workshop="alchemy"] .ws-fused::after,#workshop[data-workshop="alchemy"] .ws-fused::before{content:none}
+}
+
+@media(prefers-reduced-motion:no-preference){
+ #workshop :is(.ws-board,.ws-bookDetailIco) .ws-ring{transform-origin:24px 24px;animation:wsOrbit 6s linear infinite}
+ #workshop :is(.ws-board,.ws-bookDetailIco) .ws-ring-reverse{transform-origin:24px 24px;animation:wsOrbit 8s linear reverse infinite}
+}
+@media(max-width:360px){
+ #workshop[data-workshop="alchemy"] nav strong{font-size:clamp(11px,3.8vw,14px);text-align:center}
+}

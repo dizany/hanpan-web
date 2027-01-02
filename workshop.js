@@ -3,8 +3,8 @@ const workshop=(()=>{
  const key='hanpan.workshop.v1';
  const THEMES=[
   {
-   id:'alchemy',name:'별빛 연금 공방',short:'연금 공방',gen:'마력 가마솥',genSub:'별빛 재료를 소환해요',
-   accent:'#c084fc',gold:'#ffd98e',bg:'linear-gradient(155deg,#2a1c4d,#12152b)',
+   id:'alchemy',name:'달빛 마법사의 유리 온실',short:'연금 공방',gen:'마력 가마솥',genSub:'별빛 재료를 소환해요',
+   accent:'#c084fc',gold:'#ffd98e',bg:'linear-gradient(100deg,#091d33 8%,#11254199),url(workshop-glass.svg) center/cover',
    guests:['해달 선장','별빛 마법사','밤의 천문학자','숲의 현자'],
    items:['별가루','월광석 수정','달빛 물약','발광 약초 화분','별자리 나침반','봉인 두루마리','영혼의 천칭','은하수 손거울','성좌의 지팡이','현자의 돌','성좌 드림캐처','태양의 황금 열쇠','오로라 프리즘','불사조 연금 성배','피닉스 깃펜 & 잉크','시공의 모래시계','천상의 별빛 하프','마력의 호롱램프','부유 연금 첨탑','별빛 세계수']
   },
@@ -44,77 +44,41 @@ const workshop=(()=>{
   [5,830,273,266],[285,831,274,264],[562,830,267,265],[849,829,265,266],
   [7,1097,264,291],[278,1098,281,291],[561,1098,253,287],[839,1097,281,292]
  ];
- function sheetSvg(theme,tiles,lv,aura){
-  const [x,y,w,h]=tiles[(lv-1)%tiles.length];
-  const scale=(lv>=12?40:46)/Math.max(w,h);
-  return `<svg viewBox="0 0 48 48" aria-hidden="true">${aura}
-   <svg x="${24-w*scale/2}" y="${24-h*scale/2}" width="${w*scale}" height="${h*scale}" viewBox="${x} ${y} ${w} ${h}" overflow="hidden">
-    <image href="workshop-${theme}.webp" width="1122" height="1402"/>
-   </svg>
-  </svg>`;
+ const alchemyTiles=[
+  [2,5,275,264],[294,3,245,265],[586,3,222,265],[843,5,273,268],
+  [2,273,267,282],[282,274,274,278],[560,276,280,277],[847,275,270,280],
+  [22,556,265,284],[289,565,270,265],[586,556,225,285],[850,555,271,266],
+  [3,846,277,240],[294,834,258,266],[583,841,251,253],[892,822,188,275],
+  [0,1097,285,295],[327,1101,184,293],[565,1094,236,305],[839,1099,278,300]
+ ];
+ const sheets={alchemy:alchemyTiles,cafe:cafeTiles,forge:forgeTiles};
+ // Motion is enabled only on active game pieces and the enlarged illustration.
+ function enchantment(level){
+  switch(level){
+   case 2:return '<path class="ws-glint" fill="#fff" d="M26 7l1.7 7L34 16l-6.3 1.5L26 25l-1.6-7.5L18 16l6.4-2z"/>';
+   case 3:return '<g class="ws-bubbles" stroke="#d5ffff" stroke-width=".45" fill="#9affff55"><circle cx="18" cy="36" r="1.5"/><circle cx="28" cy="34" r="1"/><circle cx="24" cy="39" r=".8"/></g>';
+   case 16:return '<path class="ws-sand" stroke="#fffab2" stroke-width=".85" stroke-dasharray=".8 1.4" d="M24 21v12"/>';
+   case 20:return '<g class="ws-orbit"><ellipse cx="24" cy="24" rx="23" ry="20" fill="none" stroke="#c7ebff77" stroke-width=".25"/><circle cx="1" cy="24" r="1" fill="#72faff"/><circle cx="47" cy="24" r="1" fill="#ffb477"/><circle cx="24" cy="4" r="1.6" fill="#e2baff"/></g>';
+   default:return '';
+  }
  }
-
  function itemSvg(ti,lv){
-  const hues=[[275,205,190,45,260,35,170,220,290,345,42,48],[35,38,32,350,320,25,335,355,305,45,50,48],[215,28,200,210,42,185,15,8,340,165,48,52]][ti];
-  const h=lv<=12?(hues[lv-1]||45):(185+(lv-13)*47)%360;
-  const c1=`hsl(${h},92%,72%)`,c2=`hsl(${(h+36)%360},84%,44%)`,gid=`wg_${ti}_${lv}`;
-  const defs=`<defs>
-   <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".65"/><stop offset="42%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient>
-   <radialGradient id="${gid}_r" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#fff" stop-opacity=".82"/><stop offset="45%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></radialGradient>
-   <linearGradient id="${gid}_g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff7c2"/><stop offset="50%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
-  </defs>`;
-  const aura=lv>=21?`<circle cx="24" cy="24" r="22.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3" opacity=".95"><animateTransform attributeName="transform" type="rotate" from="0 24 24" to="360 24 24" dur="6s" repeatCount="indefinite"/></circle><circle cx="24" cy="24" r="19.8" fill="none" stroke="${c1}" stroke-width="1.6" stroke-dasharray="2.5 3.5" opacity=".95"><animateTransform attributeName="transform" type="rotate" from="360 24 24" to="0 24 24" dur="8s" repeatCount="indefinite"/></circle><path d="M8 10l1.1 2.7 2.7 1.1-2.7 1.1-1.1 2.7-1.1-2.7-2.7-1.1 2.7-1.1zM40 9l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1zM39 36l1.1 2.5 2.5 1.1-2.5 1.1-1.1 2.5-1.1-2.5-2.5-1.1 2.5-1.1zM9 36l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="#fff"/>`:
+  const theme=THEMES[ti].id,tiles=sheets[theme],idx=(lv-1)%tiles.length;
+  const [x,y,w,h]=tiles[idx];
+  const scale=(lv>=12?40:46)/Math.max(w,h);
+  const c1=`hsl(${(185+(lv-13)*47)%360},92%,72%)`;
+  const aura=lv>=21?`<circle cx="24" cy="24" r="22.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3" opacity=".95" class="ws-ring"/><circle cx="24" cy="24" r="19.8" fill="none" stroke="${c1}" stroke-width="1.6" stroke-dasharray="2.5 3.5" opacity=".95" class="ws-ring-reverse"/><path d="M8 10l1.1 2.7 2.7 1.1-2.7 1.1-1.1 2.7-1.1-2.7-2.7-1.1 2.7-1.1zM40 9l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1zM39 36l1.1 2.5 2.5 1.1-2.5 1.1-1.1 2.5-1.1-2.5-2.5-1.1 2.5-1.1zM9 36l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="#fff"/>`:
              lv>=13?`<circle cx="24" cy="24" r="22" fill="none" stroke="${c1}" stroke-width="1.8" opacity=".95"/><circle cx="24" cy="24" r="19.5" fill="none" stroke="#fef08a" stroke-width="1.3" stroke-dasharray="${lv%2?'3 2.5':'5 2'}" opacity=".9"/><path d="M8 10l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1zM40 9l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9zM39 36l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" fill="#fef08a"/>`:
              lv>=12?'<circle cx="24" cy="24" r="21.5" fill="none" stroke="#fde047" stroke-width="1.4" stroke-dasharray="3 3" opacity=".85"/>':
              lv>=8?'<circle cx="24" cy="24" r="20.5" fill="none" stroke="#fff" stroke-width=".9" opacity=".28"/>':'';
-  if(ti===1||ti===2)return sheetSvg(THEMES[ti].id,ti===1?cafeTiles:forgeTiles,lv,aura);
-  const shapes=[
-    // 1. 별가루 (파우치 + 반짝이는 금빛 가루)
-    `<ellipse cx="24" cy="39" rx="13" ry="3.5" fill="#0004"/><path d="M11 36c2-11 24-11 26 0-6 4-20 4-26 0z" fill="url(#${gid})"/><path d="M15 34c4-5 14-5 18 0" fill="#fde68a88"/><circle cx="19" cy="24" r="2.2" fill="#fef08a"/><circle cx="28" cy="21" r="1.8" fill="#e9d5ff"/><path d="M24 10l1.4 3.8 3.8 1.4-3.8 1.4-1.4 3.8-1.4-3.8-3.8-1.4 3.8-1.4z" fill="#fde047"/>`,
-    // 2. 월광석 수정 (다면체 크리스탈 클러스터)
-    `<ellipse cx="24" cy="41" rx="11" ry="3" fill="#0004"/><polygon points="24,6 33,19 29,40 19,40 15,19" fill="url(#${gid})" stroke="#fff9" stroke-width="1.2"/><polygon points="24,6 24,40 19,40 15,19" fill="#0002"/><polygon points="14,19 20,25 18,40 11,36 10,25" fill="#a78bfa" stroke="#fff6" stroke-width="1"/><polygon points="34,20 38,27 34,38 29,40 31,26" fill="#7c3aed" stroke="#fff5" stroke-width="1"/><polygon points="24,9 28,19 24,27 20,19" fill="#fff5"/>`,
-    // 3. 달빛 물약 (유리 플라스크 + 코르크 + 반사광 + 기포)
-    `<ellipse cx="24" cy="42" rx="10" ry="2.5" fill="#0004"/><rect x="20" y="6" width="8" height="5" rx="1.5" fill="#b45309" stroke="#fde68a66" stroke-width="1"/><path d="M19 11h10v6l8 13a9 9 0 0 1-8 12H19a9 9 0 0 1-8-12l8-13z" fill="#1e293b88" stroke="#e2e8f0aa" stroke-width="1.4"/><path d="M13 30c4-2 18-2 22 0a8 8 0 0 1-7 10H20a8 8 0 0 1-7-10z" fill="url(#${gid}_r)"/><circle cx="21" cy="34" r="1.8" fill="#fff9"/><circle cx="27" cy="31" r="1.2" fill="#fff8"/><path d="M17 22l-3 7" stroke="#fff7" stroke-width="1.8" stroke-linecap="round"/><rect x="18" y="10" width="12" height="2.5" rx="1.2" fill="#cbd5e1"/>`,
-    // 4. 발광 약초 화분 (금장 화분 + 빛나는 버섯 & 별꽃 + 포자)
-    `<ellipse cx="24" cy="41" rx="11" ry="2.5" fill="#0004"/><path d="M14 27h20l-3 13H17z" fill="#9a3412" stroke="url(#${gid}_g)" stroke-width="1.2"/><rect x="12.5" y="24" width="23" height="4" rx="1.5" fill="#b45309" stroke="#fde68a88" stroke-width="1"/><path d="M21 24c0-5-2-9-6-10M27 24c0-6 3-10 7-11" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/><path d="M17 16c0-5 10-5 10 0z" fill="url(#${gid}_r)" stroke="#fff8" stroke-width="1"/><rect x="20.5" y="16" width="3" height="8" rx="1" fill="#fef3c7"/><circle cx="14" cy="13" r="2.2" fill="#fef08a"/><circle cx="34" cy="12" r="2.5" fill="#67e8f9"/><circle cx="29" cy="9" r="1.3" fill="#fff"/>`,
-    // 5. 별자리 나침반 (황동 나침반 + 4방위 별 + 바늘)
-    `<circle cx="24" cy="10" r="3" fill="none" stroke="url(#${gid}_g)" stroke-width="2"/><circle cx="24" cy="26" r="14.5" fill="url(#${gid}_g)" stroke="#fff8" stroke-width="1"/><circle cx="24" cy="26" r="11.5" fill="#0f172a"/><circle cx="24" cy="26" r="9.5" fill="none" stroke="#fde04755" stroke-width="1" stroke-dasharray="2 2"/><polygon points="24,16 26.5,26 24,24 21.5,26" fill="#fb7185"/><polygon points="24,36 26.5,26 24,28 21.5,26" fill="#93c5fd"/><circle cx="24" cy="26" r="2" fill="#fff"/><circle cx="15" cy="26" r="1.2" fill="#fef08a"/><circle cx="33" cy="26" r="1.2" fill="#fef08a"/>`,
-    // 6. 봉인 두루마리 (고대 양피지 두루마리 + 금빛 축 + 붉은 밀랍 인장)
-    `<ellipse cx="24" cy="40" rx="14" ry="2.8" fill="#0004"/><rect x="11" y="12" width="26" height="24" rx="2" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/><rect x="8" y="10" width="32" height="4.5" rx="2" fill="url(#${gid}_g)"/><rect x="8" y="33.5" width="32" height="4.5" rx="2" fill="url(#${gid}_g)"/><path d="M16 19h16M16 23h12" stroke="#b4530988" stroke-width="1.6" stroke-linecap="round"/><circle cx="24" cy="28.5" r="4.2" fill="#dc2626" stroke="#fecaca" stroke-width="1"/><path d="M22 31l-2 6 4-2 4 2-2-6" fill="#ef4444"/>`,
-    // 7. 영혼의 천칭 (황금 저울대 + 푸른 영혼불 vs 금빛 깃털)
-    `<rect x="15" y="37" width="18" height="3.5" rx="1.5" fill="url(#${gid}_g)"/><line x1="24" y1="12" x2="24" y2="37" stroke="url(#${gid}_g)" stroke-width="2.6"/><path d="M10 15h28" stroke="url(#${gid}_g)" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="11" r="2.5" fill="#fef08a"/><path d="M11 15l-3 11h6zM37 15l-3 11h6z" fill="none" stroke="#fde68a99" stroke-width="1"/><path d="M7 26h8a4 4 0 0 1-8 0zM33 26h8a4 4 0 0 1-8 0z" fill="url(#${gid}_g)"/><circle cx="11" cy="23" r="2.8" fill="#67e8f9"/><path d="M35 24c1-3 3-4 4-4-1 2-1 4-4 4z" fill="#fef08a"/>`,
-    // 8. 은하수 손거울 (금장 프레임 손거울 + 은하수 거울면)
-    `<ellipse cx="24" cy="20" rx="12" ry="13.5" fill="url(#${gid}_g)" stroke="#fff8" stroke-width="1.1"/><ellipse cx="24" cy="20" rx="9" ry="10.5" fill="#1e1b4b"/><ellipse cx="24" cy="20" rx="8" ry="9.5" fill="url(#${gid})" opacity=".65"/><path d="M19 14l9 11" stroke="#fff7" stroke-width="2" stroke-linecap="round"/><circle cx="21" cy="23" r="1.4" fill="#fef08a"/><circle cx="27" cy="17" r="1.8" fill="#fff"/><rect x="21.5" y="33" width="5" height="9" rx="2.5" fill="url(#${gid}_g)"/>`,
-    // 9. 성좌의 지팡이 (초승달 날개 + 빛나는 코어)
-    `<path d="M10 40L32 18" stroke="url(#${gid}_g)" stroke-width="4" stroke-linecap="round"/><path d="M27 10a9 9 0 1 0 10 11 7 7 0 1 1-10-11z" fill="url(#${gid}_g)"/><circle cx="33" cy="16" r="5" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.2"/><circle cx="31.5" cy="14.5" r="1.5" fill="#fff"/>`,
-    // 10. 현자의 돌 (다면체 루비 + 황금 연금술 고리)
-    `<circle cx="24" cy="24" r="17" fill="none" stroke="url(#${gid}_g)" stroke-width="1.6" stroke-dasharray="4 2"/><polygon points="24,7 38,17 33,38 15,38 10,17" fill="url(#${gid}_r)" stroke="#fecdd3" stroke-width="1.6"/><polygon points="24,12 32,19 29,33 19,33 16,19" fill="#fff3"/><circle cx="21" cy="19" r="3" fill="#fff8"/>`,
-    // 11. 성좌 드림캐처 (황금 링 + 별빛 그물 + 깃털 3개)
-    `<circle cx="24" cy="19" r="11" fill="none" stroke="url(#${gid}_g)" stroke-width="2.2"/><path d="M24 8v22M13 19h22M16 11l16 16M32 11L16 27" stroke="#fde68a77" stroke-width="1"/><circle cx="24" cy="19" r="3.2" fill="url(#${gid}_r)" stroke="#fff" stroke-width=".9"/><path d="M15 29l-2 9c2-1 3-3 3-7zM24 30l-1 11c2-1 3-4 2-9zM33 29l2 9c-2-1-3-3-3-7z" fill="url(#${gid})" stroke="#fff8" stroke-width=".8"/>`,
-    // 12. 태양의 황금 열쇠 (태양 날개 손잡이 + 보석 코어 + 마스터 키)
-    `<path d="M11 15c3-4 7-3 9 1M37 15c-3-4-7-3-9 1" fill="none" stroke="url(#${gid}_g)" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="15" r="7" fill="none" stroke="url(#${gid}_g)" stroke-width="2.8"/><circle cx="24" cy="15" r="3.5" fill="url(#${gid}_r)" stroke="#fff" stroke-width=".9"/><line x1="24" y1="22" x2="24" y2="41" stroke="url(#${gid}_g)" stroke-width="3.2" stroke-linecap="round"/><path d="M24 32h7M24 37h5" stroke="url(#${gid}_g)" stroke-width="2.6" stroke-linecap="round"/>`
-  ];
-  const trans=[
-    // 13. 오로라 프리즘 (공중 부양 삼각 프리즘 + 무지개 굴절 광선)
-    `<path d="M7 28l11-5M30 22l12-4M31 27l11 3" stroke="#fef08a" stroke-width="2" stroke-linecap="round"/><path d="M30 24l12 0" stroke="#67e8f9" stroke-width="2" stroke-linecap="round"/><path d="M30 29l10 6" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/><polygon points="24,8 37,35 11,35" fill="url(#${gid})" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><polygon points="24,13 31,32 17,32" fill="#fff3"/>`,
-    // 14. 불사조 연금 성배 (황금 날개 성배 + 불사조 정수)
-    `<path d="M10 15c4 1 6 5 7 9-5-1-8-4-7-9zM38 15c-4 1-6 5-7 9 5-1 8-4 7-9z" fill="url(#${gid}_g)"/><path d="M16 14h16l-3 14c-1 4-9 4-10 0z" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.3"/><rect x="22" y="29" width="4" height="7" fill="url(#${gid}_g)"/><rect x="16" y="36" width="16" height="4" rx="2" fill="url(#${gid}_g)"/><circle cx="24" cy="11" r="3.2" fill="#fff"/>`,
-    // 15. 피닉스 깃펜 & 잉크 (불꽃 깃털 펜 + 은하수 잉크병)
-    `<ellipse cx="17" cy="39" rx="8" ry="2.2" fill="#0004"/><path d="M11 26h12l2 12H9z" fill="url(#${gid})" stroke="#fff" stroke-width="1.2"/><rect x="13" y="22" width="8" height="4" rx="1" fill="url(#${gid}_g)"/><path d="M18 30L36 8c-2 9-7 16-14 20z" fill="url(#${gid}_r)" stroke="#fef08a" stroke-width="1.1"/><path d="M18 30L35 9" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>`,
-    // 16. 시공의 모래시계 (황금 모래시계 + 별빛 모래)
-    `<rect x="13" y="9" width="22" height="3.5" rx="1.5" fill="url(#${gid}_g)"/><rect x="13" y="35.5" width="22" height="3.5" rx="1.5" fill="url(#${gid}_g)"/><path d="M16 12.5h16L25 24l7 11.5H16L23 24z" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.3"/><circle cx="24" cy="24" r="2.5" fill="#fef08a"/>`,
-    // 17. 천상의 별빛 하프 (황금 하프 프레임 + 빛나는 별빛 현)
-    `<path d="M14 38V13c0-5 8-6 11-2 4 5 11 1 11 8v19z" fill="none" stroke="url(#${gid}_g)" stroke-width="2.8" stroke-linejoin="round"/><rect x="11" y="36" width="26" height="4" rx="2" fill="url(#${gid}_g)"/><line x1="18" y1="13" x2="18" y2="36" stroke="#fef08a" stroke-width="1.3"/><line x1="22.5" y1="14" x2="22.5" y2="36" stroke="#67e8f9" stroke-width="1.3"/><line x1="27" y1="16" x2="27" y2="36" stroke="#f472b6" stroke-width="1.3"/><line x1="31.5" y1="18" x2="31.5" y2="36" stroke="#fef08a" stroke-width="1.3"/><circle cx="14" cy="13" r="2.4" fill="#fff"/>`,
-    // 18. 마력의 호롱램프 (아라비안 황금 램프 + 별빛 마력 연기)
-    `<ellipse cx="24" cy="39" rx="11" ry="2.5" fill="url(#${gid}_g)"/><path d="M12 31c4-5 19-5 24 0-3 6-19 6-24 0z" fill="url(#${gid}_g)" stroke="#fff8" stroke-width="1.1"/><path d="M35 30c5-1 5-7 0-7M13 30l-5-4" fill="none" stroke="url(#${gid}_g)" stroke-width="2.4" stroke-linecap="round"/><path d="M19 25c0-6 7-8 4-15 4 3 6 8 2 15z" fill="url(#${gid}_r)"/><circle cx="23" cy="13" r="2.2" fill="#fff"/>`,
-    // 19. 부유 연금 첨탑 (구름 위 부유 마법 사원 + 첨탑 + 마법진 코어)
-    `<ellipse cx="24" cy="39" rx="15" ry="3.2" fill="#e9d5ff66"/><path d="M13 24h22v12H13z" fill="url(#${gid})" stroke="#fff" stroke-width="1.2"/><polygon points="12,24 16,13 20,24" fill="url(#${gid}_g)"/><polygon points="28,24 32,13 36,24" fill="url(#${gid}_g)"/><polygon points="18,24 24,7 30,24" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.1"/><rect x="21" y="29" width="6" height="7" rx="3" fill="#fef08a"/><circle cx="24" cy="6.5" r="2" fill="#fff"/>`,
-    // 20. 별빛 세계수 (황금 줄기 + 은하수 수관 + 빛나는 별 열매)
-    `<path d="M21 39c0-6 1-11 0-15h6c-1 4 0 9 0 15l4 2H17z" fill="url(#${gid}_g)"/><circle cx="24" cy="17" r="11" fill="url(#${gid})" stroke="#fff" stroke-width="1.2"/><circle cx="16" cy="21" r="6.5" fill="url(#${gid}_r)"/><circle cx="32" cy="21" r="6.5" fill="url(#${gid}_r)"/><circle cx="24" cy="12" r="2.5" fill="#fef08a"/><circle cx="17" cy="20" r="2" fill="#67e8f9"/><circle cx="31" cy="19" r="2" fill="#fff"/>`
-  ];
-  const baseIdx=lv<=20?lv-1:(lv-21)%20;
-  const body=baseIdx<12?(shapes[baseIdx]||shapes[0]):trans[baseIdx-12];
-  return `<svg viewBox="0 0 48 48" aria-hidden="true">${defs}${aura}${body}</svg>`;
+  return `<svg viewBox="0 0 48 48" aria-hidden="true">${aura}
+   <g class="${theme==='alchemy'&&lv>=13?'ws-hover':''}">
+    <svg x="${24-w*scale/2}" y="${24-h*scale/2}" width="${w*scale}" height="${h*scale}" viewBox="${x} ${y} ${w} ${h}" overflow="hidden">
+     <image href="workshop-${theme}.webp" width="1122" height="1402"/>
+    </svg>
+    ${theme==='alchemy'?enchantment(idx+1):''}
+   </g>
+  </svg>`;
  }
 
  function genSvg(ti){
@@ -294,7 +258,7 @@ const workshop=(()=>{
      tone(988,.22,.06);
     }
    }
-   floatFX={i:toIdx,text:(crit?'CRIT! ':'+')+gGain+'G',pop:true};
+   floatFX={i:toIdx,targets:[...(floatFX?.targets||[]),toIdx],text:(crit?'CRIT! ':'+')+gGain+'G'};
    const starGain=nextLv>=21?3:nextLv>12?2:1;
    if(!t.seen.includes(nextLv)){
     t.seen.push(nextLv);t.stars+=starGain;
@@ -626,7 +590,7 @@ const workshop=(()=>{
   const match=k==='b'&&selItem&&c&&c.lv===selItem.lv&&!isSel;
   const pop=k==='b'&&fx&&fx.i===i;
   const newLv=c?c.lv:0;
-  cell.className=`ws-cell ${c?'has '+tierCls(c.lv):''} ${isSel?'sel':''} ${match?'match':''}`;
+  cell.className=`ws-cell ${k==='b'&&fx?.targets.includes(i)?'ws-fused':''} ${c?'has '+tierCls(c.lv):''} ${isSel?'sel':''} ${match?'match':''}`;
   cell.setAttribute('aria-label',k==='b'?(c?itemName(data.active,c.lv)+' 레벨 '+c.lv:'빈 칸'):`보관함 ${i+1}`);
   if(cell.dataset.lv!==String(newLv)){
    cell.dataset.lv=String(newLv);
@@ -659,7 +623,7 @@ const workshop=(()=>{
    if(em)em.textContent=`도감 ${t.seen.length}/${maxBook}`;
   }
   const toast=view.querySelector('.ws-toast');
-  if(toast){toast.className=`ws-toast ${toastText?'on':''}`;toast.textContent=toastText||''}
+  if(toast){toast.className=`ws-toast ${toastText?'on':''}`;toast.textContent=toastText||(th.id==='alchemy'?'✧  달빛 아래 같은 재료를 합쳐 보세요  ✧':'')}
   function orderCardHtml(t,fev,o,i){
    const ready=hasItem(t,o.lv);
    const rem=Math.max(0,(o.expiresAt||Date.now())-Date.now());
@@ -728,7 +692,7 @@ const workshop=(()=>{
    </div>
    ${t.awaken?`<div class="ws-reborn"><span>✦ <b>${t.awaken}차 환생</b> 적용 중</span><b>환생 보너스 +${t.awaken*100}% (×${(1+t.awaken).toFixed(1)})</b></div>`:''}
    ${offlineBanner?`<div class="ws-banner"><span>${offlineBanner}</span><button type="button" data-clearban>확인</button></div>`:''}
-   <div class="ws-toast ${toastText?'on':''}" role="status">${toastText||''}</div>
+   <div class="ws-toast ${toastText?'on':''}" role="status">${toastText||(th.id==='alchemy'?'✧  달빛 아래 같은 재료를 합쳐 보세요  ✧':'')}</div>
    <div class="ws-orders">${t.orders.map((o,i)=>{
     const ready=hasItem(t,o.lv),rem=Math.max(0,(o.expiresAt||Date.now())-Date.now());
     return `<div class="ws-ord ${ready?'ready':''}">
@@ -741,7 +705,7 @@ const workshop=(()=>{
     const isSel=sel&&sel.k==='b'&&sel.i===i;
     const match=selItem&&c&&c.lv===selItem.lv&&!isSel;
     const pop=fx&&fx.i===i;
-    return `<button type="button" class="ws-cell ${c?'has '+tierCls(c.lv):''} ${isSel?'sel':''} ${match?'match':''}" data-slot data-k="b" data-i="${i}" data-lv="${c?c.lv:0}" aria-label="${c?itemName(data.active,c.lv)+' 레벨 '+c.lv:'빈 칸'}">
+    return `<button type="button" class="ws-cell ${fx?.targets.includes(i)?'ws-fused':''} ${c?'has '+tierCls(c.lv):''} ${isSel?'sel':''} ${match?'match':''}" data-slot data-k="b" data-i="${i}" data-lv="${c?c.lv:0}" aria-label="${c?itemName(data.active,c.lv)+' 레벨 '+c.lv:'빈 칸'}">
      ${c?`${itemSvg(data.active,c.lv)}<sup>${c.lv}</sup>`:''}
      ${pop?`<i class="ws-float">${fx.text}</i>`:''}
     </button>`;
