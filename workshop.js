@@ -264,7 +264,7 @@ const workshop=(()=>{
  }
  data.themes.forEach(ensureOrders);
 
- let modal=null,sel=null,offlineBanner='',toastText='',floatFX=null,ticker=0,audioCtx=null,isDragging=false;
+ let modal=null,bookLv=null,sel=null,offlineBanner='',toastText='',floatFX=null,ticker=0,audioCtx=null,isDragging=false;
  function tone(hz,dur=.09,vol=.04){
   if(!hub.sound())return;
   try{
@@ -613,11 +613,33 @@ const workshop=(()=>{
   if(modal==='book'){
    const maxBook=Math.max(20,...t.seen);
    const list=Array.from({length:maxBook},(_,idx)=>idx+1);
+   const curLv=(bookLv&&t.seen.includes(bookLv))?bookLv:null;
+   let detailHtml='';
+   if(curLv){
+    const m=multAll(t),perSec=curLv>=2?Math.pow(1.9,curLv-2)*0.5*m:0;
+    const bCnt=t.board.filter(c=>c&&c.lv===curLv).length;
+    const sCnt=t.storage.filter(c=>c&&c.lv===curLv).length;
+    const vCnt=(t.showcase||[]).filter(c=>c&&c.lv===curLv).length;
+    const curSec=perSec*(bCnt+sCnt);
+    const ordG=Math.round((16+Math.pow(2.05,curLv)*4.5)*(1+t.up.price*0.25)*m);
+    const sellG=Math.max(4,Math.round(curLv*5*m));
+    const fmtS=v=>v>=100?Math.round(v).toLocaleString():v.toFixed(1);
+    detailHtml=`<div class="ws-bookDetail">
+     <div class="ws-bookDetailIco">${itemSvg(data.active,curLv)}</div>
+     <div class="ws-bookDetailInfo">
+      <b>Lv.${curLv} ${itemName(data.active,curLv)}</b>
+      <span>방치 수익: <b>+${fmtS(perSec)}G/초</b> (개당) · 보유 <b>${bCnt+sCnt+vCnt}개</b>${bCnt+sCnt>0?` → 현재 <b>+${fmtS(curSec)}G/초</b>`:''}${vCnt>0?` · 전시 ${vCnt}개(+${vCnt*35}%)`:''}</span>
+      <span>예상 납품: <b>${ordG.toLocaleString()}G</b> · 판매: <b>${sellG.toLocaleString()}G</b></span>
+     </div>
+    </div>`;
+   }
    return `<div class="ws-overlay" data-backdrop><div class="ws-modal" role="dialog" aria-modal="true" aria-label="${th.short} 도감"><div class="ws-mhead"><b>✦ ${th.short} 도감 (${t.seen.length}/${maxBook})</b><button type="button" data-close>닫기</button></div>
-   <p class="ws-bookNote">12단계 이후 13~20단계는 <b>초월 등급</b>, 21단계 이후는 <b>무한·신화 등급</b>으로 끝없이 진화하며 도감에 등록됩니다!</p>
+   <p class="ws-bookNote">발견한 재료를 누르면 수익 정보를 볼 수 있어요. 13~20단계는 <b>초월</b>, 21단계+는 <b>신화 등급</b>입니다!</p>
+   ${detailHtml}
    <div class="ws-book">${list.map(lv=>{
     const has=t.seen.includes(lv);
-    return `<div class="ws-bitem ${has?'on '+tierCls(lv):''}">${has?itemSvg(data.active,lv):'<span>?</span>'}<small>Lv.${lv}</small><b>${has?itemName(data.active,lv):'미발견'}</b></div>`;
+    return has?`<button type="button" class="ws-bitem on ${tierCls(lv)} ${curLv===lv?'sel':''}" data-booklv="${lv}">${itemSvg(data.active,lv)}<small>Lv.${lv}</small><b>${itemName(data.active,lv)}</b></button>`
+     :`<div class="ws-bitem"><span>?</span><small>Lv.${lv}</small><b>미발견</b></div>`;
    }).join('')}</div></div></div>`;
   }
   if(modal==='vault'){
@@ -806,7 +828,7 @@ const workshop=(()=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   const d=b.dataset;
   if('back' in d)return back();
-  if('theme' in d){data.active=+d.theme;sel=null;modal=null;toastText='';save();hub.sfx?.('tap');render();return}
+  if('theme' in d){data.active=+d.theme;sel=null;modal=null;bookLv=null;toastText='';save();hub.sfx?.('tap');render();return}
   if('spawn' in d){toastText='';spawn();return}
   if('mergeall' in d){mergeAllSame();return}
   if('toggleauto' in d){const t=T();t.autoOn=t.autoOn===false;toastText=t.autoOn?'🤖 자동 소환진을 켰어요!':'⏸ 자동 소환진을 일시정지했어요.';save();refreshDom();return}
@@ -818,8 +840,9 @@ const workshop=(()=>{
   if('catalyst' in d){catalystPromote(+d.catalyst);return}
   if('awaken' in d){awaken();return}
   if('reset' in d){resetWorkshop(d.reset==='all');return}
-  if('modal' in d){modal=d.modal;render();return}
-  if('close' in d){modal=null;render();return}
+  if('booklv' in d){const lv=+d.booklv;bookLv=bookLv===lv?null:lv;render();return}
+  if('modal' in d){modal=d.modal;bookLv=null;render();return}
+  if('close' in d){modal=null;bookLv=null;render();return}
   if('buy' in d){buyUpgrade(d.buy);return}
   if('clearban' in d){offlineBanner='';render();return}
   if('slot' in d&&!b.classList.contains('has')&&sel){

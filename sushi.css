@@ -77,14 +77,22 @@ main:has(#view.sushi-view){padding:0;max-width:540px;height:100dvh;overflow:hidd
 #sushi .su-awaken button{min-height:36px;padding:6px 12px;border-radius:10px;border:0;background:linear-gradient(120deg,#fde68a,#f59e0b);color:#2b160c;font:800 12px system-ui;cursor:pointer;white-space:nowrap}
 #sushi .su-awaken button:disabled{background:#2f2836;color:#7e7588;cursor:default}
 #sushi .su-book{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#sushi .su-bitem{padding:8px 6px;border-radius:12px;background:#251d28;border:1px solid #f59e0b22;display:grid;place-items:center;gap:3px;text-align:center}
+#sushi .su-bitem{padding:8px 6px;border-radius:12px;background:#251d28;border:1px solid #f59e0b22;display:grid;place-items:center;gap:3px;text-align:center;color:inherit;font:inherit}
+#sushi button.su-bitem{cursor:pointer}
 #sushi .su-bitem.on{border-color:#fde04755}
+#sushi .su-bitem.sel{border-color:#fde047;box-shadow:0 0 0 2px #fde04766;background:#3a241d}
 #sushi .su-bitem.t5{border-color:#fde04788;background:linear-gradient(155deg,#3d2218,#251d28)}
 #sushi .su-bitem.t6{border-color:#fff9;background:radial-gradient(circle at 50% 20%,#701a75,#2e1065 65%,#1f1822);box-shadow:0 0 10px #f472b644}
 #sushi .su-bitem svg{width:38px;height:38px}
 #sushi .su-bitem span{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#18121a;color:#8a7f91;font-weight:800}
 #sushi .su-bitem small{font-size:10.5px;color:#fde047}
 #sushi .su-bitem b{font-size:11.5px;color:#fff7ed}
+#sushi .su-bookDetail{display:flex;align-items:center;gap:10px;padding:10px 11px;margin-bottom:10px;border-radius:14px;background:#33211a;border:1px solid #fde04766}
+#sushi .su-bookDetailIco{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:12px;background:#1f1512}
+#sushi .su-bookDetailIco svg{width:38px;height:38px}
+#sushi .su-bookDetailInfo{min-width:0;flex:1;display:grid;gap:3px}
+#sushi .su-bookDetailInfo b{font-size:13px;color:#fef3c7}
+#sushi .su-bookDetailInfo span{font-size:11.5px;color:#fed7aa;line-height:1.4;font-variant-numeric:tabular-nums}
 #sushi .su-secTag{margin:10px 0 6px;padding:4px 8px;border-radius:8px;background:#2a202d;color:#fed7aa;font:700 11.5px system-ui}
 #sushi .su-quickRow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 #sushi .su-chipBtn{min-height:28px;padding:4px 10px;border-radius:999px;border:1px solid #fde04788;background:#3d2214;color:#fde047;font:700 11.5px system-ui;cursor:pointer}
