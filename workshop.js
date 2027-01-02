@@ -4,7 +4,7 @@ const workshop=(()=>{
  const THEMES=[
   {
    id:'alchemy',name:'달빛 마법사의 유리 온실',short:'연금 공방',gen:'마력 가마솥',genSub:'별빛 재료를 소환해요',
-   accent:'#c084fc',gold:'#ffd98e',bg:'linear-gradient(100deg,#091d33 8%,#11254199),url(workshop-glass.svg) center/cover',
+   accent:'#c084fc',gold:'#ffd98e',bg:'linear-gradient(120deg,#192342,#151d34)',
    guests:['해달 선장','별빛 마법사','밤의 천문학자','숲의 현자'],
    items:['별가루','월광석 수정','달빛 물약','발광 약초 화분','별자리 나침반','봉인 두루마리','영혼의 천칭','은하수 손거울','성좌의 지팡이','현자의 돌','성좌 드림캐처','태양의 황금 열쇠','오로라 프리즘','불사조 연금 성배','피닉스 깃펜 & 잉크','시공의 모래시계','천상의 별빛 하프','마력의 호롱램프','부유 연금 첨탑','별빛 세계수']
   },
@@ -62,22 +62,41 @@ const workshop=(()=>{
    default:return '';
   }
  }
- function itemSvg(ti,lv){
-  const theme=THEMES[ti].id,tiles=sheets[theme],idx=(lv-1)%tiles.length;
-  const [x,y,w,h]=tiles[idx];
-  const scale=(lv>=12?40:46)/Math.max(w,h);
-  const c1=`hsl(${(185+(lv-13)*47)%360},92%,72%)`;
-  const aura=lv>=21?`<circle cx="24" cy="24" r="22.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3" opacity=".95" class="ws-ring"/><circle cx="24" cy="24" r="19.8" fill="none" stroke="${c1}" stroke-width="1.6" stroke-dasharray="2.5 3.5" opacity=".95" class="ws-ring-reverse"/><path d="M8 10l1.1 2.7 2.7 1.1-2.7 1.1-1.1 2.7-1.1-2.7-2.7-1.1 2.7-1.1zM40 9l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1zM39 36l1.1 2.5 2.5 1.1-2.5 1.1-1.1 2.5-1.1-2.5-2.5-1.1 2.5-1.1zM9 36l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="#fff"/>`:
-             lv>=13?`<circle cx="24" cy="24" r="22" fill="none" stroke="${c1}" stroke-width="1.8" opacity=".95"/><circle cx="24" cy="24" r="19.5" fill="none" stroke="#fef08a" stroke-width="1.3" stroke-dasharray="${lv%2?'3 2.5':'5 2'}" opacity=".9"/><path d="M8 10l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1zM40 9l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9zM39 36l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" fill="#fef08a"/>`:
-             lv>=12?'<circle cx="24" cy="24" r="21.5" fill="none" stroke="#fde047" stroke-width="1.4" stroke-dasharray="3 3" opacity=".85"/>':
-             lv>=8?'<circle cx="24" cy="24" r="20.5" fill="none" stroke="#fff" stroke-width=".9" opacity=".28"/>':'';
-  return `<svg viewBox="0 0 48 48" aria-hidden="true">${aura}
-   <g class="${theme==='alchemy'&&lv>=13?'ws-hover':''}">
-    <svg x="${24-w*scale/2}" y="${24-h*scale/2}" width="${w*scale}" height="${h*scale}" viewBox="${x} ${y} ${w} ${h}" overflow="hidden">
-     <image href="workshop-${theme}.webp" width="1122" height="1402"/>
-    </svg>
-    ${theme==='alchemy'?enchantment(idx+1):''}
+ // Center and square crop of each simplified 1122 × 1402 atlas icon.
+ const iconTiles=[
+  [170,192,238],[430,187,222],[683,193,238],[955,192,238],
+  [170,445,235],[425,451,234],[688,442,235],[955,447,240],
+  [185,696,230],[430,701,220],[686,701,244],[954,697,246],
+  [177,949,234],[430,939,240],[693,949,235],[949,951,236],
+  [169,1216,230],[429,1210,250],[682,1211,250],[949,1209,250]
+ ];
+ function levelRing(lv){
+  if(lv<13)return '';
+  const tint=lv>=41?'#94eada':lv>=21?'#cfb2ff':'#f3ce83';
+  return `<g fill="none" stroke="${tint}">
+   <circle cx="24" cy="24" r="21.5" opacity=".42" stroke-width="1"/>
+   <g class="ws-ring" style="animation-delay:-${Math.floor(performance.now()%7000)}ms" stroke-linecap="round">
+    <path d="M7 10.83A21.5 21.5 0 0 1 24 2.5" stroke-width="1.5"/>
+    <circle cx="24" cy="2.5" r="1.7" fill="#fff" stroke-width=".7"/>
+    <circle cx="24" cy="45.5" r="1.15" fill="${tint}" stroke="none"/>
+    ${lv>=21?'<path d="M34 43A21.5 21.5 0 0 1 24 45.5" stroke-width="1.4"/>':''}
    </g>
+  </g>`;
+ }
+ function itemSvg(ti,lv,detail=false){
+  const theme=THEMES[ti].id,tiles=sheets[theme],idx=(lv-1)%tiles.length;
+  const simple=theme==='alchemy'&&!detail;
+  const [cx,cy,side]=iconTiles[idx];
+  const [x,y,w,h]=simple?[cx-side/2,cy-side/2,side,side]:tiles[idx];
+  const scale=(lv>=13?38:simple?42:46)/Math.max(w,h);
+  return `<svg viewBox="0 0 48 48" aria-hidden="true" class="${simple?'ws-icon':''}">
+   <g class="${theme==='alchemy'&&detail&&lv>=13?'ws-hover':''}">
+    <svg x="${24-w*scale/2}" y="${24-h*scale/2}" width="${w*scale}" height="${h*scale}" viewBox="${x} ${y} ${w} ${h}" overflow="hidden">
+     <image href="workshop-${simple?'icons':theme}.webp" width="1122" height="1402"/>
+    </svg>
+    ${theme==='alchemy'&&detail?enchantment(idx+1):''}
+   </g>
+   ${levelRing(lv)}
   </svg>`;
  }
 
@@ -535,7 +554,7 @@ const workshop=(()=>{
     const sellG=Math.max(4,Math.round(curLv*5*m));
     const fmtS=v=>v>=100?Math.round(v).toLocaleString():v.toFixed(1);
     detailHtml=`<div class="ws-bookPop" data-closebook><div class="ws-bookPopCard" role="dialog" aria-modal="true">
-     <div class="ws-bookPopHead"><div class="ws-bookDetailIco">${itemSvg(data.active,curLv)}</div><div><b>${itemName(data.active,curLv)}</b><small>Lv.${curLv} · ${curLv>=21?'신화 등급':curLv>=13?'초월 등급':'일반 등급'}</small></div></div>
+     <div class="ws-bookPopHead"><div class="ws-bookDetailIco">${itemSvg(data.active,curLv,true)}</div><div><b>${itemName(data.active,curLv)}</b><small>Lv.${curLv} · ${curLv>=21?'신화 등급':curLv>=13?'초월 등급':'일반 등급'}</small></div></div>
      <div class="ws-bookPopStats">
       <div>개당 방치 수익: <b>+${fmtS(perSec)}G/초</b></div>
       <div>현재 보유: <b>${bCnt+sCnt+vCnt}개</b>${bCnt+sCnt>0?` (현재 합계 <b>+${fmtS(curSec)}G/초</b>)`:''}${vCnt>0?` · 전시 ${vCnt}개(+${vCnt*35}%)`:''}</div>
@@ -623,7 +642,7 @@ const workshop=(()=>{
    if(em)em.textContent=`도감 ${t.seen.length}/${maxBook}`;
   }
   const toast=view.querySelector('.ws-toast');
-  if(toast){toast.className=`ws-toast ${toastText?'on':''}`;toast.textContent=toastText||(th.id==='alchemy'?'✧  달빛 아래 같은 재료를 합쳐 보세요  ✧':'')}
+  if(toast){toast.className=`ws-toast ${toastText?'on':''}`;toast.textContent=toastText||''}
   function orderCardHtml(t,fev,o,i){
    const ready=hasItem(t,o.lv);
    const rem=Math.max(0,(o.expiresAt||Date.now())-Date.now());
@@ -692,7 +711,7 @@ const workshop=(()=>{
    </div>
    ${t.awaken?`<div class="ws-reborn"><span>✦ <b>${t.awaken}차 환생</b> 적용 중</span><b>환생 보너스 +${t.awaken*100}% (×${(1+t.awaken).toFixed(1)})</b></div>`:''}
    ${offlineBanner?`<div class="ws-banner"><span>${offlineBanner}</span><button type="button" data-clearban>확인</button></div>`:''}
-   <div class="ws-toast ${toastText?'on':''}" role="status">${toastText||(th.id==='alchemy'?'✧  달빛 아래 같은 재료를 합쳐 보세요  ✧':'')}</div>
+   <div class="ws-toast ${toastText?'on':''}" role="status">${toastText||''}</div>
    <div class="ws-orders">${t.orders.map((o,i)=>{
     const ready=hasItem(t,o.lv),rem=Math.max(0,(o.expiresAt||Date.now())-Date.now());
     return `<div class="ws-ord ${ready?'ready':''}">
