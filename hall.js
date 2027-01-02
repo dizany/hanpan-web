@@ -78,8 +78,19 @@ const hall=(()=>{
     localStorage.removeItem(key);return
    }
    if(action==='join'||Object.keys(delta).length){
-    await post('/rest/v1/rpc/hall_save',{nick:nick||s.nick,scores:delta},s.access);
-    leaders.clear();s.nick=nick||s.nick;s.sent={...s.sent,...delta};save(s)
+    try{
+     await post('/rest/v1/rpc/hall_save',{nick:nick||s.nick,scores:delta},s.access);
+     leaders.clear();s.nick=nick||s.nick;s.sent={...s.sent,...delta};save(s)
+    }catch(err){
+     const core={};
+     for(const [id,n] of Object.entries(delta))if(!/^(workshop|sushi)_/.test(id))core[id]=n;
+     if(Object.keys(core).length!==Object.keys(delta).length&&(action==='join'||Object.keys(core).length)){
+      try{
+       await post('/rest/v1/rpc/hall_save',{nick:nick||s.nick,scores:core},s.access);
+       leaders.clear();s.nick=nick||s.nick;s.sent={...s.sent,...core};save(s)
+      }catch(e2){if(action==='join')throw e2}
+     }else if(action==='join'){throw err}
+    }
    }
    if(action==='summary')return post(summaryPath,{},s.access);
    if(filter)return post('/rest/v1/rpc/hall_top',filter,s.access)
