@@ -167,12 +167,12 @@
  box-shadow:0 0 8px #fde04736,inset 0 0 9px #fbbf2424
 }
 #workshop[data-workshop] .ws-cell.ws-gilded.sel{
- border-color:#fff8cc;
- box-shadow:0 0 0 2.5px #ffd98ee6,0 0 10px #ffe29980
+ border-color:#fffbe6;
+ box-shadow:inset 0 0 0 1px #fff3b0,0 0 0 2.5px #ffe27a,0 0 14px #ffd54fa6
 }
 #workshop[data-workshop] .ws-cell.ws-gilded.match{
- border-color:#5eead4;
- box-shadow:0 0 0 2.5px #2dd4bfe6,0 0 10px #2dd4bf66
+ border-color:#7cf7e4;
+ box-shadow:inset 0 0 0 1px #5eead4,0 0 0 2.5px #2dd4bf,0 0 12px #2dd4bf99
 }
 #workshop[data-workshop] .ws-cell.ws-gilded sup,#workshop .ws-bitem.ws-gilded small,.ws-ghost.ws-gilded span{
  background:var(--gild-badge);color:var(--gild-ink);border:1px solid #ffffff85;
