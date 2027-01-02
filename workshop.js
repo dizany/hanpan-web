@@ -25,7 +25,7 @@ const workshop=(()=>{
  function itemName(ti,lv){
   const list=THEMES[ti].items;
   if(lv<=20)return list[lv-1]||list[list.length-1];
-  return `무한 ${list[12+(lv-21)%8]}`;
+  return `${lv>=41?'무한':'신화'} ${list[(lv-21)%20]}`;
  }
 
  function itemSvg(ti,lv){
@@ -129,7 +129,7 @@ const workshop=(()=>{
     `<circle cx="24" cy="20" r="14" fill="none" stroke="#fde04788" stroke-width="1.5" stroke-dasharray="3 2"/><polygon points="24,4 29,28 19,28" fill="url(#${gid}_g)" stroke="#fff" stroke-width="1.5"/><path d="M11 28h26" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/><rect x="22" y="30" width="4" height="10" rx="1.5" fill="#991b1b"/><circle cx="24" cy="18" r="3" fill="#fb7185" stroke="#fff" stroke-width="1"/>`
    ]
   ];
-  const body=lv<=12?(shapes[ti][lv-1]||shapes[0][0]):[
+  const trans=[
    // 0: 연금 공방 초월 8종 (13~20, 21+ 순환)
    [
     // 13. 오로라 프리즘 (공중 부양 삼각 프리즘 + 무지개 굴절 광선)
@@ -187,7 +187,9 @@ const workshop=(()=>{
     // 20. 우주의 제네시스 해머
     `<line x1="24" y1="16" x2="24" y2="41" stroke="url(#${gid}_g)" stroke-width="3.6" stroke-linecap="round"/><rect x="10" y="9" width="28" height="14" rx="4" fill="url(#${gid}_r)" stroke="#fef08a" stroke-width="1.8"/><circle cx="24" cy="16" r="4.2" fill="#fff"/>`
    ]
-  ][ti][(lv-13)%8];
+  ];
+  const baseIdx=lv<=20?lv-1:(lv-21)%20;
+  const body=baseIdx<12?(shapes[ti][baseIdx]||shapes[0][0]):trans[ti][baseIdx-12];
   return `<svg viewBox="0 0 48 48" aria-hidden="true">${defs}${aura}${body}</svg>`;
  }
 

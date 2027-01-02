@@ -17,11 +17,11 @@ const sushi=(()=>{
 
  function sushiName(lv){
   if(lv<=20)return ITEMS[lv-1]||ITEMS[ITEMS.length-1];
-  return `신화 ${ITEMS[13+(lv-21)%7]}`;
+  return `${lv>=41?'무한':'신화'} ${ITEMS[(lv-21)%20]}`;
  }
 
  function sushiSvg(lv){
-  const idx=lv<=20?lv-1:13+(lv-21)%7,gid=`su_${lv}`;
+  const idx=lv<=20?lv-1:(lv-21)%20,gid=`su_${lv}`;
   const h=lv<=20?[45,32,20,16,352,48,325,28,14,42,345,15,50,280,195,8,350,25,165,265][idx]:(40+(lv-21)*53)%360;
   const c1=`hsl(${h},88%,66%)`,c2=`hsl(${(h+24)%360},78%,40%)`;
   const defs=`<defs>
