@@ -245,6 +245,11 @@ const workshop=(()=>{
  const calcPps=t=>t.board.concat(t.storage).reduce((s,c)=>s+(c&&c.lv>=2?Math.pow(1.9,c.lv-2)*0.5*multAll(t):0),0);
  const tier2Unlocked=t=>t.up.spawn>=4&&t.up.speed>=4&&t.up.luck>=3&&t.up.price>=4;
 
+ const orderDur=(lv,preferHigh)=>(preferHigh?90+Math.min(20,lv)*3:45+Math.min(20,lv)*2)*1000;
+ function fmtOrderTime(ms){
+  const sec=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(sec/60),s=sec%60;
+  return m?`${m}:${String(s).padStart(2,'0')}`:`${s}s`;
+ }
  function makeOrder(t,preferHigh=false){
   const ti=Math.max(0,data.themes.indexOf(t));
   const th=THEMES[ti>=0?ti:data.active];
@@ -263,10 +268,13 @@ const workshop=(()=>{
   const mult=(1+t.up.price*0.25)*multAll(t);
   const rewardGold=Math.round((16+Math.pow(2.05,lv)*4.5)*mult);
   const rewardStars=(lv>=5?Math.max(1,Math.floor(lv/3)):0)+t.up.star;
-  return {who,lv,rewardGold,rewardStars};
+  return {who,lv,rewardGold,rewardStars,expiresAt:Date.now()+orderDur(lv,preferHigh)};
  }
  function ensureOrders(t){
-  for(let i=0;i<2;i++)if(!t.orders[i])t.orders[i]=makeOrder(t,i===1);
+  for(let i=0;i<2;i++){
+   if(!t.orders[i])t.orders[i]=makeOrder(t,i===1);
+   else if(!t.orders[i].expiresAt)t.orders[i].expiresAt=Date.now()+orderDur(t.orders[i].lv,i===1);
+  }
  }
  data.themes.forEach(ensureOrders);
 
@@ -720,17 +728,19 @@ const workshop=(()=>{
   }
   const toast=view.querySelector('.ws-toast');
   if(toast){toast.className=`ws-toast ${toastText?'on':''}`;toast.textContent=toastText||''}
+  function orderCardHtml(t,fev,o,i){
+   const ready=hasItem(t,o.lv);
+   const rem=Math.max(0,(o.expiresAt||Date.now())-Date.now());
+   return `<div class="ws-ord ${ready?'ready':''}">
+    <div class="ws-ordArt">${itemSvg(data.active,o.lv)}</div>
+    <div class="ws-ordInfo"><div class="ws-ordTop"><small>${o.who} · Lv.${o.lv}</small><em class="ws-ordTime ${rem<=15000?'low':''}">⏱${fmtOrderTime(rem)}</em></div><b>${itemName(data.active,o.lv)}</b><span>보상 ${(o.rewardGold*(fev?2+Math.floor(t.up.fev/2):1)).toLocaleString()}G${o.rewardStars?' + ✦'+o.rewardStars:''}</span></div>
+    <button type="button" data-order="${i}" ${ready?'':'disabled'}>${ready?'납품':'제작중'}</button>
+   </div>`;
+  }
   const ordWrap=view.querySelector('.ws-orders');
   if(ordWrap){
    if(ordersChanged){
-    ordWrap.innerHTML=t.orders.map((o,i)=>{
-     const ready=hasItem(t,o.lv);
-     return `<div class="ws-ord ${ready?'ready':''}">
-      <div class="ws-ordArt">${itemSvg(data.active,o.lv)}</div>
-      <div class="ws-ordInfo"><small>${o.who} · Lv.${o.lv}</small><b>${itemName(data.active,o.lv)}</b><span>보상 ${(o.rewardGold*(fev?2+Math.floor(t.up.fev/2):1)).toLocaleString()}G${o.rewardStars?' + ✦'+o.rewardStars:''}</span></div>
-      <button type="button" data-order="${i}" ${ready?'':'disabled'}>${ready?'납품':'제작중'}</button>
-     </div>`;
-    }).join('');
+    ordWrap.innerHTML=t.orders.map((o,i)=>orderCardHtml(t,fev,o,i)).join('');
    }else{
     const cards=ordWrap.querySelectorAll('.ws-ord');
     t.orders.forEach((o,i)=>{
@@ -788,10 +798,10 @@ const workshop=(()=>{
    ${offlineBanner?`<div class="ws-banner"><span>${offlineBanner}</span><button type="button" data-clearban>확인</button></div>`:''}
    <div class="ws-toast ${toastText?'on':''}" role="status">${toastText||''}</div>
    <div class="ws-orders">${t.orders.map((o,i)=>{
-    const ready=hasItem(t,o.lv);
+    const ready=hasItem(t,o.lv),rem=Math.max(0,(o.expiresAt||Date.now())-Date.now());
     return `<div class="ws-ord ${ready?'ready':''}">
      <div class="ws-ordArt">${itemSvg(data.active,o.lv)}</div>
-     <div class="ws-ordInfo"><small>${o.who} · Lv.${o.lv}</small><b>${itemName(data.active,o.lv)}</b><span>보상 ${(o.rewardGold*(fev?2+Math.floor(t.up.fev/2):1)).toLocaleString()}G${o.rewardStars?' + ✦'+o.rewardStars:''}</span></div>
+     <div class="ws-ordInfo"><div class="ws-ordTop"><small>${o.who} · Lv.${o.lv}</small><em class="ws-ordTime ${rem<=15000?'low':''}">⏱${fmtOrderTime(rem)}</em></div><b>${itemName(data.active,o.lv)}</b><span>보상 ${(o.rewardGold*(fev?2+Math.floor(t.up.fev/2):1)).toLocaleString()}G${o.rewardStars?' + ✦'+o.rewardStars:''}</span></div>
      <button type="button" data-order="${i}" ${ready?'':'disabled'}>${ready?'납품':'제작중'}</button>
     </div>`;
    }).join('')}</div>
@@ -874,10 +884,26 @@ const workshop=(()=>{
     const autoEvery=Math.max(2,12-t.up.auto);
     if(secCount%autoEvery===0)spawn(true);
    }
+   const now=Date.now();
+   let ordExpired=false;
+   t.orders.forEach((o,i)=>{
+    if(!o||!o.expiresAt){t.orders[i]=makeOrder(t,i===1);ordExpired=true;return}
+    if(now>=o.expiresAt){t.orders[i]=makeOrder(t,i===1);ordExpired=true}
+   });
+   if(ordExpired){toastText='⏰ 시간 초과로 새 주문이 도착했어요!';save();if(!modal)refreshDom(true)}
    if(secCount%5===0)save();
    if(!modal){
     const hudGold=view.querySelector('.ws-hud b');
     if(hudGold)hudGold.textContent=Math.floor(t.gold).toLocaleString()+'G';
+    if(!ordExpired){
+     const ordTimes=view.querySelectorAll('.ws-ordTime');
+     t.orders.forEach((o,i)=>{
+      const el=ordTimes[i];if(!el||!o)return;
+      const rem=Math.max(0,(o.expiresAt||now)-now);
+      el.className=`ws-ordTime ${rem<=15000?'low':''}`;
+      el.textContent='⏱'+fmtOrderTime(rem);
+     });
+    }
     const genBtn=view.querySelector('.ws-gen');
     if(genBtn){
      const fev=feverOn(t),th=THEMES[data.active];

@@ -26,7 +26,10 @@
 #workshop .ws-ord.ready{border-color:#fde047aa;background:linear-gradient(135deg,#2a2344,#1b2835);box-shadow:0 4px 14px #fde04722}
 #workshop .ws-ordArt svg{width:32px;height:32px;display:block;filter:drop-shadow(0 2px 4px #0006)}
 #workshop .ws-ordInfo{min-width:0;display:grid;gap:1px}
-#workshop .ws-ordInfo small{font-size:10.5px;color:#b8afd0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#workshop .ws-ordTop{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}
+#workshop .ws-ordInfo small{font-size:10.5px;color:#b8afd0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+#workshop .ws-ordTime{flex:none;font:700 10px system-ui;font-style:normal;color:#93c5fd;font-variant-numeric:tabular-nums}
+#workshop .ws-ordTime.low{color:#fca5a5;font-weight:800}
 #workshop .ws-ordInfo b{font-size:12px;color:#fff2d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #workshop .ws-ordInfo span{font-size:11px;color:var(--ws-gold);font-weight:700}
 #workshop .ws-ord button{min-height:30px;padding:4px 8px;border-radius:10px;border:0;background:#2d3154;color:#9ea6c7;font:700 11.5px system-ui}
