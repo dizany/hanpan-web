@@ -504,17 +504,17 @@ const workshop=(()=>{
 
  // Infinite upgrades! Tier 1 has no hard cap, and reaching Tier 1 milestones unlocks Tier 2 Transcendent upgrades.
  const UPG1=[
-  ['spawn','가마솥 강화','더 높은 등급 재료 출현',lv=>Math.round(90*Math.pow(1.85,lv)),999],
-  ['speed','에너지 충전','최대 에너지 & 회복 속도 증가',lv=>Math.round(65*Math.pow(1.6,lv)),999],
-  ['luck','행운의 합체','합체 시 2단계 점프 확률 증가',lv=>Math.round(90*Math.pow(1.75,lv)),15],
-  ['price','단골 입소문','손님 주문 납품 골드 +25%',lv=>Math.round(85*Math.pow(1.62,lv)),999],
-  ['store','보관함 확장','보관함 +2칸 (최대 12칸)',lv=>Math.round(450*Math.pow(2.3,lv)),4]
+  ['spawn','가마솥 강화','더 높은 등급 재료 출현',lv=>Math.round(120*Math.pow(1.9,lv)),999],
+  ['speed','에너지 충전','최대 에너지 & 회복 속도 증가',lv=>Math.round(90*Math.pow(1.7,lv)),999],
+  ['luck','행운의 합체','합체 시 2단계 점프 확률 증가',lv=>Math.round(180*Math.pow(1.82,lv)),15],
+  ['price','단골 입소문','손님 주문 납품 골드 +25%',lv=>Math.round(150*Math.pow(1.72,lv)),999],
+  ['store','보관함 확장','보관함 +2칸 (최대 12칸)',lv=>Math.round(1500*Math.pow(3.2,lv)),4]
  ];
  const UPG2=[
-  ['auto','자동 소환진','주기적으로 빈 칸에 재료 자동 생성',lv=>Math.round(1200*Math.pow(1.9,lv)),10],
-  ['gold','황금 연금술','모든 골드 수익 영구 +35%',lv=>Math.round(1500*Math.pow(1.85,lv)),999],
-  ['fev','피버 마스터','피버 배율·지속시간·충전 강화',lv=>Math.round(1800*Math.pow(1.95,lv)),10],
-  ['star','별조각 세공','주문 완료 시 별조각 추가 획득',lv=>Math.round(2200*Math.pow(2.1,lv)),10]
+  ['auto','자동 소환진','주기적으로 빈 칸에 재료 자동 생성',lv=>Math.round(3500*Math.pow(2.15,lv)),10],
+  ['gold','황금 연금술','모든 골드 수익 영구 +35%',lv=>Math.round(3200*Math.pow(1.95,lv)),999],
+  ['fev','피버 마스터','피버 배율·지속시간·충전 강화',lv=>Math.round(4000*Math.pow(2.1,lv)),10],
+  ['star','별조각 세공','주문 완료 시 별조각 추가 획득',lv=>Math.round(5000*Math.pow(2.25,lv)),10]
  ];
 
  function buyUpgrade(k){

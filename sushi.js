@@ -499,14 +499,14 @@ const sushi=(()=>{
  }
 
  const UPG=[
-  ['seats','카운터 좌석 증설','좌석 +1석 · 모든 매출 +25% (최대 6석)',lv=>Math.round(140*Math.pow(2.4,lv)),4],
-  ['belt','회전 레일 확장','레일 접시 용량 +2 & 속도 증가',lv=>Math.round(110*Math.pow(1.85,lv)),10],
-  ['store','숙성고 확장','냉장 숙성고 +2칸 (최대 12칸)',lv=>Math.round(250*Math.pow(2.2,lv)),4],
-  ['mat','신선한 재료','도마 생성 기본 레벨 & 밥통 증가',lv=>Math.round(90*Math.pow(1.82,lv)),999],
-  ['price','프리미엄 네타','모든 초밥 접시 가격 영구 +35%',lv=>Math.round(120*Math.pow(1.75,lv)),999],
-  ['luck','신의 손놀림','합체 시 2단계 점프 확률 증가',lv=>Math.round(100*Math.pow(1.75,lv)),14],
-  ['chef','보조 셰프 고용','도마에 자동으로 초밥 생성',lv=>Math.round(600*Math.pow(1.85,lv)),10],
-  ['hall','홀 스태프 고용','손님 팁 자동 수거 & 진주 보너스',lv=>Math.round(850*Math.pow(2.0,lv)),8]
+  ['seats','카운터 좌석 증설','좌석 +1석 · 모든 매출 +25% (최대 6석)',lv=>Math.round(800*Math.pow(3.5,lv)),4],
+  ['belt','회전 레일 확장','레일 접시 용량 +2 & 속도 증가',lv=>Math.round(350*Math.pow(2.05,lv)),10],
+  ['store','숙성고 확장','냉장 숙성고 +2칸 (최대 12칸)',lv=>Math.round(1200*Math.pow(3.2,lv)),4],
+  ['mat','신선한 재료','도마 생성 기본 레벨 & 밥통 증가',lv=>Math.round(140*Math.pow(1.9,lv)),999],
+  ['price','프리미엄 네타','모든 초밥 접시 가격 영구 +35%',lv=>Math.round(220*Math.pow(1.85,lv)),999],
+  ['luck','신의 손놀림','합체 시 2단계 점프 확률 증가',lv=>Math.round(240*Math.pow(1.85,lv)),14],
+  ['chef','보조 셰프 고용','도마에 자동으로 초밥 생성',lv=>Math.round(1800*Math.pow(2.15,lv)),10],
+  ['hall','홀 스태프 고용','손님 팁 자동 수거 & 진주 보너스',lv=>Math.round(2400*Math.pow(2.25,lv)),8]
  ];
 
  function buyUpgrade(k){
