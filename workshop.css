@@ -190,3 +190,21 @@
 @media(max-width:360px){
  #workshop[data-workshop="alchemy"] nav strong{font-size:clamp(11px,3.8vw,14px);text-align:center}
 }
+
+/* Give the two moving markers a clear track outside the artwork. */
+#workshop .ws-held{display:grid;place-items:center;position:relative;width:40px;height:40px;pointer-events:none}
+#workshop [data-showrm] .ws-held{width:54px;height:54px}
+#workshop .ws-held>svg{width:94%;height:94%}
+#workshop .ws-held::before,#workshop .ws-held::after{
+ content:"";position:absolute;inset:0;border-radius:50%;box-sizing:border-box
+}
+#workshop .ws-held::before{inset:1px;border:1px solid var(--rim);opacity:.42}
+#workshop .ws-held::after{
+ background:radial-gradient(circle at 50% 2.5px,#fff 1px,var(--rim) 1.6px 2.5px,transparent 2.6px),
+            radial-gradient(circle at 50% calc(100% - 2.5px),var(--rim) 2px,transparent 2.2px);
+ animation:wsOrbit 5s linear var(--phase) infinite
+}
+#workshop .ws-held+sup{z-index:1}
+@media(prefers-reduced-motion:reduce){
+ #workshop .ws-held::after{animation:none}
+}

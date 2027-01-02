@@ -70,9 +70,12 @@ const workshop=(()=>{
   [177,949,234],[430,939,240],[693,949,235],[949,951,236],
   [169,1216,230],[429,1210,250],[682,1211,250],[949,1209,250]
  ];
+ function ringColor(lv){
+  return lv>=41?'#94eada':lv>=21?'#cfb2ff':'#f3ce83';
+ }
  function levelRing(lv){
   if(lv<13)return '';
-  const tint=lv>=41?'#94eada':lv>=21?'#cfb2ff':'#f3ce83';
+  const tint=ringColor(lv);
   return `<g fill="none" stroke="${tint}">
    <circle cx="24" cy="24" r="21.5" opacity=".42" stroke-width="1"/>
    <g class="ws-ring" style="animation-delay:-${Math.floor(performance.now()%7000)}ms" stroke-linecap="round">
@@ -83,7 +86,16 @@ const workshop=(()=>{
    </g>
   </g>`;
  }
- function itemSvg(ti,lv,detail=false){
+ // Small storage and display slots use an independent HTML ring so the
+ // WebView can animate it without repainting the clipped SVG sprite.
+ function heldArt(lv){
+  if(lv<13)return itemSvg(data.active,lv);
+  return `<i class="ws-held" aria-hidden="true" style="--rim:${ringColor(lv)};--phase:-${Math.floor(performance.now()%5000)}ms">
+   ${itemSvg(data.active,lv,'held')}
+  </i>`;
+ }
+ function itemSvg(ti,lv,context='default'){
+  const detail=context==='detail';
   const theme=THEMES[ti].id,tiles=sheets[theme],idx=(lv-1)%tiles.length;
   const simple=theme==='alchemy'&&!detail;
   const [cx,cy,side]=iconTiles[idx];
@@ -96,7 +108,7 @@ const workshop=(()=>{
     </svg>
     ${theme==='alchemy'&&detail?enchantment(idx+1):''}
    </g>
-   ${levelRing(lv)}
+   ${context==='held'?'':levelRing(lv)}
   </svg>`;
  }
 
@@ -554,7 +566,7 @@ const workshop=(()=>{
     const sellG=Math.max(4,Math.round(curLv*5*m));
     const fmtS=v=>v>=100?Math.round(v).toLocaleString():v.toFixed(1);
     detailHtml=`<div class="ws-bookPop" data-closebook><div class="ws-bookPopCard" role="dialog" aria-modal="true">
-     <div class="ws-bookPopHead"><div class="ws-bookDetailIco">${itemSvg(data.active,curLv,true)}</div><div><b>${itemName(data.active,curLv)}</b><small>Lv.${curLv} · ${curLv>=21?'신화 등급':curLv>=13?'초월 등급':'일반 등급'}</small></div></div>
+     <div class="ws-bookPopHead"><div class="ws-bookDetailIco">${itemSvg(data.active,curLv,'detail')}</div><div><b>${itemName(data.active,curLv)}</b><small>Lv.${curLv} · ${curLv>=21?'신화 등급':curLv>=13?'초월 등급':'일반 등급'}</small></div></div>
      <div class="ws-bookPopStats">
       <div>개당 방치 수익: <b>+${fmtS(perSec)}G/초</b></div>
       <div>현재 보유: <b>${bCnt+sCnt+vCnt}개</b>${bCnt+sCnt>0?` (현재 합계 <b>+${fmtS(curSec)}G/초</b>)`:''}${vCnt>0?` · 전시 ${vCnt}개(+${vCnt*35}%)`:''}</div>
@@ -580,7 +592,7 @@ const workshop=(()=>{
    return `<div class="ws-overlay" data-backdrop><div class="ws-modal" role="dialog" aria-modal="true" aria-label="초월 전시대 · 연금 촉매"><div class="ws-mhead"><b>🏛 초월 전시대 · 연금 촉매</b><button type="button" data-close>닫기</button></div>
    <div class="ws-mwallet"><span>전시 보너스 <b>+${(t.showcase?.length||0)*35}%</b> (${t.showcase?.length||0}/3)</span><span>별조각 <b>✦ ${t.stars}</b></span></div>
    <div class="ws-secTag on">🌟 초월 전시대 (Lv.13+ 전용 · 1개당 모든 수익 +35%)</div>
-   <div class="ws-book" style="margin-bottom:8px">${[0,1,2].map(i=>{const it=t.showcase?.[i];return it?`<button type="button" class="ws-bitem on ${tierCls(it.lv)}" data-showrm="${i}">${itemSvg(data.active,it.lv)}<small>Lv.${it.lv} (회수)</small><b>${itemName(data.active,it.lv)}</b></button>`:`<div class="ws-bitem"><span>★</span><small>빈 슬롯</small><b>+35% 수익</b></div>`}).join('')}</div>
+   <div class="ws-book" style="margin-bottom:8px">${[0,1,2].map(i=>{const it=t.showcase?.[i];return it?`<button type="button" class="ws-bitem on ${tierCls(it.lv)}" data-showrm="${i}">${heldArt(it.lv)}<small>Lv.${it.lv} (회수)</small><b>${itemName(data.active,it.lv)}</b></button>`:`<div class="ws-bitem"><span>★</span><small>빈 슬롯</small><b>+35% 수익</b></div>`}).join('')}</div>
    ${(t.showcase?.length||0)<3&&boardHigh.length?`<div class="ws-quickRow">${boardHigh.slice(0,6).map(x=>`<button type="button" class="ws-chipBtn" data-showadd="${x.k}:${x.i}">Lv.${x.lv}${x.k==='s'?'(보관)':''} 전시</button>`).join('')}</div>`:''}
    <div class="ws-secTag">✨ 연금 촉매 (별조각으로 작업대 재료 +1단계 즉시 승급)</div>
    ${boardSorted.length?boardSorted.map(x=>{const cost=promoCost(x.lv);return `<div class="ws-uprow"><div><b>${itemName(data.active,x.lv)} <small>Lv.${x.lv} → Lv.${x.lv+1}</small></b><span>짝이 안 맞는 고레벨 즉시 승급</span></div><button type="button" data-catalyst="${x.i}" ${t.stars<cost?'disabled':''}>✦ ${cost.toLocaleString()}</button></div>`}).join(''):'<p class="ws-bookNote">작업대에 승급할 재료가 없어요.</p>'}
@@ -613,7 +625,7 @@ const workshop=(()=>{
   cell.setAttribute('aria-label',k==='b'?(c?itemName(data.active,c.lv)+' 레벨 '+c.lv:'빈 칸'):`보관함 ${i+1}`);
   if(cell.dataset.lv!==String(newLv)){
    cell.dataset.lv=String(newLv);
-   cell.innerHTML=c?`${itemSvg(data.active,c.lv)}<sup>${c.lv}</sup>`:'';
+   cell.innerHTML=c?`${k==='s'?heldArt(c.lv):itemSvg(data.active,c.lv)}<sup>${c.lv}</sup>`:'';
   }
   const oldFx=cell.querySelector('.ws-float');if(oldFx)oldFx.remove();
   if(pop){const el=document.createElement('i');el.className='ws-float';el.textContent=fx.text;cell.appendChild(el)}
@@ -732,7 +744,7 @@ const workshop=(()=>{
    <div class="ws-storeWrap"><div class="ws-storeSide"><small>보관함 (${t.storage.length})</small><button type="button" class="ws-vaultBtn" data-modal="vault">🏛 전시·촉매</button></div><div class="ws-store">${t.storage.map((c,i)=>{
     const isSel=sel&&sel.k==='s'&&sel.i===i;
     return `<button type="button" class="ws-cell ${c?'has '+tierCls(c.lv):''} ${isSel?'sel':''}" data-slot data-k="s" data-i="${i}" data-lv="${c?c.lv:0}" aria-label="보관함 ${i+1}">
-     ${c?`${itemSvg(data.active,c.lv)}<sup>${c.lv}</sup>`:''}
+     ${c?`${heldArt(c.lv)}<sup>${c.lv}</sup>`:''}
     </button>`;
    }).join('')}</div></div>
    <div class="ws-genRow">${genRowHtml(t,th,fev,selItem)}</div>
