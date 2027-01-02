@@ -45,23 +45,22 @@ main:has(#view.sushi-view){padding:0;max-width:540px;height:100dvh;overflow:hidd
 #sushi .su-genTxt{min-width:0;display:grid;gap:1px}
 #sushi .su-gen b{font:800 13.5px/1.2 system-ui;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sushi .su-gen span{font-size:11px;line-height:1.2;color:#fed7aa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#sushi .su-discardBtn,#sushi .su-refill,#sushi .su-splitBtn,#sushi .su-mergeAllBtn,#sushi .su-sortBtn{height:50px;min-width:56px;padding:4px 6px;border-radius:13px;border:1px solid #fb718566;background:#351926;color:#fecdd3;font:800 11px/1.15 system-ui;display:grid;place-items:center;cursor:pointer;white-space:nowrap}
-#sushi .su-discardBtn small,#sushi .su-refill small,#sushi .su-splitBtn small,#sushi .su-mergeAllBtn small,#sushi .su-sortBtn small{color:inherit;opacity:.92;font-weight:700;font-size:10px}
-#sushi .su-refill{min-width:66px;border-color:#5eead466;background:#163138;color:#a5f3fc;font-weight:700}
-#sushi .su-sortBtn{border-color:#f59e0b55;background:#29202e;color:#fde68a}
-#sushi .su-sortBtn.on{border-color:#5eead488;background:#15363d;color:#ccfbf1}
-#sushi .su-sortBtn.undo{border-color:#fde04788;background:#3b2b18;color:#fef08a}
+#sushi .su-discardBtn,#sushi .su-refill,#sushi .su-splitBtn,#sushi .su-mergeAllBtn{height:50px;min-width:58px;padding:4px 7px;border-radius:13px;border:1px solid #fb718566;background:#351926;color:#fecdd3;font:800 11px/1.15 system-ui;display:grid;place-items:center;cursor:pointer;white-space:nowrap}
+#sushi .su-discardBtn small,#sushi .su-refill small,#sushi .su-splitBtn small,#sushi .su-mergeAllBtn small{color:inherit;opacity:.92;font-weight:700;font-size:10px}
+#sushi .su-refill{min-width:70px;border-color:#5eead466;background:#163138;color:#a5f3fc;font-weight:700}
 #sushi .su-splitBtn{border-color:#c084fc88;background:#2e1d4d;color:#e9d5ff;font-weight:700}
 #sushi .su-mergeAllBtn{border-color:#5eead4;background:linear-gradient(145deg,#134e4a,#1e3a5f);color:#ccfbf1;box-shadow:0 0 10px #2dd4bf33}
 #sushi .su-fever{flex:none;position:relative;height:16px;border-radius:999px;background:#1b1522;border:1px solid #f59e0b33;overflow:hidden}
 #sushi .su-fever i{display:block;height:100%;background:linear-gradient(90deg,#fb923c,#fde047);transition:width .2s}
 #sushi .su-fever span{position:absolute;inset:0;display:grid;place-items:center;font:700 10px system-ui;color:#fff7ed;text-shadow:0 1px 2px #000}
-#sushi .su-foot{flex:none;display:grid;grid-template-columns:1.2fr 1.2fr .8fr;gap:6px}
-#sushi .su-foot.has-auto{grid-template-columns:1.05fr 1.05fr .95fr .65fr}
-#sushi .su-foot button{min-height:38px;padding:0 6px;border-radius:12px;border:1px solid #f59e0b3a;background:#1f1822;color:#fff7ed;font:700 12.5px system-ui;cursor:pointer;white-space:nowrap}
-#sushi .su-foot .su-autoBtn{border-color:#64748b66;background:#1e293b;color:#cbd5e1;font-size:11.5px}
+#sushi .su-foot{flex:none;display:grid;grid-template-columns:1.05fr 1.2fr .85fr .7fr;gap:5px}
+#sushi .su-foot.has-auto{grid-template-columns:.95fr 1.1fr .92fr .88fr .65fr}
+#sushi .su-foot button{min-height:38px;min-width:0;padding:0 4px;border-radius:12px;border:1px solid #f59e0b3a;background:#1f1822;color:#fff7ed;font:700 12px system-ui;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sushi .su-foot .su-autoBtn{border-color:#64748b66;background:#1e293b;color:#cbd5e1;font-size:11px}
 #sushi .su-foot .su-autoBtn.on{border-color:#5eead488;background:#134e4a;color:#ccfbf1}
-#sushi .su-foot .su-resetBtn{border-color:#fb718544;background:#2a1620;color:#fecdd3;font-size:12px}
+#sushi .su-foot .su-sortBtn{border-color:#f59e0b55;background:#29202e;color:#fde68a;font-size:11.5px}
+#sushi .su-foot .su-sortBtn.on{border-color:#5eead488;background:#15363d;color:#ccfbf1}
+#sushi .su-foot .su-resetBtn{border-color:#fb718544;background:#2a1620;color:#fecdd3;font-size:11.5px}
 #sushi .su-overlay{position:fixed;inset:0;z-index:900;background:rgba(12,10,16,.84);display:grid;place-items:center;padding:14px}
 #sushi .su-modal{width:100%;max-width:460px;max-height:84vh;overflow-y:auto;padding:14px;border-radius:20px;background:#1d1620;border:1px solid #f59e0b;box-shadow:0 18px 48px #000b}
 #sushi .su-mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}

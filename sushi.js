@@ -113,8 +113,14 @@ function applyAutoSort(){
  const mode=s.sortMode||'off';
  if(mode==='off')return false;
  const b=s.board,items=b.filter(Boolean);
- items.sort((x,y)=>mode==='high'?y.lv-x.lv:x.lv-y.lv);
- for(let i=0;i<b.length;i++)b[i]=items[i]||null;
+ if(mode==='high'){
+  items.sort((x,y)=>y.lv-x.lv);
+  for(let i=0;i<b.length;i++)b[i]=items[i]||null;
+ }else{
+  items.sort((x,y)=>x.lv-y.lv);
+  const off=b.length-items.length;
+  for(let i=0;i<b.length;i++)b[i]=i>=off?items[i-off]:null;
+ }
  return true;
 }
 
@@ -300,11 +306,10 @@ function applyAutoSort(){
  function genRowHtml(fev,selItem){
   const sameCnt=selItem?s.board.filter(c=>c&&c.lv===selItem.lv).length:0,pairs=Math.floor(sameCnt/2);
   const sub=fev?`재료 무제한 (${Math.ceil((s.feverUntil-Date.now())/1000)}s)`:selItem?`🍚 ${s.energy}/${maxEnergy()}`:`도마에 새 초밥 만들기 · 🍚 ${s.energy}/${maxEnergy()}`;
-  const sm=s.sortMode||'off';
   return `<button type="button" class="su-gen ${fev?'fever':''}" data-spawn>
    <div class="su-genTxt"><b>${fev?'✦ 오마카세 피버!':'🍣 초밥 만들기'}</b><span>${sub}</span></div>
   </button>
-  ${selItem?`${pairs>=1?`<button type="button" class="su-mergeAllBtn" data-mergeall>⚡ 전부 합치기<small>${pairs}쌍 → Lv.${selItem.lv+1}</small></button>`:''}${selItem.lv>=2?`<button type="button" class="su-splitBtn" data-split>✂ 쪼개기<small>Lv.${selItem.lv-1}×2</small></button>`:''}<button type="button" class="su-discardBtn" data-discard>🗑 제거<small>비우기</small></button>`:`<button type="button" class="su-sortBtn ${sm==='off'?'':'on'}" data-sort>${sm==='high'?'↕ 자동정렬<small>높은순 ON</small>':sm==='low'?'↕ 자동정렬<small>낮은순 ON</small>':'↕ 자동정렬<small>꺼짐</small>'}</button><button type="button" class="su-refill" data-refill>🍚 밥통<small>🦪 2</small></button>`}`;
+  ${selItem?`${pairs>=1?`<button type="button" class="su-mergeAllBtn" data-mergeall>⚡ 전부 합치기<small>${pairs}쌍 → Lv.${selItem.lv+1}</small></button>`:''}${selItem.lv>=2?`<button type="button" class="su-splitBtn" data-split>✂ 쪼개기<small>Lv.${selItem.lv-1}×2</small></button>`:''}<button type="button" class="su-discardBtn" data-discard>🗑 제거<small>비우기</small></button>`:`<button type="button" class="su-refill" data-refill>🍚 밥통<small>🦪 2</small></button>`}`;
  }
 
  function refreshBoardDom(){
@@ -338,6 +343,12 @@ function applyAutoSort(){
    const on=s.autoOn!==false;
    autoBtn.classList.toggle('on',on);
    autoBtn.textContent=on?'🤖 자동 ON':'⏸ 자동 OFF';
+  }
+  const sortBtn=view.querySelector('[data-sort]');
+  if(sortBtn){
+   const sm=s.sortMode||'off';
+   sortBtn.className=`su-sortBtn ${sm==='off'?'':'on'}`;
+   sortBtn.textContent=sm==='high'?'↕ 높은순':sm==='low'?'↕ 낮은순':'↕ 정렬';
   }
  }
 
@@ -827,6 +838,7 @@ function applyAutoSort(){
     <button type="button" data-modal="up">매장 업글</button>
     <button type="button" data-modal="book">초밥 도감 (${s.seen.length}/${maxBook})</button>
     ${s.up.chef>0?`<button type="button" class="su-autoBtn ${s.autoOn!==false?'on':''}" data-toggleauto>${s.autoOn!==false?'🤖 자동 ON':'⏸ 자동 OFF'}</button>`:''}
+    <button type="button" class="su-sortBtn ${(s.sortMode||'off')==='off'?'':'on'}" data-sort>${s.sortMode==='high'?'↕ 높은순':s.sortMode==='low'?'↕ 낮은순':'↕ 정렬'}</button>
     <button type="button" class="su-resetBtn" data-modal="reset">초기화</button>
    </div>
    ${modalHtml()}

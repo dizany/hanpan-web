@@ -209,8 +209,14 @@ const workshop=(()=>{
   const mode=t.sortMode||'off';
   if(mode==='off')return false;
   const b=t.board,items=b.filter(Boolean);
-  items.sort((x,y)=>mode==='high'?y.lv-x.lv:x.lv-y.lv);
-  for(let i=0;i<b.length;i++)b[i]=items[i]||null;
+  if(mode==='high'){
+   items.sort((x,y)=>y.lv-x.lv);
+   for(let i=0;i<b.length;i++)b[i]=items[i]||null;
+  }else{
+   items.sort((x,y)=>x.lv-y.lv);
+   const off=b.length-items.length;
+   for(let i=0;i<b.length;i++)b[i]=i>=off?items[i-off]:null;
+  }
   return true;
  }
  function tone(hz,dur=.09,vol=.04){
@@ -726,17 +732,22 @@ const workshop=(()=>{
    autoBtn.className=`ws-autoBtn ${on?'on':''}`;
    autoBtn.textContent=on?'🤖 자동 ON':'⏸ 자동 OFF';
   }
+  const sortBtn=view.querySelector('[data-sort]');
+  if(sortBtn){
+   const sm=t.sortMode||'off';
+   sortBtn.className=`ws-sortBtn ${sm==='off'?'':'on'}`;
+   sortBtn.textContent=sm==='high'?'↕ 높은순':sm==='low'?'↕ 낮은순':'↕ 정렬';
+  }
  }
 
  function genRowHtml(t,th,fev,selItem){
   const sameCnt=selItem?t.board.filter(c=>c&&c.lv===selItem.lv).length:0,pairs=Math.floor(sameCnt/2);
   const sub=fev?'에너지 무제한 ('+Math.ceil((t.feverUntil-Date.now())/1000)+'s)':selItem?`⚡ ${t.energy}/${maxEnergy(t)}`:`${th.genSub} · ⚡ ${t.energy}/${maxEnergy(t)}`;
-  const sm=t.sortMode||'off';
   return `<button type="button" class="ws-gen ${fev?'fever':''}" data-spawn>
    <div class="ws-genIco">${genSvg(data.active)}</div>
    <div class="ws-genTxt"><b>${fev?'✦ 피버 생성!':th.gen}</b><span>${sub}</span></div>
   </button>
-  ${selItem?`${pairs>=1?`<button type="button" class="ws-mergeAll" data-mergeall>⚡ 전부 합치기<small>${pairs}쌍 → Lv.${selItem.lv+1}</small></button>`:''}<button type="button" class="ws-sell" data-sell>선택 판매<small>+${Math.max(4,Math.round(selItem.lv*5*multAll(t))).toLocaleString()}G</small></button>`:`<button type="button" class="ws-sortBtn ${sm==='off'?'':'on'}" data-sort>${sm==='high'?'↕ 자동정렬<small>높은순 ON</small>':sm==='low'?'↕ 자동정렬<small>낮은순 ON</small>':'↕ 자동정렬<small>꺼짐</small>'}</button><button type="button" class="ws-refill" data-refill title="별조각 2개로 에너지 충전">⚡ 충전<small>✦ 2</small></button>`}`;
+  ${selItem?`${pairs>=1?`<button type="button" class="ws-mergeAll" data-mergeall>⚡ 전부 합치기<small>${pairs}쌍 → Lv.${selItem.lv+1}</small></button>`:''}<button type="button" class="ws-sell" data-sell>선택 판매<small>+${Math.max(4,Math.round(selItem.lv*5*multAll(t))).toLocaleString()}G</small></button>`:`<button type="button" class="ws-refill" data-refill title="별조각 2개로 에너지 충전">⚡ 충전<small>✦ 2</small></button>`}`;
  }
 
  function render(){
@@ -785,6 +796,7 @@ const workshop=(()=>{
     <button type="button" data-modal="up">업그레이드 ${tier2Unlocked(t)?'✦':''}</button>
     <button type="button" data-modal="book">도감 (${t.seen.length}/${maxBook})</button>
     ${t.up.auto>0?`<button type="button" class="ws-autoBtn ${t.autoOn!==false?'on':''}" data-toggleauto>${t.autoOn!==false?'🤖 자동 ON':'⏸ 자동 OFF'}</button>`:''}
+    <button type="button" class="ws-sortBtn ${(t.sortMode||'off')==='off'?'':'on'}" data-sort>${t.sortMode==='high'?'↕ 높은순':t.sortMode==='low'?'↕ 낮은순':'↕ 정렬'}</button>
     <button type="button" class="ws-resetBtn" data-modal="reset">초기화</button>
    </div>
    ${modalHtml(t,th)}
