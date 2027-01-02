@@ -20,63 +20,28 @@ const sushi=(()=>{
   return `${lv>=41?'무한':'신화'} ${ITEMS[(lv-21)%20]}`;
  }
 
+ // Square source areas in the 1122 × 1402 menu, shared by the DOM and canvas.
+ const dishes=[
+  [9,24,270],[285,18,272],[564,6,282],[850,18,272],
+  [0,286,280],[280,284,278],[558,281,281],[839,282,283],
+  [6,562,270],[286,560,272],[558,562,279],[839,560,283],
+  [0,841,282],[282,838,279],[563,839,274],[835,840,282],
+  [0,1122,280],[280,1123,272],[552,1122,278],[835,1122,280]
+ ];
+ const menu=new Image();
  function sushiSvg(lv){
-  const idx=lv<=20?lv-1:(lv-21)%20,gid=`su_${lv}`;
+  const idx=(lv-1)%ITEMS.length;
+  const [x,y,size]=dishes[idx];
   const h=lv<=20?[45,32,20,16,352,48,325,28,14,42,345,15,50,280,195,8,350,25,165,265][idx]:(40+(lv-21)*53)%360;
-  const c1=`hsl(${h},88%,66%)`,c2=`hsl(${(h+24)%360},78%,40%)`;
-  const defs=`<defs>
-   <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".45"/><stop offset="45%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient>
-   <linearGradient id="${gid}_r" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#f3efe6"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient>
-   <linearGradient id="${gid}_g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient>
-  </defs>`;
+  const c1=`hsl(${h},88%,66%)`;
   const aura=lv>=21?`<circle cx="24" cy="24" r="22.5" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 3" opacity=".9"><animateTransform attributeName="transform" type="rotate" from="0 24 24" to="360 24 24" dur="7s" repeatCount="indefinite"/></circle><circle cx="24" cy="24" r="19.8" fill="none" stroke="${c1}" stroke-width="1.5" opacity=".9"/><path d="M9 10l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1zM39 10l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1zM39 37l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z" fill="#fff"/>`:
              lv>=14?`<circle cx="24" cy="24" r="22" fill="none" stroke="${c1}" stroke-width="1.6" stroke-dasharray="4 2"/><path d="M9 10l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1zM39 10l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" fill="#fef08a"/>`:'';
-  const rice=`<ellipse cx="24" cy="36" rx="14" ry="3.5" fill="#0006"/><path d="M11 31c0-6 26-6 26 0 0 5-5 7-13 7s-13-2-13-7z" fill="url(#${gid}_r)" stroke="#94a3b8" stroke-width=".9"/><path d="M16 33q2 1 4 0M23 34q2 1 4 0M29 33q2 1 3 0" stroke="#cbd5e1" stroke-width="1" stroke-linecap="round"/>`;
-  const nori=`<rect x="20.5" y="18" width="7" height="20" rx="1.6" fill="#0f172a" stroke="#334155" stroke-width=".7"/><line x1="22.5" y1="19" x2="22.5" y2="37" stroke="#1e293b" stroke-width="1"/>`;
-  const gunkan=`<ellipse cx="24" cy="37" rx="13" ry="3" fill="#0006"/><path d="M11 22c4-2 22-2 26 0l-2 14c-4 3-18 3-22 0z" fill="#0f172a" stroke="#334155" stroke-width="1"/><ellipse cx="24" cy="22" rx="12.5" ry="4.5" fill="#1e293b"/>`;
-  const shapes=[
-   // 1. 계란초밥 (폭신한 겹달걀 + 김띠)
-   `${rice}<rect x="9" y="18" width="30" height="12" rx="4.5" fill="#facc15" stroke="#ca8a04" stroke-width="1.1"/><path d="M11 22h26M11 26h26" stroke="#eab308" stroke-width="1"/><ellipse cx="17" cy="20.5" rx="4.5" ry="1.3" fill="#fef9c3aa"/>${nori}`,
-   // 2. 유부초밥 (주름진 달콤 유부 + 초밥밥 + 검은깨)
-   `<ellipse cx="24" cy="38" rx="13" ry="3" fill="#0006"/><path d="M10 21c0-6 28-6 28 0v12c0 5-28 5-28 0z" fill="#d97706" stroke="#78350f" stroke-width="1.2"/><path d="M11 27q13 4 26 0" fill="none" stroke="#92400e66" stroke-width="1.5"/><ellipse cx="24" cy="21.5" rx="10.5" ry="3.8" fill="url(#${gid}_r)"/><circle cx="20" cy="21" r=".9" fill="#1e293b"/><circle cx="25" cy="20" r=".9" fill="#1e293b"/><circle cx="27" cy="22.5" r=".9" fill="#1e293b"/>`,
-   // 3. 새우초밥 (분홍-주황 줄무늬 찐새우 + 부채꼴 꼬리)
-   `${rice}<path d="M9 27c3-11 22-12 28-3-6 7-21 8-28 3z" fill="#fb923c" stroke="#fed7aa" stroke-width="1"/><path d="M35 23l7-5c1 3 1 6-1 9z" fill="#ea580c" stroke="#fed7aa" stroke-width=".8"/><path d="M15 21l2 6M21 19l2 7M27 19l2 7" stroke="#fff7edcc" stroke-width="2" stroke-linecap="round"/><ellipse cx="21" cy="20.5" rx="5" ry="1.5" fill="#fff5"/>`,
-   // 4. 연어초밥 (선명한 오렌지 연어 + 백색 지방결 + 윤기)
-   `${rice}<path d="M7 27c5-13 29-13 34 0-6 6-28 6-34 0z" fill="#fb7185" stroke="#fecdd3" stroke-width="1"/><path d="M12 22l5 6M19 19l5 8M26 19l5 8M32 21l4 5" stroke="#fff7edcc" stroke-width="2.1" stroke-linecap="round"/><ellipse cx="20" cy="20" rx="6" ry="1.8" fill="#fff6"/>`,
-   // 5. 참치초밥 (깊은 아카미 홍색 + 윤기)
-   `${rice}<path d="M7 27c5-13 29-13 34 0-6 6-28 6-34 0z" fill="#dc2626" stroke="#fca5a5" stroke-width=".9"/><path d="M14 21q10-4 20 0" fill="none" stroke="#991b1b66" stroke-width="1.6"/><ellipse cx="19" cy="20" rx="6.5" ry="2" fill="#fff5"/>`,
-   // 6. 광어지느러미 (반투명 크림빛 + 토치 그을림)
-   `${rice}<path d="M8 27c4-12 28-12 32 0-5 6-27 6-32 0z" fill="#fef3c7" stroke="#fde68a" stroke-width="1.1"/><path d="M14 21q5-3 10 0t10 0" fill="none" stroke="#b45309aa" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24l18 1" stroke="#cbd5e166" stroke-width="1.2"/>`,
-   // 7. 문어초밥 (자주빛 껍질 + 하얀 속살 + 빨판 + 김띠)
-   `${rice}<path d="M9 27c4-11 26-11 30 0-6 5-24 5-30 0z" fill="#be185d" stroke="#fbcfe8" stroke-width="1"/><path d="M12 25c4-4 20-4 24 0" fill="#fce7f344"/><circle cx="15.5" cy="22.5" r="1.8" fill="#fff" stroke="#9d174d" stroke-width=".7"/><circle cx="24" cy="20.5" r="1.9" fill="#fff" stroke="#9d174d" stroke-width=".7"/><circle cx="32.5" cy="22.5" r="1.8" fill="#fff" stroke="#9d174d" stroke-width=".7"/>${nori}`,
-   // 8. 장어초밥 (데리야끼 윤기 + 그릴 자국 + 참깨 + 김띠)
-   `${rice}<path d="M7 27c4-12 30-12 34 0-6 6-28 6-34 0z" fill="#78350f" stroke="#d97706" stroke-width="1.1"/><path d="M13 21l4 5M21 19l4 7M29 20l4 6" stroke="#451a03" stroke-width="2" stroke-linecap="round"/><ellipse cx="20" cy="20" rx="6" ry="1.4" fill="#fde68a55"/>${nori}<circle cx="16" cy="23" r=".9" fill="#fef08a"/><circle cx="32" cy="23" r=".9" fill="#fef08a"/>`,
-   // 9. 연어알 군함 (빛나는 주황 이쿠라 + 오이)
-   `${gunkan}<path d="M14 19l5-3 3 5z" fill="#22c55e"/><circle cx="17" cy="21" r="3" fill="#f97316"/><circle cx="23" cy="19.5" r="3.2" fill="#ea580c"/><circle cx="29" cy="20.5" r="3" fill="#f97316"/><circle cx="20" cy="24" r="2.9" fill="#fb923c"/><circle cx="26.5" cy="24" r="2.9" fill="#ea580c"/><circle cx="31.5" cy="23" r="2.5" fill="#fb923c"/><circle cx="16" cy="20" r="1" fill="#fffb"/><circle cx="22" cy="18.5" r="1.1" fill="#fffb"/><circle cx="28" cy="19.5" r="1" fill="#fffb"/>`,
-   // 10. 성게알 군함 (진한 황금 우니 + 시소 잎)
-   `${gunkan}<path d="M30 16l6-4-2 7z" fill="#16a34a" stroke="#86efac" stroke-width=".7"/><path d="M13 23c1-6 6-8 11-5 5-3 10-1 11 5-4 3-18 3-22 0z" fill="#f59e0b" stroke="#fde047" stroke-width="1.1"/><path d="M16 21q8-3 16 0M17 24q7-2 14 0" fill="none" stroke="#b4530999" stroke-width="1.2"/>`,
-   // 11. 참다랑어 대뱃살 (분홍 오토로 + 촘촘한 마블링 + 금박)
-   `${rice}<path d="M7 27c5-13 29-13 34 0-6 6-28 6-34 0z" fill="#fda4af" stroke="#ffe4e6" stroke-width="1.1"/><path d="M12 22l4 6M17 20l4 7M22 19l4 8M27 19l4 8M32 21l4 5" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/><polygon points="24,14 26.5,18.5 21.5,18.5" fill="#fde047" stroke="#fff" stroke-width=".6"/>`,
-   // 12. 와규 트러플 (토치 구운 와규 + 블랙 트러플 + 금가루)
-   `${rice}<path d="M7 27c5-12 29-12 34 0-6 6-28 6-34 0z" fill="#7f1d1d" stroke="#fca5a5" stroke-width="1.1"/><path d="M13 21l4 5M29 21l4 5" stroke="#fca5a588" stroke-width="1.6" stroke-linecap="round"/><circle cx="24" cy="19.5" r="4.5" fill="#18181b" stroke="#fde047" stroke-width="1.1"/><path d="M22 19.5q2-2 4 0" stroke="#52525b" stroke-width="1"/><circle cx="16" cy="21" r="1.2" fill="#fde047"/><circle cx="32" cy="21" r="1.2" fill="#fde047"/>`,
-   // 13. 황금 전복·캐비어 (결이 살아있는 전복 + 캐비어 진주)
-   `${rice}<ellipse cx="24" cy="22" rx="15" ry="7.5" fill="url(#${gid}_g)" stroke="#fef08a" stroke-width="1.3"/><path d="M13 22q11-5 22 0" fill="none" stroke="#78350f88" stroke-width="1.5"/><circle cx="24" cy="19.5" r="4.8" fill="#0f172a" stroke="#fde047" stroke-width="1.2"/><circle cx="22.5" cy="18" r="1.3" fill="#fffb"/><circle cx="25.5" cy="20.5" r=".9" fill="#fff8"/>`,
-   // 14. 오마카세 황제 모듬 (오케 나무 통 + 왕관 + 보석 네타)
-   `<ellipse cx="24" cy="36" rx="17" ry="4" fill="#0007"/><path d="M8 27h32l-3 9c-4 3-22 3-26 0z" fill="#78350f" stroke="#fde047" stroke-width="1.3"/><ellipse cx="24" cy="27" rx="16" ry="5" fill="url(#${gid})"/><path d="M14 23l4-9 6 5 6-5 4 9z" fill="url(#${gid}_g)" stroke="#fff" stroke-width="1.1"/><circle cx="24" cy="13" r="2.5" fill="#fb7185" stroke="#fff" stroke-width=".8"/>`,
-   // 15. 방어 뱃살 초밥 (은빛 테두리 + 진주빛 뱃살 + 무순 포인트)
-   `${rice}<path d="M7 27c5-13 29-13 34 0-6 6-28 6-34 0z" fill="#fbcfe8" stroke="#94a3b8" stroke-width="1.3"/><path d="M10 25c6-7 22-7 28 0" fill="#fff5"/><path d="M23 18l-2-5M25 18l3-5" stroke="#22c55e" stroke-width="1.5" stroke-linecap="round"/><circle cx="21" cy="13" r="1.2" fill="#86efac"/><circle cx="28" cy="13" r="1.2" fill="#86efac"/>`,
-   // 16. 대게 다리살 초밥 (선홍빛 대게살 + 게 내장 카니미소)
-   `${rice}<path d="M8 27c3-11 28-11 32 0-6 5-26 5-32 0z" fill="#ef4444" stroke="#fecaca" stroke-width="1.1"/><path d="M12 24h24" stroke="#fff7edbb" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="24" cy="18.5" rx="5.5" ry="2.6" fill="#854d0e" stroke="#fde047" stroke-width=".9"/>`,
-   // 17. 도화새우 캐비어 (투명 붉은 단새우 + 머리 뿔 + 캐비어)
-   `${rice}<path d="M8 27c4-12 23-12 29-2-7 7-22 7-29 2z" fill="#f43f5e" stroke="#ffe4e6" stroke-width="1.1"/><path d="M35 24l7-6c1 3 0 7-2 9z" fill="#e11d48"/><circle cx="22" cy="19" r="3.6" fill="#0f172a" stroke="#fde047" stroke-width="1"/><circle cx="21" cy="18" r="1" fill="#fff"/>`,
-   // 18. 트러플 랍스터 (큼직한 랍스터 꼬리살 + 버터 글레이즈 + 트러플)
-   `${rice}<path d="M7 27c4-12 29-13 34-1-6 7-27 7-34 1z" fill="#ea580c" stroke="#fed7aa" stroke-width="1.2"/><path d="M13 21l3 6M20 19l3 7M27 19l3 7" stroke="#fef08acc" stroke-width="1.8" stroke-linecap="round"/><circle cx="24" cy="18" r="3.8" fill="#18181b" stroke="#fde047" stroke-width="1"/>`,
-   // 19. 진주 전복 스페셜 (에메랄드 전복 + 진주알 + 황금 김띠)
-   `${rice}<ellipse cx="24" cy="22" rx="15" ry="7" fill="#10b981" stroke="#a7f3d0" stroke-width="1.3"/><path d="M13 22q11-4 22 0" fill="none" stroke="#065f46" stroke-width="1.5"/><circle cx="24" cy="18.5" r="4" fill="#f8fafc" stroke="#fde047" stroke-width="1.2"/><circle cx="22.5" cy="17.2" r="1.2" fill="#fff"/>${nori}`,
-   // 20. 천상의 용신 오마카세 (황금 용선 + 삼색 보석 네타 + 용뿔 장식)
-   `<ellipse cx="24" cy="37" rx="17" ry="3.5" fill="#0007"/><path d="M6 26c6 9 30 9 36 0l-4 9H10z" fill="url(#${gid}_g)" stroke="#fff" stroke-width="1.2"/><circle cx="16" cy="23" r="4" fill="#fb7185" stroke="#fff" stroke-width=".9"/><circle cx="24" cy="21" r="4.5" fill="#c084fc" stroke="#fef08a" stroke-width="1"/><circle cx="32" cy="23" r="4" fill="#38bdf8" stroke="#fff" stroke-width=".9"/><polygon points="24,8 27,15 21,15" fill="#fef08a" stroke="#fff" stroke-width=".8"/>`
-  ];
-  return `<svg viewBox="0 0 48 48" aria-hidden="true">${defs}${aura}${shapes[idx]}</svg>`;
+  return `<svg viewBox="0 0 48 48" aria-hidden="true">
+   ${aura}
+   <svg width="48" height="48" viewBox="${x} ${y} ${size} ${size}" overflow="hidden">
+    <image href="sushi-menu.webp" width="1122" height="1402"/>
+   </svg>
+  </svg>`;
  }
 
  const init=()=>{
@@ -656,20 +621,9 @@ const sushi=(()=>{
 
   const plateCols=['#facc15','#d97706','#fb923c','#fb7185','#dc2626','#fef3c7','#be185d','#78350f','#f97316','#f59e0b','#fda4af','#7f1d1d','#eab308','#c084fc','#fbcfe8','#ef4444','#f43f5e','#ea580c','#10b981','#a855f7'];
   const drawMiniSushi=(x,y,lv,sc=1)=>{
-   const col=plateCols[(lv-1)%plateCols.length];
-   if(lv===9||lv===10){
-    ctx.fillStyle='#0f172a';ctx.beginPath();ctx.roundRect(x-5*sc,y-3*sc,10*sc,6.5*sc,2*sc);ctx.fill();
-    ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y-2*sc,4.5*sc,2.2*sc,0,0,Math.PI*2);ctx.fill();
-   }else if(lv===14||lv>=20){
-    ctx.fillStyle='#78350f';ctx.beginPath();ctx.ellipse(x,y+1.4*sc,6.2*sc,3*sc,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y-1.2*sc,5.4*sc,2.6*sc,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#fef08a';ctx.beginPath();ctx.arc(x,y-2.5*sc,1.6*sc,0,Math.PI*2);ctx.fill();
-   }else{
-    ctx.fillStyle='#fff7ed';ctx.beginPath();ctx.ellipse(x,y+1.8*sc,5.5*sc,2.8*sc,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y-1.2*sc,6*sc,2.8*sc,0,0,Math.PI*2);ctx.fill();
-    if(lv===1||lv===7||lv===8||lv===19){ctx.fillStyle='#0f172a';ctx.fillRect(x-1.2*sc,y-3.8*sc,2.4*sc,7.2*sc)}
-    if(lv>=15){ctx.fillStyle='#fde047';ctx.beginPath();ctx.arc(x+2.6*sc,y-1.8*sc,1.1*sc,0,Math.PI*2);ctx.fill()}
-   }
+   if(!menu.naturalWidth)return;
+   const [sx,sy,size]=dishes[(lv-1)%ITEMS.length],side=17*sc;
+   ctx.drawImage(menu,sx,sy,size,size,x-side/2,y-side/2,side,side);
   };
 
   // Draw Seated Customers with realistic portraits, hunger state & sushi thought bubble
@@ -767,8 +721,9 @@ const sushi=(()=>{
    const pt=beltPoint(p.t,w,h),col=plateCols[(p.lv-1)%plateCols.length];
    ctx.fillStyle='#1e2430';ctx.beginPath();ctx.arc(pt.x,pt.y,15,0,Math.PI*2);ctx.fill();
    ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.stroke();
-   drawMiniSushi(pt.x,pt.y-1.5,p.lv,1.34);
+   drawMiniSushi(pt.x,pt.y-2.5,p.lv,1.28);
    ctx.fillStyle='#fff';ctx.font='800 8.5px system-ui';ctx.textAlign='center';
+   ctx.lineWidth=2.4;ctx.strokeStyle='#18121e';ctx.strokeText(String(p.lv),pt.x,pt.y+12);
    ctx.fillText(String(p.lv),pt.x,pt.y+12);
   });
 
@@ -975,6 +930,7 @@ const sushi=(()=>{
  }
 
  function open(){
+  if(!menu.src)menu.src='sushi-menu.webp';
   screen='sushi';view.className='sushi-view';
   modal=null;sel=null;toastText='';isDragging=false;
   syncSeats();settleOffline();render();
