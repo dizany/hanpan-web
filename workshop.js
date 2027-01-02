@@ -249,10 +249,16 @@ const workshop=(()=>{
   const ti=Math.max(0,data.themes.indexOf(t));
   const th=THEMES[ti>=0?ti:data.active];
   const curMax=Math.max(1,...t.board.filter(Boolean).map(c=>c.lv),...t.storage.filter(Boolean).map(c=>c.lv));
-  const top=Math.max(2,t.roundMaxLv||1,curMax);
-  const minLv=preferHigh&&top>=6?Math.max(2,top-1):Math.max(2,top-3);
-  const span=Math.max(1,top-minLv+1);
-  const lv=minLv+Math.floor(Math.random()*(preferHigh?span:Math.min(4,span)));
+  const top=Math.max(2,t.roundMaxLv||1,curMax),base=maxSpawnLv(t);
+  let minLv,maxLv;
+  if(preferHigh){
+   minLv=top>=6?Math.max(2,top-3):2;
+   maxLv=top;
+  }else{
+   minLv=top<=5?2:Math.max(2,Math.min(top-2,base));
+   maxLv=top<=4?top:Math.max(minLv,Math.min(top-2,base+4));
+  }
+  const lv=minLv+Math.floor(Math.random()*(maxLv-minLv+1));
   const who=th.guests[Math.floor(Math.random()*th.guests.length)];
   const mult=(1+t.up.price*0.25)*multAll(t);
   const rewardGold=Math.round((16+Math.pow(2.05,lv)*4.5)*mult);
