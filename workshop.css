@@ -2,10 +2,11 @@
 #view.workshop-view{display:block;max-width:540px;margin:auto;padding:10px 12px calc(28px + env(safe-area-inset-bottom));background:none}
 #workshop{color:#f6f0ff;font:500 14.5px/1.45 system-ui,sans-serif;text-align:left;word-break:keep-all}
 #workshop *{box-sizing:border-box}
-#workshop nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
-#workshop nav button{min-height:36px;padding:5px 11px;border-radius:12px;border:1px solid #bca8f238;background:#191b33;color:#ffe6b3;font-weight:700;cursor:pointer}
-#workshop nav strong{font:700 16px serif;color:#fff2d4}
-#workshop .ws-lv{padding:4px 10px;border-radius:999px;background:var(--ws-gold);color:#22162b;font:800 12px system-ui}
+#workshop nav{display:flex;white-space:nowrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+#workshop nav button{flex:none;min-height:36px;padding:5px 11px;border-radius:12px;border:1px solid #bca8f238;background:#191b33;color:#ffe6b3;font-weight:700;cursor:pointer}
+#workshop nav strong{min-width:0;overflow:hidden;text-overflow:ellipsis;font:700 16px serif;color:#fff2d4}
+#workshop .ws-shortName{display:none}
+#workshop .ws-lv{flex:none;padding:4px 10px;border-radius:999px;background:var(--ws-gold);color:#22162b;font:800 12px system-ui}
 #workshop .ws-warn{color:#fda4af;font-size:12.5px;margin:4px 0}
 #workshop .ws-themes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:7px}
 #workshop .ws-themes button{min-height:34px;border-radius:11px;border:1px solid #bca8f236;background:#17192f;color:#d6cee8;font:700 12.5px system-ui;cursor:pointer}
@@ -186,8 +187,17 @@
 @media(prefers-reduced-motion:no-preference){
  #workshop .ws-ring,.ws-ghost .ws-ring{transform-box:view-box;transform-origin:center;animation:wsOrbit 7s linear infinite}
 }
-@media(max-width:360px){
- #workshop[data-workshop="alchemy"] nav strong{font-size:clamp(11px,3.8vw,14px);text-align:center}
+@media(max-width:460px){
+ #workshop .ws-fullName{display:none}
+ #workshop .ws-shortName{display:inline}
+ #workshop nav{gap:5px}
+ #workshop nav button{padding-inline:8px;font-size:13px}
+ #workshop nav strong{font:700 clamp(13px,4vw,16px) system-ui,sans-serif}
+ #workshop .ws-lv{padding-inline:7px}
+}
+@media(max-width:350px){
+ #workshop nav button{padding-inline:6px}
+ #workshop .ws-lv{padding-inline:5px;font-size:11px}
 }
 
 /* Give the two moving markers a clear track outside the artwork. */

@@ -3,7 +3,7 @@ const workshop=(()=>{
  const key='hanpan.workshop.v1';
  const THEMES=[
   {
-   id:'alchemy',name:'달빛 마법사의 유리 온실',short:'연금 공방',gen:'마력 가마솥',genSub:'별빛 재료를 소환해요',
+   id:'alchemy',name:'달빛 마법사의 유리 온실',short:'연금 공방',compact:'달빛 유리 온실',gen:'마력 가마솥',genSub:'별빛 재료를 소환해요',
    accent:'#c084fc',gold:'#ffd98e',bg:'linear-gradient(120deg,#192342,#151d34)',
    guests:['해달 선장','별빛 마법사','밤의 천문학자','숲의 현자'],
    items:['별가루','월광석 수정','달빛 물약','발광 약초 화분','별자리 나침반','봉인 두루마리','영혼의 천칭','은하수 손거울','성좌의 지팡이','현자의 돌','성좌 드림캐처','태양의 황금 열쇠','오로라 프리즘','불사조 연금 성배','피닉스 깃펜 & 잉크','시공의 모래시계','천상의 별빛 하프','마력의 호롱램프','부유 연금 첨탑','별빛 세계수']
@@ -713,7 +713,7 @@ const workshop=(()=>{
   const maxBook=Math.max(20,...t.seen);
   const fx=floatFX;floatFX=null;
   const body=`<div id="workshop" data-workshop="${th.id}" style="--ws-acc:${th.accent};--ws-gold:${th.gold};--ws-bg:${th.bg}">
-   <nav><button type="button" data-back>‹ 한판</button><strong>✦ ${th.name}</strong><span class="ws-lv">${t.awaken?`★환생 ${t.awaken} · `:''}Lv.${t.lv}</span></nav>
+   <nav><button type="button" data-back>‹ 한판</button><strong title="${th.name}" aria-label="${th.name}"><span class="ws-fullName">✦ ${th.name}</span><span class="ws-shortName">${th.compact||th.short}</span></strong><span class="ws-lv">${t.awaken?`★환생 ${t.awaken} · `:''}Lv.${t.lv}</span></nav>
    ${saved?'':'<p class="ws-warn">저장 공간이 부족해 진행이 남지 않을 수 있어요.</p>'}
    <div class="ws-themes">${THEMES.map((x,i)=>`<button type="button" data-theme="${i}" aria-pressed="${i===data.active}">${x.short}</button>`).join('')}</div>
    <div class="ws-hud">
