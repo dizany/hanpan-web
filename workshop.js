@@ -485,7 +485,7 @@ const workshop=(()=>{
       if(k==='s'&&ev.pointerType!=='mouse'&&Math.abs(dx)>Math.abs(dy))return;
       drag.moved=true;isDragging=true;
       const g=document.createElement('div');
-      g.className='ws-ghost';
+      g.className='ws-ghost '+tierCls(drag.lv);
       g.innerHTML=itemSvg(data.active,drag.lv)+`<span>Lv.${drag.lv}</span>`;
       g.style.width=drag.w+'px';g.style.height=drag.h+'px';
       document.body.appendChild(g);drag.ghost=g;
@@ -608,7 +608,7 @@ const workshop=(()=>{
  }
 
  function tierCls(lv){
-  return lv>=21?'t6':lv>=13?'t5':lv>=12?'t4':lv>=9?'t3':lv>=5?'t2':'t1';
+  return lv>=41?'t6 ws-infinite':lv>=ringStart?'t6':lv>=13?'t5':lv>=12?'t4':lv>=9?'t3':lv>=5?'t2':'t1';
  }
 
  function updateSlotDom(k,i,fx){
