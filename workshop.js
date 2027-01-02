@@ -36,12 +36,20 @@ const workshop=(()=>{
   [45,830,209,260],[289,830,244,261],[552,844,262,229],[820,820,298,260],
   [16,1097,261,286],[284,1095,253,289],[547,1076,272,305],[820,1088,294,297]
  ];
- function cafeSvg(lv,aura){
-  const [x,y,w,h]=cafeTiles[(lv-1)%cafeTiles.length];
+ // Rectangles in workshop-forge.webp ordered by forge level.
+ const forgeTiles=[
+  [7,21,267,243],[285,32,272,232],[561,8,264,264],[836,5,264,267],
+  [20,276,249,278],[280,276,276,277],[559,277,267,276],[835,275,278,279],
+  [5,557,273,271],[289,555,259,274],[558,558,268,271],[841,554,259,274],
+  [5,830,273,266],[285,831,274,264],[562,830,267,265],[849,829,265,266],
+  [7,1097,264,291],[278,1098,281,291],[561,1098,253,287],[839,1097,281,292]
+ ];
+ function sheetSvg(theme,tiles,lv,aura){
+  const [x,y,w,h]=tiles[(lv-1)%tiles.length];
   const scale=(lv>=12?40:46)/Math.max(w,h);
-  return `<svg class="ws-dessert" viewBox="0 0 48 48" aria-hidden="true">${aura}
+  return `<svg viewBox="0 0 48 48" aria-hidden="true">${aura}
    <svg x="${24-w*scale/2}" y="${24-h*scale/2}" width="${w*scale}" height="${h*scale}" viewBox="${x} ${y} ${w} ${h}" overflow="hidden">
-    <image href="workshop-cafe.webp" width="1122" height="1402"/>
+    <image href="workshop-${theme}.webp" width="1122" height="1402"/>
    </svg>
   </svg>`;
  }
@@ -59,10 +67,8 @@ const workshop=(()=>{
              lv>=13?`<circle cx="24" cy="24" r="22" fill="none" stroke="${c1}" stroke-width="1.8" opacity=".95"/><circle cx="24" cy="24" r="19.5" fill="none" stroke="#fef08a" stroke-width="1.3" stroke-dasharray="${lv%2?'3 2.5':'5 2'}" opacity=".9"/><path d="M8 10l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1zM40 9l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9zM39 36l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" fill="#fef08a"/>`:
              lv>=12?'<circle cx="24" cy="24" r="21.5" fill="none" stroke="#fde047" stroke-width="1.4" stroke-dasharray="3 3" opacity=".85"/>':
              lv>=8?'<circle cx="24" cy="24" r="20.5" fill="none" stroke="#fff" stroke-width=".9" opacity=".28"/>':'';
-  if(ti===1)return cafeSvg(lv,aura);
+  if(ti===1||ti===2)return sheetSvg(THEMES[ti].id,ti===1?cafeTiles:forgeTiles,lv,aura);
   const shapes=[
-   // 0: 별빛 연금 공방 (12단계)
-   [
     // 1. 별가루 (파우치 + 반짝이는 금빛 가루)
     `<ellipse cx="24" cy="39" rx="13" ry="3.5" fill="#0004"/><path d="M11 36c2-11 24-11 26 0-6 4-20 4-26 0z" fill="url(#${gid})"/><path d="M15 34c4-5 14-5 18 0" fill="#fde68a88"/><circle cx="19" cy="24" r="2.2" fill="#fef08a"/><circle cx="28" cy="21" r="1.8" fill="#e9d5ff"/><path d="M24 10l1.4 3.8 3.8 1.4-3.8 1.4-1.4 3.8-1.4-3.8-3.8-1.4 3.8-1.4z" fill="#fde047"/>`,
     // 2. 월광석 수정 (다면체 크리스탈 클러스터)
@@ -87,39 +93,8 @@ const workshop=(()=>{
     `<circle cx="24" cy="19" r="11" fill="none" stroke="url(#${gid}_g)" stroke-width="2.2"/><path d="M24 8v22M13 19h22M16 11l16 16M32 11L16 27" stroke="#fde68a77" stroke-width="1"/><circle cx="24" cy="19" r="3.2" fill="url(#${gid}_r)" stroke="#fff" stroke-width=".9"/><path d="M15 29l-2 9c2-1 3-3 3-7zM24 30l-1 11c2-1 3-4 2-9zM33 29l2 9c-2-1-3-3-3-7z" fill="url(#${gid})" stroke="#fff8" stroke-width=".8"/>`,
     // 12. 태양의 황금 열쇠 (태양 날개 손잡이 + 보석 코어 + 마스터 키)
     `<path d="M11 15c3-4 7-3 9 1M37 15c-3-4-7-3-9 1" fill="none" stroke="url(#${gid}_g)" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="15" r="7" fill="none" stroke="url(#${gid}_g)" stroke-width="2.8"/><circle cx="24" cy="15" r="3.5" fill="url(#${gid}_r)" stroke="#fff" stroke-width=".9"/><line x1="24" y1="22" x2="24" y2="41" stroke="url(#${gid}_g)" stroke-width="3.2" stroke-linecap="round"/><path d="M24 32h7M24 37h5" stroke="url(#${gid}_g)" stroke-width="2.6" stroke-linecap="round"/>`
-   ],
-   null, // Cafe uses the dessert sheet.
-   // 2: 전설의 대장간 (12단계)
-   [
-    // 1. 철광석 (거친 바위 + 빛나는 철맥)
-    `<polygon points="12,35 10,19 23,10 37,19 34,36 21,38" fill="#475569" stroke="#94a3b8" stroke-width="1.4"/><polygon points="12,35 10,19 23,10 21,38" fill="#334155"/><path d="M18 17l6 5-3 6M28 19l3 7" stroke="#e2e8f0" stroke-width="2.4" stroke-linecap="round"/><circle cx="29" cy="17" r="2" fill="#93c5fd"/>`,
-    // 2. 구리 주괴 (3D 잉곳 2개 겹침)
-    `<polygon points="8,35 14,24 32,24 26,35" fill="url(#${gid})"/><polygon points="26,35 32,24 35,28 29,38 11,38 8,35" fill="#9a3412"/><polygon points="15,24 21,13 39,13 33,24" fill="url(#${gid}_r)" stroke="#fed7aa" stroke-width="1"/><polygon points="33,24 39,13 41,17 35,27 17,27 15,24" fill="#c2410c"/>`,
-    // 3. 단검 (강철 양날 + 가죽 그립)
-    `<polygon points="36,10 29,22 25,18" fill="#f8fafc"/><polygon points="36,10 25,18 20,25 22,27" fill="#cbd5e1"/><path d="M17 22l9 9" stroke="url(#${gid}_g)" stroke-width="3.2" stroke-linecap="round"/><path d="M12 36l7-7" stroke="#78350f" stroke-width="4.5" stroke-linecap="round"/><circle cx="11" cy="37" r="2.5" fill="url(#${gid}_g)"/>`,
-    // 4. 브로드소드 (넓은 검신 + 중앙 능선 + 루비 폼멜)
-    `<polygon points="38,8 30,22 26,18" fill="#e0f2fe"/><polygon points="38,8 26,18 17,29 20,32" fill="#60a5fa"/><path d="M14 24l10 10" stroke="url(#${gid}_g)" stroke-width="3.8" stroke-linecap="round"/><path d="M10 38l7-7" stroke="#92400e" stroke-width="4.8" stroke-linecap="round"/><circle cx="9" cy="39" r="3" fill="#ef4444" stroke="#fde047" stroke-width="1"/>`,
-    // 5. 기사의 방패 (은빛 림 + 문장 + 리벳)
-    `<path d="M11 10h26v14c0 11-13 16-13 16s-13-5-13-16z" fill="url(#${gid})" stroke="#e2e8f0" stroke-width="2.2"/><path d="M24 10v29c0 0-12-5-12-15V10z" fill="#0002"/><path d="M24 15v18M17 22h14" stroke="#fef08a" stroke-width="2.8" stroke-linecap="round"/><circle cx="15" cy="14" r="1.2" fill="#fff"/><circle cx="33" cy="14" r="1.2" fill="#fff"/>`,
-    // 6. 미스릴 창 (마력 창날 + 날개 가드)
-    `<path d="M9 39L32 16" stroke="#78350f" stroke-width="3.6" stroke-linecap="round"/><polygon points="40,8 27,13 35,21" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.2"/><path d="M25 17l6 6" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>`,
-    // 7. 룬 도끼 (거대 양날 + 청록 룬 각인)
-    `<path d="M14 39L32 12" stroke="#78350f" stroke-width="4" stroke-linecap="round"/><path d="M23 11c10-1 16 6 14 16-5-3-10-8-14-16z" fill="url(#${gid})" stroke="#e2e8f0" stroke-width="1.3"/><path d="M29 16l3 4-2 3" fill="none" stroke="#5eead4" stroke-width="1.8" stroke-linecap="round"/>`,
-    // 8. 화염 마검 (불꽃 오라 + 용암 검신)
-    `<path d="M24 16c6-7 13-9 15-8-1 5-4 11-9 16" fill="#f9731655"/><polygon points="39,9 18,30 15,27" fill="#fb7185" stroke="#fde047" stroke-width="1.5"/><path d="M13 24l11 11" stroke="url(#${gid}_g)" stroke-width="4" stroke-linecap="round"/><path d="M9 39l6-6" stroke="#450a0a" stroke-width="4.5" stroke-linecap="round"/>`,
-    // 9. 용비늘 갑옷 (흉갑 + 금빛 견갑 + 망토)
-    `<path d="M10 15l14-5 14 5 4 11-6 14H12L6 26z" fill="url(#${gid})" stroke="url(#${gid}_g)" stroke-width="2"/><path d="M16 20q8 4 16 0M15 26q9 4 18 0M17 32q7 3 14 0" fill="none" stroke="#fde04788" stroke-width="1.6"/>`,
-    // 10. 천공의 활 (곡선 보우 + 빛나는 마력 화살)
-    `<path d="M15 9c16 6 16 24 0 30" fill="none" stroke="url(#${gid}_g)" stroke-width="3.8" stroke-linecap="round"/><line x1="15" y1="9" x2="15" y2="39" stroke="#e2e8f0" stroke-width="1.5"/><line x1="15" y1="24" x2="39" y2="24" stroke="#67e8f9" stroke-width="2.5"/><polygon points="41,24 34,20 34,28" fill="#cffafe"/>`,
-    // 11. 성검 엑스칼리버 (빛기둥 + 천사 날개 가드)
-    `<polygon points="24,5 28,28 20,28" fill="#fff" stroke="#fde047" stroke-width="1.5"/><path d="M12 28c4-4 8-2 12 0 4-2 8-4 12 0-4 3-8 4-12 2-4 2-8 1-12-2z" fill="url(#${gid}_g)"/><rect x="22" y="30" width="4" height="9" rx="1.5" fill="#1e3a8a"/><circle cx="24" cy="40" r="2.8" fill="url(#${gid}_g)"/>`,
-    // 12. 신화의 왕좌검 (초월 성검 + 후광 + 룬 고리)
-    `<circle cx="24" cy="20" r="14" fill="none" stroke="#fde04788" stroke-width="1.5" stroke-dasharray="3 2"/><polygon points="24,4 29,28 19,28" fill="url(#${gid}_g)" stroke="#fff" stroke-width="1.5"/><path d="M11 28h26" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/><rect x="22" y="30" width="4" height="10" rx="1.5" fill="#991b1b"/><circle cx="24" cy="18" r="3" fill="#fb7185" stroke="#fff" stroke-width="1"/>`
-   ]
   ];
   const trans=[
-   // 0: 연금 공방 초월 8종 (13~20, 21+ 순환)
-   [
     // 13. 오로라 프리즘 (공중 부양 삼각 프리즘 + 무지개 굴절 광선)
     `<path d="M7 28l11-5M30 22l12-4M31 27l11 3" stroke="#fef08a" stroke-width="2" stroke-linecap="round"/><path d="M30 24l12 0" stroke="#67e8f9" stroke-width="2" stroke-linecap="round"/><path d="M30 29l10 6" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/><polygon points="24,8 37,35 11,35" fill="url(#${gid})" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><polygon points="24,13 31,32 17,32" fill="#fff3"/>`,
     // 14. 불사조 연금 성배 (황금 날개 성배 + 불사조 정수)
@@ -136,30 +111,9 @@ const workshop=(()=>{
     `<ellipse cx="24" cy="39" rx="15" ry="3.2" fill="#e9d5ff66"/><path d="M13 24h22v12H13z" fill="url(#${gid})" stroke="#fff" stroke-width="1.2"/><polygon points="12,24 16,13 20,24" fill="url(#${gid}_g)"/><polygon points="28,24 32,13 36,24" fill="url(#${gid}_g)"/><polygon points="18,24 24,7 30,24" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.1"/><rect x="21" y="29" width="6" height="7" rx="3" fill="#fef08a"/><circle cx="24" cy="6.5" r="2" fill="#fff"/>`,
     // 20. 별빛 세계수 (황금 줄기 + 은하수 수관 + 빛나는 별 열매)
     `<path d="M21 39c0-6 1-11 0-15h6c-1 4 0 9 0 15l4 2H17z" fill="url(#${gid}_g)"/><circle cx="24" cy="17" r="11" fill="url(#${gid})" stroke="#fff" stroke-width="1.2"/><circle cx="16" cy="21" r="6.5" fill="url(#${gid}_r)"/><circle cx="32" cy="21" r="6.5" fill="url(#${gid}_r)"/><circle cx="24" cy="12" r="2.5" fill="#fef08a"/><circle cx="17" cy="20" r="2" fill="#67e8f9"/><circle cx="31" cy="19" r="2" fill="#fff"/>`
-   ],
-   null, // Cafe uses the dessert sheet.
-   // 2: 전설의 대장간 초월 8종 (13~20, 21+ 순환)
-   [
-    // 13. 드래곤 할버드
-    `<line x1="24" y1="7" x2="24" y2="41" stroke="url(#${gid}_g)" stroke-width="3.2" stroke-linecap="round"/><path d="M24 12c-10 0-14 6-12 13 5-2 9-5 12-13zM24 12c10 0 14 6 12 13-5-2-9-5-12-13z" fill="url(#${gid})" stroke="#fff" stroke-width="1.2"/><polygon points="24,5 27,13 21,13" fill="#fff"/>`,
-    // 14. 천공의 성운 방패
-    `<path d="M10 12h28v13c0 11-14 16-14 16S10 36 10 25z" fill="url(#${gid}_r)" stroke="#fef08a" stroke-width="2"/><polygon points="24,15 27,22 34,22 28,26 30,33 24,29 18,33 20,26 14,22 21,22" fill="#fef08a"/>`,
-    // 15. 심판의 룬 대검
-    `<polygon points="24,4 30,27 18,27" fill="url(#${gid})" stroke="#fff" stroke-width="1.5"/><path d="M10 27c4-5 9-3 14 0 5-3 10-5 14 0-5 4-10 5-14 2-4 3-9 2-14-2z" fill="url(#${gid}_g)"/><rect x="22" y="29" width="4" height="10" rx="1.5" fill="#1e1b4b"/><circle cx="24" cy="18" r="2.8" fill="#fef08a"/>`,
-    // 16. 아스트랄 전신 갑옷
-    `<circle cx="24" cy="12" r="5.5" fill="url(#${gid}_g)" stroke="#fff" stroke-width="1.2"/><path d="M9 19l15-3 15 3 3 11-7 10H13L6 30z" fill="url(#${gid}_r)" stroke="#fef08a" stroke-width="1.8"/><path d="M24 19v17M16 25h16" stroke="#fff9" stroke-width="2"/>`,
-    // 17. 창세의 신기 트라이던트
-    `<line x1="24" y1="8" x2="24" y2="41" stroke="url(#${gid}_g)" stroke-width="3.2" stroke-linecap="round"/><path d="M14 11v10c0 5 20 5 20 0V11" fill="none" stroke="url(#${gid})" stroke-width="3" stroke-linecap="round"/><polygon points="24,5 27,13 21,13" fill="#fef08a"/><polygon points="14,7 16.5,13 11.5,13" fill="#fff"/><polygon points="34,7 36.5,13 31.5,13" fill="#fff"/>`,
-    // 18. 태초의 용신 대검
-    `<polygon points="24,4 31,26 17,26" fill="url(#${gid}_r)" stroke="#fef08a" stroke-width="1.5"/><path d="M9 24l7 5h16l7-5-4 8H13z" fill="url(#${gid}_g)"/><rect x="22" y="31" width="4" height="9" rx="1.5" fill="#7c2d12"/><circle cx="24" cy="16" r="3.2" fill="#fff"/>`,
-    // 19. 성좌의 무한 건틀릿
-    `<path d="M13 20l4-9h14l4 9-3 16H16z" fill="url(#${gid}_g)" stroke="#fff" stroke-width="1.4"/><circle cx="24" cy="24" r="4" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.2"/><circle cx="18" cy="16" r="2" fill="#67e8f9"/><circle cx="24" cy="15" r="2" fill="#f472b6"/><circle cx="30" cy="16" r="2" fill="#34d399"/>`,
-    // 20. 우주의 제네시스 해머
-    `<line x1="24" y1="16" x2="24" y2="41" stroke="url(#${gid}_g)" stroke-width="3.6" stroke-linecap="round"/><rect x="10" y="9" width="28" height="14" rx="4" fill="url(#${gid}_r)" stroke="#fef08a" stroke-width="1.8"/><circle cx="24" cy="16" r="4.2" fill="#fff"/>`
-   ]
   ];
   const baseIdx=lv<=20?lv-1:(lv-21)%20;
-  const body=baseIdx<12?(shapes[ti][baseIdx]||shapes[0][0]):trans[ti][baseIdx-12];
+  const body=baseIdx<12?(shapes[baseIdx]||shapes[0]):trans[baseIdx-12];
   return `<svg viewBox="0 0 48 48" aria-hidden="true">${defs}${aura}${body}</svg>`;
  }
 
