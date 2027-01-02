@@ -245,7 +245,7 @@ const workshop=(()=>{
  const calcPps=t=>t.board.concat(t.storage).reduce((s,c)=>s+(c&&c.lv>=2?Math.pow(1.9,c.lv-2)*0.5*multAll(t):0),0);
  const tier2Unlocked=t=>t.up.spawn>=4&&t.up.speed>=4&&t.up.luck>=3&&t.up.price>=4;
 
- const orderDur=(lv,preferHigh)=>(preferHigh?90+Math.min(20,lv)*3:45+Math.min(20,lv)*2)*1000;
+ const orderDur=(lv,preferHigh)=>(preferHigh?180+Math.min(20,lv)*6:90+Math.min(20,lv)*4)*1000;
  function fmtOrderTime(ms){
   const sec=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(sec/60),s=sec%60;
   return m?`${m}:${String(s).padStart(2,'0')}`:`${s}s`;
@@ -734,7 +734,7 @@ const workshop=(()=>{
    const rem=Math.max(0,(o.expiresAt||Date.now())-Date.now());
    return `<div class="ws-ord ${ready?'ready':''}">
     <div class="ws-ordArt">${itemSvg(data.active,o.lv)}</div>
-    <div class="ws-ordInfo"><div class="ws-ordTop"><i class="ws-ordLv">Lv.${o.lv}</i><small>${o.who}</small><em class="ws-ordTime ${rem<=15000?'low':''}">⏱${fmtOrderTime(rem)}</em></div><b>${itemName(data.active,o.lv)}</b><span>보상 ${(o.rewardGold*(fev?2+Math.floor(t.up.fev/2):1)).toLocaleString()}G${o.rewardStars?' + ✦'+o.rewardStars:''}</span></div>
+    <div class="ws-ordInfo"><div class="ws-ordTop"><i class="ws-ordLv">Lv.${o.lv}</i><small>${o.who}</small></div><b>${itemName(data.active,o.lv)}</b><div class="ws-ordBot"><span>${(o.rewardGold*(fev?2+Math.floor(t.up.fev/2):1)).toLocaleString()}G${o.rewardStars?' + ✦'+o.rewardStars:''}</span><em class="ws-ordTime ${rem<=15000?'low':''}">⏱${fmtOrderTime(rem)}</em></div></div>
     <button type="button" data-order="${i}" ${ready?'':'disabled'}>${ready?'납품':'제작중'}</button>
    </div>`;
   }
@@ -802,7 +802,7 @@ const workshop=(()=>{
     const ready=hasItem(t,o.lv),rem=Math.max(0,(o.expiresAt||Date.now())-Date.now());
     return `<div class="ws-ord ${ready?'ready':''}">
      <div class="ws-ordArt">${itemSvg(data.active,o.lv)}</div>
-     <div class="ws-ordInfo"><div class="ws-ordTop"><i class="ws-ordLv">Lv.${o.lv}</i><small>${o.who}</small><em class="ws-ordTime ${rem<=15000?'low':''}">⏱${fmtOrderTime(rem)}</em></div><b>${itemName(data.active,o.lv)}</b><span>보상 ${(o.rewardGold*(fev?2+Math.floor(t.up.fev/2):1)).toLocaleString()}G${o.rewardStars?' + ✦'+o.rewardStars:''}</span></div>
+     <div class="ws-ordInfo"><div class="ws-ordTop"><i class="ws-ordLv">Lv.${o.lv}</i><small>${o.who}</small></div><b>${itemName(data.active,o.lv)}</b><div class="ws-ordBot"><span>${(o.rewardGold*(fev?2+Math.floor(t.up.fev/2):1)).toLocaleString()}G${o.rewardStars?' + ✦'+o.rewardStars:''}</span><em class="ws-ordTime ${rem<=15000?'low':''}">⏱${fmtOrderTime(rem)}</em></div></div>
      <button type="button" data-order="${i}" ${ready?'':'disabled'}>${ready?'납품':'제작중'}</button>
     </div>`;
    }).join('')}</div>
