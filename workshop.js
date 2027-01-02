@@ -535,12 +535,14 @@ const workshop=(()=>{
    el.onpointerdown=e=>{
     const k=el.dataset.k,i=+el.dataset.i,t=T(),arr=k==='b'?t.board:t.storage;
     if(!arr[i])return;
-    e.preventDefault();
+    if(k!=='s'||e.pointerType==='mouse')e.preventDefault();
     const r=el.getBoundingClientRect();
     drag={k,i,lv:arr[i].lv,sx:e.clientX,sy:e.clientY,moved:false,ghost:null,w:r.width,h:r.height};
     const onMove=ev=>{
      if(!drag)return;
-     if(!drag.moved&&Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)>7){
+     const dx=ev.clientX-drag.sx,dy=ev.clientY-drag.sy;
+     if(!drag.moved&&Math.hypot(dx,dy)>7){
+      if(k==='s'&&ev.pointerType!=='mouse'&&Math.abs(dx)>Math.abs(dy))return;
       drag.moved=true;isDragging=true;
       const g=document.createElement('div');
       g.className='ws-ghost';
@@ -561,6 +563,7 @@ const workshop=(()=>{
      isDragging=false;
      if(!drag)return;
      drag.ghost?.remove();el.classList.remove('dragging');
+     if(ev.type==='pointercancel'){drag=null;return}
      if(drag.moved){
       const hit=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('[data-slot]');
       if(hit){

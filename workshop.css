@@ -55,8 +55,7 @@
 #workshop .ws-vaultBtn{min-height:26px;padding:3px 7px;border-radius:9px;border:1px solid #ffd98e55;background:#261c42;color:#ffe6b3;font:700 10.5px system-ui;cursor:pointer;white-space:nowrap}
 #workshop .ws-store{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x;padding:1px}
 #workshop .ws-store::-webkit-scrollbar{display:none}
-#workshop .ws-store .ws-cell{flex:0 0 54px;width:54px;height:50px;aspect-ratio:auto}
-#workshop .ws-store .ws-cell:not(.has){touch-action:pan-x}
+#workshop .ws-store .ws-cell{flex:0 0 54px;width:54px;height:50px;aspect-ratio:auto;touch-action:pan-x}
 #workshop .ws-genRow{display:flex;gap:6px;height:54px;align-items:stretch;margin-bottom:7px}
 #workshop .ws-gen{flex:1;min-width:0;height:54px;padding:5px 10px;border-radius:15px;border:1px solid var(--ws-gold);background:var(--ws-bg);color:#fff5d6;display:flex;align-items:center;gap:9px;text-align:left;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 14px #0004}
 #workshop .ws-gen:active{transform:scale(.98)}
