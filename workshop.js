@@ -734,7 +734,7 @@ const workshop=(()=>{
    const rem=Math.max(0,(o.expiresAt||Date.now())-Date.now());
    return `<div class="ws-ord ${ready?'ready':''}">
     <div class="ws-ordArt">${itemSvg(data.active,o.lv)}</div>
-    <div class="ws-ordInfo"><div class="ws-ordTop"><small>${o.who} · Lv.${o.lv}</small><em class="ws-ordTime ${rem<=15000?'low':''}">⏱${fmtOrderTime(rem)}</em></div><b>${itemName(data.active,o.lv)}</b><span>보상 ${(o.rewardGold*(fev?2+Math.floor(t.up.fev/2):1)).toLocaleString()}G${o.rewardStars?' + ✦'+o.rewardStars:''}</span></div>
+    <div class="ws-ordInfo"><div class="ws-ordTop"><i class="ws-ordLv">Lv.${o.lv}</i><small>${o.who}</small><em class="ws-ordTime ${rem<=15000?'low':''}">⏱${fmtOrderTime(rem)}</em></div><b>${itemName(data.active,o.lv)}</b><span>보상 ${(o.rewardGold*(fev?2+Math.floor(t.up.fev/2):1)).toLocaleString()}G${o.rewardStars?' + ✦'+o.rewardStars:''}</span></div>
     <button type="button" data-order="${i}" ${ready?'':'disabled'}>${ready?'납품':'제작중'}</button>
    </div>`;
   }
@@ -802,7 +802,7 @@ const workshop=(()=>{
     const ready=hasItem(t,o.lv),rem=Math.max(0,(o.expiresAt||Date.now())-Date.now());
     return `<div class="ws-ord ${ready?'ready':''}">
      <div class="ws-ordArt">${itemSvg(data.active,o.lv)}</div>
-     <div class="ws-ordInfo"><div class="ws-ordTop"><small>${o.who} · Lv.${o.lv}</small><em class="ws-ordTime ${rem<=15000?'low':''}">⏱${fmtOrderTime(rem)}</em></div><b>${itemName(data.active,o.lv)}</b><span>보상 ${(o.rewardGold*(fev?2+Math.floor(t.up.fev/2):1)).toLocaleString()}G${o.rewardStars?' + ✦'+o.rewardStars:''}</span></div>
+     <div class="ws-ordInfo"><div class="ws-ordTop"><i class="ws-ordLv">Lv.${o.lv}</i><small>${o.who}</small><em class="ws-ordTime ${rem<=15000?'low':''}">⏱${fmtOrderTime(rem)}</em></div><b>${itemName(data.active,o.lv)}</b><span>보상 ${(o.rewardGold*(fev?2+Math.floor(t.up.fev/2):1)).toLocaleString()}G${o.rewardStars?' + ✦'+o.rewardStars:''}</span></div>
      <button type="button" data-order="${i}" ${ready?'':'disabled'}>${ready?'납품':'제작중'}</button>
     </div>`;
    }).join('')}</div>
