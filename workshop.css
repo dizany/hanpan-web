@@ -152,6 +152,24 @@
 #workshop[data-workshop="alchemy"] .ws-cell.t5 sup{color:#ffe1a2}
 .ws-icon{background:#050d33;border-radius:22%}
 
+/* Subtle warm gold distinction for Lv.14-20 without altering Lv.13 or adding Lv.21+ rings. */
+#workshop .ws-gilded,.ws-ghost.ws-gilded{
+ --gild-face:radial-gradient(ellipse at 50% 14%,#5a4222,#312138 64%,#181931);
+ --gild-edge:#f3c86b;--gild-ink:#2b1905;
+ --gild-badge:linear-gradient(145deg,#fff3c4,#eab308)
+}
+#workshop[data-workshop] .ws-cell.ws-gilded,#workshop .ws-bitem.ws-gilded,.ws-ghost.ws-gilded{
+ background:var(--gild-face);
+ box-shadow:0 0 8px #fde04736,inset 0 0 9px #fbbf2424
+}
+#workshop[data-workshop] .ws-cell.ws-gilded:not(.sel):not(.match),
+#workshop .ws-bitem.ws-gilded:not(.sel),.ws-ghost.ws-gilded{border-color:var(--gild-edge)}
+#workshop[data-workshop] .ws-cell.ws-gilded sup,#workshop .ws-bitem.ws-gilded small,.ws-ghost.ws-gilded span{
+ background:var(--gild-badge);color:var(--gild-ink);border:1px solid #ffffff85;
+ box-shadow:0 1px 3px #060b2480;border-radius:7px;padding:1px 4px;
+ font-weight:900;font-variant-numeric:tabular-nums
+}
+
 /* Keep the repeating artwork legible against its mythic or infinite tier. */
 #workshop .t6,.ws-ghost.t6{
  --tier-face:radial-gradient(ellipse at 50% 12%,#483666,#291e4b 62%,#181832);

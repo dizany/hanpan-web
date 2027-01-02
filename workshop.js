@@ -608,7 +608,7 @@ const workshop=(()=>{
  }
 
  function tierCls(lv){
-  return lv>=41?'t6 ws-infinite':lv>=ringStart?'t6':lv>=13?'t5':lv>=12?'t4':lv>=9?'t3':lv>=5?'t2':'t1';
+  return lv>=41?'t6 ws-infinite':lv>=ringStart?'t6':lv>=14?'t5 ws-gilded':lv>=13?'t5':lv>=12?'t4':lv>=9?'t3':lv>=5?'t2':'t1';
  }
 
  function updateSlotDom(k,i,fx){
