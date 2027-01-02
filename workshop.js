@@ -203,8 +203,16 @@ const workshop=(()=>{
  }
  data.themes.forEach(ensureOrders);
 
- let modal=null,bookLv=null,sel=null,offlineBanner='',toastText='',floatFX=null,ticker=0,audioCtx=null,isDragging=false,sortStep=0,sortUndo=null;
- const clearSort=()=>{sortStep=0;sortUndo=null};
+ let modal=null,bookLv=null,sel=null,offlineBanner='',toastText='',floatFX=null,ticker=0,audioCtx=null,isDragging=false,sortUndo=null;
+ const clearSort=()=>{sortUndo=null};
+ function applyAutoSort(t=T()){
+  const mode=t.sortMode||'off';
+  if(mode==='off')return false;
+  const b=t.board,items=b.filter(Boolean);
+  items.sort((x,y)=>mode==='high'?y.lv-x.lv:x.lv-y.lv);
+  for(let i=0;i<b.length;i++)b[i]=items[i]||null;
+  return true;
+ }
  function tone(hz,dur=.09,vol=.04){
   if(!hub.sound())return;
   try{
@@ -269,7 +277,7 @@ const workshop=(()=>{
   const a=srcArr[fromIdx],b=dstArr[toIdx];
   if(!a)return false;
   if(!b){
-   dstArr[toIdx]=a;srcArr[fromIdx]=null;tone(360,.06,.025);save();return true;
+   dstArr[toIdx]=a;srcArr[fromIdx]=null;clearSort();applyAutoSort(t);tone(360,.06,.025);save();return true;
   }
   if(b.lv===a.lv&&toKind==='b'){
    const crit=Math.random()<Math.min(0.45,t.up.luck*0.06);
@@ -307,9 +315,9 @@ const workshop=(()=>{
    }else{
     tone(440+Math.min(12,nextLv)*40,.1,.04);
    }
-   hub.buzz?.(12);save();return true;
+   applyAutoSort(t);hub.buzz?.(12);save();return true;
   }
-  dstArr[toIdx]=a;srcArr[fromIdx]=b;clearSort();tone(320,.05,.02);save();return true;
+  dstArr[toIdx]=a;srcArr[fromIdx]=b;clearSort();applyAutoSort(t);tone(320,.05,.02);save();return true;
  }
 
  function spawn(free=false){
@@ -325,11 +333,12 @@ const workshop=(()=>{
   const bonusChance=Math.min(0.35,(t.up.spawn%3)*0.1+t.up.spawn*0.015);
   const lv=Math.random()<bonusChance?Math.min(13,maxSpawnLv(t)+1):maxSpawnLv(t);
   t.board[slot]={lv};clearSort();
+  const sorted=applyAutoSort(t);
   t.roundMaxLv=Math.max(t.roundMaxLv||1,lv);
   if(!t.seen.includes(lv))t.seen.push(lv);
   if(!free){tone(520,.07,.035);hub.buzz?.(8);save();refreshDom();return true}
   save();
-  if(!modal)updateSlotDom('b',slot,null);
+  if(!modal){if(sorted)refreshDom();else updateSlotDom('b',slot,null)}
   return true;
  }
 
@@ -353,7 +362,7 @@ const workshop=(()=>{
   const t=T(),arr=sel.k==='b'?t.board:t.storage,item=arr[sel.i];
   if(!item)return;
   const g=Math.max(4,Math.round(item.lv*5*multAll(t)));
-  arr[sel.i]=null;t.gold+=g;sel=null;
+  arr[sel.i]=null;t.gold+=g;sel=null;clearSort();applyAutoSort(t);
   toastText=`아이템 판매 +${g.toLocaleString()}G`;tone(420,.08,.03);save();refreshDom();
  }
 
@@ -370,26 +379,27 @@ const workshop=(()=>{
    tryMergeOrMove('b',idxs[k+1],'b',idxs[k]);
   }
   if(!toastText)toastText=`⚡ Lv.${targetLv} 재료 ${pairs}쌍을 한 단계 합쳤어요!`;
-  sel=null;clearSort();save();refreshDom();
+  sel=null;clearSort();applyAutoSort(t);save();refreshDom();
  }
 
  function cycleSort(){
-  const t=T(),b=t.board;
-  if(sortStep===0){
-   const items=b.filter(Boolean);
-   if(items.length<2&&b.every((c,i)=>i<items.length?!!c:!c)){toastText='정렬할 재료가 부족해요.';refreshDom();return}
+  const t=T(),b=t.board,cur=t.sortMode||'off';
+  if(cur==='off'){
    sortUndo=b.map(c=>c?{...c}:null);
-   items.sort((x,y)=>y.lv-x.lv);
-   for(let i=0;i<b.length;i++)b[i]=items[i]||null;
-   sortStep=1;toastText='높은 레벨순으로 정렬했어요. (다시 누르면 낮은순)';
-  }else if(sortStep===1){
-   const items=b.filter(Boolean);
-   items.sort((x,y)=>x.lv-y.lv);
-   for(let i=0;i<b.length;i++)b[i]=items[i]||null;
-   sortStep=2;toastText='낮은 레벨순으로 정렬했어요. (다시 누르면 취소)';
+   t.sortMode='high';applyAutoSort(t);
+   toastText='↕ 자동정렬: 높은 레벨순 ON (계속 자동 유지)';
+  }else if(cur==='high'){
+   t.sortMode='low';applyAutoSort(t);
+   toastText='↕ 자동정렬: 낮은 레벨순 ON (계속 자동 유지)';
   }else{
-   if(sortUndo)for(let i=0;i<b.length;i++)b[i]=sortUndo[i]?{...sortUndo[i]}:null;
-   clearSort();toastText='정렬을 취소하고 원래 자리로 돌렸어요.';
+   t.sortMode='off';
+   if(sortUndo){
+    for(let i=0;i<b.length;i++)b[i]=sortUndo[i]?{...sortUndo[i]}:null;
+    toastText='자동정렬을 끄고 원래 자리로 돌렸어요.';
+   }else{
+    toastText='자동정렬을 껐어요.';
+   }
+   clearSort();
   }
   sel=null;tone(540,.07,.03);hub.sfx?.('tap');save();refreshDom();
  }
@@ -721,11 +731,12 @@ const workshop=(()=>{
  function genRowHtml(t,th,fev,selItem){
   const sameCnt=selItem?t.board.filter(c=>c&&c.lv===selItem.lv).length:0,pairs=Math.floor(sameCnt/2);
   const sub=fev?'에너지 무제한 ('+Math.ceil((t.feverUntil-Date.now())/1000)+'s)':selItem?`⚡ ${t.energy}/${maxEnergy(t)}`:`${th.genSub} · ⚡ ${t.energy}/${maxEnergy(t)}`;
+  const sm=t.sortMode||'off';
   return `<button type="button" class="ws-gen ${fev?'fever':''}" data-spawn>
    <div class="ws-genIco">${genSvg(data.active)}</div>
    <div class="ws-genTxt"><b>${fev?'✦ 피버 생성!':th.gen}</b><span>${sub}</span></div>
   </button>
-  ${selItem?`${pairs>=1?`<button type="button" class="ws-mergeAll" data-mergeall>⚡ 전부 합치기<small>${pairs}쌍 → Lv.${selItem.lv+1}</small></button>`:''}<button type="button" class="ws-sell" data-sell>선택 판매<small>+${Math.max(4,Math.round(selItem.lv*5*multAll(t))).toLocaleString()}G</small></button>`:`<button type="button" class="ws-sortBtn ${sortStep===2?'undo':sortStep?'on':''}" data-sort>${sortStep===2?'↩ 취소<small>원래대로</small>':sortStep===1?'↕ 정렬<small>낮은순</small>':'↕ 정렬<small>높은순</small>'}</button><button type="button" class="ws-refill" data-refill title="별조각 2개로 에너지 충전">⚡ 충전<small>✦ 2</small></button>`}`;
+  ${selItem?`${pairs>=1?`<button type="button" class="ws-mergeAll" data-mergeall>⚡ 전부 합치기<small>${pairs}쌍 → Lv.${selItem.lv+1}</small></button>`:''}<button type="button" class="ws-sell" data-sell>선택 판매<small>+${Math.max(4,Math.round(selItem.lv*5*multAll(t))).toLocaleString()}G</small></button>`:`<button type="button" class="ws-sortBtn ${sm==='off'?'':'on'}" data-sort>${sm==='high'?'↕ 자동정렬<small>높은순 ON</small>':sm==='low'?'↕ 자동정렬<small>낮은순 ON</small>':'↕ 자동정렬<small>꺼짐</small>'}</button><button type="button" class="ws-refill" data-refill title="별조각 2개로 에너지 충전">⚡ 충전<small>✦ 2</small></button>`}`;
  }
 
  function render(){
