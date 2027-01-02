@@ -122,7 +122,7 @@ const sushi=(()=>{
  const multAll=()=>(1+s.awaken)*(1+s.up.price*0.35)*seatBonus()*showcaseBonus();
  const needXp=lv=>40+lv*25;
  const feverOn=()=>Date.now()<s.feverUntil;
- const dishPrice=lv=>Math.round((18+Math.pow(1.96,lv)*4.2)*multAll());
+ const dishPrice=lv=>Math.round((25+Math.pow(2.08,lv)*6.5)*multAll());
  const idlePps=()=>{
   const boardPps=s.board.concat(s.storage||[]).reduce((sum,c)=>sum+(c?Math.pow(1.85,Math.max(0,c.lv-1))*0.6:0),0);
   const seatPps=seatCount()*(2.5+Math.max(1,s.roundMaxLv||1)*1.4);
@@ -604,13 +604,14 @@ const sushi=(()=>{
     }
     if(hitIdx>=0){
      const eaten=beltPlates.splice(hitIdx,1)[0];
-     const gain=Math.round(dishPrice(eaten.lv)*1.5*(feverOn()?2:1));
+     const finish=st.plates+1>=3;
+     const gain=Math.round(dishPrice(eaten.lv)*2.5*(finish?1.5:1)*(feverOn()?2:1));
      s.gold+=gain;s.totalServed++;addXp(10+eaten.lv*4);
      st.plates++;
      if(s.up.hall>0){s.gold+=Math.round(gain*(0.15+s.up.hall*0.05))}else{st.tip+=Math.round(gain*0.2)}
-     const pearlGain=(eaten.lv>=5?(eaten.lv>=12?3:eaten.lv>=8?2:1):0)+(s.up.hall>0&&Math.random()<s.up.hall*0.08?1:0);
+     const pearlGain=(eaten.lv>=5?(eaten.lv>=16?4:eaten.lv>=12?3:eaten.lv>=8?2:1):0)+(s.up.hall>0&&Math.random()<s.up.hall*0.08?1:0);
      if(pearlGain>0){s.pearls+=pearlGain;floats.push({x:anc.sx,y:anc.sy-24,text:`🦪+${pearlGain}`,life:1.2,col:'#a5f3fc'})}
-     floats.push({x:anc.sx,y:anc.sy-10,text:'★ +'+gain.toLocaleString()+'엔',life:1.0,col:'#fde047'});
+     floats.push({x:anc.sx,y:anc.sy-10,text:`${finish?'완식! ':''}★ +`+gain.toLocaleString()+'엔',life:1.0,col:'#fde047'});
      st.cooldown=feverOn()?1.0:2.1;st.moodTimer=1.2;
      if(st.plates>=3){seats[idx]=makeSeat(idx)}
      else{st.wantLv=makeSeat(idx).wantLv}
