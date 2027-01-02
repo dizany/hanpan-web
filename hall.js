@@ -23,7 +23,11 @@ const hall=(()=>{
   ['bubble','별빛 버블','점',()=>bubble.best()],
   ['eye','눈대중 종합','%',()=>local('eye-all')],
   ['hunt','꼬리 키우기 처치','킬',()=>local('tailHuntBest')],
-  ['duel','도시 AI 대결','점',()=>local('cityDuelBest')]
+  ['duel','도시 AI 대결','점',()=>local('cityDuelBest')],
+  ['workshop_lv','공방 최고 등급','단계',()=>Math.max(0,...(data('hanpan.workshop.v1').themes||[]).flatMap(t=>t?.seen||[]))],
+  ['workshop_master','공방 마스터','점',()=>(data('hanpan.workshop.v1').themes||[]).reduce((sum,t)=>sum+(t?((t.awaken||0)*100+(t.seen?.length||0)):0),0)],
+  ['sushi_lv','스시 최고 등급','단계',()=>Math.max(0,...(data('hanpan.sushi.v2').seen||[]))],
+  ['sushi_serve','스시 누적 서빙','접시',()=>data('hanpan.sushi.v2').totalServed||0]
  ];
  function records(){
   const out={};
@@ -88,7 +92,8 @@ const hall=(()=>{
   9:['eye'],10:['cave','jump','gravity','roof','wall','rope'],13:['block','timed'],
   14:['brick'],15:['road'],16:['tower'],17:['orbit'],18:['tail','hunt'],19:['city','duel'],
   21:['monster'],22:['reef','length'],23:['survivor'],24:['defense'],25:['planet'],
-  26:['tile'],27:['blast'],30:['bubble']
+  26:['tile'],27:['blast'],30:['bubble'],
+  39:['workshop_lv','workshop_master'],40:['sushi_lv','sushi_serve']
  };
  let summary=[],generation=0;
  // Summary deployments use different column names. Never use my_score as the leader's score.
