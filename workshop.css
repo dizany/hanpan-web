@@ -159,11 +159,21 @@
  --gild-badge:linear-gradient(145deg,#fff3c4,#eab308)
 }
 #workshop[data-workshop] .ws-cell.ws-gilded,#workshop .ws-bitem.ws-gilded,.ws-ghost.ws-gilded{
- background:var(--gild-face);
- box-shadow:0 0 8px #fde04736,inset 0 0 9px #fbbf2424
+ background:var(--gild-face)
 }
 #workshop[data-workshop] .ws-cell.ws-gilded:not(.sel):not(.match),
-#workshop .ws-bitem.ws-gilded:not(.sel),.ws-ghost.ws-gilded{border-color:var(--gild-edge)}
+#workshop .ws-bitem.ws-gilded:not(.sel),.ws-ghost.ws-gilded{
+ border-color:var(--gild-edge);
+ box-shadow:0 0 8px #fde04736,inset 0 0 9px #fbbf2424
+}
+#workshop[data-workshop] .ws-cell.ws-gilded.sel{
+ border-color:#fff8cc;
+ box-shadow:0 0 0 2.5px #ffd98ee6,0 0 10px #ffe29980
+}
+#workshop[data-workshop] .ws-cell.ws-gilded.match{
+ border-color:#5eead4;
+ box-shadow:0 0 0 2.5px #2dd4bfe6,0 0 10px #2dd4bf66
+}
 #workshop[data-workshop] .ws-cell.ws-gilded sup,#workshop .ws-bitem.ws-gilded small,.ws-ghost.ws-gilded span{
  background:var(--gild-badge);color:var(--gild-ink);border:1px solid #ffffff85;
  box-shadow:0 1px 3px #060b2480;border-radius:7px;padding:1px 4px;
