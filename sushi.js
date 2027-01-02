@@ -482,8 +482,10 @@ const sushi=(()=>{
   toastText='🦪 진주 2개로 밥통을 가득 채웠어요!';tone(820,.14,.05);save();render();
  }
 
+ const awakenReq=()=>Math.min(20,12+(s.awaken||0));
  function awaken(){
-  if((s.roundMaxLv||1)<12){toastText='이번 회차에서 12단계 이상 초밥을 만들면 미슐랭 승급을 할 수 있어요!';render();return}
+  const req=awakenReq();
+  if((s.roundMaxLv||1)<req){toastText=`이번 회차에서 ${req}단계 이상 초밥을 만들면 미슐랭 승급을 할 수 있어요!`;render();return}
   const b=Array(20).fill(null);b[6]={lv:2};b[7]={lv:2};
   s.awaken++;s.gold=150;s.pearls+=12;s.roundMaxLv=2;
   s.up={mat:0,seats:0,belt:0,price:0,luck:0,chef:0,hall:0,store:0};
@@ -792,7 +794,7 @@ const sushi=(()=>{
     const info=k==='mat'?`${sub} (현재 Lv.${maxSpawnLv()}${lv>0?`~${Math.min(11,maxSpawnLv()+1)}`:''})`:k==='hall'?`팁 자동 수거 +${15+lv*5}% · 추가 진주 ${lv*8}%`:sub;
     return `<div class="su-uprow"><div><b>${name} <small>Lv.${lv}${cap<99?'/'+cap:' · ∞'}</small></b><span>${info}</span></div><button type="button" data-buy="${k}" ${done||s.gold<cost?'disabled':''}>${done?'최대':cost.toLocaleString()+'엔'}</button></div>`;
    }).join('')}
-   <div class="su-awaken"><div><b>★ 미슐랭 승급 (현재 ${s.awaken}성)</b><span>승급 보너스: <b>매출 ×${(1+s.awaken).toFixed(1)}</b>${s.awaken?` (+${s.awaken*100}%)`:''}<br>다음 승급 시: +100% 영구 배율 · 진주 +12</span></div><button type="button" data-awaken ${(s.roundMaxLv||1)>=12?'':'disabled'}>${(s.roundMaxLv||1)>=12?'승급하기':'Lv.'+(s.roundMaxLv||1)+'/12'}</button></div></div></div>`;
+   <div class="su-awaken"><div><b>★ 미슐랭 승급 (현재 ${s.awaken}성)</b><span>승급 보너스: <b>매출 ×${(1+s.awaken).toFixed(1)}</b>${s.awaken?` (+${s.awaken*100}%)`:''}<br>다음 승급 시: +100% 영구 배율 · 진주 +12 · 조건 Lv.${awakenReq()}</span></div><button type="button" data-awaken ${(s.roundMaxLv||1)>=awakenReq()?'':'disabled'}>${(s.roundMaxLv||1)>=awakenReq()?'승급하기':'Lv.'+(s.roundMaxLv||1)+'/'+awakenReq()}</button></div></div></div>`;
   if(modal==='book'){
    const maxBook=Math.max(20,...s.seen);
    const list=Array.from({length:maxBook},(_,idx)=>idx+1);

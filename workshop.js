@@ -455,9 +455,10 @@ const workshop=(()=>{
   toastText='✦ 별조각 2개로 에너지를 가득 채웠어요!';tone(820,.14,.05);save();refreshDom();
  }
 
+ const awakenReq=t=>Math.min(20,12+(t.awaken||0));
  function awaken(){
-  const t=T();
-  if((t.roundMaxLv||1)<12){toastText='이번 회차에서 12단계 아이템을 만들면 별빛 각성을 할 수 있어요!';render();return}
+  const t=T(),req=awakenReq(t);
+  if((t.roundMaxLv||1)<req){toastText=`이번 회차에서 ${req}단계 아이템을 만들면 별빛 각성을 할 수 있어요!`;render();return}
   const b=Array(20).fill(null);b[6]={lv:2};b[7]={lv:2};
   t.awaken++;
   t.gold=120;t.stars+=10;t.roundMaxLv=2;
@@ -620,8 +621,8 @@ const workshop=(()=>{
    <div class="ws-secTag ${t2?'on':''}">${t2?'✦ 초월 연구 해금됨!':'🔒 초월 연구 (기본 연구 Lv.4·4·3·4 달성 시 해금)'}</div>
    ${t2?upListHtml(UPG2,t):''}
    <div class="ws-awaken">
-    <div><b>✦ 별빛 각성 (환생 ${t.awaken}회)</b><span>현재 환생 보너스: <b>모든 수익 ×${(1+t.awaken).toFixed(1)}</b>${t.awaken?` (+${t.awaken*100}%)`:''}<br>다음 각성 시: 영구 배율 ×${(2+t.awaken).toFixed(1)} · 별조각 +10 · Lv.2×2 시작</span></div>
-    <button type="button" data-awaken ${(t.roundMaxLv||1)>=12?'':'disabled'}>${(t.roundMaxLv||1)>=12?'각성하기':'이번 회차 Lv.'+(t.roundMaxLv||1)+'/12'}</button>
+    <div><b>✦ 별빛 각성 (환생 ${t.awaken}회)</b><span>현재 환생 보너스: <b>모든 수익 ×${(1+t.awaken).toFixed(1)}</b>${t.awaken?` (+${t.awaken*100}%)`:''}<br>다음 각성 시: 영구 배율 ×${(2+t.awaken).toFixed(1)} · 별조각 +10 · 조건 Lv.${awakenReq(t)}</span></div>
+    <button type="button" data-awaken ${(t.roundMaxLv||1)>=awakenReq(t)?'':'disabled'}>${(t.roundMaxLv||1)>=awakenReq(t)?'각성하기':'이번 회차 Lv.'+(t.roundMaxLv||1)+'/'+awakenReq(t)}</button>
    </div></div></div>`;
   }
   if(modal==='book'){
