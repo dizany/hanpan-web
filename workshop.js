@@ -6,7 +6,7 @@ const workshop=(()=>{
    id:'alchemy',name:'별빛 연금 공방',short:'연금 공방',gen:'마력 가마솥',genSub:'별빛 재료를 소환해요',
    accent:'#c084fc',gold:'#ffd98e',bg:'linear-gradient(155deg,#2a1c4d,#12152b)',
    guests:['해달 선장','별빛 마법사','밤의 천문학자','숲의 현자'],
-   items:['별가루','작은 수정','달빛 물약','별빛 랜턴','예언의 수정구','고대 마법서','영혼의 등불','은하수 시계','성좌의 지팡이','현자의 돌','천체 오르골','태양의 왕관','성운 아스트롤라베','불사조 연금 성배','차원의 빛의 마도서','시공의 모래시계','창세의 별심장','에테르 성좌검','영원의 은하수관','아카식 코스모스']
+   items:['별가루','월광석 수정','달빛 물약','발광 약초 화분','별자리 나침반','봉인 두루마리','영혼의 천칭','은하수 손거울','성좌의 지팡이','현자의 돌','성좌 드림캐처','태양의 황금 열쇠','오로라 프리즘','불사조 연금 성배','피닉스 깃펜 & 잉크','시공의 모래시계','천상의 별빛 하프','마력의 호롱램프','부유 연금 첨탑','별빛 세계수']
   },
   {
    id:'cafe',name:'포근한 디저트 카페',short:'디저트 카페',gen:'오븐 반죽기',genSub:'달콤한 반죽을 구워요',
@@ -51,28 +51,28 @@ const workshop=(()=>{
    [
     // 1. 별가루 (파우치 + 반짝이는 금빛 가루)
     `<ellipse cx="24" cy="39" rx="13" ry="3.5" fill="#0004"/><path d="M11 36c2-11 24-11 26 0-6 4-20 4-26 0z" fill="url(#${gid})"/><path d="M15 34c4-5 14-5 18 0" fill="#fde68a88"/><circle cx="19" cy="24" r="2.2" fill="#fef08a"/><circle cx="28" cy="21" r="1.8" fill="#e9d5ff"/><path d="M24 10l1.4 3.8 3.8 1.4-3.8 1.4-1.4 3.8-1.4-3.8-3.8-1.4 3.8-1.4z" fill="#fde047"/>`,
-    // 2. 작은 수정 (다면체 크리스탈 클러스터)
+    // 2. 월광석 수정 (다면체 크리스탈 클러스터)
     `<ellipse cx="24" cy="41" rx="11" ry="3" fill="#0004"/><polygon points="24,6 33,19 29,40 19,40 15,19" fill="url(#${gid})" stroke="#fff9" stroke-width="1.2"/><polygon points="24,6 24,40 19,40 15,19" fill="#0002"/><polygon points="14,19 20,25 18,40 11,36 10,25" fill="#a78bfa" stroke="#fff6" stroke-width="1"/><polygon points="34,20 38,27 34,38 29,40 31,26" fill="#7c3aed" stroke="#fff5" stroke-width="1"/><polygon points="24,9 28,19 24,27 20,19" fill="#fff5"/>`,
     // 3. 달빛 물약 (유리 플라스크 + 코르크 + 반사광 + 기포)
     `<ellipse cx="24" cy="42" rx="10" ry="2.5" fill="#0004"/><rect x="20" y="6" width="8" height="5" rx="1.5" fill="#b45309" stroke="#fde68a66" stroke-width="1"/><path d="M19 11h10v6l8 13a9 9 0 0 1-8 12H19a9 9 0 0 1-8-12l8-13z" fill="#1e293b88" stroke="#e2e8f0aa" stroke-width="1.4"/><path d="M13 30c4-2 18-2 22 0a8 8 0 0 1-7 10H20a8 8 0 0 1-7-10z" fill="url(#${gid}_r)"/><circle cx="21" cy="34" r="1.8" fill="#fff9"/><circle cx="27" cy="31" r="1.2" fill="#fff8"/><path d="M17 22l-3 7" stroke="#fff7" stroke-width="1.8" stroke-linecap="round"/><rect x="18" y="10" width="12" height="2.5" rx="1.2" fill="#cbd5e1"/>`,
-    // 4. 별빛 랜턴 (황동 프레임 + 빛나는 촛불)
-    `<path d="M18 10a6 6 0 0 1 12 0" fill="none" stroke="url(#${gid}_g)" stroke-width="2.2"/><rect x="14" y="12" width="20" height="4" rx="2" fill="url(#${gid}_g)"/><rect x="15" y="16" width="18" height="21" rx="3" fill="#0f172a99" stroke="url(#${gid}_g)" stroke-width="2"/><circle cx="24" cy="27" r="7" fill="#fde04744"/><path d="M24 20c3 3 4 6 4 8a4 4 0 0 1-8 0c0-2 1-5 4-8z" fill="#fef08a"/><rect x="22" y="31" width="4" height="5" fill="#fff"/><rect x="13" y="37" width="22" height="4" rx="2" fill="url(#${gid}_g)"/>`,
-    // 5. 예언의 수정구 (성운 유리구 + 금빛 받침)
-    `<circle cx="24" cy="21" r="13.5" fill="url(#${gid}_r)" stroke="#e9d5ff99" stroke-width="1.5"/><path d="M15 22q9-7 18 0q-9 7-18 0" fill="#f0abfc44"/><ellipse cx="19" cy="15" rx="4.5" ry="2.3" fill="#fff8" transform="rotate(-28 19 15)"/><path d="M13 39l3-6h16l3 6z" fill="url(#${gid}_g)" stroke="#78350f" stroke-width="1"/><circle cx="24" cy="36" r="2" fill="#fef08a"/>`,
-    // 6. 고대 마법서 (입체 가죽 책 + 금장 코너 + 마법진)
-    `<rect x="10" y="9" width="28" height="31" rx="3.5" fill="url(#${gid})" stroke="url(#${gid}_g)" stroke-width="2"/><rect x="10" y="9" width="6" height="31" rx="2" fill="#0004"/><path d="M26 17l2.2 4.8 5.2.7-3.8 3.6.9 5.1-4.5-2.4-4.5 2.4.9-5.1-3.8-3.6 5.2-.7z" fill="#fef08a"/><circle cx="26" cy="24" r="9.5" fill="none" stroke="#fde04766" stroke-width="1.1"/><path d="M12 10h4v4h-4zM34 10h4v4h-4zM34 36h4v4h-4z" fill="url(#${gid}_g)"/>`,
-    // 7. 영혼의 등불 (유려한 곡선 램프 + 푸른 영혼불)
-    `<path d="M19 9h10l3 6H16z" fill="url(#${gid}_g)"/><path d="M16 15h16l-2 21H18z" fill="#0f172acc" stroke="url(#${gid}_g)" stroke-width="1.8"/><path d="M24 18c5 5 6 10 6 13a6 6 0 0 1-12 0c0-3 1-8 6-13z" fill="url(#${gid}_r)"/><circle cx="24" cy="29" r="3" fill="#fff"/><path d="M15 36h18l2 4H13z" fill="url(#${gid}_g)"/>`,
-    // 8. 은하수 시계 (금빛 회중시계 + 성운 다이얼)
-    `<circle cx="24" cy="9" r="3.5" fill="none" stroke="url(#${gid}_g)" stroke-width="2"/><circle cx="24" cy="26" r="14.5" fill="url(#${gid}_g)"/><circle cx="24" cy="26" r="11.5" fill="#0f172a"/><circle cx="24" cy="26" r="10" fill="url(#${gid})" opacity=".45"/><path d="M24 18v8l5.5 3.5" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="26" r="1.8" fill="#fff"/>`,
+    // 4. 발광 약초 화분 (금장 화분 + 빛나는 버섯 & 별꽃 + 포자)
+    `<ellipse cx="24" cy="41" rx="11" ry="2.5" fill="#0004"/><path d="M14 27h20l-3 13H17z" fill="#9a3412" stroke="url(#${gid}_g)" stroke-width="1.2"/><rect x="12.5" y="24" width="23" height="4" rx="1.5" fill="#b45309" stroke="#fde68a88" stroke-width="1"/><path d="M21 24c0-5-2-9-6-10M27 24c0-6 3-10 7-11" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/><path d="M17 16c0-5 10-5 10 0z" fill="url(#${gid}_r)" stroke="#fff8" stroke-width="1"/><rect x="20.5" y="16" width="3" height="8" rx="1" fill="#fef3c7"/><circle cx="14" cy="13" r="2.2" fill="#fef08a"/><circle cx="34" cy="12" r="2.5" fill="#67e8f9"/><circle cx="29" cy="9" r="1.3" fill="#fff"/>`,
+    // 5. 별자리 나침반 (황동 나침반 + 4방위 별 + 바늘)
+    `<circle cx="24" cy="10" r="3" fill="none" stroke="url(#${gid}_g)" stroke-width="2"/><circle cx="24" cy="26" r="14.5" fill="url(#${gid}_g)" stroke="#fff8" stroke-width="1"/><circle cx="24" cy="26" r="11.5" fill="#0f172a"/><circle cx="24" cy="26" r="9.5" fill="none" stroke="#fde04755" stroke-width="1" stroke-dasharray="2 2"/><polygon points="24,16 26.5,26 24,24 21.5,26" fill="#fb7185"/><polygon points="24,36 26.5,26 24,28 21.5,26" fill="#93c5fd"/><circle cx="24" cy="26" r="2" fill="#fff"/><circle cx="15" cy="26" r="1.2" fill="#fef08a"/><circle cx="33" cy="26" r="1.2" fill="#fef08a"/>`,
+    // 6. 봉인 두루마리 (고대 양피지 두루마리 + 금빛 축 + 붉은 밀랍 인장)
+    `<ellipse cx="24" cy="40" rx="14" ry="2.8" fill="#0004"/><rect x="11" y="12" width="26" height="24" rx="2" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/><rect x="8" y="10" width="32" height="4.5" rx="2" fill="url(#${gid}_g)"/><rect x="8" y="33.5" width="32" height="4.5" rx="2" fill="url(#${gid}_g)"/><path d="M16 19h16M16 23h12" stroke="#b4530988" stroke-width="1.6" stroke-linecap="round"/><circle cx="24" cy="28.5" r="4.2" fill="#dc2626" stroke="#fecaca" stroke-width="1"/><path d="M22 31l-2 6 4-2 4 2-2-6" fill="#ef4444"/>`,
+    // 7. 영혼의 천칭 (황금 저울대 + 푸른 영혼불 vs 금빛 깃털)
+    `<rect x="15" y="37" width="18" height="3.5" rx="1.5" fill="url(#${gid}_g)"/><line x1="24" y1="12" x2="24" y2="37" stroke="url(#${gid}_g)" stroke-width="2.6"/><path d="M10 15h28" stroke="url(#${gid}_g)" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="11" r="2.5" fill="#fef08a"/><path d="M11 15l-3 11h6zM37 15l-3 11h6z" fill="none" stroke="#fde68a99" stroke-width="1"/><path d="M7 26h8a4 4 0 0 1-8 0zM33 26h8a4 4 0 0 1-8 0z" fill="url(#${gid}_g)"/><circle cx="11" cy="23" r="2.8" fill="#67e8f9"/><path d="M35 24c1-3 3-4 4-4-1 2-1 4-4 4z" fill="#fef08a"/>`,
+    // 8. 은하수 손거울 (금장 프레임 손거울 + 은하수 거울면)
+    `<ellipse cx="24" cy="20" rx="12" ry="13.5" fill="url(#${gid}_g)" stroke="#fff8" stroke-width="1.1"/><ellipse cx="24" cy="20" rx="9" ry="10.5" fill="#1e1b4b"/><ellipse cx="24" cy="20" rx="8" ry="9.5" fill="url(#${gid})" opacity=".65"/><path d="M19 14l9 11" stroke="#fff7" stroke-width="2" stroke-linecap="round"/><circle cx="21" cy="23" r="1.4" fill="#fef08a"/><circle cx="27" cy="17" r="1.8" fill="#fff"/><rect x="21.5" y="33" width="5" height="9" rx="2.5" fill="url(#${gid}_g)"/>`,
     // 9. 성좌의 지팡이 (초승달 날개 + 빛나는 코어)
     `<path d="M10 40L32 18" stroke="url(#${gid}_g)" stroke-width="4" stroke-linecap="round"/><path d="M27 10a9 9 0 1 0 10 11 7 7 0 1 1-10-11z" fill="url(#${gid}_g)"/><circle cx="33" cy="16" r="5" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.2"/><circle cx="31.5" cy="14.5" r="1.5" fill="#fff"/>`,
     // 10. 현자의 돌 (다면체 루비 + 황금 연금술 고리)
     `<circle cx="24" cy="24" r="17" fill="none" stroke="url(#${gid}_g)" stroke-width="1.6" stroke-dasharray="4 2"/><polygon points="24,7 38,17 33,38 15,38 10,17" fill="url(#${gid}_r)" stroke="#fecdd3" stroke-width="1.6"/><polygon points="24,12 32,19 29,33 19,33 16,19" fill="#fff3"/><circle cx="21" cy="19" r="3" fill="#fff8"/>`,
-    // 11. 천체 오르골 (황금 혼천의 + 공전 행성)
-    `<circle cx="24" cy="24" r="10.5" fill="url(#${gid}_r)" stroke="url(#${gid}_g)" stroke-width="2"/><ellipse cx="24" cy="24" rx="19" ry="6.5" fill="none" stroke="url(#${gid}_g)" stroke-width="2" transform="rotate(-24 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="6.5" fill="none" stroke="#fef08a88" stroke-width="1.5" transform="rotate(28 24 24)"/><circle cx="39" cy="17" r="2.6" fill="#fff"/><circle cx="10" cy="31" r="2.2" fill="#93c5fd"/>`,
-    // 12. 태양의 왕관 (입체 황금 왕관 + 보석 세팅)
-    `<path d="M7 35l4-18 8 8 5-13 5 13 8-8 4 18z" fill="url(#${gid}_g)" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/><rect x="8" y="34" width="32" height="5" rx="2" fill="#b45309" stroke="#fef08a" stroke-width="1"/><circle cx="24" cy="26" r="3.4" fill="#fb7185" stroke="#fff" stroke-width="1"/><circle cx="15" cy="29" r="2.2" fill="#38bdf8"/><circle cx="33" cy="29" r="2.2" fill="#34d399"/><circle cx="24" cy="11" r="2.4" fill="#fff"/>`
+    // 11. 성좌 드림캐처 (황금 링 + 별빛 그물 + 깃털 3개)
+    `<circle cx="24" cy="19" r="11" fill="none" stroke="url(#${gid}_g)" stroke-width="2.2"/><path d="M24 8v22M13 19h22M16 11l16 16M32 11L16 27" stroke="#fde68a77" stroke-width="1"/><circle cx="24" cy="19" r="3.2" fill="url(#${gid}_r)" stroke="#fff" stroke-width=".9"/><path d="M15 29l-2 9c2-1 3-3 3-7zM24 30l-1 11c2-1 3-4 2-9zM33 29l2 9c-2-1-3-3-3-7z" fill="url(#${gid})" stroke="#fff8" stroke-width=".8"/>`,
+    // 12. 태양의 황금 열쇠 (태양 날개 손잡이 + 보석 코어 + 마스터 키)
+    `<path d="M11 15c3-4 7-3 9 1M37 15c-3-4-7-3-9 1" fill="none" stroke="url(#${gid}_g)" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="15" r="7" fill="none" stroke="url(#${gid}_g)" stroke-width="2.8"/><circle cx="24" cy="15" r="3.5" fill="url(#${gid}_r)" stroke="#fff" stroke-width=".9"/><line x1="24" y1="22" x2="24" y2="41" stroke="url(#${gid}_g)" stroke-width="3.2" stroke-linecap="round"/><path d="M24 32h7M24 37h5" stroke="url(#${gid}_g)" stroke-width="2.6" stroke-linecap="round"/>`
    ],
    // 1: 포근한 디저트 카페 (12단계)
    [
@@ -132,22 +132,22 @@ const workshop=(()=>{
   const body=lv<=12?(shapes[ti][lv-1]||shapes[0][0]):[
    // 0: 연금 공방 초월 8종 (13~20, 21+ 순환)
    [
-    // 13. 성운 아스트롤라베
-    `<circle cx="24" cy="24" r="15" fill="none" stroke="url(#${gid})" stroke-width="2"/><ellipse cx="24" cy="24" rx="17" ry="6" fill="none" stroke="#fef08a" stroke-width="1.5" transform="rotate(-30 24 24)"/><ellipse cx="24" cy="24" rx="17" ry="6" fill="none" stroke="${c1}" stroke-width="1.5" transform="rotate(30 24 24)"/><circle cx="24" cy="24" r="6" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.2"/>`,
-    // 14. 불사조 연금 성배
+    // 13. 오로라 프리즘 (공중 부양 삼각 프리즘 + 무지개 굴절 광선)
+    `<path d="M7 28l11-5M30 22l12-4M31 27l11 3" stroke="#fef08a" stroke-width="2" stroke-linecap="round"/><path d="M30 24l12 0" stroke="#67e8f9" stroke-width="2" stroke-linecap="round"/><path d="M30 29l10 6" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/><polygon points="24,8 37,35 11,35" fill="url(#${gid})" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><polygon points="24,13 31,32 17,32" fill="#fff3"/>`,
+    // 14. 불사조 연금 성배 (황금 날개 성배 + 불사조 정수)
     `<path d="M10 15c4 1 6 5 7 9-5-1-8-4-7-9zM38 15c-4 1-6 5-7 9 5-1 8-4 7-9z" fill="url(#${gid}_g)"/><path d="M16 14h16l-3 14c-1 4-9 4-10 0z" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.3"/><rect x="22" y="29" width="4" height="7" fill="url(#${gid}_g)"/><rect x="16" y="36" width="16" height="4" rx="2" fill="url(#${gid}_g)"/><circle cx="24" cy="11" r="3.2" fill="#fff"/>`,
-    // 15. 차원의 빛의 마도서
-    `<path d="M8 15l16 4 16-4v20l-16 4-16-4z" fill="url(#${gid})" stroke="#fef08a" stroke-width="1.6"/><line x1="24" y1="19" x2="24" y2="39" stroke="#fff" stroke-width="1.5"/><path d="M24 7l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fef08a"/>`,
-    // 16. 시공의 모래시계
+    // 15. 피닉스 깃펜 & 잉크 (불꽃 깃털 펜 + 은하수 잉크병)
+    `<ellipse cx="17" cy="39" rx="8" ry="2.2" fill="#0004"/><path d="M11 26h12l2 12H9z" fill="url(#${gid})" stroke="#fff" stroke-width="1.2"/><rect x="13" y="22" width="8" height="4" rx="1" fill="url(#${gid}_g)"/><path d="M18 30L36 8c-2 9-7 16-14 20z" fill="url(#${gid}_r)" stroke="#fef08a" stroke-width="1.1"/><path d="M18 30L35 9" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>`,
+    // 16. 시공의 모래시계 (황금 모래시계 + 별빛 모래)
     `<rect x="13" y="9" width="22" height="3.5" rx="1.5" fill="url(#${gid}_g)"/><rect x="13" y="35.5" width="22" height="3.5" rx="1.5" fill="url(#${gid}_g)"/><path d="M16 12.5h16L25 24l7 11.5H16L23 24z" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.3"/><circle cx="24" cy="24" r="2.5" fill="#fef08a"/>`,
-    // 17. 창세의 별심장
-    `<polygon points="24,6 28,18 40,18 30,26 34,38 24,30 14,38 18,26 8,18 20,18" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.4"/><circle cx="24" cy="23" r="5" fill="#fef08a"/>`,
-    // 18. 에테르 성좌검
-    `<polygon points="24,4 29,26 19,26" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.3"/><path d="M11 26c4-3 8-2 13 0 5-2 9-3 13 0-4 3-8 4-13 2-5 2-9 1-13-2z" fill="url(#${gid}_g)"/><rect x="22" y="28" width="4" height="9" rx="1.5" fill="#312e81"/><circle cx="24" cy="15" r="2.8" fill="#fef08a"/><circle cx="24" cy="39" r="2.6" fill="url(#${gid}_g)"/>`,
-    // 19. 영원의 은하수관
-    `<path d="M8 34l4-17 7 7 5-13 5 13 7-7 4 17z" fill="url(#${gid})" stroke="#fef08a" stroke-width="1.5" stroke-linejoin="round"/><rect x="9" y="33" width="30" height="5" rx="2" fill="url(#${gid}_g)"/><circle cx="24" cy="24" r="4" fill="#fff" stroke="${c1}" stroke-width="1.5"/><circle cx="24" cy="9" r="2.6" fill="#fef08a"/>`,
-    // 20. 아카식 코스모스
-    `<circle cx="24" cy="24" r="9.5" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.6"/><ellipse cx="24" cy="24" rx="18" ry="6" fill="none" stroke="#fef08a" stroke-width="1.6" transform="rotate(-35 24 24)"/><ellipse cx="24" cy="24" rx="18" ry="6" fill="none" stroke="${c1}" stroke-width="1.6" transform="rotate(35 24 24)"/><circle cx="24" cy="24" r="4" fill="#fff"/>`
+    // 17. 천상의 별빛 하프 (황금 하프 프레임 + 빛나는 별빛 현)
+    `<path d="M14 38V13c0-5 8-6 11-2 4 5 11 1 11 8v19z" fill="none" stroke="url(#${gid}_g)" stroke-width="2.8" stroke-linejoin="round"/><rect x="11" y="36" width="26" height="4" rx="2" fill="url(#${gid}_g)"/><line x1="18" y1="13" x2="18" y2="36" stroke="#fef08a" stroke-width="1.3"/><line x1="22.5" y1="14" x2="22.5" y2="36" stroke="#67e8f9" stroke-width="1.3"/><line x1="27" y1="16" x2="27" y2="36" stroke="#f472b6" stroke-width="1.3"/><line x1="31.5" y1="18" x2="31.5" y2="36" stroke="#fef08a" stroke-width="1.3"/><circle cx="14" cy="13" r="2.4" fill="#fff"/>`,
+    // 18. 마력의 호롱램프 (아라비안 황금 램프 + 별빛 마력 연기)
+    `<ellipse cx="24" cy="39" rx="11" ry="2.5" fill="url(#${gid}_g)"/><path d="M12 31c4-5 19-5 24 0-3 6-19 6-24 0z" fill="url(#${gid}_g)" stroke="#fff8" stroke-width="1.1"/><path d="M35 30c5-1 5-7 0-7M13 30l-5-4" fill="none" stroke="url(#${gid}_g)" stroke-width="2.4" stroke-linecap="round"/><path d="M19 25c0-6 7-8 4-15 4 3 6 8 2 15z" fill="url(#${gid}_r)"/><circle cx="23" cy="13" r="2.2" fill="#fff"/>`,
+    // 19. 부유 연금 첨탑 (구름 위 부유 마법 사원 + 첨탑 + 마법진 코어)
+    `<ellipse cx="24" cy="39" rx="15" ry="3.2" fill="#e9d5ff66"/><path d="M13 24h22v12H13z" fill="url(#${gid})" stroke="#fff" stroke-width="1.2"/><polygon points="12,24 16,13 20,24" fill="url(#${gid}_g)"/><polygon points="28,24 32,13 36,24" fill="url(#${gid}_g)"/><polygon points="18,24 24,7 30,24" fill="url(#${gid}_r)" stroke="#fff" stroke-width="1.1"/><rect x="21" y="29" width="6" height="7" rx="3" fill="#fef08a"/><circle cx="24" cy="6.5" r="2" fill="#fff"/>`,
+    // 20. 별빛 세계수 (황금 줄기 + 은하수 수관 + 빛나는 별 열매)
+    `<path d="M21 39c0-6 1-11 0-15h6c-1 4 0 9 0 15l4 2H17z" fill="url(#${gid}_g)"/><circle cx="24" cy="17" r="11" fill="url(#${gid})" stroke="#fff" stroke-width="1.2"/><circle cx="16" cy="21" r="6.5" fill="url(#${gid}_r)"/><circle cx="32" cy="21" r="6.5" fill="url(#${gid}_r)"/><circle cx="24" cy="12" r="2.5" fill="#fef08a"/><circle cx="17" cy="20" r="2" fill="#67e8f9"/><circle cx="31" cy="19" r="2" fill="#fff"/>`
    ],
    // 1: 디저트 카페 초월 8종 (13~20, 21+ 순환)
    [
